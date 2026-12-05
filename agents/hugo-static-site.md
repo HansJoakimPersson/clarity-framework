@@ -1,4 +1,4 @@
-# AGENTS.md - Hugo Static Site v1.1
+# AGENTS.md - Hugo Static Site v1.2
 
 Guidance for agents working in static websites built with Hugo.
 
@@ -13,6 +13,10 @@ Guidance for agents working in static websites built with Hugo.
 
 ## Core Rules
 
+- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
+  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
+  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
+  history without approval; verify attribution after push.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no restructuring of `content/`, no theme swaps, and no redesigns beyond what the

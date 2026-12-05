@@ -1,4 +1,4 @@
-# AGENTS.md - macOS Swift App v1.2
+# AGENTS.md - macOS Swift App v1.3
 
 Guidance for agents working in macOS applications written in Swift. Apply the whole guide with judgment: some sections
 only matter when the project has that surface, but the standards are part of the main document rather than separate
@@ -27,6 +27,10 @@ profiles.
 
 ### Operating Principles
 
+- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
+  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
+  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
+  history without approval; verify attribution after push.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.

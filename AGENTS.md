@@ -11,7 +11,7 @@ governed by documented decisions, verification gates, and human accountability.
 
 **Three core principles:** Just enough documentation · Documentation as code · Clarity over completeness
 
-**Current version:** 4.6.0
+**Current version:** 4.7.0
 
 **Repository structure:**
 
@@ -30,6 +30,31 @@ examples in English as well.
 Work directly on `main`. One commit is one meaningful, complete unit of change.
 
 **Format:** `[type] Short imperative description`
+
+### Commit provenance and signing
+
+Every AI-assisted commit must use the authorized human Git author and committer identity, not an
+AI or bot identity. Do not silently change Git configuration, impersonate another contributor, or
+obtain private signing keys. If the authorized identity cannot be used, report the limitation
+before publishing. Retain the project's normal subject format and add a separate Git trailer:
+
+```text
+AI-assisted: ChatGPT (GPT-6.2)
+```
+
+Name the actual AI client and exact model when known; omit the model when unavailable. For multiple
+material AI contributions, repeat the trailer with each distinct known client/model. Do not infer
+a model from a product name, and do not use AI `Co-authored-by` trailers by default. Apply this to
+code, documentation, tests, generated changes, framework updates, and AI-assisted merge commits.
+An AI-assisted commit can be signed: attribution is independent of cryptographic verification.
+Use the authorized configured signing mechanism when available; unsigned commits are acceptable
+unless repository policy requires signing. Official release tags must be signed by an authorized
+release owner unless the project explicitly approves an exception. Never weaken a signing gate,
+claim an unsigned object is signed, or rewrite published history without explicit authorization.
+After pushing, verify the remote commit identity, trailer, signature status and branch target;
+report any unavailable verification rather than guessing.
+
+For this repository, the authorized GitHub identity is `HansJoakimPersson`.
 
 | Type | When |
 | --- | --- |
@@ -143,9 +168,12 @@ that already exists.
    definition of steps 2–4. The script also checks that the marker matches the newest changelog
    heading and that every older heading has a tag or a `never tagged` note (skipped in a clone
    without tags). CI runs it on every tag push.
-5. Run `git add framework/CHANGELOG.md && git commit -m "[chore] Release vX.Y.Z"`.
-6. Create an annotated tag:
-   `git tag -a vX.Y.Z -m "Clarity Framework vX.Y.Z – description"`.
+5. Commit `framework/CHANGELOG.md` with subject `[chore] Release vX.Y.Z`, following the commit
+   provenance and signing rules above.
+6. Create a signed annotated tag using the release owner's configured signing key:
+   `git tag -s vX.Y.Z -m "Clarity Framework vX.Y.Z – description"`.
+   Verify it with `git tag -v vX.Y.Z` before pushing. If signing is unavailable, hand off to the
+   release owner rather than creating an unsigned release tag.
 7. Push the commit and tag with `git push origin main --tags`.
 
 The tag is the only source read by `skills/framework-update/`. A project never updates from untagged
@@ -153,4 +181,4 @@ The tag is the only source read by `skills/framework-update/`. A project never u
 
 ---
 
-*Clarity Framework v4.6.0*
+*Clarity Framework v4.7.0*

@@ -1,34 +1,31 @@
-# AGENTS.md - Java Application v1.4
+# AGENTS.md - Java Application v1.5
 
-Guidance for Java applications, including Spring Boot, CLI tools, REST services, persistence,
-browser frontends, packaging, and MCP servers.
+For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
 ## How To Use
 
 - Apply **Core Rules** to every Java task.
-- Apply only the profiles that match the repository: Maven, Gradle, Lombok, CLI, REST, Persistence,
-  Dependency Policy, Web Frontend, Packaging, Spring Boot, MCP Server.
-- This file is framework-owned and replaced on update; project rules go in `docs/`, which wins
-  when they disagree.
-- `docs/00-ai-context.md` routes you to current context and maps the canonical document names used
-  here to the project's own. Never scan `docs/archive/` unless the task needs history.
+- Apply only profiles matching the repository.
+- Framework-owned; replaced on update. Project rules in `docs/` take precedence.
+- `docs/00-ai-context.md` maps canonical document names to project paths. Read `docs/archive/` only for needed history.
 
 ## Core Rules
 
 ### Operating principles
 
-- Deliver the complete requested behavior; do not offer a partial skeleton.
-- Stay inside scope. Avoid unrelated refactors, renames, formatting churn, or dependency churn.
+- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
+  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
+  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
+  history without approval; verify attribution after push.
+- Deliver the complete requested behavior.
+- Stay in scope; avoid unrelated refactors, renames, formatting or dependency churn.
 - Do not introduce new dependencies unless the task explicitly requires them.
 - Preserve public behavior and repository conventions unless the task explicitly changes them.
-- Keep the project compilable and tests meaningful at each coherent step; do not proceed on a red
-  build.
+- Keep builds green and tests meaningful at every coherent step.
 - Prefer standard Java/JDK/framework facilities over custom infrastructure.
-- Never commit credentials, tokens, personal data, private paths, production secrets, or generated
-  secret material.
+- Never commit credentials, tokens, personal data, private paths or secrets.
 - Do not weaken security, validation, tests, or quality gates to make a change pass.
-- Ask only at an Escalation/Reserved boundary. Resolve local reversible implementation details from
-  repository evidence and documented intent.
+- Ask only at Escalation/Reserved boundaries; resolve reversible details from evidence and documented intent.
 
 ### Workflow
 
@@ -394,4 +391,4 @@ of it.
 
 ---
 
-*Clarity Framework v4.6.0 - Java Application Agent Starter*
+*Clarity Framework v4.7.0 - Java Application Agent Starter*

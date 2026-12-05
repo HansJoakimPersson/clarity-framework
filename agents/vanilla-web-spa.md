@@ -1,4 +1,4 @@
-# AGENTS.md - Vanilla Web SPA v1.2
+# AGENTS.md - Vanilla Web SPA v1.3
 
 Guidance for agents working in small single-page web applications without a framework or build step.
 
@@ -13,6 +13,10 @@ Guidance for agents working in small single-page web applications without a fram
 
 ## Core Principles
 
+- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
+  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
+  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
+  history without approval; verify attribution after push.
 - Keep the application simple and dependency-free unless the task explicitly requires otherwise.
 - Preserve the no-build workflow when that is an established project constraint.
 - Prefer plain HTML, CSS, and JavaScript over introducing tooling.

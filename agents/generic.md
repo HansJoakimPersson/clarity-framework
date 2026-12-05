@@ -1,4 +1,4 @@
-# AGENTS.md - Generic Application v1.1
+# AGENTS.md - Generic Application v1.2
 
 Baseline instructions for projects that do not match a more specific Clarity Framework starter.
 
@@ -20,6 +20,10 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 
 ## Core Rules
 
+- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
+  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
+  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
+  history without approval; verify attribution after push.
 - Deliver the task's full scope without unrelated refactors, renames, formatting churn, or dependency churn.
 - Preserve established public behavior and repository conventions unless the task explicitly changes them.
 - Never commit secrets, credentials, tokens, personal data, private paths, or production-only configuration.

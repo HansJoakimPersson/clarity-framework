@@ -392,7 +392,11 @@ and produces the same message for every project. The renderer also auto-includes
 updater procedures that rendered before stamping. A project commit hook that rejects the message
 format is a project rule: adapt the message in the generated script, not the path list.
 
-Inspect the generated `UPDATE_PATHS`. If commits are Delegated, execute:
+Inspect the generated `UPDATE_PATHS`. Before an AI-assisted update commit, add the actual
+`AI-assisted: Tool (Model)` trailer as a separate message paragraph in the rendered commit command;
+retain the exact path list and subject, use the authorized human Git identity and signing policy,
+and omit an unknown model. Recheck the script syntax after adapting its message.
+If commits are Delegated, execute:
 
 ```bash
 bash "$TMP/commit-update.sh"

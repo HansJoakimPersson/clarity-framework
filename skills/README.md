@@ -168,4 +168,4 @@ blindly.
 
 ---
 
-*Clarity Framework v4.6.0*
+*Clarity Framework v4.7.0*

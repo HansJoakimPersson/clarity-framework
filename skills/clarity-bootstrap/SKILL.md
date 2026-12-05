@@ -207,7 +207,8 @@ verification results. When `plan-driven-build` was selected, also name the value
 contract still needs (model pools, gate command, rollout budget) in one list, and point at the
 client permission rules in the skill's `settings.example.json`: they are a convenience the user adds
 to the client's own settings, separate from the `clarity-authority` block, and bootstrap does not
-write them. A bootstrap commit is Delegated unless the project explicitly reserves commits
+write them. Apply the authorized human Git identity and the `AI-assisted: Tool (Model)` trailer to an
+AI-assisted bootstrap commit; use the actual client and omit unknown models. A bootstrap commit is Delegated unless the project explicitly reserves commits
 or the commit would include unrelated pre-existing work; create it and report the SHA.
 
 The Git-dependent checks and the commit proposal are unconditional, because step 5 has already

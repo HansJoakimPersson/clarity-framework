@@ -64,6 +64,10 @@
 
 ## 3. Release history
 
+> Official release tags are signed by an authorized release owner unless the project explicitly
+> approves an exception. Record the signed tag or artifact reference; unsigned commits do not
+> invalidate a signed release tag.
+
 > Keep the current release window here and link each version to its GitHub Release. Detailed release
 > notes belong in the GitHub Release or `CHANGELOG.md`. Move older closed release rows to
 > `docs/archive/releases/YYYY.md`; this table is operationally useful state, not an append-only
@@ -89,4 +93,4 @@
 
 ---
 
-*Clarity Framework v4.6.0 – Change Management*
+*Clarity Framework v4.7.0 – Change Management*

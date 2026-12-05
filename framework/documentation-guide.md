@@ -1,6 +1,6 @@
 # The Clarity Framework Documentation Guide
 
-## Clarity Framework v4.6.0
+## Clarity Framework v4.7.0
 
 Documentation should make decisions easier, not create bureaucracy. Use the smallest coherent set of
 documents that lets the people and agents working on the product make safe, consistent decisions.
@@ -11,6 +11,8 @@ documents that lets the people and agents working on the product make safe, cons
 2. **Documentation as code.** Keep documents in Git, review them with changes, and keep them close to
    the implementation they describe.
 3. **Clarity over completeness.** A clear partial document is more useful than an unclear complete one.
+
+AI-assisted documentation commits follow the same [commit provenance and signing policy](ai-usage-guide.md#commit-provenance-and-signing) as code commits.
 
 Documents are living contracts. Update them when reality changes; do not preserve a known falsehood
 because it was once written down.
@@ -297,4 +299,4 @@ review, and branch-closeout rules across workflows.
 
 ---
 
-*Clarity Framework v4.6.0 – Documentation Guide*
+*Clarity Framework v4.7.0 – Documentation Guide*

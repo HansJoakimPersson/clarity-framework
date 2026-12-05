@@ -68,6 +68,12 @@ Stack-specific rules from this starter, imported by CLAUDE.md
 `CLAUDE.md` does not appear in that order because it holds no rules — it is the one-line import that
 lets Claude Code read the same `AGENTS.md` Codex reads.
 
+## Commit provenance
+
+Every starter includes the framework's AI-assisted commit rule. Keep it when adding a starter;
+see the [AI Usage Guide](../framework/ai-usage-guide.md#commit-provenance-and-signing) for the
+full policy. Project-specific identity and stricter signing requirements belong in project docs.
+
 ## Adding a new starter
 
 1. Name the file `[stack].md` using lowercase letters and hyphens.

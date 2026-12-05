@@ -1,4 +1,4 @@
-# AGENTS.md - Shell and Dotfiles v1.2
+# AGENTS.md - Shell and Dotfiles v1.3
 
 Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 
@@ -13,6 +13,10 @@ Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 
 ## Core Principles
 
+- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
+  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
+  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
+  history without approval; verify attribution after push.
 - Preserve behavior while improving clarity.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.

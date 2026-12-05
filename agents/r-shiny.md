@@ -1,4 +1,4 @@
-# AGENTS.md - R/Shiny Application v1.1
+# AGENTS.md - R/Shiny Application v1.2
 
 Guidance for agents working in R and Shiny projects. Apply the Core Rules to every R/Shiny project, then apply only the
 optional profiles that match the project in front of you.
@@ -26,6 +26,10 @@ optional profiles that match the project in front of you.
 
 ### Operating Principles
 
+- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
+  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
+  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
+  history without approval; verify attribution after push.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.

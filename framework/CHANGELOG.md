@@ -11,7 +11,14 @@ ever tagged is folded into the release that shipped it rather than left as a hea
 tag that does not exist — `framework-update` and `clarity-bootstrap` both resolve the latest stable
 tag, so an untagged heading here is a version no project can reach.
 
-## Unreleased
+## [4.7.0] – Unreleased
+
+### Added
+
+- AI-assisted commit provenance policy: authorized human author and committer, a separate
+  `AI-assisted: Tool (Model)` trailer, truthful signing status, signed official release tags,
+  and verification after publication. Applied across all agent starters, project instructions,
+  and commit-producing workflow guidance.
 
 ### Fixed
 

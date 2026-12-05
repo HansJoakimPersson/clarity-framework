@@ -5,6 +5,10 @@ description: Use when work on a branch is believed complete and ready to merge, 
 
 # Finishing a Development Branch
 
+Use the authorized human Git identity and actual `AI-assisted: Tool (Model)` trailer(s) for
+AI-assisted integration commits. Follow signing rules; official release tags require authorized
+signing unless explicitly exempted. Verify attribution after push.
+
 Believing a branch is done is not the same as it being mergeable, and merging is not the same as
 the branch being finished.
 

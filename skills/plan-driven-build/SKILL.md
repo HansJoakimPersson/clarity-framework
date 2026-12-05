@@ -498,6 +498,9 @@ set a story to `Done` at closeout only then; otherwise it is `Built`.
 ## Step 6 — Commit and integrate internally
 
 Never leave the build as an ambiguous dirty tree. Commit verified Delegated work automatically.
+Use the authorized human Git identity and `AI-assisted: Tool (Model)` trailers for all AI-assisted
+commits, including plan, integration and cleanup commits. Record actual clients and known models;
+never invent attribution. Follow project signing rules and verify remote attribution after push.
 First look at `git status --short`: a file whose name ends in a space and a number
 (`dispatch 2.sh`, `SKILL 3.md`) is a sync-conflict copy — remove it rather than commit it. If the
 work ran in an orchestrator-created temporary branch or worktree, integrate it into the owning

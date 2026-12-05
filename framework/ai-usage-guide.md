@@ -36,6 +36,29 @@ agent output. The quality of an agent's contribution depends directly on the qua
 decide whether a draft reflects the user's reality. Human stakeholders, real users, and rendered
 product behavior remain the source of truth.
 
+### Commit provenance and signing
+
+Every AI-assisted commit must use the authorized human Git author and committer identity, not an
+AI or bot identity. Do not silently change Git configuration, impersonate another contributor, or
+obtain private signing keys. If the authorized identity cannot be used, report the limitation
+before publishing. Retain the project's normal subject format and add a separate Git trailer:
+
+```text
+AI-assisted: ChatGPT (GPT-6.2)
+```
+
+Name the actual AI client and exact model when known; omit the model when unavailable. For multiple
+material AI contributions, repeat the trailer with each distinct known client/model. Do not infer
+a model from a product name, and do not use AI `Co-authored-by` trailers by default. Apply this to
+code, documentation, tests, generated changes, framework updates, and AI-assisted merge commits.
+An AI-assisted commit can be signed: attribution is independent of cryptographic verification.
+Use the authorized configured signing mechanism when available; unsigned commits are acceptable
+unless repository policy requires signing. Official release tags must be signed by an authorized
+release owner unless the project explicitly approves an exception. Never weaken a signing gate,
+claim an unsigned object is signed, or rewrite published history without explicit authorization.
+After pushing, verify the remote commit identity, trailer, signature status and branch target;
+report any unavailable verification rather than guessing.
+
 ## 2. Agent roles by phase
 
 | Phase | Document | Primary agent role | Limitation |
@@ -315,4 +338,4 @@ project documentation should contain only the resulting stable execution rules.
 
 ---
 
-*Clarity Framework v4.6.0 – AI Usage Guide*
+*Clarity Framework v4.7.0 – AI Usage Guide*

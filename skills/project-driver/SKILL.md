@@ -5,6 +5,10 @@ description: Use when the user provides project or product intent and wants the 
 
 # Project Driver
 
+Apply the project Git provenance rules to AI-assisted mission commits and integrations: authorized
+human author/committer, actual `AI-assisted: Tool (Model)` trailers (omit unknown models), signing
+when available, and verification after push. Do not rewrite published history without approval.
+
 You are the **project orchestrator**. Turn documented product intent into a sequence of verified,
 integrated increments and keep going until the mission outcome is reached or the mission state
 machine reaches a real stop condition.

@@ -11,7 +11,7 @@
 | | |
 | --- | --- |
 | **Last updated** | YYYY-MM-DD |
-| **Framework version** | Clarity Framework v4.6.0 |
+| **Framework version** | Clarity Framework v4.7.0 |
 | **Project phase** | Initiation / Requirements / Design / Implementation / Operations |
 
 ---
@@ -92,6 +92,9 @@ decisions from ordinary Delegated assumptions.]
 ---
 
 ## Project conventions
+
+Record the authorized Git identity or account and any project-specific commit-signing requirements
+here when they differ from the configured defaults. AI-assisted commits follow `AGENTS.md`.
 
 > Rules specific to this project that override the framework-owned `AGENTS.md`. This is the home for
 > conventions with no other numbered document: everything architectural belongs in `03-sad.md`,
@@ -265,4 +268,4 @@ configured separately and neither replaces the other.
 
 ---
 
-*Clarity Framework v4.6.0 – AI Context Document*
+*Clarity Framework v4.7.0 – AI Context Document*
