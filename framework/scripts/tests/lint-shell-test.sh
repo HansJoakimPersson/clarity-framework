@@ -11,7 +11,7 @@ trap 'rm -rf -- "$TEST_ROOT"' EXIT HUP INT TERM
 # below controls solely whether a `shellcheck` is resolvable — never what else is on the host.
 BASE_BIN="$TEST_ROOT/base-bin"
 mkdir -p "$BASE_BIN"
-for tool in bash git sed mapfile cat wc tr mktemp mkdir rm chmod command sh env; do
+for tool in bash git sed cat wc tr mktemp mkdir rm chmod command sh env; do
   path=$(command -v "$tool" 2>/dev/null) || continue
   ln -sf "$path" "$BASE_BIN/$tool"
 done
@@ -38,6 +38,28 @@ printf "hello\n"
 # Scenario 1: no shellcheck on PATH at all -> SKIP, exit 0.
 (cd "$clean_repo" && PATH="$BASE_BIN" "$LINTER" > "$TEST_ROOT/skip.out" 2>&1)
 grep -qF 'SKIP  shellcheck not installed' "$TEST_ROOT/skip.out"
+
+# A stub checks argument boundaries and the empty-repository path even without real ShellCheck.
+# This is a wrapper test, not a substitute for the real linter checks below.
+STUB_BIN="$TEST_ROOT/stub-bin"
+mkdir -p "$STUB_BIN"
+cat > "$STUB_BIN/shellcheck" <<'STUB'
+#!/usr/bin/env bash
+set -eu
+[ "$#" -eq 3 ]
+[ "$1" = --severity=warning ]
+[ "$2" = scripts/sample.sh ]
+[ "$3" = 'scripts/with space.sh' ]
+STUB
+chmod +x "$STUB_BIN/shellcheck"
+cp "$clean_repo/scripts/sample.sh" "$clean_repo/scripts/with space.sh"
+git -C "$clean_repo" add 'scripts/with space.sh'
+(cd "$clean_repo" && PATH="$STUB_BIN:$BASE_BIN" "$LINTER" > "$TEST_ROOT/args.out" 2>&1)
+grep -qF 'PASS  lint-shell: 2 script(s) clean' "$TEST_ROOT/args.out"
+mkdir -p "$TEST_ROOT/empty-repo"
+git -C "$TEST_ROOT/empty-repo" init -q
+(cd "$TEST_ROOT/empty-repo" && PATH="$STUB_BIN:$BASE_BIN" "$LINTER" > "$TEST_ROOT/empty.out" 2>&1)
+grep -qF 'PASS  lint-shell: no tracked *.sh files' "$TEST_ROOT/empty.out"
 
 if ! command -v shellcheck >/dev/null 2>&1; then
   printf '%s\n' 'lint-shell-test: shellcheck not installed on this machine, skipping PASS/FAIL scenarios'

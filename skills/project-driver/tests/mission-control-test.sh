@@ -35,7 +35,7 @@ rc=$?
 set -e
 [ "$rc" -eq 10 ]
 printf '%s\n' "$out" | grep -F 'decision=ORCHESTRATOR' >/dev/null
-if find "$CLARITY_MISSION_DIR/gates" -name '*.tsv' -print -quit | grep -q .; then
+if find "$CLARITY_MISSION_DIR/gates" -name '*.tsv' -print -quit | grep . >/dev/null; then
   printf '%s\n' 'mission-control-test: orchestrator escalation created a human gate' >&2
   exit 1
 fi
@@ -77,7 +77,8 @@ printf '%s\n' "$out" | grep -F 'decision=STARTED' >/dev/null
 export CLARITY_MISSION_CYCLE=0001
 mission_id=$(awk -F '\t' '$1=="id"{print $2}' "$CLARITY_MISSION_DIR/active.tsv")
 export CLARITY_MISSION_ID="$mission_id"
-runner_owner_pid=$BASHPID
+# The test is a standalone shell, matching the runner's owner PID on Bash 3.2 and newer.
+runner_owner_pid=$$
 mkdir -p "$CLARITY_MISSION_DIR/runner.lock"
 printf '%s\n' "$runner_owner_pid" > "$CLARITY_MISSION_DIR/runner.lock/pid"
 printf 'mission_id\t%s\n' "$mission_id" > "$CLARITY_MISSION_DIR/runner.lock/owner.tsv"

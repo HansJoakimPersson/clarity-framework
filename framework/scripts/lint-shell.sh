@@ -16,8 +16,12 @@ if ! command -v shellcheck >/dev/null 2>&1; then
   exit 0
 fi
 
-mapfile -t SCRIPTS < <(git ls-files '*.sh')
-[ "${#SCRIPTS[@]}" -gt 0 ] || { printf 'PASS  lint-shell: no tracked *.sh files\n'; exit 0; }
+# Bash 3.2 has no mapfile; NUL separation also preserves spaces and newlines in filenames.
+SCRIPTS=()
+while IFS= read -r -d '' script; do
+  SCRIPTS+=("$script")
+done < <(git ls-files -z '*.sh')
+[ "${SCRIPTS[0]+set}" = set ] || { printf 'PASS  lint-shell: no tracked *.sh files\n'; exit 0; }
 
 if shellcheck --severity=warning "${SCRIPTS[@]}"; then
   printf 'PASS  lint-shell: %s script(s) clean\n' "${#SCRIPTS[@]}"

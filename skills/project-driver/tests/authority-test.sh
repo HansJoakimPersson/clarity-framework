@@ -59,4 +59,14 @@ set -e
 [ "$rc" -eq 10 ]
 printf '%s\n' "$out" | grep -F 'decision=ORCHESTRATOR' >/dev/null
 
+# No policy file: all three policy arrays are empty, including on Bash 3.2 with nounset.
+out=$(bash "$AUTHORITY" --action git.commit --impact reversible-local --policy "$TEST_ROOT/missing.md")
+printf '%s\n' "$out" | grep -F 'source=default' >/dev/null
+set +e
+out=$(bash "$AUTHORITY" --action production.deploy --impact production --policy "$TEST_ROOT/missing.md")
+rc=$?
+set -e
+[ "$rc" -eq 20 ]
+printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
+
 printf '%s\n' 'authority-test: ok'

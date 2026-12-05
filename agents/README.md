@@ -33,6 +33,7 @@ Together they give an agent enough context to make local decisions without guess
 | `shell-dotfiles.md` | You work with shell scripts, aliases, or dotfiles |
 | `macos-swift.md` | The project is a Swift macOS app |
 | `electron-desktop.md` | The project is an Electron desktop app intended to feel native |
+| `zotero-plugin.md` | The project is a Zotero desktop plugin running in the host Gecko runtime |
 
 ## How to use a starter
 

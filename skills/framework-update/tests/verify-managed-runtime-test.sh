@@ -24,6 +24,13 @@ for skill in project-driver plan-driven-build; do
   cp -R "$REPO_ROOT/skills/$skill" "$PROJECT/.claude/skills/$skill"
 done
 
+# No managed skills is a valid no-op, including on Bash 3.2 with nounset.
+(
+  cd "$PROJECT"
+  bash "$VERIFY" --target-root "$TARGET" --managed-skills '' --smoke no
+) > "$TEST_ROOT/none.out"
+grep -F 'RUNTIME-VERIFY: ok managed_skills=none smoke=no' "$TEST_ROOT/none.out" >/dev/null
+
 # Exact copied managed runtimes, including nested prompts/scripts, must verify and run their smoke tests.
 (
   cd "$PROJECT"
@@ -85,14 +92,16 @@ grep -F 'RUNTIME-VERIFY: ok managed_skills=plan-driven-build smoke=no' "$TEST_RO
 verify_plan_only > /dev/null
 rm "$PROJECT/.agents/skills/plan-driven-build/.DS_Store"
 
-# A sync-conflict copy is a difference, and the message says what it is.
+# Sync-conflict copies are differences, and the message says what they are.
+# Several matches must still produce the diagnostic when pipefail is enabled.
 cp "$PROJECT/.agents/skills/plan-driven-build/SKILL.md" "$PROJECT/.agents/skills/plan-driven-build/SKILL 2.md"
+cp "$PROJECT/.agents/skills/plan-driven-build/SKILL.md" "$PROJECT/.agents/skills/plan-driven-build/SKILL 3.md"
 if verify_plan_only > "$TEST_ROOT/copy.out" 2>&1; then
   printf '%s\n' 'expected a sync-conflict copy to fail verification' >&2
   exit 1
 fi
 grep -F 'sync-conflict copy' "$TEST_ROOT/copy.out" >/dev/null
-rm "$PROJECT/.agents/skills/plan-driven-build/SKILL 2.md"
+rm "$PROJECT/.agents/skills/plan-driven-build/SKILL 2.md" "$PROJECT/.agents/skills/plan-driven-build/SKILL 3.md"
 
 # A release whose payload lacks a required file fails even when both copies match it exactly.
 for root in "$TARGET/skills" "$PROJECT/.agents/skills" "$PROJECT/.claude/skills"; do

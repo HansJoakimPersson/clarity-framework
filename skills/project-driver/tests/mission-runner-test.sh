@@ -6,7 +6,30 @@ SKILLDIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 RUNNER="$SKILLDIR/scripts/mission-runner.sh"
 MISSION="$SKILLDIR/scripts/mission-control.sh"
 TEST_ROOT=$(mktemp -d)
-trap 'rm -rf -- "$TEST_ROOT"' EXIT HUP INT TERM
+scenario=setup
+cleanup_test() {
+  local rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf 'mission-runner-test: failed scenario=%s status=%s\n' "$scenario" "$rc" >&2
+    printf '%s\n' "runner output:" "${out:-<none>}" >&2
+    if [ -n "${CLARITY_MISSION_DIR:-}" ]; then
+      for diagnostic in active.tsv runner.tsv mission-runner.log; do
+        if [ -f "$CLARITY_MISSION_DIR/$diagnostic" ]; then
+          printf '\n--- %s ---\n' "$diagnostic" >&2
+          cat "$CLARITY_MISSION_DIR/$diagnostic" >&2 || true
+        fi
+      done
+    fi
+    if [ -f "$TEST_ROOT/signal.out" ]; then
+      cat "$TEST_ROOT/signal.out" >&2 || true
+    fi
+  fi
+  rm -rf -- "$TEST_ROOT"
+}
+trap cleanup_test EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 mkdir -p "$TEST_ROOT/bin"
 
@@ -129,9 +152,19 @@ printf 'test\t%s\tfinalization\ttest\tcodex\tprofile-default\tprofile-default\tp
   "$([ "$exit_code" -eq 0 ] && printf passed || printf failed)" "$retryable" "$failure_class" "$exit_code" >> "$ledger"
 if [ "$mode" = signal-stop ]; then
   (
-    sleep 2
-    printf '%s\n' "$exit_code" > "${log%.log}.exit"
-  ) &
+    # The test releases the worker explicitly after checking the runner lock.
+    # Bound the wait so a failed assertion cannot leave an orphaned fixture indefinitely.
+    attempt=0
+    while [ ! -e "${CLARITY_TEST_SIGNAL_RELEASE:?}" ] && [ "$attempt" -lt 200 ]; do
+      attempt=$((attempt + 1))
+      sleep 0.05
+    done
+    if [ -e "$CLARITY_TEST_SIGNAL_RELEASE" ]; then
+      printf '%s\n' "$exit_code" > "${log%.log}.exit"
+    else
+      printf '%s\n' 124 > "${log%.log}.exit"
+    fi
+  ) </dev/null >/dev/null 2>&1 &
 else
   printf '%s\n' "$exit_code" > "${log%.log}.exit"
 fi
@@ -172,6 +205,8 @@ new_repo() {
 }
 
 # 1. A successful Codex task is only one cycle. The runner starts another task until mission state is complete.
+scenario=1
+out=''
 REPO1="$TEST_ROOT/repo1"
 new_repo "$REPO1"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state1"
@@ -190,6 +225,8 @@ printf '%s\n' "$out" | grep -F 'decision=COMPLETE' >/dev/null
 test "$(awk -F '\t' '$1=="status"{print $2}' "$CLARITY_MISSION_DIR/runner.tsv")" = completed
 
 # 2. Repeated successful-but-empty cycles are bounded instead of looping forever.
+scenario=2
+out=''
 REPO2="$TEST_ROOT/repo2"
 new_repo "$REPO2"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state2"
@@ -207,6 +244,8 @@ test "$(cat "$TEST_ROOT/cycles2")" = 2
 printf '%s\n' "$out" | grep -F 'decision=STOP_STAGNATED' >/dev/null
 
 # 3. A retryable outer-cycle timeout gets one fresh Codex cycle; the mission can then complete.
+scenario=3
+out=''
 REPO3="$TEST_ROOT/repo3"
 new_repo "$REPO3"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state3"
@@ -221,6 +260,8 @@ printf '%s\n' "$out" | grep -F 'decision=RETRY_CYCLE failure=timeout.stalled res
 printf '%s\n' "$out" | grep -F 'decision=COMPLETE' >/dev/null
 
 # 4. An already-open Reserved gate prevents a new Codex cycle from launching.
+scenario=4
+out=''
 REPO4="$TEST_ROOT/repo4"
 new_repo "$REPO4"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state4"
@@ -251,6 +292,8 @@ test ! -e "$TEST_ROOT/cycles4"
 printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE gate_id=HG-test' >/dev/null
 
 # 5. --ensure-running is idempotent only when a live runner lock owns the active mission.
+scenario=5
+out=''
 export CLARITY_MISSION_DIR="$TEST_ROOT/state5"
 bash "$MISSION" start --goal 'Mission five' --mode until-complete >/dev/null
 mission5=$(awk -F '\t' '$1=="id"{print $2}' "$CLARITY_MISSION_DIR/active.tsv")
@@ -280,6 +323,8 @@ wait "$fake_runner_pid" 2>/dev/null || true
 rm -rf "$CLARITY_MISSION_DIR"
 
 # 6. A premature completion claim is rejected by an independent completion audit.
+scenario=6
+out=''
 REPO6A="$TEST_ROOT/repo6a"
 new_repo "$REPO6A"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state6a"
@@ -295,6 +340,8 @@ printf '%s\n' "$out" | grep -F 'decision=COMPLETE' >/dev/null
 grep -F 'remaining mission work' "$REPO6A/progress.txt" >/dev/null
 
 # 7. --ensure-running starts a detached owner and waits until the runner lock proves it is alive.
+scenario=7
+out=''
 REPO6="$TEST_ROOT/repo6"
 new_repo "$REPO6"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state6"
@@ -324,6 +371,8 @@ done
 unset CLARITY_TEST_DELAY
 
 # 8. A completion audit that records "complete" but exits non-zero cannot finalize the mission.
+scenario=8
+out=''
 REPO8="$TEST_ROOT/repo8"
 new_repo "$REPO8"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state8"
@@ -341,6 +390,8 @@ test "$(awk -F '\t' '$1=="status"{print $2}' "$CLARITY_MISSION_DIR/active.tsv")"
 printf '%s\n' "$out" | grep -F 'decision=STOP_CYCLE_FAILURE' >/dev/null
 
 # 9. An open gate from a replaced mission is ignored by the new mission.
+scenario=9
+out=''
 REPO9="$TEST_ROOT/repo9"
 new_repo "$REPO9"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state9"
@@ -373,6 +424,8 @@ fi
 
 
 # 10. A work cycle that requests completion and then fails cannot advance the mission.
+scenario=10
+out=''
 REPO10="$TEST_ROOT/repo10"
 new_repo "$REPO10"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state10"
@@ -394,11 +447,14 @@ fi
 printf '%s\n' "$out" | grep -F 'decision=STOP_CYCLE_FAILURE' >/dev/null
 
 # 11. TERM requests a graceful stop without dropping the ownership lock while a cycle is still alive.
+scenario=11
+out=''
 REPO11="$TEST_ROOT/repo11"
 new_repo "$REPO11"
 export CLARITY_MISSION_DIR="$TEST_ROOT/state11"
 export CLARITY_TEST_CYCLE_COUNT_FILE="$TEST_ROOT/cycles11"
 export CLARITY_TEST_MODE=signal-stop
+export CLARITY_TEST_SIGNAL_RELEASE="$TEST_ROOT/signal-release"
 signal_out="$TEST_ROOT/signal.out"
 set +e
 (
@@ -408,16 +464,19 @@ set +e
 signal_launcher=$!
 set -e
 attempt=0
-while [ ! -r "$CLARITY_MISSION_DIR/runner.lock/pid" ] && [ "$attempt" -lt 100 ]; do
+# Wait for the worker log, not just the lock: the runner's TERM trap must already be installed.
+while { [ ! -r "$CLARITY_MISSION_DIR/runner.lock/pid" ] || [ ! -f "$CLARITY_MISSION_DIR/runner/cycle-0001.log" ]; } && [ "$attempt" -lt 200 ]; do
   attempt=$((attempt + 1))
   sleep 0.05
 done
 test -r "$CLARITY_MISSION_DIR/runner.lock/pid"
+test -f "$CLARITY_MISSION_DIR/runner/cycle-0001.log"
 signal_runner=$(cat "$CLARITY_MISSION_DIR/runner.lock/pid")
 kill -TERM "$signal_runner"
 sleep 0.2
 test -d "$CLARITY_MISSION_DIR/runner.lock"
 kill -0 "$signal_runner" 2>/dev/null
+: > "$CLARITY_TEST_SIGNAL_RELEASE"
 set +e
 wait "$signal_launcher"
 rc=$?

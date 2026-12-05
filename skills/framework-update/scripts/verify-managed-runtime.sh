@@ -38,13 +38,13 @@ fi
 
 has_skill() {
   local wanted=$1 skill
-  for skill in "${SKILLS[@]}"; do
+  for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
     [ "$skill" = "$wanted" ] && return 0
   done
   return 1
 }
 
-for skill in "${SKILLS[@]}"; do
+for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
   [[ "$skill" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "verify-managed-runtime.sh: invalid skill name '$skill'"
   [ -d "$TARGET_ROOT/skills/$skill" ] ||
     die "RUNTIME-VERIFY: managed skill '$skill' is not shipped by target release"
@@ -55,7 +55,7 @@ for skill in "${SKILLS[@]}"; do
     if ! diff -qr -x .DS_Store "$TARGET_ROOT/skills/$skill" "$installed" >/dev/null; then
       printf 'RUNTIME-VERIFY: installed %s differs from target release at %s\n' "$skill" "$installed" >&2
       diff -qr -x .DS_Store "$TARGET_ROOT/skills/$skill" "$installed" >&2 || true
-      if find "$installed" -type f -name '* [0-9]*' 2>/dev/null | grep -qE ' [0-9]+(\.[^/ ]+)*$'; then
+      if find "$installed" -type f -name '* [0-9]*' 2>/dev/null | grep -E ' [0-9]+(\.[^/ ]+)*$' >/dev/null; then
         printf '%s\n' 'RUNTIME-VERIFY: hint: a file name ending in a space and a number is a sync-conflict copy (iCloud, Dropbox, OneDrive). Delete it and verify again.' >&2
       fi
       exit 2

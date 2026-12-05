@@ -235,7 +235,7 @@ if [ -d "$DOCS" ]; then
     case "$base_name" in [0-9][0-9]-*.md) continue ;; esac
     if is_conflict_copy "$base_name"; then continue; fi
     if [ -f "$TARGET_ROOT/templates/$base_name" ] ||
-       tail -n 5 "$file" | grep -qE '^\*Clarity Framework( v[0-9.]+)? [–-] '; then
+       tail -n 5 "$file" | grep -E '^\*Clarity Framework( v[0-9.]+)? (–|-) ' >/dev/null; then
       note "template-copy $file looks like a copy of a framework template, which the update cannot keep current. If it is the plan template, plan-driven-build ships its own; remove the copy"
     fi
   done

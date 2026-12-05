@@ -27,6 +27,11 @@ run_checker() {
   (cd "$repo" && bash "$CHECKER" --framework-skills framework-update,plan-driven-build --managed-skills "$managed")
 }
 
+clean_repo=$(make_repo clean)
+run_checker "$clean_repo" > "$TEST_ROOT/clean.out"
+grep -F 'allowed unrelated dirty paths: 0' "$TEST_ROOT/clean.out" >/dev/null
+grep -F 'allowed untracked updater bootstrap paths: 0' "$TEST_ROOT/clean.out" >/dev/null
+
 source_repo=$(make_repo source-dirty)
 printf '// local work\n' >> "$source_repo/src/App.java"
 git -C "$source_repo" add src/App.java

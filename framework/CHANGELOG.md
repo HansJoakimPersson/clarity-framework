@@ -15,6 +15,10 @@ tag, so an untagged heading here is a version no project can reach.
 
 ### Added
 
+- Zotero plugin agent starter, including host compatibility, lifecycle, privileged runtime safety,
+  native UI, persistence, XPI distribution, local-first verification and isolated test profiles
+  and data directories. CI is optional and cannot substitute for actual Zotero host evidence.
+- Weekly Dependabot checks for GitHub Actions dependencies.
 - AI-assisted commit provenance policy: authorized human author and committer, a separate
   `AI-assisted: Tool (Model)` trailer, truthful signing status, signed official release tags,
   and verification after publication. Applied across all agent starters, project instructions,
@@ -22,6 +26,18 @@ tag, so an untagged heading here is a version no project can reach.
 
 ### Fixed
 
+- Resolve ShellCheck SC2337 warnings in template inspection, runtime verification and the
+  mission-control regression test. Consume the full producer output instead of using early-exit
+  grep under pipefail; keep producer failures visible and cover template footer and conflict-copy
+  diagnostics in regression tests.
+- Bash 3.2 compatibility in authority policy iteration and shell lint file enumeration; preserve
+  authority precedence, handle empty arrays and repositories, and preserve filenames with spaces.
+  Add regression coverage for absent policy and linter argument boundaries.
+- Use the standalone Mission Runner process PID instead of Bash 4-only BASHPID and guard
+  empty argument and updater arrays on Bash 3.2; exercise empty update scopes and managed-skill
+  lists. Runner ownership and authority precedence are unchanged.
+- Mission Runner regression diagnostics identify failed scenarios; the TERM test waits until
+  the worker starts and releases it only after confirming the runner retains its lock.
 - The 4.1.0 and 1.4.0 headings now say they were never tagged and name the release that shipped
   them, as every other untagged heading already did.
 
@@ -31,9 +47,14 @@ tag, so an untagged heading here is a version no project can reach.
   heading in the changelog, and every dated heading below the newest has a `vX.Y.Z` tag or says
   `never tagged`. The tag check skips when the clone has no tags.
 - CI runs `lint-shell.sh` itself, not only its regression test, and runs the regression tests on
-  macOS as well as Ubuntu (macOS non-blocking until it has been green once). A tag push runs
+  macOS as well as Ubuntu, both blocking after successful macOS regression verification. A tag push runs
   `check-version-consistency.sh` against full history. `actions/checkout` is pinned to a commit SHA.
 - `lint-shell.sh` no longer claims the repository has no CI.
+- Pending versions accumulate same- or lower-increment changes until release; maintenance-only
+  releases require an explicit patch increment. Release pushes target only the intended tag.
+- Unsigned AI-assisted work stays on task branches; integration into `main` requires a verified
+  signed commit retaining AI attribution. The repository owner must activate the ruleset after
+  establishing a working signing path.
 
 ## [4.6.0] – 2026-10-13
 

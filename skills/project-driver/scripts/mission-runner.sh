@@ -9,6 +9,8 @@ set -euo pipefail
 die() { printf '%s\n' "$1" >&2; exit 2; }
 
 ORIGINAL_ARGS=("$@")
+# This script is a standalone bash process, so $$ is its actual owner PID on Bash 3.2 too.
+RUNNER_PID=$$
 SKILLDIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 MISSION="$SKILLDIR/scripts/mission-control.sh"
 PROMPT_FILE="$SKILLDIR/prompts/mission-cycle.txt"
@@ -225,13 +227,13 @@ if [ "$BACKGROUND" -eq 1 ]; then
   mkdir -p -- "$STATE_ROOT"
   bg_log="$STATE_ROOT/mission-runner.log"
   filtered=()
-  for arg in "${ORIGINAL_ARGS[@]}"; do
+  for arg in ${ORIGINAL_ARGS[@]+"${ORIGINAL_ARGS[@]}"}; do
     case "$arg" in
       --background|--ensure-running) continue ;;
     esac
     filtered+=("$arg")
   done
-  nohup bash "$0" "${filtered[@]}" > "$bg_log" 2>&1 < /dev/null &
+  nohup bash "$0" ${filtered[@]+"${filtered[@]}"} > "$bg_log" 2>&1 < /dev/null &
   bg_pid=$!
 
   if [ "$ENSURE_RUNNING" -eq 1 ]; then
@@ -300,14 +302,14 @@ else
   rm -rf -- "$LOCK_DIR"
   mkdir "$LOCK_DIR"
 fi
-printf '%s\n' "$BASHPID" > "$LOCK_DIR/pid"
+printf '%s\n' "$RUNNER_PID" > "$LOCK_DIR/pid"
 {
   printf 'mission_id\t%s\n' "$current_id"
   printf 'started_epoch\t%s\n' "$(date +%s)"
 } > "$LOCK_DIR/owner.tsv"
-ready_tmp="$LOCK_DIR/ready.tsv.tmp.$BASHPID"
+ready_tmp="$LOCK_DIR/ready.tsv.tmp.$RUNNER_PID"
 {
-  printf 'pid\t%s\n' "$BASHPID"
+  printf 'pid\t%s\n' "$RUNNER_PID"
   printf 'mission_id\t%s\n' "$current_id"
   printf 'ready_epoch\t%s\n' "$(date +%s)"
 } > "$ready_tmp"
@@ -316,7 +318,7 @@ mv -- "$ready_tmp" "$LOCK_DIR/ready.tsv"
 cleanup() {
   owner_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
   owner_mission=$(state_get mission_id "$LOCK_DIR/owner.tsv" 2>/dev/null || true)
-  if [ "$owner_pid" = "$BASHPID" ] && [ "$owner_mission" = "$current_id" ]; then
+  if [ "$owner_pid" = "$RUNNER_PID" ] && [ "$owner_mission" = "$current_id" ]; then
     rm -rf -- "$LOCK_DIR"
   fi
 }
@@ -498,7 +500,7 @@ while :; do
       if [ "$requested_cycle" = "$cycle_id" ]; then
         discard_file="$RUNNER_DIR/cycle-$cycle_id.discard.out"
         set +e
-        CLARITY_MISSION_ID="$current_id" CLARITY_MISSION_RUNNER_FINALIZE=1           CLARITY_MISSION_RUNNER_PID="$BASHPID"           bash "$MISSION" discard-completion-request --cycle "$cycle_id" >"$discard_file" 2>&1
+        CLARITY_MISSION_ID="$current_id" CLARITY_MISSION_RUNNER_FINALIZE=1           CLARITY_MISSION_RUNNER_PID="$RUNNER_PID"           bash "$MISSION" discard-completion-request --cycle "$cycle_id" >"$discard_file" 2>&1
         discard_rc=$?
         set -e
         discard_apply=$(cat "$discard_file" 2>/dev/null || true)
@@ -535,7 +537,7 @@ while :; do
     if [ "$requested_cycle" = "$cycle_id" ]; then
       completion_file="$RUNNER_DIR/cycle-$cycle_id.completion-finalize.out"
       set +e
-      CLARITY_MISSION_ID="$current_id" CLARITY_MISSION_RUNNER_FINALIZE=1         CLARITY_MISSION_RUNNER_PID="$BASHPID"         bash "$MISSION" finalize-completion-request --cycle "$cycle_id" >"$completion_file" 2>&1
+      CLARITY_MISSION_ID="$current_id" CLARITY_MISSION_RUNNER_FINALIZE=1         CLARITY_MISSION_RUNNER_PID="$RUNNER_PID"         bash "$MISSION" finalize-completion-request --cycle "$cycle_id" >"$completion_file" 2>&1
       completion_rc=$?
       set -e
       completion_apply=$(cat "$completion_file" 2>/dev/null || true)
@@ -552,7 +554,7 @@ while :; do
   if [ "$cycle_kind" = completion-audit ]; then
     audit_file="$RUNNER_DIR/cycle-$cycle_id.audit-finalize.out"
     set +e
-    CLARITY_MISSION_ID="$current_id" CLARITY_MISSION_RUNNER_FINALIZE=1       CLARITY_MISSION_RUNNER_PID="$BASHPID"       bash "$MISSION" finalize-completion-audit --cycle "$cycle_id" >"$audit_file" 2>&1
+    CLARITY_MISSION_ID="$current_id" CLARITY_MISSION_RUNNER_FINALIZE=1       CLARITY_MISSION_RUNNER_PID="$RUNNER_PID"       bash "$MISSION" finalize-completion-audit --cycle "$cycle_id" >"$audit_file" 2>&1
     audit_rc=$?
     set -e
     audit_apply=$(cat "$audit_file" 2>/dev/null || true)

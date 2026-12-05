@@ -27,7 +27,10 @@ examples in English as well.
 
 ## Commit discipline
 
-Work directly on `main`. One commit is one meaningful, complete unit of change.
+Work on a task branch when commits cannot be signed by the authorized owner. `main` accepts only
+verified signed commits; integrate unsigned work by a signed squash commit, never by a merge
+that introduces unsigned ancestors. Do not push unsigned commits to `main` or bypass its ruleset.
+One commit is one meaningful, complete unit of change.
 
 **Format:** `[type] Short imperative description`
 
@@ -54,7 +57,11 @@ claim an unsigned object is signed, or rewrite published history without explici
 After pushing, verify the remote commit identity, trailer, signature status and branch target;
 report any unavailable verification rather than guessing.
 
-For this repository, the authorized GitHub identity is `HansJoakimPersson`.
+For this repository, the authorized GitHub identity is `HansJoakimPersson`. Preserve the original
+AI attribution in signed integration commits. The repository owner configures the GitHub ruleset
+for `main`: required signed commits, no force pushes, no deletion and no bypass actors. Agents
+without signing capability hand off the prepared branch and verification evidence to the owner.
+Do not enable the ruleset until the owner has confirmed a working signing and recovery path.
 
 | Type | When |
 | --- | --- |
@@ -65,9 +72,12 @@ For this repository, the authorized GitHub identity is `HansJoakimPersson`.
 | `chore` | Repository maintenance and script changes |
 
 A commit is incomplete when it has no CHANGELOG entry, affected guides and templates are inconsistent,
-the version markers were not updated, or a shipped script changed without its regression test being
-run. Every change increments the version in the same commit; `docs` and `chore` changes do not
-increment it.
+the required version markers were not updated, or a shipped script changed without its regression
+test being run. A `patch`, `minor` or `major` change prepares the corresponding version increment
+relative to the latest published release. Further changes of the same or lower increment may join
+that pending, untagged version; raise it only if the release's required increment increases.
+`docs` and `chore` do not automatically increment the version. Record their entries in the pending
+version, or in an unversioned `Unreleased` section if no new version is pending.
 
 The repository ships fifteen executable regression tests. Run all of them when any `*.sh` or
 `*.awk` under `skills/` or `framework/scripts/` changes:
@@ -144,9 +154,10 @@ MAJOR.MINOR.PATCH
   └────────────── Breaking changes (require migration of completed documents)
 ```
 
-The version number has already been incremented when a release is made; that happened in the commit
-that introduced the change. A release therefore does not “set the version”; it publishes the version
-that already exists.
+Normally a version is prepared before release. Fold unversioned `Unreleased` maintenance entries
+into the next pending version. If only maintenance entries are pending and the release owner
+requests a release, first prepare a patch-version increment, update every required version marker,
+and move the entries into that version's heading. Never reuse an already published release tag.
 
 **When the user triggers a release:**
 
@@ -174,7 +185,7 @@ that already exists.
    `git tag -s vX.Y.Z -m "Clarity Framework vX.Y.Z – description"`.
    Verify it with `git tag -v vX.Y.Z` before pushing. If signing is unavailable, hand off to the
    release owner rather than creating an unsigned release tag.
-7. Push the commit and tag with `git push origin main --tags`.
+7. Push only the release commit and its tag with `git push --atomic origin main vX.Y.Z`.
 
 The tag is the only source read by `skills/framework-update/`. A project never updates from untagged
 `main`, so it does not matter that the version was incremented before the tag exists.

@@ -43,6 +43,7 @@ clarity-framework/
 │   ├── java-application.md         # Java and Spring Boot projects
 │   ├── ios-springboot.md           # Spring Boot backend with native Swift iOS/iPadOS app
 │   ├── electron-desktop.md         # Electron desktop applications
+│   ├── zotero-plugin.md            # Zotero desktop plugins
 │   ├── macos-swift.md              # Native Swift macOS applications
 │   ├── r-shiny.md                  # R/Shiny applications and Plumber APIs
 │   ├── vanilla-web-spa.md          # Build-step-free HTML/CSS/JavaScript web applications

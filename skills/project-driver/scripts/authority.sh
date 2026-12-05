@@ -76,13 +76,14 @@ if [ -r "$POLICY" ]; then
   )
 fi
 
-for pattern in "${POLICY_RESERVE[@]}"; do
+# Bash 3.2 with nounset treats an empty array as unset. Keep policy precedence unchanged.
+for pattern in ${POLICY_RESERVE[@]+"${POLICY_RESERVE[@]}"}; do
   matches "$ACTION" "$pattern" && emit reserved HUMAN_GATE policy 20
 done
-for pattern in "${POLICY_ESCALATE[@]}"; do
+for pattern in ${POLICY_ESCALATE[@]+"${POLICY_ESCALATE[@]}"}; do
   matches "$ACTION" "$pattern" && emit escalation ORCHESTRATOR policy 10
 done
-for pattern in "${POLICY_DELEGATE[@]}"; do
+for pattern in ${POLICY_DELEGATE[@]+"${POLICY_DELEGATE[@]}"}; do
   matches "$ACTION" "$pattern" && emit delegated DELEGATED policy 0
 done
 

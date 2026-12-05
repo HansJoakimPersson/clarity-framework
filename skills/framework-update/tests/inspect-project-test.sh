@@ -113,11 +113,15 @@ grep -q '^NOTE     differs .agents/skills/old-build/run.sh ' "$TEST_ROOT/nobase.
 clutter=$(make_project clutter)
 printf 'dup\n' > "$clutter/.claude/skills/old-build/SKILL 2.md"
 printf '# Plan (translated)\n' > "$clutter/docs/plan.md"
+printf '# Local copy\n\n*Clarity Framework v1.0.0 – Plan*\n\nEnd\n' > "$clutter/docs/copied-plan.md"
+printf '# Local copy\n\n*Clarity Framework v1.0.0 - Plan*\n\nEnd\n' > "$clutter/docs/copied-plan-ascii.md"
 git -C "$clutter" mv docs/02-requirements.md docs/02-kravdokumentation.md
 printf 'fallback: --local-fallback\n' >> "$clutter/docs/00-ai-context.md"
 inspect "$clutter" > "$TEST_ROOT/clutter.out" || fail 'clutter alone must not need a decision'
 grep -q "^NOTE     conflict-copy '.claude/skills/old-build/SKILL 2.md'" "$TEST_ROOT/clutter.out" || fail 'conflict copy not reported'
 grep -q '^NOTE     template-copy docs/plan.md ' "$TEST_ROOT/clutter.out" || fail 'template copy not reported'
+grep -q '^NOTE     template-copy docs/copied-plan.md ' "$TEST_ROOT/clutter.out" || fail 'template footer not reported'
+grep -q '^NOTE     template-copy docs/copied-plan-ascii.md ' "$TEST_ROOT/clutter.out" || fail 'ASCII template footer not reported'
 grep -q '^NOTE     doc-name docs/02-kravdokumentation.md .*02-requirements.md' "$TEST_ROOT/clutter.out" || fail 'translated document name not reported'
 grep -q '^NOTE     pool-syntax ' "$TEST_ROOT/clutter.out" || fail 'old pool syntax not reported'
 if grep -q 'local-edit' "$TEST_ROOT/clutter.out"; then fail 'a conflict copy was reported as a local edit'; fi

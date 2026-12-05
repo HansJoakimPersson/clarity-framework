@@ -79,7 +79,7 @@ while IFS= read -r -d '' record; do
   fi
 done < <(git status --porcelain=v1 -z --untracked-files=all)
 
-if [ "${#CONFLICTS[@]}" -gt 0 ]; then
+if [ "${CONFLICTS[0]+set}" = set ]; then
   printf '%s\n' 'UPDATE-SCOPE: blocked; resolve or explicitly approve these update-surface changes first:' >&2
   printf '  %s\n' "${CONFLICTS[@]}" >&2
   # The block is correct but its cause is usually ordinary: say what clears it.
@@ -94,7 +94,15 @@ if [ "${#CONFLICTS[@]}" -gt 0 ]; then
   exit 2
 fi
 
-printf 'UPDATE-SCOPE: allowed unrelated dirty paths: %s\n' "${#ALLOWED[@]}"
-[ "${#ALLOWED[@]}" -eq 0 ] || printf '  %s\n' "${ALLOWED[@]}"
-printf 'UPDATE-SCOPE: allowed untracked updater bootstrap paths: %s\n' "${#BOOTSTRAP[@]}"
-[ "${#BOOTSTRAP[@]}" -eq 0 ] || printf '  %s\n' "${BOOTSTRAP[@]}"
+allowed_count=0
+if [ "${ALLOWED[0]+set}" = set ]; then
+  allowed_count=${#ALLOWED[@]}
+fi
+printf 'UPDATE-SCOPE: allowed unrelated dirty paths: %s\n' "$allowed_count"
+[ "$allowed_count" -eq 0 ] || printf '  %s\n' "${ALLOWED[@]}"
+bootstrap_count=0
+if [ "${BOOTSTRAP[0]+set}" = set ]; then
+  bootstrap_count=${#BOOTSTRAP[@]}
+fi
+printf 'UPDATE-SCOPE: allowed untracked updater bootstrap paths: %s\n' "$bootstrap_count"
+[ "$bootstrap_count" -eq 0 ] || printf '  %s\n' "${BOOTSTRAP[@]}"
