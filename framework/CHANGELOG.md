@@ -11,6 +11,23 @@ ever tagged is folded into the release that shipped it rather than left as a hea
 tag that does not exist — `framework-update` and `clarity-bootstrap` both resolve the latest stable
 tag, so an untagged heading here is a version no project can reach.
 
+## Unreleased
+
+### Fixed
+
+- The 4.1.0 and 1.4.0 headings now say they were never tagged and name the release that shipped
+  them, as every other untagged heading already did.
+
+### Changed
+
+- `check-version-consistency.sh` adds two checks: the version marker matches the newest version
+  heading in the changelog, and every dated heading below the newest has a `vX.Y.Z` tag or says
+  `never tagged`. The tag check skips when the clone has no tags.
+- CI runs `lint-shell.sh` itself, not only its regression test, and runs the regression tests on
+  macOS as well as Ubuntu (macOS non-blocking until it has been green once). A tag push runs
+  `check-version-consistency.sh` against full history. `actions/checkout` is pinned to a commit SHA.
+- `lint-shell.sh` no longer claims the repository has no CI.
+
 ## [4.6.0] – 2026-10-13
 
 The orchestrator's procedure is shorter, and a small change no longer pays for the full chain.
@@ -321,7 +338,7 @@ could not carry a project across a rename or notice that it was moving it backwa
 - The five discipline skills now expose integration contracts and `plan-driven-build` invokes them
   conditionally at debugging, verification, review, and branch-closeout boundaries.
 
-## [4.1.0] – 2026-09-12
+## [4.1.0] – 2026-09-12 *(never tagged; shipped in v4.2.0)*
 
 ### Added
 
@@ -952,7 +969,7 @@ is approved — it never silently discards a project's rules.
 - API contracts, deployment views, test documentation, runbooks, and change management are linked
   through a consistent numbered document set.
 
-## [1.4.0] – 2026-08-10
+## [1.4.0] – 2026-08-10 *(never tagged; shipped in v1.5.0)*
 
 ### Added
 

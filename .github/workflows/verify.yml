@@ -9,11 +9,23 @@ permissions:
 
 jobs:
   shell-regressions:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    # macOS is informational until it has been green once; then remove this line.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Ensure shellcheck is available
-        run: command -v shellcheck >/dev/null || (sudo apt-get update && sudo apt-get install -y shellcheck)
+        run: |
+          command -v shellcheck >/dev/null && exit 0
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install shellcheck
+          else
+            sudo apt-get update && sudo apt-get install -y shellcheck
+          fi
       - name: Run framework regression tests
         run: |
           sh skills/plan-driven-build/tests/dispatch-test.sh
@@ -33,3 +45,15 @@ jobs:
           bash framework/scripts/tests/check-skill-snippets-test.sh
           bash framework/scripts/check-skill-snippets.sh
           bash framework/scripts/tests/lint-shell-test.sh
+          bash framework/scripts/lint-shell.sh
+
+  release-consistency:
+    # Only a tag push: between releases an "Unreleased" heading makes this check fail by design.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Check release consistency
+        run: bash framework/scripts/check-version-consistency.sh

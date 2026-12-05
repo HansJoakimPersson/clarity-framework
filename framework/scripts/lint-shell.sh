@@ -2,7 +2,7 @@
 
 # Runs shellcheck over every tracked shell script in the repository. Skips, rather than fails,
 # when shellcheck is not installed — a missing linter on a developer machine is not a defect in
-# the scripts themselves, and this repo has no CI that guarantees the tool is present.
+# the scripts themselves. CI installs shellcheck before running this, so it cannot skip there.
 
 set -euo pipefail
 

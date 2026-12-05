@@ -139,8 +139,10 @@ that already exists.
    `grep -c 'Unreleased' framework/CHANGELOG.md` must return `0` before step 5.
 
    Steps 2–4 can be run in one command: `bash framework/scripts/check-version-consistency.sh`. A
-   `FAIL` line names which of the three checks failed; the manual commands above remain the
-   authoritative definition of each check.
+   `FAIL` line names which check failed; the manual commands above remain the authoritative
+   definition of steps 2–4. The script also checks that the marker matches the newest changelog
+   heading and that every older heading has a tag or a `never tagged` note (skipped in a clone
+   without tags). CI runs it on every tag push.
 5. Run `git add framework/CHANGELOG.md && git commit -m "[chore] Release vX.Y.Z"`.
 6. Create an annotated tag:
    `git tag -a vX.Y.Z -m "Clarity Framework vX.Y.Z – description"`.

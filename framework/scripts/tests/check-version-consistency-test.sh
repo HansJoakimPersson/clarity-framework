@@ -60,4 +60,44 @@ if run_checker "$unreleased_repo" > "$TEST_ROOT/unreleased.out" 2>&1; then
 fi
 grep -qF 'FAIL  changelog' "$TEST_ROOT/unreleased.out"
 
+grep -qF 'PASS  changelog version: newest heading is 1.2.3' "$TEST_ROOT/good.out"
+grep -qF 'SKIP  changelog tags' "$TEST_ROOT/good.out"
+
+ahead_repo=$(make_repo changelog-ahead)
+printf '# CHANGELOG\n\n## [1.2.4] - 2026-01-02\n\n- Next\n\n## [1.2.3] - 2026-01-01\n\n- Initial\n' \
+  > "$ahead_repo/framework/CHANGELOG.md"
+if run_checker "$ahead_repo" > "$TEST_ROOT/ahead.out" 2>&1; then
+  printf '%s\n' 'expected changelog-version failure' >&2
+  exit 1
+fi
+grep -qF 'FAIL  changelog version: marker is Clarity Framework v1.2.3, newest heading is 1.2.4' \
+  "$TEST_ROOT/ahead.out"
+
+write_history() {
+  printf '# CHANGELOG\n\n## [1.2.3] - 2026-01-03\n\n- Next\n\n%s\n\n- Middle\n\n## [1.2.1] - 2026-01-01\n\n- First\n' \
+    "$2" > "$1/framework/CHANGELOG.md"
+  git -C "$1" tag v1.2.1
+}
+
+untagged_repo=$(make_repo untagged-heading)
+write_history "$untagged_repo" '## [1.2.2] - 2026-01-02'
+if run_checker "$untagged_repo" > "$TEST_ROOT/untagged.out" 2>&1; then
+  printf '%s\n' 'expected changelog-tags failure' >&2
+  exit 1
+fi
+grep -qF 'FAIL  changelog tags' "$TEST_ROOT/untagged.out"
+grep -qF '## [1.2.2] - 2026-01-02' "$TEST_ROOT/untagged.out"
+
+# 1.2.3 has no tag in the two repos below; their PASS shows the newest heading is exempt.
+marked_repo=$(make_repo marked-heading)
+write_history "$marked_repo" '## [1.2.2] - 2026-01-02 *(never tagged; shipped in v1.2.3)*'
+run_checker "$marked_repo" > "$TEST_ROOT/marked.out"
+grep -qF 'PASS  changelog tags' "$TEST_ROOT/marked.out"
+
+tagged_repo=$(make_repo tagged-heading)
+write_history "$tagged_repo" '## [1.2.2] - 2026-01-02'
+git -C "$tagged_repo" tag v1.2.2
+run_checker "$tagged_repo" > "$TEST_ROOT/tagged.out"
+grep -qF 'PASS  changelog tags' "$TEST_ROOT/tagged.out"
+
 printf '%s\n' 'check-version-consistency-test: ok'

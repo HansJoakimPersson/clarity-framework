@@ -2,7 +2,8 @@
 
 # Automates AGENTS.md's release-verification steps: a single version marker across tracked
 # Markdown, no template missing its version footer, and no undated ("Unreleased") CHANGELOG
-# heading left before a release. Run before tagging a release.
+# heading left before a release. It also checks that the marker matches the newest changelog
+# heading and that every older heading has a tag or a "never tagged" note. Run before tagging.
 
 set -euo pipefail
 
@@ -45,6 +46,38 @@ if [ "$unreleased_count" -eq 0 ]; then
 else
   printf 'FAIL  changelog: %s Unreleased heading(s) still present\n' "$unreleased_count" >&2
   FAIL=1
+fi
+
+# 4. The version marker is the newest version heading in the changelog. An "Unreleased" heading
+#    carries no version, so a pending chore-only change still compares against the last release.
+top_version=$(sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p' framework/CHANGELOG.md | head -n 1)
+if [ "$marker_count" -ne 1 ]; then
+  printf 'SKIP  changelog version: version marker is not unique\n'
+elif [ "$markers" = "Clarity Framework v$top_version" ]; then
+  printf 'PASS  changelog version: newest heading is %s\n' "$top_version"
+else
+  printf 'FAIL  changelog version: marker is %s, newest heading is %s\n' "$markers" "${top_version:-none}" >&2
+  FAIL=1
+fi
+
+# 5. Every dated heading below the newest is reachable as a tag or says it never was. The newest
+#    heading is exempt because this check runs before its tag is created.
+if [ -z "$(git tag -l 'v*')" ]; then
+  printf 'SKIP  changelog tags: no v* tags in this clone (fetch tags to run this check)\n'
+else
+  untagged=''
+  while IFS= read -r line; do
+    case $line in *'never tagged'*) continue ;; esac
+    version=$(printf '%s\n' "$line" | sed -nE 's/^## \[([0-9]+\.[0-9]+\.[0-9]+)\].*/\1/p')
+    git rev-parse -q --verify "refs/tags/v$version" >/dev/null || untagged="$untagged$line"$'\n'
+  done < <(grep -E '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' framework/CHANGELOG.md | tail -n +2)
+  if [ -z "$untagged" ]; then
+    printf 'PASS  changelog tags: every older heading is tagged or marked never tagged\n'
+  else
+    printf 'FAIL  changelog tags: heading without a tag or a "never tagged" note:\n' >&2
+    printf '%s' "$untagged" | sed 's/^/        /' >&2
+    FAIL=1
+  fi
 fi
 
 exit "$FAIL"
