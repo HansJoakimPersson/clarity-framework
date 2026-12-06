@@ -15,6 +15,7 @@ cat > "$POLICY" <<'EOF'
 mode=autonomous
 human_gate=reserved-only
 delegate=production.release
+delegate=custom.local
 reserve=custom.danger
 unknown_reversible=delegated
 unknown_external=escalation
@@ -31,9 +32,26 @@ set -e
 [ "$rc" -eq 10 ]
 printf '%s\n' "$out" | grep -F 'decision=ORCHESTRATOR' >/dev/null
 
-out=$(bash "$AUTHORITY" --action production.release --impact production --policy "$POLICY")
-printf '%s\n' "$out" | grep -F 'decision=DELEGATED' >/dev/null
+# A policy may delegate a normal named action but may not lower Reserved actions.
+out=$(bash "$AUTHORITY" --action custom.local --impact reversible-local --policy "$POLICY")
 printf '%s\n' "$out" | grep -F 'source=policy' >/dev/null
+printf '%s\n' "$out" | grep -F 'decision=DELEGATED' >/dev/null
+for impact in production reversible-local; do
+  set +e
+  out=$(bash "$AUTHORITY" --action production.release --impact "$impact" --policy "$POLICY")
+  rc=$?
+  set -e
+  [ "$rc" -eq 20 ]
+  printf '%s\n' "$out" | grep -F 'source=default' >/dev/null
+  printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
+done
+# A high-consequence impact may not be hidden behind a normally Delegated name.
+set +e
+out=$(bash "$AUTHORITY" --action code.edit --impact credential --policy "$POLICY")
+rc=$?
+set -e
+[ "$rc" -eq 20 ]
+printf '%s\n' "$out" | grep -F 'source=impact' >/dev/null
 
 set +e
 out=$(bash "$AUTHORITY" --action production.deploy --impact production --policy "$POLICY")

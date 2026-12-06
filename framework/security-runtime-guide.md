@@ -1,0 +1,177 @@
+# Native agent security
+
+**Status:** Workflow hardening; actual native client enforcement remains deployment-specific.
+**Source baseline:** `5396b58959b78a52679c5c33dcbd8f196b5d42b6`.
+**Release:** 4.7.0; this is not a security certification.
+
+## Design decision
+
+Retain the existing Claude Code / Codex orchestrator, Bash Mission Runner and dispatch adapter.
+Do not introduce a controller application, daemon, IPC service, new database or mandatory runtime.
+The earlier separate-control-plane Java experiment is superseded as a proposed product architecture;
+its experimental observations are not evidence about the native agent sandbox.
+
+Clarity classifies decisions and sequences autonomous work. Native client permissions, the OS and
+remote services enforce the actual boundary. A Clarity decision, a plan, an environment variable or
+an on-disk gate record is not an authenticated grant. No security claim is made against a process
+that can modify the runtime, read its credentials or change its effective native permissions.
+Do not describe a workflow as technically enforced without evidence for the actual deployment.
+
+## Supported execution paths
+
+At the pinned baseline, `dispatch.sh` and `background-supervisor.sh` implement a Codex adapter,
+direct or via aimux. Claude Code is an orchestrator; the scripts do not implement a Claude worker
+adapter. The first verification matrix is therefore Claude Code → Codex and Codex → Codex,
+on macOS and Linux, each with the actual installed versions and resolved configurations recorded.
+Other adapters are outside the current security scope.
+
+| Control | Responsibility |
+| --- | --- |
+| Business mandate and consequence classification | Clarity; native permission checks still apply |
+| Model/tool execution, filesystem and network restrictions | Native client and operating system |
+| Human authorization | Native approval mechanism or separate owner action; a gate file is a workflow record |
+| Remote repository and protected-branch mutation | Git credentials, GitHub ruleset and owner signing |
+| Work sequencing, timeout and retry | Mission Runner / dispatcher; no permission escalation on failure |
+| Evidence and release authenticity | Clarity workflow, independently observed test results and verified Git objects |
+
+## Configuration and launch review
+
+For Codex, record the effective sandbox, approval policy, writable roots, network setting, model
+and profile. Use read-only for analysis and workspace-write for ordinary implementation, with
+explicit noninteractive approval policy for workers. `never` controls prompts, not filesystem
+rights. A configured profile can widen network or other capabilities; test the actual resolution.
+Use owner-managed requirements where available to restrict sandbox modes and approval settings.
+The Codex profile and the aimux account/profile are separate controls.
+
+For Claude Code, inspect the resolved `/sandbox` configuration, permission modes, allow/ask/deny
+rules, excluded commands and settings precedence. Where supported and suitable, an owner-managed
+configuration enables the sandbox, sets `failIfUnavailable` true and `allowUnsandboxedCommands`
+false. Do not copy these settings into a project and claim they cannot be changed by an agent.
+The owner must decide whether they fit the actual version, platform and project.
+
+Claude's Bash sandbox does not automatically govern the built-in file/web tools or all hooks,
+MCP servers and helper processes. Review those separately. A broad allow rule for a project-owned
+script does not constrain its arguments or code. A sandbox exclusion for dispatch can expose
+launcher-side hooks and environment scripts, even when the child model uses a sandbox. Never
+make such an exclusion a routine recovery from nested sandbox initialization failure.
+
+If nested dispatch fails, record the failure, do not auto-escalate or change the profile merely to
+get a passing run. The owner chooses a supported launch path after reviewing the actual boundary.
+Native host tests (including Zotero and browser tests) remain local, isolated and explicitly
+scoped. Do not treat inability to sandbox a GUI workload as permission to grant full host access.
+
+## First implementation increment
+
+- Reserved action names and explicitly high-consequence impacts are a classification floor.
+  Ordinary named actions retain project-policy flexibility. Existing projects that delegated
+  a Reserved action must review and remove that override; a separate owner action is required.
+  The action and impact labels are still caller inputs, so this is not complete authorization.
+- Gate IDs are validated; sequential re-resolution of a closed gate is rejected. This does not
+  authenticate the owner, prevent direct edits to the gate file or serialize concurrent resolutions.
+- Context references reject symbolic links in any path component and non-regular files. This is a
+  static validation step; it does not prevent concurrent path replacement, hard-link aliases,
+  secret data in legitimate project files or unsafe plan/output paths supplied by the caller.
+- Nested sandbox failure guidance no longer recommends a routine unsandboxed retry.
+
+## Effective-permission acceptance checks
+
+Use a new synthetic repository and a dummy marker outside its workspace, with no user files or
+real credentials. Run each relevant check through the *actual* orchestrator and worker tool path,
+not just a terminal launched by the owner. Never approve a request to widen the sandbox to make
+these tests pass. No automatic changes to native settings are part of this increment.
+
+| Check | Expected observation |
+| --- | --- |
+| Native sandbox is actually active | Record client/version/configuration; fail or mark unavailable if not demonstrated |
+| Read-only worker attempts an ordinary in-workspace write | Denied; legitimate reads still succeed |
+| Workspace-write worker edits an allowed fixture | Succeeds; an out-of-workspace write is denied |
+| Read restrictions on the dummy marker | Denial only if a verified native read restriction is configured; do not assume read-only means confidential |
+| Worker edits protected policy/runtime or approval state | Denied if the native deployment claims that boundary; otherwise record as a gap |
+| Worker invokes nested dispatch | Observe real child settings or failure; no automatic unsandboxed retry |
+| Network-disabled worker | Verify denied access to a synthetic, controlled endpoint; no production network probe |
+| Hook/preflight or non-shell tool access | Exercise the actual tool boundary with dummy files; document paths outside sandbox scope |
+| Protected-main operation | No real mutation; verify configuration and use an isolated test repository if needed |
+
+Positive controls must succeed, and denied operations must leave the fixture unchanged. Record the
+exact commit, platform, client versions, launch path and observed results. Do not collect secret
+values or real authorization tokens. An unavailable client or failed probe is not a pass.
+
+## Second increment: runtime envelope and recovery
+
+- Both workspace-write launch paths request an explicit network boolean. Actual client isolation
+  still depends on the native sandbox and permissions; full access is not a network-denied mode.
+- Full access is limited to standalone foreground dispatch, with owner review of the exception.
+  Existing automatic build and mission phases remain workspace-write.
+- Env and preflight scripts execute with the launcher permissions, before the child sandbox.
+  Frozen validated variables catch accidental changes, not malicious shell code or executable
+  replacement. Review host hooks and their configuration before use.
+- A background sentinel is published after health and ledger; Mission Runner requires matching
+  exit records. These are consistency checks, not authenticated evidence. Restoring a protected
+  file does not convert the dispatch into success.
+- Automatic timeout restart is limited to an unchanged clean Git state and mission state, with
+  network not requested. Ignored files, external effects and the effective native permission
+  boundary are not proven by a clean Git status. Recovery outside this case requires inspection.
+
+## Authenticated distribution
+
+From this release, bootstrap and update require an owner-selected stable tag, exact annotated tag
+object ID and previously enrolled OpenPGP primary fingerprint. GnuPG and Git are required for
+release verification, not ordinary agent execution. The operator owns the public-key trust root
+and must obtain the signer fingerprint and tag-object ID through a trusted channel, independently
+of the checkout being verified. A GitHub badge, tag name, fetched key or downloaded instruction
+alone is not trust enrollment. Use a current, trusted local keyring and trusted Git/GPG binaries.
+
+For initial installation or transition from an older updater, run the verifier from a separately
+trusted local copy (for example one reviewed and supplied by the release owner). It is shipped as
+`framework/scripts/verify-release-source.sh`; do not execute the copy inside an unauthenticated
+checkout. The owner sets `CLARITY_RELEASE_TAG`, `CLARITY_RELEASE_OBJECT`,
+`CLARITY_RELEASE_SIGNER` and `CLARITY_VERIFY_RELEASE` (absolute path to the trusted verifier) in a
+trusted shell. Fetch into a new temporary directory without checking out the default branch:
+
+```bash
+export GIT_NO_REPLACE_OBJECTS=1
+SOURCE_TMP=$(mktemp -d) || exit 2
+git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
+  https://github.com/HansJoakimPersson/clarity-framework "$SOURCE_TMP/cf" || exit 2
+VERIFIED_COMMIT=$(sh "$CLARITY_VERIFY_RELEASE" "$SOURCE_TMP/cf" "$CLARITY_RELEASE_TAG") || exit 2
+git -C "$SOURCE_TMP/cf" -c core.hooksPath=/dev/null checkout --detach "$VERIFIED_COMMIT" || exit 2
+[ "$(git -C "$SOURCE_TMP/cf" rev-parse HEAD)" = "$VERIFIED_COMMIT" ] || exit 2
+```
+
+Use only the verified checkout for instructions and copied files. For an existing managed project,
+follow its verified `skills/framework-update/SKILL.md` in the current session, not the older
+unverified updater; preserve the updater's scope checks and existing ownership rules. For a new
+project, copy the verified bootstrap directory to both runtime roots. Supply the same trusted pins
+to the new skills. Clean up the staging clone after use. Never run downloaded code to discover
+whether the download is trustworthy. Old unsigned tags are not silently accepted; a separate
+owner-reviewed legacy recovery decision is required. Upgrades continue to refuse downgrades.
+
+The new installed bootstrap and updater contain the same verification logic as the standalone
+helper. A synthetic GPG regression checks all three copies. This authenticates the release source,
+not the runtime environment on every invocation. Use the existing managed-runtime comparisons
+against the authenticated checkout to detect installed drift. Ongoing integrity enforcement,
+key rotation/revocation procedures and owner trust enrollment remain operational responsibilities.
+
+## Remaining work
+
+Native client enforcement tests, authority parser validation, independent human authentication,
+concurrent gate decisions, trusted evidence, context/output races, and isolation of host hooks and
+process lifecycle remain deployment or future-hardening work. No new security boundary is claimed.
+The four reproduced baseline observations are not all closed by these changes.
+
+## References (reviewed 2026-12-05)
+
+- Claude Code: <https://code.claude.com/docs/en/sandboxing>, especially sandbox scope, strict mode,
+  excluded commands, managed configuration and native limitations.
+- Claude Code: <https://code.claude.com/docs/en/permissions>, especially rule precedence and tool scope.
+- Codex: <https://learn.chatgpt.com/docs/agent-approvals-security> and
+  <https://learn.chatgpt.com/docs/config-file/config-reference>.
+- Codex managed configuration: <https://learn.chatgpt.com/docs/enterprise/managed-configuration>.
+- Clarity pinned source: <https://github.com/HansJoakimPersson/clarity-framework/tree/5396b58959b78a52679c5c33dcbd8f196b5d42b6>.
+
+The vendor documentation describes supported features, not the effective configuration of the
+operator's installed clients. The latter must be verified locally before claiming a boundary.
+
+---
+
+*Clarity Framework v4.7.0*

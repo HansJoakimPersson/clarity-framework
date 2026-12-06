@@ -48,6 +48,29 @@ emit() {
   exit "$code"
 }
 
+# Reserved actions and high-consequence impacts are a classification floor.
+# Project-editable policy may not lower that floor. This is workflow guidance,
+# not proof that the caller or its classification is authentic.
+DEFAULT_RESERVED=(
+  production.deploy
+  production.release
+  production-data.delete
+  migration.destructive
+  credential.'.*'
+  permission.'.*'
+  economic.commitment
+  git.push.protected-main
+  git.merge.protected-main
+  mission.material-intent-change
+)
+for pattern in "${DEFAULT_RESERVED[@]}"; do
+  matches "$ACTION" "$pattern" && emit reserved HUMAN_GATE default 20
+done
+case "$IMPACT" in
+  production|irreversible|credential|permission|economic)
+    emit reserved HUMAN_GATE impact 20 ;;
+esac
+
 declare -a POLICY_DELEGATE=()
 declare -a POLICY_ESCALATE=()
 declare -a POLICY_RESERVE=()
@@ -76,7 +99,7 @@ if [ -r "$POLICY" ]; then
   )
 fi
 
-# Bash 3.2 with nounset treats an empty array as unset. Keep policy precedence unchanged.
+# Bash 3.2 with nounset treats an empty array as unset.
 for pattern in ${POLICY_RESERVE[@]+"${POLICY_RESERVE[@]}"}; do
   matches "$ACTION" "$pattern" && emit reserved HUMAN_GATE policy 20
 done
@@ -87,18 +110,6 @@ for pattern in ${POLICY_DELEGATE[@]+"${POLICY_DELEGATE[@]}"}; do
   matches "$ACTION" "$pattern" && emit delegated DELEGATED policy 0
 done
 
-DEFAULT_RESERVED=(
-  production.deploy
-  production.release
-  production-data.delete
-  migration.destructive
-  credential.'.*'
-  permission.'.*'
-  economic.commitment
-  git.push.protected-main
-  git.merge.protected-main
-  mission.material-intent-change
-)
 DEFAULT_ESCALATION=(
   architecture.material-change
   product-scope.material-change
@@ -126,9 +137,6 @@ DEFAULT_DELEGATED=(
   ci.fix
 )
 
-for pattern in "${DEFAULT_RESERVED[@]}"; do
-  matches "$ACTION" "$pattern" && emit reserved HUMAN_GATE default 20
-done
 for pattern in "${DEFAULT_ESCALATION[@]}"; do
   matches "$ACTION" "$pattern" && emit escalation ORCHESTRATOR default 10
 done
@@ -146,8 +154,5 @@ case "$IMPACT" in
     [ "$UNKNOWN_EXTERNAL" = delegated ] && emit delegated DELEGATED fallback 0
     [ "$UNKNOWN_EXTERNAL" = reserved ] && emit reserved HUMAN_GATE fallback 20
     emit escalation ORCHESTRATOR fallback 10
-    ;;
-  production|irreversible|credential|permission|economic)
-    emit reserved HUMAN_GATE impact 20
     ;;
 esac

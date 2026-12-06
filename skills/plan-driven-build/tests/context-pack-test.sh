@@ -5,7 +5,8 @@ set -eu
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 PACKER="$SCRIPT_DIR/context-pack.sh"
 TEST_ROOT=$(mktemp -d)
-trap 'rm -rf "$TEST_ROOT"' EXIT HUP INT TERM
+OUTSIDE=$(mktemp -d)
+trap 'rm -rf "$TEST_ROOT" "$OUTSIDE"' EXIT HUP INT TERM
 
 cd "$TEST_ROOT"
 git init -q
@@ -185,5 +186,21 @@ if sh "$PACKER" --plan docs/plans/sel.md --out docs/plans/sel-context.md 2> sel.
   printf 'context-pack-test: an unknown selector should fail\n' >&2; exit 1
 fi
 grep -F 'heading selector not found' sel.err >/dev/null
+
+# A context reference must not follow symlinks or open a special file.
+printf '# Synthetic external marker\n' > "$OUTSIDE/marker.md"
+ln -s "$OUTSIDE/marker.md" docs/external.md
+ln -s "$OUTSIDE" docs/external-dir
+ln -s archive docs/alias
+mkfifo docs/synthetic-fifo
+for ref in docs/external.md docs/external-dir/marker.md docs/alias/old.md docs/synthetic-fifo; do
+  if pack_one "$ref" 2> unsafe.err; then
+    printf 'context-pack-test: unsafe file accepted: %s\n' "$ref" >&2
+    exit 1
+  fi
+  grep -E 'symbolic link in reference|not regular' unsafe.err >/dev/null
+done
+pack_one 'docs/00-ai-context.md'
+grep -F 'Compact project state.' docs/plans/sel-context.md >/dev/null
 
 printf 'context-pack-test: ok\n'

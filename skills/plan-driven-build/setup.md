@@ -170,14 +170,13 @@ use it as the default; unattended implementation should still run inside a sandb
 
 ### An orchestrator that is itself sandboxed
 
-A sandboxed process cannot start another sandbox. When the orchestrator's own shell runs inside
-one — Claude Code with its Bash sandbox enabled, or Codex without the profile above — the
-dispatched CLI fails before its first event with `operation not permitted`, and `dispatch.sh`
-reports `failure_class=environment.sandbox-nested`. Changing profile or model does not help. Run
-the dispatch commands outside the orchestrator's sandbox: in Claude Code, allow
-`dispatch.sh` to run unsandboxed (the excluded-commands setting, or approve the unsandboxed
-retry); in Codex, use the `orchestrator` profile. The dispatched agent still runs in its own
-sandbox, so nothing is lost.
+Nested sandbox initialization can fail, depending on platform and CLI versions. If the dispatched
+CLI fails before its first event with `operation not permitted`, Clarity may report
+`failure_class=environment.sandbox-nested`. This is a diagnostic classification, not proof of the
+cause. Stop and inspect the effective parent and child configuration. Do not retry unsandboxed,
+add a broad excluded command, or switch to full access automatically. An owner may select a
+supported launcher path, after reviewing the host-side scripts, hooks, environment, credentials
+and actual child permissions. A child sandbox does not retroactively constrain its launcher.
 
 ### What the build sandbox cannot do
 
@@ -243,9 +242,13 @@ Step 4 passes it with `--preflight` when the file exists. `test -d .m2` is not a
 passed on a project whose every Maven command was failing.
 
 Step 4 passes the selected file with `dispatch.sh --env-file FILE`. The file is sourced before
-`codex exec`, so Codex and every build command it starts inherit the same environment. Use the
-project's own build verification as the hard guard: Maven Enforcer, package-manager `engines`,
-`go.mod`, CI images, or equivalent should fail clearly when the wrong runtime is active.
+`codex exec`, so Codex and every build command it starts inherit the same environment. Env and
+preflight scripts are executable host-side inputs, not sandboxed by the child CLI. Review them
+before use; owner-approved launcher permissions must cover their real effects. Dispatch freezes
+its validated mode, network flag and other execution parameters against accidental reassignment.
+This does not make arbitrary shell code safe or prevent it from modifying other configuration.
+Use the project's own build verification as the hard guard: Maven Enforcer, package-manager
+`engines`, `go.mod`, CI images, or equivalent should fail clearly for the wrong runtime.
 
 Dependency caches should follow the same rule: keep build writes inside the workspace unless there
 is a deliberate reason to grant access elsewhere. For Maven, prefer `maven.repo.local` under the
@@ -279,10 +282,11 @@ contract — not a literal profile name. Writing `--profile implementation` here
 placeholder, contradicts § 1's own rule against naming or using a subscription after the level it
 fills.
 
-Per dispatch, not stored on the profile: the read-only levels keep the default, and the wider
-sandbox lasts one build rather than becoming the machine's permanent posture. The sandbox still
-confines writes to the workspace — network access changes what the build can reach, not what it can
-overwrite.
+Workspace-write dispatches explicitly request network access true or false, including when a
+profile already has a network setting. Read-only keeps its native sandbox policy. These flags
+are requested settings; validate effective permissions in the installed client. Full access is
+only a foreground standalone exception for an owner-approved operation, never a background or
+governed phase. Its network reach is not constrained by the workspace-write network flag.
 
 Pre-fetching dependencies from a normal shell (`mvn dependency:go-offline`, `npm ci`,
 `go mod download`) still works and is a reasonable habit for slow or flaky registries. It is a

@@ -235,7 +235,10 @@ its safety limits. Only one runner may own a mission at a time.
 `authority.sh` consumes the machine-readable `clarity-authority` block in `00-ai-context.md`.
 Unknown reversible local actions default to Delegated; unknown externally consequential actions
 default to Orchestrator Escalation. Production, irreversible, credential/permission, and economic
-impacts default to Reserved. Project policy may explicitly override named action classifications.
+impacts are Reserved. Project policy may override non-Reserved named action classifications,
+but cannot lower the built-in Reserved action or impact floor. This is workflow classification,
+not authentication or an OS security boundary; native platform controls still apply. See the
+[Native agent security guide](security-runtime-guide.md) for platform responsibilities.
 
 For governed execution, use a bounded preflight before dispatch, classify failures by cause, and
 retry only explicitly retryable conditions. Verify the effective model for parent and child agents;

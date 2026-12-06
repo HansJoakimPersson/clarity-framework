@@ -20,6 +20,7 @@ clarity-framework/
 ├── framework/
 │   ├── documentation-guide.md       # Main guide for all document types and lifecycle rules
 │   ├── ai-usage-guide.md            # Governed AI-agent workflow, runtime contract, and safeguards
+│   ├── security-runtime-guide.md    # Native Claude Code / Codex security boundaries
 │   ├── PROJECT-INSTRUCTIONS.md      # Custom-instruction template for chat-based projects
 │   └── CHANGELOG.md                 # Framework version history and release notes
 │
@@ -157,19 +158,13 @@ release tag.
 
 ### New project
 
-From the project root:
-
-```bash
-mkdir -p .agents/skills/clarity-bootstrap .claude/skills/clarity-bootstrap
-curl -fsSL https://raw.githubusercontent.com/HansJoakimPersson/clarity-framework/main/skills/clarity-bootstrap/SKILL.md \
-  -o .agents/skills/clarity-bootstrap/SKILL.md
-cp .agents/skills/clarity-bootstrap/SKILL.md .claude/skills/clarity-bootstrap/SKILL.md
-```
-
-Then invoke `$clarity-bootstrap` in Codex or `/clarity-bootstrap` in Claude Code. The skill inspects
-the project, infers the smallest coherent setup, asks only for material Escalation/Reserved gaps, and
-applies Delegated setup choices directly. This command only places the skill; it fetches from `main`
-since the skill itself always fetches the latest **stable tagged** release when it runs.
+First establish trust in the release owner and the exact stable release. Follow the initial
+installation procedure in the [native agent security guide](framework/security-runtime-guide.md#authenticated-distribution).
+Do not execute bootstrap instructions downloaded from unverified `main`. From an authenticated
+release checkout, copy the bootstrap skill into both runtime roots. Then invoke `$clarity-bootstrap`
+in Codex or `/clarity-bootstrap` in Claude Code with the owner-supplied release pins available to
+the trusted launcher. The skill infers the smallest coherent setup and applies Delegated choices
+without inventing product decisions.
 
 Manual setup:
 
@@ -181,12 +176,12 @@ Manual setup:
 
 ### Existing project
 
-Copy `skills/framework-update/` to both runtime skill roots and invoke `$framework-update` or
-`/framework-update`. It fetches the latest stable release, switches to that tag's update procedure,
-preserves project-owned content, replaces framework-owned files, performs unambiguous structural
-migrations autonomously, stamps every active version marker, and creates a dedicated update commit
-when commits are Delegated. It stops only for ambiguous ownership/content mapping or another
-Escalation/Reserved condition.
+Use the authenticated release source and the owner-supplied pins described in the native security
+guide. For older installed updaters, authenticate the target and use its verified update procedure
+before allowing it to execute any scripts. The updater preserves project-owned content, replaces
+framework-owned files, performs unambiguous structural migrations autonomously, stamps active
+version markers and creates a dedicated update commit when Delegated. It stops on failed release
+verification, ambiguous mapping or another Escalation/Reserved condition.
 
 ### Project-driven work
 

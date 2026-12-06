@@ -14,6 +14,14 @@ for v in CFD_CLI CFD_MODE CFD_LOG CFD_EVENTS CFD_EXIT_FILE CFD_HEALTH_FILE CFD_L
   [ -n "$value" ] || die "background-supervisor.sh: missing $v"
 done
 
+# The background launcher contract never grants full host access.
+[ "$CFD_MODE" = workspace-write ] || die 'background-supervisor.sh: requires workspace-write'
+case "${CFD_NETWORK:-0}" in
+  0) network_config='sandbox_workspace_write.network_access=false' ;;
+  1) network_config='sandbox_workspace_write.network_access=true' ;;
+  *) die 'background-supervisor.sh: invalid network flag' ;;
+esac
+
 progress_bytes() {
   total=0
   for f in "$CFD_LOG" "$CFD_EVENTS"; do
@@ -129,7 +137,7 @@ case "$CFD_CLI" in
       set -- "$@" -- codex -a never
       [ -z "${CFD_REASONING_EFFORT:-}" ] || set -- "$@" -c "model_reasoning_effort=$CFD_REASONING_EFFORT"
       [ -z "${CFD_ROLLOUT_CONFIG:-}" ] || set -- "$@" -c "$CFD_ROLLOUT_CONFIG"
-      [ "${CFD_NETWORK:-0}" -eq 0 ] || set -- "$@" -c "sandbox_workspace_write.network_access=true"
+      set -- "$@" -c "$network_config"
       set -- "$@" exec --json -s "$CFD_MODE"
       [ -z "${CFD_MODEL:-}" ] || set -- "$@" -m "$CFD_MODEL"
       [ -z "${CFD_FINAL_FILE:-}" ] || set -- "$@" -o "$CFD_FINAL_FILE"
@@ -138,7 +146,7 @@ case "$CFD_CLI" in
       set -- codex -a never
       [ -z "${CFD_REASONING_EFFORT:-}" ] || set -- "$@" -c "model_reasoning_effort=$CFD_REASONING_EFFORT"
       [ -z "${CFD_ROLLOUT_CONFIG:-}" ] || set -- "$@" -c "$CFD_ROLLOUT_CONFIG"
-      [ "${CFD_NETWORK:-0}" -eq 0 ] || set -- "$@" -c "sandbox_workspace_write.network_access=true"
+      set -- "$@" -c "$network_config"
       set -- "$@" exec --json -s "$CFD_MODE"
       [ -z "${CFD_MODEL:-}" ] || set -- "$@" -m "$CFD_MODEL"
       [ -z "${CFD_FINAL_FILE:-}" ] || set -- "$@" -o "$CFD_FINAL_FILE"
@@ -254,6 +262,12 @@ if [ -n "${CFD_PROTECT_MANIFEST:-}" ] && [ -s "$CFD_PROTECT_MANIFEST" ]; then
   done < "$CFD_PROTECT_MANIFEST"
 fi
 
+# Restoration is recovery, not successful verification of the worker result.
+if [ -n "$protected_changed" ]; then
+  [ "$status" -ne 0 ] || status=78
+  failure_class=workspace.protected-change
+  retryable=0
+fi
 steps=$(steps_complete)
 
 # Readable summary. Everything above this point in the log is supervisor and CLI stderr noise.
@@ -297,7 +311,7 @@ steps=$(steps_complete)
   fi
 } >> "$CFD_LOG"
 
-printf '%s\n' "$status" > "$CFD_EXIT_FILE"
+# Publish the completion sentinel only after the ledger and final health record.
 if [ -n "${CFD_LEDGER:-}" ]; then
   printf 'job_id\tstatus\tphase\tprofile\tcli\trequested_model\teffective_model\treasoning_effort\trollout_budget_tokens\tattempts\tretryable\tfailure_class\tmodel_policy\tinput_tokens\tcached_input_tokens\tcache_write_input_tokens\toutput_tokens\treasoning_output_tokens\ttotal_tokens\texit_status\n' > "$CFD_LEDGER"
   printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t1\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
@@ -312,4 +326,7 @@ fi
 finished=$(date +%s)
 bytes=$(progress_bytes)
 write_health finished "$failure_class" "$finished" "$bytes"
+exit_tmp="$CFD_EXIT_FILE.tmp.$$"
+printf '%s\n' "$status" > "$exit_tmp"
+mv -- "$exit_tmp" "$CFD_EXIT_FILE"
 exit "$status"

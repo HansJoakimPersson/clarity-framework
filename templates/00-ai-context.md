@@ -205,12 +205,12 @@ architecture, security/privacy, cost, or externally visible behavior has materia
 reasonable alternatives]
 
 **Reserved for a human:** [e.g. production release/deployment, destructive data migration, credential
-or permission changes, deletion of production data, push/merge to protected main if the project
-chooses to reserve it]
+or permission changes, deletion of production data, push/merge to protected main]
 
 The block below is the machine-readable approval policy consumed by
-`project-driver/scripts/authority.sh`. Keep one action per line. Project-specific entries override
-the framework defaults. `Escalation` routes to the orchestrator, not directly to the human.
+`project-driver/scripts/authority.sh`. Keep one action per line. Project entries can override
+non-Reserved defaults; built-in Reserved actions and impacts cannot be lowered. `Escalation`
+routes to the orchestrator, not directly to the human.
 
 <!-- clarity-authority:start -->
 mode=autonomous
@@ -222,8 +222,8 @@ unknown_external=escalation
 # reserve=project-specific.irreversible-action
 <!-- clarity-authority:end -->
 
-Use the framework's action names where one fits, so an override replaces a default instead of
-sitting beside it. Reserved by default: `production.deploy`, `production.release`,
+Use the framework's action names where one fits. Mandatory Reserved classification:
+`production.deploy`, `production.release`,
 `production-data.delete`, `migration.destructive`, `credential.*`, `permission.*`,
 `economic.commitment`, `git.push.protected-main`, `git.merge.protected-main`,
 `mission.material-intent-change`. Escalation by default: `architecture.material-change`,
@@ -234,9 +234,9 @@ Delegated by default: `code.*`, `tests.*`, `docs.*`, `plan.*`, `debug.*`, `ci.fi
 `dependency.update-existing`, `dependency.add-free-local`, `migration.create-reversible`,
 `network.dependency-resolution`.
 
-This block governs what an agent may decide. The client's own permission settings
-(`.claude/settings.json`, a Codex profile) govern which commands run without a prompt; they are
-configured separately and neither replaces the other.
+This block guides what an agent may decide; it is not an authenticated approval or sandbox.
+Native client permissions and isolation must enforce the effective boundary. Never relax them
+based on this block or a gate file. Record any owner-approved exceptions separately.
 
 > Uncertainty alone is not a reason to ask. Use repository evidence, project intent, conventions, and
 > the least-consequential reversible option for Delegated decisions; record the assumption and

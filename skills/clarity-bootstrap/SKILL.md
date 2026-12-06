@@ -19,7 +19,8 @@ generate application code.
   choice and initialize in step 5 unless evidence makes repository ownership an Escalation decision.
   Never initialize a directory that already sits inside another repository — that would nest one
   repository in another.
-- Fetch only a stable tagged Clarity release. Never bootstrap from untagged `main` or a prerelease.
+- Fetch only an owner-pinned, authenticated stable release. Never bootstrap from untagged `main`,
+  a prerelease or an unverified checkout.
 - Treat templates as starting structures, not permission to invent product decisions.
 - Install every selected Clarity skill identically in both `.agents/skills/<name>/` and
   `.claude/skills/<name>/`. A same-named non-Clarity skill is an ownership conflict: treat it as
@@ -64,28 +65,65 @@ product needs into framework artifacts automatically.
 
 ## Step 2 — Fetch the release
 
-Use an isolated temporary clone and normalize the tag:
+Use an independently trusted installed copy of this procedure. The owner supplies the exact
+stable tag (`CLARITY_RELEASE_TAG`), annotated tag-object SHA (`CLARITY_RELEASE_OBJECT`) and
+previously enrolled OpenPGP primary fingerprint (`CLARITY_RELEASE_SIGNER`) through the trusted
+launcher environment. The corresponding trusted public key must be in the local GPG keyring.
+Do not discover trust pins in the fetched repository. Missing or invalid pins stop the operation.
+See the native security guide for initial installation and migration.
 
 ```bash
-BOOTSTRAP_TMP=$(mktemp -d)
-git clone --quiet --filter=blob:none \
-  https://github.com/HansJoakimPersson/clarity-framework "$BOOTSTRAP_TMP/cf"
-CLARITY_TAG=$(git -C "$BOOTSTRAP_TMP/cf" tag -l --sort=-v:refname 'v*' \
-  | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
-[ -n "$CLARITY_TAG" ] || { printf '%s\n' 'No stable Clarity release found' >&2; exit 2; }
+# clarity-verify-release:start
+# Run from the trusted owner environment, never from downloaded project code.
+clarity_verified_commit() (
+  set -eu
+  reject() { printf 'REJECT: %s\n' "$*" >&2; exit 1; }
+  repo=$1
+  tag=$2
+  oid=${CLARITY_RELEASE_OBJECT:-}
+  signer=${CLARITY_RELEASE_SIGNER:-}
+  printf '%s\n' "$tag" | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' >/dev/null || reject 'stable tag pin required'
+  printf '%s\n' "$oid" | grep -Ex '[0-9a-f]{40}' >/dev/null || reject 'full tag-object pin required'
+  printf '%s\n' "$signer" | grep -Ex '[0-9A-F]{40}' >/dev/null || reject 'enrolled OpenPGP fingerprint required'
+  export GIT_NO_REPLACE_OBJECTS=1
+  actual=$(git -C "$repo" rev-parse --verify "refs/tags/$tag") || reject 'tag missing'
+  [ "$actual" = "$oid" ] || reject 'tag ref differs from owner pin'
+  [ "$(git -C "$repo" cat-file -t "$oid")" = tag ] || reject 'annotated tag required'
+  raw=$(git -C "$repo" cat-file tag "$oid") || reject 'tag unreadable'
+  commit=$(printf '%s\n' "$raw" | sed -n '1s/^object //p')
+  printf '%s\n' "$commit" | grep -Ex '[0-9a-f]{40}' >/dev/null || reject 'invalid target'
+  [ "$(printf '%s\n' "$raw" | sed -n '2p')" = 'type commit' ] || reject 'direct commit required'
+  [ "$(printf '%s\n' "$raw" | sed -n '3p')" = "tag $tag" ] || reject 'embedded tag name differs'
+  [ "$(git -C "$repo" cat-file -t "$commit")" = commit ] || reject 'commit missing'
+  status=$(git -C "$repo" -c gpg.format=openpgp verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
+  printf '%s\n' "$status" | awk -v expected="$signer" '
+    $1=="[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|NO_PUBKEY|REVKEYSIG|EXPKEYSIG|EXPSIG|KEYEXPIRED|SIGEXPIRED|FAILURE)$/ { bad=1 }
+    $1=="[GNUPG:]" && $2=="VALIDSIG" {
+      n++; if (NF >= 12 && $12==expected) valid++
+      else if (NF==11 && $3==expected) valid++
+    }
+    END { exit !(bad != 1 && n==1 && valid==1) }
+  ' || reject 'signature does not match enrolled primary fingerprint'
+  printf '%s\n' "$commit"
+)
+# clarity-verify-release:end
+
+export GIT_NO_REPLACE_OBJECTS=1
+BOOTSTRAP_TMP=$(mktemp -d) || exit 2
+git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
+  https://github.com/HansJoakimPersson/clarity-framework "$BOOTSTRAP_TMP/cf" || exit 2
+CLARITY_TAG=${CLARITY_RELEASE_TAG:-}
+CLARITY_COMMIT=$(clarity_verified_commit "$BOOTSTRAP_TMP/cf" "$CLARITY_TAG") || exit 2
 CLARITY_VERSION=${CLARITY_TAG#v}
 git -C "$BOOTSTRAP_TMP/cf" cat-file -e \
-  "${CLARITY_TAG}:skills/clarity-bootstrap/SKILL.md" || {
-  printf '%s\n' "Latest stable release $CLARITY_TAG does not contain Clarity Bootstrap" >&2
-  exit 2
-}
+  "${CLARITY_COMMIT}:skills/clarity-bootstrap/SKILL.md" || exit 2
+git -C "$BOOTSTRAP_TMP/cf" -c core.hooksPath=/dev/null checkout --quiet --detach "$CLARITY_COMMIT" || exit 2
+[ "$(git -C "$BOOTSTRAP_TMP/cf" rev-parse HEAD)" = "$CLARITY_COMMIT" ] || exit 2
 ```
 
-`${CLARITY_TAG}` is braced because zsh reads `$CLARITY_TAG:skills` as a modifier on the variable.
-
-Read the release's `README.md` ownership and scaling sections before selecting files. Remove the
-temporary clone when the run completes or aborts. The self-check deliberately stops an unreleased
-bootstrap from combining its newer rules with an older release layout; release Clarity first.
+Use only this authenticated detached checkout for source files, including its `README.md`. Remove
+the temporary clone on completion or abort. Never read or execute downloaded instructions before
+verification succeeds.
 
 ## Step 3 — Select the minimum coherent setup
 

@@ -128,8 +128,18 @@ else
       ;;
     stagnant)
       ;;
-    retry-once)
+    bad-ledger)
+      exit_code=7
+      failure_class=unknown
+      ;;
+    retry-once|retry-dirty|retry-commit)
       if [ "$count" -eq 1 ]; then
+        case "$mode" in
+          retry-dirty) printf 'partial change\n' >> README.md ;;
+          retry-commit) printf 'partial commit\n' >> README.md
+                        git add README.md
+                        git -c user.name=test -c user.email=test@example.invalid commit -m partial >/dev/null ;;
+        esac
         exit_code=124
         retryable=1
         failure_class=timeout.stalled
@@ -166,7 +176,11 @@ if [ "$mode" = signal-stop ]; then
     fi
   ) </dev/null >/dev/null 2>&1 &
 else
-  printf '%s\n' "$exit_code" > "${log%.log}.exit"
+  if [ "$mode" = bad-ledger ]; then
+    printf '%s\n' 0 > "${log%.log}.exit"
+  else
+    printf '%s\n' "$exit_code" > "${log%.log}.exit"
+  fi
 fi
 printf 'DISPATCH started log=%s\n' "$log"
 EOF
@@ -258,6 +272,35 @@ out=$(
 test "$(cat "$TEST_ROOT/cycles3")" = 3
 printf '%s\n' "$out" | grep -F 'decision=RETRY_CYCLE failure=timeout.stalled restart=1/1' >/dev/null
 printf '%s\n' "$out" | grep -F 'decision=COMPLETE' >/dev/null
+
+# A failed writing cycle with changed Git state or network access must not be blindly restarted.
+for retry_case in retry-dirty retry-commit retry-network bad-ledger; do
+  scenario="$retry_case"
+  out=''
+  retry_repo="$TEST_ROOT/repo-$retry_case"
+  new_repo "$retry_repo"
+  export CLARITY_MISSION_DIR="$TEST_ROOT/state-$retry_case"
+  export CLARITY_TEST_CYCLE_COUNT_FILE="$TEST_ROOT/cycles-$retry_case"
+  export CLARITY_TEST_MODE="$retry_case"
+  extra=()
+  if [ "$retry_case" = retry-network ]; then
+    export CLARITY_TEST_MODE=retry-once
+    extra=(--network)
+  fi
+  set +e
+  out=$(cd "$retry_repo" && bash "$RUNNER" --goal 'Recovery fixture' --max-cycles 5 \
+    --max-cycle-restarts 1 --poll-seconds 1 ${extra[@]+"${extra[@]}"})
+  rc=$?
+  set -e
+  test "$(cat "$CLARITY_TEST_CYCLE_COUNT_FILE")" = 1
+  if [ "$retry_case" = bad-ledger ]; then
+    test "$rc" -eq 34
+    printf '%s\n' "$out" | grep -F 'decision=STOP_INCONSISTENT_RESULT' >/dev/null
+  else
+    test "$rc" -eq 33
+    printf '%s\n' "$out" | grep -F 'decision=STOP_RETRY_UNSAFE' >/dev/null
+  fi
+done
 
 # 4. An already-open Reserved gate prevents a new Codex cycle from launching.
 scenario=4

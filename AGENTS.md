@@ -79,8 +79,9 @@ that pending, untagged version; raise it only if the release's required incremen
 `docs` and `chore` do not automatically increment the version. Record their entries in the pending
 version, or in an unversioned `Unreleased` section if no new version is pending.
 
-The repository ships fifteen executable regression tests. Run all of them when any `*.sh` or
-`*.awk` under `skills/` or `framework/scripts/` changes:
+The repository ships sixteen executable regression tests. Run all of them when any `*.sh` or
+`*.awk` under `skills/` or `framework/scripts/` changes. The release-source regression uses
+synthetic OpenPGP keys and requires GnuPG locally; it never uses the owner's keyring:
 
 ```bash
 sh   skills/plan-driven-build/tests/dispatch-test.sh
@@ -95,6 +96,7 @@ bash skills/framework-update/tests/verify-managed-runtime-test.sh
 bash skills/framework-update/tests/runtime-replacement-test.sh
 bash skills/framework-update/tests/render-update-commit-test.sh
 bash framework/scripts/tests/check-version-consistency-test.sh
+bash framework/scripts/tests/verify-release-source-test.sh
 bash framework/scripts/tests/check-context-budgets-test.sh
 bash framework/scripts/tests/check-skill-snippets-test.sh
 bash framework/scripts/tests/lint-shell-test.sh

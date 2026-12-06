@@ -335,7 +335,9 @@ Possible decisions:
 | `STOP_BLOCKED` | Stop because no ready or recoverable work exists; report the concrete blocker. It is not automatically an approval request. |
 
 A failed test/build/CI step is normally recoverable. Diagnose, fix, and re-run within the normal
-execution budget. A supervised timeout is recoverable only while a clean-worktree restart remains.
+execution budget. A supervised timeout may restart automatically only with an unchanged clean Git
+worktree, unchanged mission state and no requested network access. A changed or unverifiable
+baseline stops automatic restart; inspect partial effects before selecting a recovery action.
 Use `--recoverable yes` while a Delegated recovery path exists; never use it to justify waiting on
 a stale/lost dispatcher.
 
@@ -366,10 +368,13 @@ Common default Reserved actions include:
 - credential, secret, or permission change;
 - deletion of production data;
 - economic commitment;
-- merge/push to protected main when the project reserves it;
+- merge/push to protected main;
 - a material change to the mission itself.
 
-A project's explicit `clarity-authority` block may override action classifications. Internal Git
+A project's explicit `clarity-authority` block may override non-Reserved action classifications.
+Built-in Reserved actions and Reserved impacts form a floor. Clarity's classification and gate
+records are workflow controls, not authenticated platform permissions. Never treat a Delegated
+result or a closed gate as permission to bypass the client's native controls. Internal Git
 mechanisms are not external impact by themselves.
 
 ## Completion report

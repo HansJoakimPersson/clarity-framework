@@ -16,13 +16,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Ensure shellcheck is available
+      - name: Ensure ShellCheck and GnuPG are available
         run: |
-          command -v shellcheck >/dev/null && exit 0
+          if command -v shellcheck >/dev/null && command -v gpg >/dev/null; then exit 0; fi
           if [ "$RUNNER_OS" = macOS ]; then
-            brew install shellcheck
+            command -v shellcheck >/dev/null || brew install shellcheck
+            command -v gpg >/dev/null || brew install gnupg
           else
-            sudo apt-get update && sudo apt-get install -y shellcheck
+            sudo apt-get update && sudo apt-get install -y shellcheck gnupg
           fi
       - name: Run framework regression tests
         run: |
@@ -38,6 +39,7 @@ jobs:
           bash skills/framework-update/tests/runtime-replacement-test.sh
           bash skills/framework-update/tests/render-update-commit-test.sh
           bash framework/scripts/tests/check-version-consistency-test.sh
+          bash framework/scripts/tests/verify-release-source-test.sh
           bash framework/scripts/tests/check-context-budgets-test.sh
           bash framework/scripts/check-context-budgets.sh
           bash framework/scripts/tests/check-skill-snippets-test.sh

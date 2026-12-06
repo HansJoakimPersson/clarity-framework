@@ -140,12 +140,26 @@ SKILLDIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 die() { printf '%s\n' "$1" >&2; exit 2; }
 
 TMP_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/clarity-dispatch.XXXXXX")
+# A sourced environment hook may terminate the shell without returning. In some
+# shells a readonly-assignment error can even leave an apparent success status.
+# Preserve ordinary exit codes, but never report success from an unfinished hook.
+CF_DISPATCH_ENV_PENDING=0
 cleanup() {
   [ -z "${FG_WORKER_PID:-}" ] || kill -TERM "$FG_WORKER_PID" 2>/dev/null || true
   rm -rf "$TMP_ROOT"
 }
-trap cleanup EXIT
-trap 'cleanup; exit 130' HUP INT TERM
+finish_dispatch() {
+  _dispatch_rc=$1
+  cleanup
+  if [ "$CF_DISPATCH_ENV_PENDING" -eq 1 ]; then
+    printf '%s\n' 'dispatch.sh: environment hook did not complete; no client launched' >&2
+    [ "$_dispatch_rc" -ne 0 ] || _dispatch_rc=78
+  fi
+  trap - EXIT
+  exit "$_dispatch_rc"
+}
+trap 'finish_dispatch "$?"' EXIT
+trap 'exit 130' HUP INT TERM
 
 PROFILE=''; MODE=''; OUT=''; LOG=''; PROMPT=''; PROMPT_FILE=''; ENV_FILE=''
 MAX_LINES=''; BACKGROUND=0; NETWORK=0; KEYS=''; MODEL=''; REASONING_EFFORT=''
@@ -267,9 +281,14 @@ case "$MODE" in
   read-only|workspace-write|danger-full-access) ;;
   *) die "dispatch.sh: --mode must be read-only, workspace-write, or danger-full-access (got '$MODE')" ;;
 esac
+# Full access is an explicit, foreground-only exception, not an unattended worker mode.
+if [ "$MODE" = danger-full-access ]; then
+  [ "$PHASE" = dispatch ] && [ "$BACKGROUND" -eq 0 ] ||
+    die 'dispatch.sh: danger-full-access is allowed only for a foreground standalone dispatch'
+fi
 if [ "$BACKGROUND" -eq 1 ]; then
   [ -n "$LOG" ] || die 'dispatch.sh: --background requires --log'
-  [ "$MODE" != read-only ] || die 'dispatch.sh: --background requires --mode workspace-write or danger-full-access'
+  [ "$MODE" = workspace-write ] || die 'dispatch.sh: --background requires --mode workspace-write'
 else
   [ -n "$OUT" ] || die 'dispatch.sh: --out is required unless --background'
 fi
@@ -288,10 +307,7 @@ case "$PHASE" in
     [ "$BACKGROUND" -eq 0 ] || die "dispatch.sh: --phase $PHASE cannot run in background"
     ;;
   implementation)
-    case "$MODE" in
-      workspace-write|danger-full-access) ;;
-      *) die 'dispatch.sh: --phase implementation requires --mode workspace-write or danger-full-access' ;;
-    esac
+    [ "$MODE" = workspace-write ] || die 'dispatch.sh: --phase implementation requires --mode workspace-write'
     [ "$BACKGROUND" -eq 1 ] || die 'dispatch.sh: --phase implementation requires --background'
     [ -n "$MODEL" ] || die 'dispatch.sh: --phase implementation requires explicit --model'
     [ -n "$MAX_ROLLOUT_TOKENS" ] || die 'dispatch.sh: --phase implementation requires --max-rollout-tokens'
@@ -572,7 +588,7 @@ run_cli() {
         set -- "$@" -- codex -a never
         [ -z "$REASONING_EFFORT" ] || set -- "$@" -c "model_reasoning_effort=$REASONING_EFFORT"
         [ -z "$ROLLOUT_CONFIG" ] || set -- "$@" -c "$ROLLOUT_CONFIG"
-        [ "$NETWORK" -eq 0 ] || set -- "$@" -c 'sandbox_workspace_write.network_access=true'
+        [ -z "$NETWORK_CONFIG" ] || set -- "$@" -c "$NETWORK_CONFIG"
         set -- "$@" exec --json -s "$MODE"
         [ -z "$MODEL" ] || set -- "$@" -m "$MODEL"
         set -- "$@" -o "$OUT" "$PROMPT"
@@ -580,7 +596,7 @@ run_cli() {
         set -- codex -a never
         [ -z "$REASONING_EFFORT" ] || set -- "$@" -c "model_reasoning_effort=$REASONING_EFFORT"
         [ -z "$ROLLOUT_CONFIG" ] || set -- "$@" -c "$ROLLOUT_CONFIG"
-        [ "$NETWORK" -eq 0 ] || set -- "$@" -c 'sandbox_workspace_write.network_access=true'
+        [ -z "$NETWORK_CONFIG" ] || set -- "$@" -c "$NETWORK_CONFIG"
         set -- "$@" exec --json -s "$MODE"
         [ -z "$MODEL" ] || set -- "$@" -m "$MODEL"
         set -- "$@" -o "$OUT" "$PROMPT"
@@ -596,11 +612,26 @@ run_cli() {
   return "$_rc"
 }
 
+# Pin the requested execution envelope before sourcing an owner-reviewed host hook.
+# Readonly variables prevent accidental assignments, not arbitrary shell-code attacks.
+NETWORK_CONFIG=''
+case "$MODE:$NETWORK" in
+  workspace-write:0) NETWORK_CONFIG='sandbox_workspace_write.network_access=false' ;;
+  workspace-write:1|danger-full-access:1) NETWORK_CONFIG='sandbox_workspace_write.network_access=true' ;;
+esac
+readonly MODE NETWORK NETWORK_CONFIG BACKGROUND PHASE PROFILE MODEL REASONING_EFFORT
+readonly MAX_ROLLOUT_TOKENS ROLLOUT_CONFIG MAX_RETRIES STALL_TIMEOUT_SECONDS WALL_TIMEOUT_SECONDS HEARTBEAT_SECONDS
+readonly ENV_FILE PREFLIGHT OUT LOG PROMPT ARTIFACTS_DIR LEDGER PROTECT BUILD_REPORT MODEL_EVIDENCE JOB_ID SKILLDIR TMP_ROOT
 if [ -n "$ENV_FILE" ]; then
   [ -f "$ENV_FILE" ] || die "dispatch.sh: env file not found: $ENV_FILE"
   [ -r "$ENV_FILE" ] || die "dispatch.sh: env file not readable: $ENV_FILE"
+  case "$ENV_FILE" in /*) env_script=$ENV_FILE ;; *) env_script=./$ENV_FILE ;; esac
+  CF_DISPATCH_ENV_PENDING=1
   # shellcheck disable=SC1090
-  . "$ENV_FILE"
+  . "$env_script"
+  env_hook_rc=$?
+  [ "$env_hook_rc" -eq 0 ] || exit "$env_hook_rc"
+  CF_DISPATCH_ENV_PENDING=0
 fi
 
 adapter_check
@@ -616,8 +647,9 @@ run_preflight() {
     return 78
   }
   if [ -n "$PREFLIGHT" ]; then
-    [ -r "$PREFLIGHT" ] || die "dispatch.sh: preflight file not readable: $PREFLIGHT"
-    sh "$PREFLIGHT"
+    [ -f "$PREFLIGHT" ] && [ -r "$PREFLIGHT" ] || die "dispatch.sh: preflight file not readable or not regular: $PREFLIGHT"
+    case "$PREFLIGHT" in /*) preflight_script=$PREFLIGHT ;; *) preflight_script=./$PREFLIGHT ;; esac
+    sh "$preflight_script"
   fi
 }
 
@@ -930,7 +962,7 @@ printf 'DISPATCH exit=%s  profile=%s  cli=%s  model=%s  reasoning_effort=%s  rol
 [ -z "$warnings" ] || printf '%s' "$warnings"
 case "$failure_class" in
   environment.sandbox-nested)
-    printf '%s\n' "HINT: the CLI could not initialise because this dispatch was started from inside another sandbox. Run the orchestrator outside a sandboxed session, or allow dispatch.sh to run unsandboxed; no other profile can succeed from here." ;;
+    printf '%s\n' "HINT: nested sandbox initialization failed. Stop this dispatch; do not weaken permissions or retry unsandboxed automatically. Ask the owner to review the effective launcher configuration and choose a supported execution path." ;;
   timeout.stalled|timeout.wall)
     printf '%s\n' "HINT: the attempt produced no usable result within its ceiling (stall ${STALL_TIMEOUT_SECONDS}s, wall ${WALL_TIMEOUT_SECONDS}s). Raw output: ${RAW_ATTEMPT_LOG:-n/a}" ;;
 esac

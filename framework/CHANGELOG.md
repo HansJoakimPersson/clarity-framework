@@ -18,6 +18,12 @@ tag, so an untagged heading here is a version no project can reach.
 - Zotero plugin agent starter, including host compatibility, lifecycle, privileged runtime safety,
   native UI, persistence, XPI distribution, local-first verification and isolated test profiles
   and data directories. CI is optional and cannot substitute for actual Zotero host evidence.
+- Authenticated distribution: bootstrap and updater authenticate the owner-pinned OpenPGP tag
+  and enrolled signer before checkout or execution. A trusted local verification helper and
+  synthetic signature regression cover invalid, untrusted, unsigned and moved tags. Existing
+  installations must use a verified transition; see the native security guide.
+  The signature regression uses a short, private temporary keyring for socket compatibility
+  and reports key generation failures without accessing the operator's keyring.
 - Weekly Dependabot checks for GitHub Actions dependencies.
 - AI-assisted commit provenance policy: authorized human author and committer, a separate
   `AI-assisted: Tool (Model)` trailer, truthful signing status, signed official release tags,
@@ -26,6 +32,21 @@ tag, so an untagged heading here is a version no project can reach.
 
 ### Fixed
 
+- Built-in Reserved actions and high-consequence impacts cannot be downgraded by project policy;
+  sequential re-resolution of closed gates is rejected, and gate IDs are validated.
+- Context packing rejects symbolic links in reference paths and non-regular files; this is a
+  static containment check, not a race-proof sandbox.
+- Nested sandbox errors direct the owner to review the launcher rather than suggest unsandboxed
+  retry as a routine recovery. The native security guide documents responsibilities, limits,
+  migration and acceptance checks. Native platform permissions remain authoritative.
+
+- Workspace-write dispatches explicitly request network access true or false in both launch paths.
+  Full access is limited to standalone foreground dispatch; validated execution parameters are
+  frozen before sourcing host-side environment scripts. A hook that terminates the launcher before
+  returning cannot report a successful dispatch, even if the shell returns zero.
+- Mission Runner rejects inconsistent completion records and unsafe automatic retries after
+  writing-cycle timeouts. Supervisor publishes its sentinel after ledger and health records;
+  a restored protected-file violation is a failed dispatch, not a successful result.
 - Resolve ShellCheck SC2337 warnings in template inspection, runtime verification and the
   mission-control regression test. Consume the full producer output instead of using early-exit
   grep under pipefail; keep producer failures visible and cover template footer and conflict-copy

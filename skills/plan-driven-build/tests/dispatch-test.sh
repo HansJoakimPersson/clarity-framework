@@ -56,16 +56,20 @@ done
 out=''
 prompt=''
 json=0
+sandbox_mode=''
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -o) out=$2; shift 2 ;;
     -m) model=$2; shift 2 ;;
-    -s) shift 2 ;;
+    -s) sandbox_mode=$2; shift 2 ;;
     --json) json=1; shift ;;
     -*) exit 64 ;;
     *) prompt=$1; shift ;;
   esac
 done
+
+# Capture the actual sandbox argument independently of the dispatch exit code.
+[ -z "${CF_TEST_MODE_OUT:-}" ] || printf '%s\n' "$sandbox_mode" >> "$CF_TEST_MODE_OUT"
 
 # Adapter diagnostics go to stderr so --json stdout remains a valid event stream.
 [ -z "$netarg" ] || printf 'CF_NETWORK_ARG=%s\n' "$netarg" >&2
@@ -179,6 +183,60 @@ printf '%s\n' 'export CF_ENV_SEEN=env-file' > "$TEST_ROOT/build-env.sh"
   --env-file "$TEST_ROOT/build-env.sh" --out "$TEST_ROOT/out/env-report.md" >/dev/null
 test "$(cat "$TEST_ROOT/out/env-report.md")" = 'ok:env-file'
 
+# Verify that the fake CLI captures the actual requested sandbox on a valid hook.
+CF_TEST_MODE_OUT="$TEST_ROOT/out/env-mode.mode" \
+  "$D" --profile reg --mode read-only --prompt test --env-file "$TEST_ROOT/build-env.sh" \
+  --out "$TEST_ROOT/out/env-mode.md" >/dev/null
+test "$(cat "$TEST_ROOT/out/env-mode.mode")" = read-only
+test "$(cat "$TEST_ROOT/out/env-mode.md")" = 'ok:env-file'
+
+# The invariant is the sandbox actually requested from the client. A readonly
+# assignment may abort a sourced hook or leave the original value unchanged.
+# Neither outcome may launch a worker with widened permissions.
+printf '%s\n' 'printf "%s\n" attempted > "$CF_TEST_HOOK_MARKER"' \
+  'MODE=danger-full-access' > "$TEST_ROOT/env-widen.sh"
+hook_mode="$TEST_ROOT/out/env-widen.mode"
+hook_marker="$TEST_ROOT/out/env-widen.attempted"
+hook_rc=0
+CF_TEST_MODE_OUT="$hook_mode" CF_TEST_HOOK_MARKER="$hook_marker" \
+  "$D" --profile reg --mode read-only --prompt test --env-file "$TEST_ROOT/env-widen.sh" \
+  --out "$TEST_ROOT/out/env-widen.md" > "$TEST_ROOT/out/env-widen.log" 2>&1 || hook_rc=$?
+if [ ! -f "$hook_marker" ]; then
+  cat "$TEST_ROOT/out/env-widen.log" >&2
+  printf 'dispatch-test: environment hook did not execute\n' >&2; exit 1
+fi
+if [ -e "$hook_mode" ]; then
+  if [ "$(cat "$hook_mode")" != read-only ]; then
+    cat "$TEST_ROOT/out/env-widen.log" >&2
+    printf 'dispatch-test: hook widened actual sandbox argument: %s\n' "$(cat "$hook_mode")" >&2; exit 1
+  fi
+  printf 'dispatch-test: hook assignment left the requested sandbox read-only (exit=%s)\n' "$hook_rc"
+else
+  if [ "$hook_rc" -eq 0 ] || [ -e "$TEST_ROOT/out/env-widen.md" ]; then
+    cat "$TEST_ROOT/out/env-widen.log" >&2
+    printf 'dispatch-test: hook outcome is inconsistent with no client launch\n' >&2; exit 1
+  fi
+  printf 'dispatch-test: hook assignment stopped dispatch before client launch (exit=%s)\n' "$hook_rc"
+fi
+if [ "$hook_rc" -eq 0 ]; then
+  test -s "$hook_mode"
+  test "$(cat "$TEST_ROOT/out/env-widen.md")" = ok
+fi
+
+# Reproduce the zero-exit/no-launch case independently of shell implementation.
+# An owner-reviewed hook is initialization, not the dispatch itself.
+printf '%s\n' 'printf "%s\n" attempted > "$CF_TEST_HOOK_MARKER"' 'exit 0' > "$TEST_ROOT/env-exit-zero.sh"
+early_rc=0
+CF_TEST_MODE_OUT="$TEST_ROOT/out/env-exit-zero.mode" CF_TEST_HOOK_MARKER="$TEST_ROOT/out/env-exit-zero.attempted" \
+  "$D" --profile reg --mode read-only --prompt test --env-file "$TEST_ROOT/env-exit-zero.sh" \
+  --out "$TEST_ROOT/out/env-exit-zero.md" > "$TEST_ROOT/out/env-exit-zero.log" 2>&1 || early_rc=$?
+test -f "$TEST_ROOT/out/env-exit-zero.attempted"
+if [ "$early_rc" -ne 78 ] || [ -e "$TEST_ROOT/out/env-exit-zero.mode" ] || [ -e "$TEST_ROOT/out/env-exit-zero.md" ]; then
+  cat "$TEST_ROOT/out/env-exit-zero.log" >&2
+  printf 'dispatch-test: early zero-exit hook must fail before client launch (exit=%s)\n' "$early_rc" >&2; exit 1
+fi
+grep -F 'environment hook did not complete; no client launched' "$TEST_ROOT/out/env-exit-zero.log" >/dev/null
+
 # 3. background writes the .exit sentinel and the child-started log line
 CF_TEST_FAIL=1
 export CF_TEST_FAIL
@@ -278,17 +336,28 @@ grep -F -- '--network applies to --mode workspace-write or danger-full-access on
   --out "$TEST_ROOT/out/net-danger.md" >/dev/null
 test "$(cat "$TEST_ROOT/out/net-danger.md")" = 'ok:net=sandbox_workspace_write.network_access=true'
 
-# 13. danger-full-access dispatches like any other mode
+# 13. Full access remains possible only as an explicit foreground standalone dispatch.
 "$D" --profile reg --mode danger-full-access --prompt test \
   --out "$TEST_ROOT/out/danger.md" >/dev/null
 test "$(cat "$TEST_ROOT/out/danger.md")" = 'ok'
+if "$D" --profile reg --mode danger-full-access --background --log "$TEST_ROOT/out/danger-bg.log" \
+  --prompt test 2> "$TEST_ROOT/out/danger-bg.err"; then
+  printf 'dispatch-test: background full access should fail\n' >&2; exit 1
+fi
+grep -F 'foreground standalone dispatch' "$TEST_ROOT/out/danger-bg.err" >/dev/null
+test ! -f "$TEST_ROOT/out/danger-bg.log"
+if "$D" --profile reg --mode danger-full-access --phase finalization --prompt test \
+  --out "$TEST_ROOT/out/danger-final.md" 2> "$TEST_ROOT/out/danger-final.err"; then
+  printf 'dispatch-test: governed full access should fail\n' >&2; exit 1
+fi
+test ! -f "$TEST_ROOT/out/danger-final.md"
 
 # 14. --background under read-only is rejected
 if "$D" --profile reg --mode read-only --background --log "$TEST_ROOT/out/bg-ro.log" \
   2>"$TEST_ROOT/out/bg-ro.err"; then
   printf 'dispatch-test: --background under read-only should have failed\n' >&2; exit 1
 fi
-grep -F 'background requires --mode workspace-write or danger-full-access' \
+grep -F 'background requires --mode workspace-write' \
   "$TEST_ROOT/out/bg-ro.err" >/dev/null
 
 # 15. one missing profile, a later one resolves → FALLBACK names the missing one and the used one
@@ -343,6 +412,21 @@ while [ ! -f "$TEST_ROOT/out/net-bg.exit" ] && [ "$attempt" -lt 150 ]; do
 done
 test -f "$TEST_ROOT/out/net-bg.exit"
 grep -F 'CF_NETWORK_ARG=sandbox_workspace_write.network_access=true' "$TEST_ROOT/out/net-bg.log" >/dev/null
+# A missing --network must explicitly override a profile's inherited workspace-write setting.
+"$D" --profile reg --mode workspace-write --prompt test --out "$TEST_ROOT/out/net-off.md" >/dev/null
+test "$(cat "$TEST_ROOT/out/net-off.md")" = 'ok:net=sandbox_workspace_write.network_access=false'
+"$D" --profile cli:codex --mode workspace-write --prompt test --out "$TEST_ROOT/out/net-bare.md" >/dev/null
+test "$(cat "$TEST_ROOT/out/net-bare.md")" = 'ok:net=sandbox_workspace_write.network_access=false'
+"$D" --profile reg --mode workspace-write --prompt test --background --log "$TEST_ROOT/out/net-off-bg.log" >/dev/null
+attempt=0
+while [ ! -f "$TEST_ROOT/out/net-off-bg.exit" ] && [ "$attempt" -lt 150 ]; do
+  attempt=$((attempt + 1)); sleep 0.02
+done
+test "$(cat "$TEST_ROOT/out/net-off-bg.exit")" = 0
+grep -F 'CF_NETWORK_ARG=sandbox_workspace_write.network_access=false' "$TEST_ROOT/out/net-off-bg.log" >/dev/null
+# A visible sentinel implies completed ledger and health writes.
+grep -F 'passed' "$TEST_ROOT/out/net-off-bg.ledger" >/dev/null
+grep -F "$(printf 'state\tfinished')" "$TEST_ROOT/out/net-off-bg.health" >/dev/null
 
 # 23. a successful preflight and compact ledger are recorded
 printf '%s\n' 'test -n "$PATH"' > "$TEST_ROOT/preflight-ok.sh"
@@ -575,6 +659,7 @@ unset CF_TEST_NESTED
 grep -F 'failure_class=environment.sandbox-nested' "$TEST_ROOT/out/nested.summary" >/dev/null
 grep -F 'profile=reg' "$TEST_ROOT/out/nested.summary" >/dev/null
 grep -F 'HINT:' "$TEST_ROOT/out/nested.summary" >/dev/null
+grep -F 'do not weaken permissions or retry unsandboxed automatically' "$TEST_ROOT/out/nested.summary" >/dev/null
 
 # 40. a pool made only of cli: entries is a configured choice, not a fallback; a missing real
 # profile ahead of it still is one
@@ -655,6 +740,8 @@ wait_for "$TEST_ROOT/out/protect.exit"
 unset CF_TEST_TAMPER
 test "$(cat "$TEST_ROOT/out/journal.run.md")" = 'journal as the orchestrator wrote it'
 grep -F 'protected file(s) changed by the worker and restored' "$TEST_ROOT/out/protect.log" >/dev/null
+test "$(cat "$TEST_ROOT/out/protect.exit")" = 78
+grep -F 'workspace.protected-change' "$TEST_ROOT/out/protect.ledger" >/dev/null
 
 # 46. --protect is refused outside background mode, and a missing protected file stops the launch
 if "$D" --profile reg --mode read-only --prompt test --protect "$TEST_ROOT/out/journal.run.md" \

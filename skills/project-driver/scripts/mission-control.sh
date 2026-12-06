@@ -216,12 +216,14 @@ case "$command" in
         *) die "mission-control.sh resolve-gate: unknown argument '$1'" ;;
       esac
     done
-    [ -n "$gate" ] || die 'mission-control.sh resolve-gate: --gate is required'
+    [[ "$gate" =~ ^HG-[a-zA-Z0-9-]+$ ]] || die 'mission-control.sh resolve-gate: invalid gate ID'
     case "$resolution" in approved|declined) ;; *) die 'mission-control.sh resolve-gate: --resolution must be approved or declined' ;; esac
     gate_file="$GATES/$gate.tsv"
     [ -r "$gate_file" ] || die "mission-control.sh resolve-gate: unknown gate '$gate'"
     require_gate_for_active_mission "$gate_file"
-    tmp="$gate_file.tmp.$"
+    gate_status=$(awk -F '\t' '$1 == "status" { print $2; exit }' "$gate_file")
+    [ "$gate_status" = open ] || die "mission-control.sh resolve-gate: gate '$gate' is not open"
+    tmp="$gate_file.tmp.$$"
     awk -F '\t' '$1 != "status" && $1 != "resolution" { print }' "$gate_file" > "$tmp"
     printf 'status\tclosed\nresolution\t%s\n' "$resolution" >> "$tmp"
     mv -- "$tmp" "$gate_file"
@@ -267,6 +269,7 @@ case "$command" in
     fi
 
     if [ "$gate" != none ]; then
+      [[ "$gate" =~ ^HG-[a-zA-Z0-9-]+$ ]] || die 'mission-control.sh checkpoint: invalid gate ID'
       gate_file="$GATES/$gate.tsv"
       [ -r "$gate_file" ] || die "mission-control.sh checkpoint: unknown gate '$gate'"
       require_gate_for_active_mission "$gate_file"

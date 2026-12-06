@@ -60,6 +60,21 @@ printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
 out=$(bash "$MISSION" resolve-gate --gate "$gate" --resolution approved)
 printf '%s\n' "$out" | grep -F 'decision=GATE_RESOLVED' >/dev/null
 
+# A closed decision cannot be overwritten through the controller API.
+set +e
+out=$(bash "$MISSION" resolve-gate --gate "$gate" --resolution declined 2>&1)
+rc=$?
+set -e
+[ "$rc" -eq 2 ]
+printf '%s\n' "$out" | grep -F 'is not open' >/dev/null
+grep -F "$(printf 'resolution\tapproved')" "$CLARITY_MISSION_DIR/gates/$gate.tsv" >/dev/null
+set +e
+out=$(bash "$MISSION" resolve-gate --gate '../invalid' --resolution approved 2>&1)
+rc=$?
+set -e
+[ "$rc" -eq 2 ]
+printf '%s\n' "$out" | grep -F 'invalid gate ID' >/dev/null
+
 out=$(bash "$MISSION" checkpoint --project-complete no --ready-work yes --recoverable no)
 printf '%s\n' "$out" | grep -F 'decision=CONTINUE' >/dev/null
 

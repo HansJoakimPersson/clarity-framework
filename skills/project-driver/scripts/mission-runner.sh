@@ -144,6 +144,19 @@ fingerprint() {
   printf '%s|%s|%s|%s\n' "$head" "$work" "$mission" "$gate"
 }
 
+# A retry after a failed writing cycle is only a conservative recovery heuristic.
+# A clean, unchanged Git state does not prove that ignored files or external state were untouched.
+clean_retry_baseline() {
+  local dirty head branch state_digest
+  [ "$NETWORK" -eq 0 ] || return 1
+  dirty=$(git status --porcelain=v1 -uall --ignore-submodules=none 2>/dev/null) || return 1
+  [ -z "$dirty" ] || return 1
+  head=$(git rev-parse --verify HEAD 2>/dev/null) || return 1
+  branch=$(git symbolic-ref --quiet HEAD 2>/dev/null || printf detached)
+  state_digest=$(git hash-object "$STATE" 2>/dev/null) || return 1
+  printf '%s|%s|%s\n' "$head" "$branch" "$state_digest"
+}
+
 mission_status() {
   state_get status "$STATE" 2>/dev/null || printf none
 }
@@ -394,6 +407,7 @@ while :; do
   fi
 
   before=$(fingerprint)
+  retry_baseline=$(clean_retry_baseline || true)
   cycle_kind=work
   cycle_prompt="$PROMPT_FILE"
   if [ "$status" = completion-pending ]; then
@@ -481,6 +495,17 @@ while :; do
   exit_file="${log%.log}.exit"
   [ -r "$exit_file" ] || { runner_put status missing-sentinel; printf 'MISSION_RUNNER decision=STOP_MISSING_SENTINEL cycle=%s\n' "$cycle_count"; exit 34; }
   cycle_exit=$(cat "$exit_file")
+  ledger_exit=$(ledger_value "$ledger" exit_status 2>/dev/null || true)
+  if ! [[ "$cycle_exit" =~ ^(0|[1-9][0-9]{0,2})$ ]] ||
+     [ "$cycle_exit" -gt 255 ] || [ "$ledger_exit" != "$cycle_exit" ]; then
+    runner_put status inconsistent-result
+    printf 'MISSION_RUNNER decision=STOP_INCONSISTENT_RESULT cycle=%s\n' "$cycle_count"
+    exit 34
+  fi
+  if [ "$(mission_id)" != "$current_id" ]; then
+    printf 'MISSION_RUNNER decision=STOP_REPLACED old_mission=%s active_mission=%s\n' "$current_id" "$(mission_id)"
+    exit 39
+  fi
   runner_put last_cycle_exit "$cycle_exit"
   runner_put last_cycle_finished_epoch "$(date +%s)"
 
@@ -515,6 +540,18 @@ while :; do
     retryable=$(ledger_value "$ledger" retryable 2>/dev/null || printf 0)
     failure_class=$(ledger_value "$ledger" failure_class 2>/dev/null || printf unknown)
     if [ "$retryable" = 1 ] && [ "$cycle_restart_count" -lt "$MAX_CYCLE_RESTARTS" ]; then
+      case "$failure_class" in
+        timeout.stalled|timeout.wall|timeout.external) ;;
+        *) runner_put status retry-unsafe
+           printf 'MISSION_RUNNER decision=STOP_RETRY_UNSAFE cycle=%s reason=unrecognized-failure\n' "$cycle_count"
+           exit 33 ;;
+      esac
+      retry_after=$(clean_retry_baseline || true)
+      if [ -z "$retry_baseline" ] || [ "$retry_after" != "$retry_baseline" ]; then
+        runner_put status retry-unsafe
+        printf 'MISSION_RUNNER decision=STOP_RETRY_UNSAFE cycle=%s reason=changed-or-unverified-baseline\n' "$cycle_count"
+        exit 33
+      fi
       cycle_restart_count=$((cycle_restart_count + 1))
       runner_put cycle_restart_count "$cycle_restart_count"
       runner_put status retrying-cycle

@@ -93,7 +93,19 @@ while IFS= read -r ref; do
       ;;
   esac
 
-  [ -r "$path" ] || die "context-pack.sh: referenced file not readable: $path"
+  # References must be normal workspace files. Check each component, not only
+  # the leaf: a symlinked directory can also escape the workspace or archive rule.
+  case "$path" in
+    ''|/*|.|..|./*|../*|*/./*|*/.|*/../*|*/..|*//*|*/)
+      die "context-pack.sh: unsafe reference: $path" ;;
+  esac
+  candidate="./$path"
+  while [ "$candidate" != . ]; do
+    [ ! -L "$candidate" ] || die "context-pack.sh: symbolic link in reference: $path"
+    candidate=$(dirname -- "$candidate")
+  done
+  [ -f "$path" ] && [ -r "$path" ] || die "context-pack.sh: referenced file not readable or not regular: $path"
+  path="./$path"
   : > "$SECTION"
 
   if [ -z "$selector" ]; then

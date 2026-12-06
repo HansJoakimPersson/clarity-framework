@@ -5,11 +5,11 @@ description: Use when a project is on an older Clarity Framework version, a new 
 
 # Framework Update (framework-update)
 
-Bring this project to the shape the current stable Clarity release prescribes without losing
+Bring this project to the shape the owner-selected stable Clarity release prescribes without losing
 project-owned content.
 
-The installed copy of this skill is only the bootstrap entry point. Once the latest stable target tag
-is resolved, that tag's `skills/framework-update/SKILL.md` and scripts govern the rest of the run.
+The installed copy of this skill is the trusted bootstrap entry point. Only after authenticating the
+pinned release may its `skills/framework-update/SKILL.md` and scripts govern the rest of the run.
 
 Do not dispatch other agents. Perform the update in this session.
 
@@ -63,24 +63,66 @@ sync-client conflict copy, not project content; see "Conflict copies" below.
 The shell snippets below are written for `bash` and `zsh` alike. Keep `${NAME}` braced where a
 colon follows it: zsh reads `$NEW:skills` as a modifier on `$NEW`, not as `$NEW` followed by text.
 
-## Step 1 — Resolve and pin the target release
+## Step 1 — Resolve and authenticate the target release
+
+The owner supplies `CLARITY_RELEASE_TAG`, `CLARITY_RELEASE_OBJECT` and `CLARITY_RELEASE_SIGNER`
+from a trusted channel, with the enrolled OpenPGP public key in the local keyring. Do not fetch
+trust pins from an unverified checkout. Stop if a pin or key is unavailable; never fall back to
+an unsigned release or another tag. See the native security guide for initial migration.
 
 ```bash
-TMP=$(mktemp -d)
-git clone --quiet --filter=blob:none https://github.com/HansJoakimPersson/clarity-framework "$TMP/cf"
-NEW=$(git -C "$TMP/cf" tag -l --sort=-v:refname 'v*' \
-  | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
-[ -n "$NEW" ] || { printf '%s\n' 'No stable Clarity Framework release tag found' >&2; exit 2; }
+# clarity-verify-release:start
+# Run from the trusted owner environment, never from downloaded project code.
+clarity_verified_commit() (
+  set -eu
+  reject() { printf 'REJECT: %s\n' "$*" >&2; exit 1; }
+  repo=$1
+  tag=$2
+  oid=${CLARITY_RELEASE_OBJECT:-}
+  signer=${CLARITY_RELEASE_SIGNER:-}
+  printf '%s\n' "$tag" | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+' >/dev/null || reject 'stable tag pin required'
+  printf '%s\n' "$oid" | grep -Ex '[0-9a-f]{40}' >/dev/null || reject 'full tag-object pin required'
+  printf '%s\n' "$signer" | grep -Ex '[0-9A-F]{40}' >/dev/null || reject 'enrolled OpenPGP fingerprint required'
+  export GIT_NO_REPLACE_OBJECTS=1
+  actual=$(git -C "$repo" rev-parse --verify "refs/tags/$tag") || reject 'tag missing'
+  [ "$actual" = "$oid" ] || reject 'tag ref differs from owner pin'
+  [ "$(git -C "$repo" cat-file -t "$oid")" = tag ] || reject 'annotated tag required'
+  raw=$(git -C "$repo" cat-file tag "$oid") || reject 'tag unreadable'
+  commit=$(printf '%s\n' "$raw" | sed -n '1s/^object //p')
+  printf '%s\n' "$commit" | grep -Ex '[0-9a-f]{40}' >/dev/null || reject 'invalid target'
+  [ "$(printf '%s\n' "$raw" | sed -n '2p')" = 'type commit' ] || reject 'direct commit required'
+  [ "$(printf '%s\n' "$raw" | sed -n '3p')" = "tag $tag" ] || reject 'embedded tag name differs'
+  [ "$(git -C "$repo" cat-file -t "$commit")" = commit ] || reject 'commit missing'
+  status=$(git -C "$repo" -c gpg.format=openpgp verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
+  printf '%s\n' "$status" | awk -v expected="$signer" '
+    $1=="[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|NO_PUBKEY|REVKEYSIG|EXPKEYSIG|EXPSIG|KEYEXPIRED|SIGEXPIRED|FAILURE)$/ { bad=1 }
+    $1=="[GNUPG:]" && $2=="VALIDSIG" {
+      n++; if (NF >= 12 && $12==expected) valid++
+      else if (NF==11 && $3==expected) valid++
+    }
+    END { exit !(bad != 1 && n==1 && valid==1) }
+  ' || reject 'signature does not match enrolled primary fingerprint'
+  printf '%s\n' "$commit"
+)
+# clarity-verify-release:end
+
+export GIT_NO_REPLACE_OBJECTS=1
+TMP=$(mktemp -d) || exit 2
+git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
+  https://github.com/HansJoakimPersson/clarity-framework "$TMP/cf" || exit 2
+NEW=${CLARITY_RELEASE_TAG:-}
+NEW_COMMIT=$(clarity_verified_commit "$TMP/cf" "$NEW") || exit 2
 NEW_VERSION=${NEW#v}
 
-git -C "$TMP/cf" checkout --quiet --detach "$NEW"
+git -C "$TMP/cf" -c core.hooksPath=/dev/null checkout --quiet --detach "$NEW_COMMIT" || exit 2
+[ "$(git -C "$TMP/cf" rev-parse HEAD)" = "$NEW_COMMIT" ] || exit 2
 TARGET_UPDATE_SKILLDIR="$TMP/cf/skills/framework-update"
 [ -r "$TARGET_UPDATE_SKILLDIR/SKILL.md" ] || {
   printf '%s\n' "Release $NEW is missing framework-update" >&2
   exit 2
 }
 
-FRAMEWORK_SKILLS=$(git -C "$TMP/cf" ls-tree -d --name-only "${NEW}:skills" | tr '\n' ',' | sed 's/,$//')
+FRAMEWORK_SKILLS=$(git -C "$TMP/cf" ls-tree -d --name-only "${NEW_COMMIT}:skills" | tr '\n' ',' | sed 's/,$//')
 PROJECT_MANAGED_SKILLS=''
 if [ -r docs/00-ai-context.md ]; then
   PROJECT_MANAGED_SKILLS=$(sed -n 's/^skills:[[:space:]]*//p' docs/00-ai-context.md \
@@ -135,7 +177,7 @@ elsewhere. Every line it prints is an instruction for the steps below:
 
 | Line | Meaning | Action |
 | --- | --- | --- |
-| `DECISION ahead` | The project records a newer version than the newest stable tag | **Stop.** Replacing would downgrade the project. Report both versions and ask whether the project tracks an unreleased framework; never "update" backwards |
+| `DECISION ahead` | The project records a newer version than the selected stable tag | **Stop.** Replacing would downgrade the project. Report both versions; never "update" backwards |
 | `DECISION starter-ahead` | `AGENTS.md` carries a newer starter version than the target ships | Stop as above for `AGENTS.md` only; the rest of the update may continue when the user says so |
 | `DECISION starter-missing` | The recorded starter is not in the target release | Escalation: ask which starter replaces it |
 | `DECISION local-edit <file>` | A framework-owned file differs from the release the project records, so someone edited it | Show the diff. Move each project rule to its home under `docs/` when unambiguous, then replace; otherwise Escalation. Never replace it silently and never keep it silently |
@@ -268,7 +310,7 @@ These are non-blocking unless ownership is ambiguous.
 
 Use this when the user asks for a framework skill the project does not manage yet. It is the same
 operation whether it happens during an update or on its own; on its own, resolve and pin the
-release the project already records (step 1 with `NEW` set to that tag) instead of the newest.
+release the project already records (step 1 with the corresponding owner-supplied pins).
 
 1. Copy the complete directory from the pinned checkout into both runtime roots — never `SKILL.md`
    alone, and never from `main`:
@@ -423,14 +465,13 @@ Do not ask for routine confirmation after a successful Delegated update.
 
 ## Notes
 
-- Upgrade directly to the newest stable tag; do not replay intermediate releases.
+- Upgrade directly to the owner-selected authenticated stable tag; do not replay intermediate releases.
 - A project edit inside a framework-owned file is not preserved by default. Project rules belong in
   `docs/`; if you discover such content before replacement, move it only when its destination is
   unambiguous, otherwise escalate.
 - A new optional skill is not a migration requirement merely because the target release ships it.
 - The target tag, not the installed updater version and not repository `main`, defines the run.
-- An update never moves a project backwards. A project that records a version newer than the newest
-  stable tag is tracking unreleased work; the answer is to wait for the release or to say so
-  explicitly, not to replace newer files with older ones.
+- An update never moves a project backwards. If a project records a version newer than the
+  selected tag, stop rather than replacing newer files with older ones.
 - Between updates, `verify-managed-runtime.sh --smoke no` against a checkout of the recorded
   release is a cheap project-gate check that the managed skills are still the released ones.
