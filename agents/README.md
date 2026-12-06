@@ -54,6 +54,11 @@ release. Project-specific material belongs in `docs/`, which the framework never
 
 ## Integration with Clarity Framework
 
+A plan defines scope, not agent identity. A worker is explicitly assigned by an orchestrator.
+Use direct or planned execution for routine documentation and administration; reserve additional
+agents, runners and resource supervisors for tasks that need them. See the
+[execution guide](../framework/workflow-execution-guide.md).
+
 All starters refer to documents by their canonical template names, such as `docs/03-sad.md`. A
 project that names a document differently — in another language, for example — records its own path
 against the canonical name in the "Where is more context?" table of `docs/00-ai-context.md`

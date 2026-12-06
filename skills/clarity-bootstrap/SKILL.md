@@ -151,9 +151,10 @@ Select skills separately:
 
 - `clarity-bootstrap`: keep it installed so the setup remains reproducible.
 - `framework-update`: select by default for managed projects.
-- `plan-driven-build`: select when the project will use governed multi-agent implementation.
-- `project-driver`: select with `plan-driven-build` when the user wants the orchestrator to drive
-  the project from product intent through successive increments rather than manually request each one.
+- `documentation-migration`: select when an established documentation set must be consolidated.
+- `project-driver`: select for outcome-driven multi-step work; it can operate without dispatch.
+- `plan-driven-build`: select when separate agents add value or Persistent execution is intended.
+  Do not configure or launch an agent runtime merely because a skill is installed.
 
 ## Step 4 — Resolve the setup
 
@@ -193,9 +194,9 @@ When the resolved setup has no outstanding Escalation/Reserved decision:
    runtime roots with the release copy. Verify every pair using `diff -qr`.
 8. Ensure `.gitignore` does not exclude the selected `.agents/skills/` or `.claude/skills/` files.
    Narrow broad runtime-directory ignores while preserving ignores for local settings and caches.
-9. Add `docs/plans/.runs/`, `.agents/build-env.local.sh`, and `.m2/` to `.gitignore` when
-   `plan-driven-build` is selected. Preserve all existing ignore rules.
-10. When `plan-driven-build` is selected and the stack has a build tool, write `.agents/preflight.sh`
+9. Ignore `docs/plans/.runs/` for runtime skills; add local build-env and cache ignores only for
+   configured dispatch builds. Preserve all existing ignore rules.
+10. Only when dispatch builds are actually selected and the stack has a build tool, write `.agents/preflight.sh`
     from the example in the skill's `setup.md` ("Implementation and the build environment"), with
     the one command that proves the tool runs (`mvn -q -version`, `npm --version`, `go version`).
     Write `.agents/build-env.sh` only when the tool needs an environment an interactive shell
@@ -241,7 +242,7 @@ Verify:
 - no source file or documentation outside the resolved setup changed.
 
 Report remaining placeholders and material decisions first, then created/merged artifacts and
-verification results. When `plan-driven-build` was selected, also name the values its runtime
+verification results. If dispatch execution is selected now, name the values its runtime
 contract still needs (model pools, gate command, rollout budget) in one list, and point at the
 client permission rules in the skill's `settings.example.json`: they are a convenience the user adds
 to the client's own settings, separate from the `clarity-authority` block, and bootstrap does not

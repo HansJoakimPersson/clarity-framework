@@ -1,4 +1,4 @@
-# AGENTS.md - Zotero Plugin v1.0
+# AGENTS.md - Zotero Plugin v1.1
 
 Guidance for agents developing plugins for the Zotero desktop application. A Zotero plugin is
 privileged code running inside somebody else's application and library, not a browser extension,
@@ -55,21 +55,19 @@ responsiveness of the application as part of every change.
    - `docs/07-runbook.md` for diagnostics, recovery, storage and operational changes.
    - `docs/08-change-management.md` for compatibility changes and releases where applicable.
    Never scan `docs/archive/` unless historical evidence is required by the task.
-3. Inspect the manifest, bootstrap or hook entry points, build scripts, dependency lockfile, type
-   declarations, and relevant tests. Identify the target Zotero version range and actual runtime.
-4. Identify the owning component and lifecycle scope: plugin, window, library view, reader, tab,
-   or operation. Verify affected host API signatures against version-matched documentation or
-   source before implementation. Establish a local baseline using the documented commands.
+3. Docs, analysis and administration: work directly/from a plan; skip implementation-only gates.
+   Do not launch Zotero, build tools, agents or supervisors just for documentation.
+4. For implementation, inspect manifest, entry points, build, lockfile, types and tests; identify
+   target Zotero versions, runtime, component and lifecycle scope. Verify affected host APIs
+   against version-matched sources and establish a relevant local baseline.
 5. Add or update tests, implement the complete task, and update the Clarity document that owns
    each changed fact. Keep durable rules in `docs/`, not in a second agent instruction file.
-6. Run targeted local checks, then the documented relevant build, package, and host gates.
-   Verify test-environment isolation before starting any host test. Do not push merely to test.
-   Report the outcome, evidence, remaining uncertainty, and any unverified acceptance condition.
+6. Run relevant local checks; for implementation include applicable build, package and host gates.
+   Verify isolation before host tests; never push merely to test. Report evidence and unverified gates.
 
 ### When You Are a Dispatched Agent
 
-You are dispatched when a plan under `docs/plans/` governs the task or the prompt says its scope
-is authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - Build only what is under `Included`; do not implement anything under `Excluded` or re-plan.
 - Resolve local, reversible gaps within Goal, Included, requirements, and documented boundaries.

@@ -65,16 +65,15 @@ test "$rc" -eq 2
 grep -F 'managed runtime file is ignored by Git: .claude/skills/project-driver/prompts/mission-completion-audit.txt' "$TEST_ROOT/ignored.out" >/dev/null
 rm "$PROJECT/.gitignore"
 
-# project-driver may not be declared managed without its plan-driven-build runtime dependency.
-set +e
+# Project-driver can be managed without plan-driven-build: only selected dispatch forms need it.
+rm -rf "$PROJECT/.agents/skills/plan-driven-build" "$PROJECT/.claude/skills/plan-driven-build"
 (
   cd "$PROJECT"
-  bash "$VERIFY"     --target-root "$TARGET"     --managed-skills project-driver     --smoke no
-) > "$TEST_ROOT/dependency.out" 2>&1
-rc=$?
-set -e
-test "$rc" -eq 2
-grep -F 'project-driver requires managed plan-driven-build' "$TEST_ROOT/dependency.out" >/dev/null
+  bash "$VERIFY" --target-root "$TARGET" --managed-skills project-driver --smoke yes
+) > "$TEST_ROOT/driver-only.out"
+grep -F 'RUNTIME-VERIFY: ok managed_skills=project-driver smoke=yes' "$TEST_ROOT/driver-only.out" >/dev/null
+cp -R "$TARGET/skills/plan-driven-build" "$PROJECT/.agents/skills/plan-driven-build"
+cp -R "$TARGET/skills/plan-driven-build" "$PROJECT/.claude/skills/plan-driven-build"
 
 verify_plan_only() {
   (

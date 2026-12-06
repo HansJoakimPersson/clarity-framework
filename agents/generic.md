@@ -1,4 +1,4 @@
-# AGENTS.md - Generic Application v1.2
+# AGENTS.md - Generic Application v1.3
 
 Baseline instructions for projects that do not match a more specific Clarity Framework starter.
 
@@ -33,6 +33,8 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 
 ## Workflow
 
+For documentation, analysis and administration, work directly or from a plan. Skip implementation-only steps and Definition of Done conditions; verify the actual change. Do not start builds, host tests, agents or supervisors solely because a task is large.
+
 1. Read `AGENTS.md` before starting.
 2. In a Clarity project, read `docs/00-ai-context.md` first when it exists. If it is absent, use
    `README.md` and the task-relevant numbered documents. Do not read every document speculatively. Never scan `docs/archive/` unless the task explicitly requires historical evidence.
@@ -52,8 +54,7 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 
 ## When You Are a Dispatched Agent
 
-You are dispatched when a plan under `docs/plans/` governs the task or the prompt says its scope is
-authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - Build only what is listed under `Included`; do not implement anything under `Excluded`.
 - Resolve local reversible plan gaps inside Goal, Included, requirements, and documented boundaries.

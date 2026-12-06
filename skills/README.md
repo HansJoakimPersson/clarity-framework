@@ -26,8 +26,9 @@ answers a different question from the other Clarity documents:
 | Directory | Use when… |
 | --- | --- |
 | `clarity-bootstrap/` | A new or unmanaged project needs the smallest relevant document set, stack starter, and skills for both clients |
-| `project-driver/` | The user provides project/product intent and wants the orchestrator to drive successive increments with minimal routine interaction |
-| `plan-driven-build/` | A non-trivial increment needs bounded planning, cold review, implementation, and verification dispatched to other aimux profiles. Requires a second AI CLI — `codex` today — since the orchestrator dispatches rather than builds |
+| `project-driver/` | Outcome-driven increments with Direct, Planned, Orchestrated or Persistent execution |
+| `plan-driven-build/` | A selected Orchestrated increment benefits from separate workers/reviewers; requires a supported second CLI (`codex` today) |
+| `documentation-migration/` | Consolidate existing documentation with complete content/evidence mapping, retirement and verification; no agent runtime required |
 | `framework-update/` | A project on an older framework version must be upgraded without losing completed work |
 | `verification-before-completion/` | Any task, story, build, or checklist item is about to be reported done |
 | `systematic-debugging/` | A bug, test failure, crash, or unexpected behavior needs investigating before a fix is proposed |
@@ -35,14 +36,11 @@ answers a different question from the other Clarity documents:
 | `receiving-code-review/` | Review feedback has come back and needs a response |
 | `finishing-a-development-branch/` | A branch is believed done, or its work has landed and needs closing out |
 
-`clarity-bootstrap/`, `project-driver/`, `plan-driven-build/`, and `framework-update/` are
-multi-step workflows dispatched by name. `project-driver/` is the outer project loop: it turns
-documented intent into successive increments and invokes `plan-driven-build/` for each non-trivial
-one. `project-driver/` persists a Mission Mandate across increments and resumed sessions; its
-`scripts/mission-control.sh` continuation state machine and `scripts/authority.sh` approval
-firewall make "continue until complete" executable policy rather than conversational memory.
-`clarity-bootstrap/` sets up an unmanaged project, while `framework-update/` upgrades a managed
-one. `plan-driven-build/` is the execution engine that requires the second CLI noted above.
+These workflow skills are invoked by name. `project-driver/` manages successive outcomes and can
+run without a second CLI. Only Orchestrated/Persistent execution requires `plan-driven-build/`;
+only Persistent execution uses the external Mission Runner. `documentation-migration/` is a
+self-contained content workflow. Select execution before configuring optional runtime. Existing
+authority and operation-specific verification remain applicable in every form.
 
 The five discipline skills (`verification-before-completion/` through
 `finishing-a-development-branch/`) are single-file, self-contained, and apply to any task an agent
@@ -60,8 +58,8 @@ beside an uninstalled successor. Rename or retire a skill by adding a line there
 
 Adding a framework skill to a project that is already managed is a documented `framework-update`
 path ("Add a skill to a managed project"): copy the whole directory from the recorded release into
-both runtime roots, list it under `skills:`, collect the values its runtime contract needs in one
-question, and run `verify-managed-runtime.sh`.
+both runtime roots, list it under `skills:`, and run `verify-managed-runtime.sh`. Configure runtime
+values only for the selected execution form.
 
 Unrelated changes in project code, build files, tests, or application configuration do not need to
 be committed first. `framework-update` protects its own write surface and proposes a separate
@@ -99,6 +97,8 @@ framework update.
 | `prompts/mission-cycle.txt` | Bounded instruction for one disposable Codex project-driver work cycle; its final answer never controls mission completion |
 | `prompts/mission-completion-audit.txt` | Fresh independent audit that either confirms the whole Mission Mandate or reopens it for more work |
 | `tests/authority-test.sh` | Regression test for policy/default authority classification |
+| `scripts/select-workflow.sh` | Optional advisory routing from assessed task/availability/control facts; no client or runtime probes |
+| `tests/select-workflow-test.sh` | Scenario regression for routing, optional recovery and required controls |
 | `tests/mission-control-test.sh` | Regression test that successful increments continue and only Reserved actions create human gates |
 | `tests/mission-runner-test.sh` | Regression test for multi-cycle continuation, stagnation bounds, retryable cycle failures, and Reserved gate stops |
 
@@ -168,4 +168,4 @@ blindly.
 
 ---
 
-*Clarity Framework v4.7.0*
+*Clarity Framework v4.8.0*

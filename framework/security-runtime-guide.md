@@ -7,6 +7,9 @@
 ## Design decision
 
 Retain the existing Claude Code / Codex orchestrator, Bash Mission Runner and dispatch adapter.
+These mechanisms are conditional; their failure does not prohibit otherwise authorized work.
+A simpler route never bypasses an actual operation restriction, required review, or live owner.
+Project resource supervisors govern named resource-risking operations, not ordinary repository work.
 Do not introduce a controller application, daemon, IPC service, new database or mandatory runtime.
 The earlier separate-control-plane Java experiment is superseded as a proposed product architecture;
 its experimental observations are not evidence about the native agent sandbox.
@@ -174,4 +177,4 @@ operator's installed clients. The latter must be verified locally before claimin
 
 ---
 
-*Clarity Framework v4.7.0*
+*Clarity Framework v4.8.0*

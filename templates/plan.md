@@ -1,6 +1,6 @@
 # Plan: [short name]
 
-> **Purpose:** Work order for an agent that did not participate in planning.
+> **Purpose:** Scoped work order for planned or dispatched execution. A plan does not make its author or reader a dispatched worker.
 > **Lifetime:** Transient. Create, consume, and delete when the change is merged.
 > **Location:** `docs/plans/YYYY-MM-DD-short-name.md`
 >
@@ -61,13 +61,11 @@
 > release slice in the story map and as a release in Change Management, and a sequence of plans
 > delivers it.
 >
-> **Size test:** if every step cannot state a real file path and a runnable verification command
-> within 200 lines, the plan is too large. So is an increment that creates or changes more than
-> about 12 files or needs more than 8 steps: one build dispatch will not finish it. Steps going
-> vague to fit is the symptom, not the workaround. Split by increment, not by layer — the rule that
-> governs splitting a story governs splitting a plan. Below the other end, a change too small to
-> justify separate planning, review, implementation, and verification does not need a plan at all;
-> orchestration overhead costs more than the change.
+> **Size test:** for a dispatched build, each step names a real file and runnable verification
+> command; keep the plan within 200 lines, about 12 files and 8 steps. Split by mergeable increment
+> rather than by layer; vague steps do not solve an oversized dispatch. For Planned execution use
+> proportionate checkable steps and evidence without a dispatch size ceiling; use a migration map
+> for larger documentation sets. A bounded Direct task may need no separate plan.
 
 **Included:**
 
@@ -219,4 +217,4 @@ Answer before deleting the plan. “Nothing” is valid; no answer is not.
 
 ---
 
-*Clarity Framework v4.7.0 – Plan Template*
+*Clarity Framework v4.8.0 – Plan Template*

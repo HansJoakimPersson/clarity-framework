@@ -31,6 +31,7 @@ jobs:
           sh skills/plan-driven-build/tests/context-pack-test.sh
           sh skills/plan-driven-build/tests/tools-test.sh
           bash skills/project-driver/tests/authority-test.sh
+          sh skills/project-driver/tests/select-workflow-test.sh
           bash skills/project-driver/tests/mission-control-test.sh
           bash skills/project-driver/tests/mission-runner-test.sh
           bash skills/framework-update/tests/check-update-scope-test.sh

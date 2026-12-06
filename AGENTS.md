@@ -11,7 +11,7 @@ governed by documented decisions, verification gates, and human accountability.
 
 **Three core principles:** Just enough documentation · Documentation as code · Clarity over completeness
 
-**Current version:** 4.7.0
+**Current version:** 4.8.0
 
 **Repository structure:**
 
@@ -79,7 +79,7 @@ that pending, untagged version; raise it only if the release's required incremen
 `docs` and `chore` do not automatically increment the version. Record their entries in the pending
 version, or in an unversioned `Unreleased` section if no new version is pending.
 
-The repository ships sixteen executable regression tests. Run all of them when any `*.sh` or
+The repository ships seventeen executable regression tests. Run all of them when any `*.sh` or
 `*.awk` under `skills/` or `framework/scripts/` changes. The release-source regression uses
 synthetic OpenPGP keys and requires GnuPG locally; it never uses the owner's keyring:
 
@@ -88,6 +88,7 @@ sh   skills/plan-driven-build/tests/dispatch-test.sh
 sh   skills/plan-driven-build/tests/context-pack-test.sh
 sh   skills/plan-driven-build/tests/tools-test.sh
 bash skills/project-driver/tests/authority-test.sh
+sh   skills/project-driver/tests/select-workflow-test.sh
 bash skills/project-driver/tests/mission-control-test.sh
 bash skills/project-driver/tests/mission-runner-test.sh
 bash skills/framework-update/tests/check-update-scope-test.sh
@@ -194,4 +195,4 @@ The tag is the only source read by `skills/framework-update/`. A project never u
 
 ---
 
-*Clarity Framework v4.7.0*
+*Clarity Framework v4.8.0*

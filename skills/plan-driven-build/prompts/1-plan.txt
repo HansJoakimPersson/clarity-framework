@@ -1,3 +1,5 @@
+You are an explicitly assigned dispatched worker for this bounded phase, not the mission orchestrator. Follow the phase and scope below; do not launch another agent.
+
 Project/runtime instructions are already loaded by the Codex harness; do not reread AGENTS.md or CLAUDE.md. If docs/00-ai-context.md exists, use it as the project entry point; otherwise use README.md. From there inspect only the project documents and code needed to plan this task: {{TASK}}
 
 Project documents may carry other file names than the framework's canonical ones (for example a translated `02-kravdokumentation.md` for `02-requirements.md`). The 'Where is more context?' table in docs/00-ai-context.md is the map: resolve every document through it, cite the file names that actually exist, and never report a canonical name as missing before checking that table.

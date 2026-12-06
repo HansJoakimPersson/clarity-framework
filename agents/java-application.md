@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.5
+# AGENTS.md - Java Application v1.6
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -37,17 +37,18 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
      destination is unclear
    - `docs/02-requirements.md` — the task touches functional behavior
    - `docs/04-data-model-api.md` — the task touches persistence, data structures, or API contracts
-3. Inspect build files, relevant source, tests, and configuration before editing — never guess field
-   names or method signatures.
-4. Identify the affected boundary: domain, persistence, API, UI, integration, packaging, operations.
+3. Docs/analysis/admin: direct or planned work; skip implementation-only steps and gates.
+   For code, inspect source, tests, build and config; identify the affected boundary.
 5. For non-trivial logic, write or update a failing test first when the repository supports it.
 6. Implement the smallest coherent change and run targeted checks before broader checks.
 7. Update Clarity documents only when requirements, architecture, contracts, deployment, testing,
    operations, or durable decisions changed — in the owning section, never as an appended dated
    note; a new ADR takes the highest number plus one.
-8. Report completion, verification, material assumptions, and unresolved Escalation/Reserved items.
+8. Report completion, evidence and unresolved decisions.
 
 ### When dispatched by an orchestrator
+
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - Goal, Included, Excluded, requirements, and documented architecture are authoritative.
 - Resolve local reversible plan gaps from repository evidence when they remain inside those
@@ -391,4 +392,4 @@ of it.
 
 ---
 
-*Clarity Framework v4.7.0 - Java Application Agent Starter*
+*Clarity Framework v4.8.0 - Java Application Agent Starter*

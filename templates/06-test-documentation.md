@@ -290,4 +290,4 @@ negatives. Do not hide them in CI configuration without recording the risk.
 
 *Next step: Produce the Runbook when the system is ready for its first deployment to staging.*
 
-*Clarity Framework v4.7.0 – Test Documentation*
+*Clarity Framework v4.8.0 – Test Documentation*

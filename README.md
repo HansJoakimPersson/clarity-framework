@@ -4,7 +4,7 @@
 > personal side project to a team of 20. AI agents are a first-class execution layer governed by
 > documented decisions, verification gates, and human accountability.
 
-**Version:** 4.7.0 · [CHANGELOG](./framework/CHANGELOG.md)
+**Version:** 4.8.0 · [CHANGELOG](./framework/CHANGELOG.md)
 
 ## Three core principles
 
@@ -20,6 +20,7 @@ clarity-framework/
 ├── framework/
 │   ├── documentation-guide.md       # Main guide for all document types and lifecycle rules
 │   ├── ai-usage-guide.md            # Governed AI-agent workflow, runtime contract, and safeguards
+│   ├── workflow-execution-guide.md  # Proportional execution and routing
 │   ├── security-runtime-guide.md    # Native Claude Code / Codex security boundaries
 │   ├── PROJECT-INSTRUCTIONS.md      # Custom-instruction template for chat-based projects
 │   └── CHANGELOG.md                 # Framework version history and release notes
@@ -185,41 +186,30 @@ verification, ambiguous mapping or another Escalation/Reserved condition.
 
 ### Project-driven work
 
-When the user wants to describe the product and let the orchestrator drive delivery, install
-`skills/project-driver/` together with `skills/plan-driven-build/`. The project driver persists the
-user's instruction as a **Mission Mandate**, derives the next ready increment, runs it through the
-governed build workflow, integrates verified work, updates project state, and treats continuation as
-mandatory until completion, an explicit deadline, or a real stop condition.
+Use `skills/project-driver/` for outcome-driven work. Direct and Planned execution work in the
+current session without aimux, dispatch or Mission Runner. Add `plan-driven-build` only when
+separate agents add value or Persistent execution is selected. A continuation mandate sets the
+outcome, not a mandatory runtime. See [Proportional execution](framework/workflow-execution-guide.md).
 
-Its approval firewall separates Escalation from human approval: Escalations are resolved by the
-orchestrator first, while only Reserved actions can issue a `HUMAN_GATE` token. A successful
-increment therefore transitions directly to the next ready increment; there is no normal
-"should I continue?" transition. Mission state is local under `docs/plans/.runs/`, so it survives
-long multi-increment runs without becoming project documentation.
+For Persistent execution only, establish the supported launcher and hand off to
+`mission-runner.sh --ensure-running`. The existing exclusive ownership, bounded cycles, provisional
+completion and separate completion-audit cycle remain mandatory in this mode. If an optional
+mechanism fails, continue via an authorized simpler form only after checking ownership, preserving
+gates and recording the change. Required controls and independent verification cannot be waived.
 
-For a continuation mandate such as "build the whole app", "finish all remaining parts", or
-"continue until complete", `project-driver` now **must** hand lifecycle ownership to
-`scripts/mission-runner.sh` before it implements the first increment. The handoff is idempotent:
-`--ensure-running` returns `ALREADY_RUNNING` when a live runner already owns the mission, or starts
-one detached from the interactive Codex session and waits until its lock proves ownership.
+Use isolated worktrees for dispatched writing increments, concurrent writers and changes requiring
+isolation for safe recovery. Sequential Planned execution can use the authorized owning branch.
 
-The runner launches one disposable Codex project-driver cycle at a time through the existing
-supervised dispatcher. A Codex final answer means only that the current cycle ended; the runner reads
-persistent Mission Mandate state to decide whether to launch the next fresh Codex task. A work cycle may record a provisional completion request, but the mission stays `active` until that cycle exits successfully. Mission Runner then moves it to `completion-pending`. A separate fresh completion-audit cycle must verify the original mission goal, remaining in-scope work, and required
-verification before state may become `completed`. Reserved gates, deadlines, blockers, cycle
-failures, and repeated no-progress cycles are likewise runtime states rather than interpretations of
-model prose.
+### Existing documentation migration
 
-Every non-trivial writing increment is isolated in an orchestrator-owned worktree, including
-sequential work. That isolation is also the self-healing boundary: a timed-out worker can be
-discarded and restarted once from the same recorded baseline without contaminating integrated work.
-Independent increments may run as a two-workflow wave when their dependency/write surfaces are
-disjoint. Workers do not synchronize live; integration is serialized and the orchestrator is the
-single writer for shared coordination documents.
+Use `skills/documentation-migration/` to inventory sources, map every unique fact/ID/evidence item
+to the owning document, reconcile duplicates and conflicts, verify coverage, then retire replaced
+active sources or archive historical evidence. No second agent or application test runtime is
+required for content-only migration.
 
 ### Plan-driven work
 
-For a non-trivial increment, install `skills/plan-driven-build/` in both runtime roots. It uses the
+For a selected Orchestrated increment, install `skills/plan-driven-build/` in both runtime roots. It uses the
 four-level runtime contract, separate aimux profiles where available, bounded reports, a committed run
 journal, and impact gates only for Escalation/Reserved decisions. Planning compiles exact document
 references into one frozen context pack (64 KiB default) reused by review/build/verification, while
@@ -263,4 +253,4 @@ replace human visual inspection.
 
 ---
 
-*Clarity Framework v4.7.0*
+*Clarity Framework v4.8.0*

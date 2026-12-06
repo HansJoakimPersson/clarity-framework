@@ -5,6 +5,9 @@ description: Use when a task is large enough to benefit from bounded multi-agent
 
 # Plan-Driven Build (plan-driven-build)
 
+Use this skill only after choosing Orchestrated execution: separate agents must add material value.
+For Direct/Planned work, exit to the current session before runtime setup. A plan alone is not a dispatch.
+
 You are the **orchestrator**. You sequence the flow, exercise the project's delegated authority,
 hold only material impact gates, and dispatch the thinking and building elsewhere. You write no
 production code and you never read the codebase or the full diff — you read bounded distillates
@@ -62,8 +65,8 @@ out of your context with `evidence.sh`; read its summary line, not the log.
 
 ## Choose the path
 
-Not every change needs every step. Decide after step 1, when the plan shows the real size, and
-record the path and the reason in the journal.
+Choose Orchestrated execution before prerequisites. Within it, decide the path after step 1 and
+record the reason in the journal. If the plan shows no need for dispatch, return to Direct/Planned.
 
 | Path | When | Steps |
 | --- | --- | --- |
@@ -108,7 +111,9 @@ where the steps name them. `reference.md` § Gate profiles and discipline hooks 
 
 ## Prerequisites
 
-Check, and if anything is missing: report it and stop.
+Check only for the selected Orchestrated workflow. If a prerequisite is missing, stop that workflow,
+not necessarily the task: record it and choose an authorized simpler route if no required control
+or independent review is lost. Never weaken permissions or silently replace a required mode.
 
 - `command -v codex`, `command -v aimux`, and `AGENTS.md` in the project root. **This workflow
   needs a second CLI**; `codex` is the only dispatch adapter implemented.

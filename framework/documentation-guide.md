@@ -1,6 +1,6 @@
 # The Clarity Framework Documentation Guide
 
-## Clarity Framework v4.7.0
+## Clarity Framework v4.8.0
 
 Documentation should make decisions easier, not create bureaucracy. Use the smallest coherent set of
 documents that lets the people and agents working on the product make safe, consistent decisions.
@@ -251,6 +251,13 @@ and have a human review visual differences. A successful build is not visual val
 
 ## 13. AI-assisted work
 
+Documentation, governance and plan-based work are independent of agent orchestration. Select the
+execution form before setup; see [Proportional execution](workflow-execution-guide.md). A migration
+of existing documents is an inventory, mapping, reconciliation and retirement task, not template
+creation alone. Use `skills/documentation-migration/` for the procedure. Preserve IDs, decisions,
+status and exact evidence; retire redundant active sources only after coverage is verified. Do not
+run unrelated application or host verification for a content-only change.
+
 Agents are governed contributors with consequence-bounded Delegated authority. Use `00-ai-context.md` as the compact starting
 point, keep durable state in project files, and use the four-level runtime contract when work is
 split across agents.
@@ -299,4 +306,4 @@ review, and branch-closeout rules across workflows.
 
 ---
 
-*Clarity Framework v4.7.0 – Documentation Guide*
+*Clarity Framework v4.8.0 – Documentation Guide*

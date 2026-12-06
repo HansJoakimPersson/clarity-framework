@@ -11,7 +11,7 @@
 | | |
 | --- | --- |
 | **Last updated** | YYYY-MM-DD |
-| **Framework version** | Clarity Framework v4.7.0 |
+| **Framework version** | Clarity Framework v4.8.0 |
 | **Project phase** | Initiation / Requirements / Design / Implementation / Operations |
 
 ---
@@ -113,12 +113,14 @@ here when they differ from the configured defaults. AI-assisted commits follow `
 
 ## AI workflow
 
-[Omit this entire section if the project does not divide work among multiple agents.]
+Keep project authority and managed-skill ownership even without multiple agents. Select the
+lightest sufficient execution form before runtime setup: Direct / Planned / Orchestrated /
+Persistent. A continuation instruction or plan does not require a runner. Record required versus
+optional execution controls; if an optional mechanism fails, use a simpler authorized route.
+Never bypass actual operation controls or required independent verification.
 
-This section is the project's **runtime and authority contract**: it states which agent fills each
-level, under which profile and permissions, and which decisions are Delegated, Escalation, or
-Reserved. It is the single source for this information; a skill or script can be replaced without
-redefining the workflow.
+The profile table and dispatch budgets apply only to selected dispatch execution. Omit or mark
+not configured when unused; do not fabricate values or block ordinary work on missing runtime.
 
 > **The profile pool column is the level-to-profile binding** that `plan-driven-build` reads at
 > step 0. Name the project's real aimux profiles here. A profile selects the CLI, authentication and
@@ -131,7 +133,7 @@ redefining the workflow.
 
 | Level | Agent / profile pool | Model | Rollout budget | Sandbox + approval | Responsibility |
 | --- | --- | --- | --- | --- | --- |
-| Orchestrator | [e.g. Claude Code or Codex] | — | — | [e.g. allowlist in `.claude/settings.json` or a Codex orchestrator profile] | Sequences the workflow, exercises Delegated authority, resolves Escalations internally, and presents only Reserved human gates. An active project-driver mission persists continuation across increments and resumed sessions. Does not read the codebase or diff itself. |
+| Orchestrator | [e.g. Claude Code or Codex] | — | — | [e.g. allowlist in `.claude/settings.json` or a Codex orchestrator profile] | Sequences the workflow, exercises Delegated authority, resolves Escalations internally, and presents only Reserved human gates. An active project-driver mission persists continuation across increments and resumed sessions. Does not read the codebase or diff itself in Orchestrated execution. |
 | Reasoning | [e.g. pool `codework1,codework2` — aimux profile names] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Writes the plan to `docs/plans/` and verifies the diff against it. Does not build or approve its own work. Uses a different profile pool from the Orchestrator. |
 | Review *(optional)* | [e.g. reuse Reasoning's pool, or its own] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Reviews the plan cold against the code, from a different prompt file than Reasoning's. Does not need a different profile — the prompt is what separates it. |
 | Implementation | [e.g. pool `codework3,codework4` — aimux profile names] | [required exact model, e.g. `gpt-5.6-luna`] | [required positive token ceiling sized to the plan, e.g. `300000`; see `plan-driven-build` `setup.md`, "Sizing the rollout budget"] | `workspace-write` + approval `never` | Builds the approved plan. Model and budget remain fixed when another profile pays. May resolve local reversible implementation gaps but must escalate boundary changes. |
@@ -187,10 +189,11 @@ work would erase the latency benefit.]
 maximum clean self-heal restarts `1`. A timed-out project-driver increment is retried only from a
 fresh orchestrator-owned worktree created from the same baseline.]
 
-**Mission Runner:** [mandatory for multi-increment continuation mandates; the interactive
-project-driver invocation must call `--ensure-running` before implementation. Default orchestrator
-profile `cli:codex`; maximum cycles `100`; maximum consecutive no-progress cycles `2`; retryable
-outer cycle restarts `1`. A work-cycle final answer never declares mission completion. Its completion request is provisional until the work-cycle process exits successfully; Mission Runner then promotes it to `completion-pending`. That state must be checked by a fresh independent completion-audit cycle before persistent state may become `completed`.]
+**Mission Runner:** [unused unless Persistent execution is selected. For Persistent execution use
+`--ensure-running`, a verified launcher, profile `cli:codex` by default, maximum cycles `100`,
+no-progress cycles `2`, retryable outer restarts `1`. Preserve exclusive ownership and the
+runner-only completion request / independent audit / finalization sequence. No automatic
+sandbox widening or takeover. Direct/Planned completion is verified against the plan, not runner state.]
 
 **Default gate profile:** [semi-automatic (default) / interactive / unattended — supervision/reporting
 level for standalone `plan-driven-build`. During an active project-driver mission, the mission mandate
@@ -268,4 +271,4 @@ based on this block or a gate file. Record any owner-approved exceptions separat
 
 ---
 
-*Clarity Framework v4.7.0 – AI Context Document*
+*Clarity Framework v4.8.0 – AI Context Document*

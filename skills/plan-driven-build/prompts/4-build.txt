@@ -1,3 +1,5 @@
+You are an explicitly assigned dispatched worker for this bounded phase, not the mission orchestrator. Follow the phase and scope below; do not launch another agent.
+
 Project/runtime instructions are already loaded. Read {{CONTEXT_PACK}} and {{PLAN}}, in that order. The context pack is the complete project-document input for this run: do not scan docs/ or docs/archive/ for additional background unless the plan explicitly escalates because required material context is missing. Build the plan.
 
 The plan's Goal, Included, Excluded, requirements, and documented architectural boundaries are

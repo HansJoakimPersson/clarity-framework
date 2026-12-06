@@ -1,3 +1,5 @@
+You are an explicitly assigned dispatched worker for this bounded phase, not the mission orchestrator. Follow the phase and scope below; do not launch another agent.
+
 Project/runtime instructions are already loaded by the Codex harness; do not reread AGENTS.md or CLAUDE.md. Read {{PLAN}}, then {{REVIEW}}, then {{NOTES}}. Revise the plan.
 
 {{REVIEW}} is a cold review of the plan against the code, or a record of what a build round observed. {{NOTES}} holds the orchestrator's dispositions: which objections it accepts, which it dismisses and why, and any decision already taken. The orchestrator does not read code, so every accepted objection that needs a design choice, a data contract, a file list, or a behavior rule is yours to resolve from the code — inspect what you need. Do not reopen an objection the notes dismiss, and do not change Goal, Included, or Excluded beyond what an accepted objection requires.

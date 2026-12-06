@@ -93,12 +93,11 @@ Delegated work through verification. Human review is required when the authority
 it or when the result crosses a material impact boundary; it is not a mandatory checkpoint after
 every reversible step.
 
-For a project-level request, use `project-driver`: provide the product/project intent once and let
-the orchestrator persist it as a Mission Mandate. It derives the next coherent increment, executes it
-through `plan-driven-build`, integrates verified work, updates authoritative documents, and must
-continue after successful checkpoints until completion, an explicit deadline, or a real stop
-condition. Escalations are resolved by the orchestrator first; only Reserved actions may create a
-human gate.
+For a project-level request, `project-driver` can organize the outcome into verified increments
+without any additional client. Choose Direct, Planned, Orchestrated or Persistent before runtime
+configuration; see [Proportional execution](workflow-execution-guide.md). A continuation instruction
+sets the outcome, not the topology. Use a persistent Mission Mandate only for selected Persistent
+execution. Resolve Escalations internally; Reserved actions retain their authorization boundary.
 
 ### Team using agents
 
@@ -113,7 +112,8 @@ no agent will participate in the project.
 
 ## 5. The four-level runtime contract
 
-The following four levels are the only AI runtime model in Clarity Framework:
+The following four roles apply to Orchestrated execution; they are not prerequisites for Direct,
+Planned or runner-owned increments executed in the current session:
 
 | Level | Responsibility | Must not |
 | --- | --- | --- |
@@ -206,18 +206,18 @@ because the orchestrator decomposed the project into another increment.
 
 ### Mission Mandate and continuation
 
-For project-driven work, continuation state is explicit runtime data under
+For Persistent project-driven work, continuation state is explicit runtime data under
 `docs/plans/.runs/project-driver-mission/`. `mission-control.sh` persists the goal, continuation
 mode, optional deadline, and open human gates. Every completed increment, recovery step, or resumed
 session reaches a checkpoint: `CONTINUE` obligates the orchestrator to select the next ready work;
 `COMPLETE`, `STOP_DEADLINE`, `STOP_BLOCKED`, or an already-issued `HUMAN_GATE` are the only
 normal terminal decisions. There is no `ASK_TO_CONTINUE` transition.
 
-For any continuation mandate that spans multiple increments, `mission-runner.sh` is the mandatory
-outer executable lifecycle. The initial interactive project-driver invocation persists the mission
-and then calls `mission-runner.sh --ensure-running` before doing implementation work. If a live
-runner already owns the mission, the handoff is a no-op; otherwise the runner is detached and
-ownership is proven by its lock before the interactive invocation returns.
+For selected Persistent execution, `mission-runner.sh` owns the executable lifecycle. The initial
+interactive invocation persists the mission and calls `--ensure-running` after verifying that the
+launcher is supported. Existing live ownership is preserved. Direct and Planned work use the
+current session and durable plan/evidence instead. Optional runtime failure may change the route,
+not the authorization boundary or a required independent review.
 
 The runner repeatedly launches fresh Codex `exec` tasks and ignores their final wording when
 deciding what happens next. Persistent Mission Mandate state is authoritative: `active` launches another execution cycle. A work cycle's completion request is provisional until that process exits successfully; Mission Runner then promotes it to `completion-pending`, which launches a separate fresh
@@ -341,4 +341,4 @@ project documentation should contain only the resulting stable execution rules.
 
 ---
 
-*Clarity Framework v4.7.0 – AI Usage Guide*
+*Clarity Framework v4.8.0 – AI Usage Guide*

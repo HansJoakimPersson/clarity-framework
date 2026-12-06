@@ -202,9 +202,9 @@ in the inspection needs a human.
 - For each managed skill still shipped by the target release, replace both exact runtime directories
   from `$TMP/cf/skills/<name>/`; remove stale files inside those two directories first.
 - Verify each runtime pair with `diff -qr`.
-- `project-driver` has a hard runtime dependency on `plan-driven-build`. If `project-driver` is
-  managed but `plan-driven-build` is not, stop as an ownership/runtime Escalation rather than
-  installing an undeclared dependency or leaving a runner that cannot dispatch.
+- `project-driver` works alone for Direct/Planned tasks. `plan-driven-build` is required only for
+  selected Orchestrated or Persistent execution. Do not install an undeclared dependency or
+  configure a runtime just to update framework-owned files.
 - A managed `project-driver` replacement includes its complete nested runtime payload — scripts,
   prompts, and tests. Never copy only `SKILL.md`; the Mission Runner, completion-audit prompt,
   authority resolver, and mission controller are part of the managed skill.
@@ -325,14 +325,14 @@ release the project already records (step 1 with the corresponding owner-supplie
    diff -qr ".agents/skills/${SKILL_NAME}" ".claude/skills/${SKILL_NAME}"
    ```
 
-2. Install its dependencies the same way: `project-driver` requires `plan-driven-build`.
+2. Install dependencies only for selected execution forms; `project-driver` needs
+   `plan-driven-build` for Orchestrated/Persistent execution, not Direct/Planned.
 3. Make sure neither copy is ignored (`git check-ignore -v .claude/skills/${SKILL_NAME}/SKILL.md`
    must print nothing); narrow `.gitignore` if it is.
 4. Add the name to the `skills:` line of the AI Context setup block.
-5. Read the skill's `setup.md` when it has one and collect **every** value its runtime contract
-   needs — model pools, build environment file, preflight, gate command, rollout budget — then ask
-   for the ones the project does not already document in a single question. A value asked for
-   three steps into the first run costs a run.
+5. Configure runtime only when that execution form is selected. For actual dispatch, read
+   `setup.md` and establish model pools, build environment, preflight, gate and rollout budget.
+   Missing optional runtime values do not block installation or documentation work.
 6. Suggest the client permission rules the skill ships (`settings.example.json` beside its
    `SKILL.md`). They are a convenience in the client's own settings, separate from the
    `clarity-authority` block, and the user adds them; the update does not write client settings.
@@ -411,11 +411,10 @@ This verification is release-critical, not optional. For a managed `plan-driven-
 that both runtime roots hold the complete payload — dispatcher, supervisor, health and evidence
 tools, every prompt — that `dispatch.sh` is executable, and that the installed copy passes its own
 regression tests on this machine. For a managed `project-driver` it proves that
-both runtime roots contain the target release's exact Mission Runner, mandatory handoff rules,
-completion-audit prompt, mission controller, authority resolver, and the supervised
-`plan-driven-build` dependency. It also runs the installed runtime's regression tests, including
-multi-cycle continuation, rejection of premature mission completion, mission-bound runner/gate
-ownership, and dispatch watchdog recovery. A successful version stamp without this runtime
+both runtime roots contain the target release's exact Mission Runner, conditional handoff rules,
+completion-audit prompt, mission controller, authority resolver and routing helper. The local
+fixture tests do not require live AI clients. Verify dispatch payload and watchdog tests only
+when that skill is managed. Required persistent completion controls remain unchanged. A successful version stamp without this runtime
 verification is an incomplete framework update.
 
 Generate the exact commit script **after stamping** with the target release renderer:

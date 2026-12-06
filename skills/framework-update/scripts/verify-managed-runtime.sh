@@ -115,17 +115,16 @@ if has_skill plan-driven-build; then
 fi
 
 if has_skill project-driver; then
-  has_skill plan-driven-build ||
-    die 'RUNTIME-VERIFY: managed project-driver requires managed plan-driven-build'
-
   required_project_driver=(
     SKILL.md
     scripts/authority.sh
+    scripts/select-workflow.sh
     scripts/mission-control.sh
     scripts/mission-runner.sh
     prompts/mission-cycle.txt
     prompts/mission-completion-audit.txt
     tests/authority-test.sh
+    tests/select-workflow-test.sh
     tests/mission-control-test.sh
     tests/mission-runner-test.sh
   )
@@ -138,6 +137,7 @@ if has_skill project-driver; then
 
   if [ "$SMOKE" = yes ]; then
     bash .agents/skills/project-driver/tests/authority-test.sh
+    sh .agents/skills/project-driver/tests/select-workflow-test.sh
     bash .agents/skills/project-driver/tests/mission-control-test.sh
     bash .agents/skills/project-driver/tests/mission-runner-test.sh
   fi

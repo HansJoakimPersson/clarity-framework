@@ -93,4 +93,4 @@
 
 ---
 
-*Clarity Framework v4.7.0 – Change Management*
+*Clarity Framework v4.8.0 – Change Management*

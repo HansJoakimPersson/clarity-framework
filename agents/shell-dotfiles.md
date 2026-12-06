@@ -1,4 +1,4 @@
-# AGENTS.md - Shell and Dotfiles v1.3
+# AGENTS.md - Shell and Dotfiles v1.4
 
 Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 
@@ -27,6 +27,8 @@ Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 
 ## Workflow
 
+For documentation, analysis and administration, work directly or from a plan. Skip implementation-only steps and Definition of Done conditions; verify the actual change. Do not start builds, host tests, agents or supervisors solely because a task is large.
+
 1. Read `AGENTS.md` and, when it exists, `docs/00-ai-context.md` before starting any task.
 2. In Clarity Framework projects, read `docs/00-ai-context.md` first when it exists — it is short,
    and it routes you to whatever else matters. If it is absent, continue from `README.md` and the
@@ -44,9 +46,7 @@ Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 
 ## When You Are a Dispatched Agent
 
-Some tasks reach you as a work order from an orchestrator rather than from a person typing at you.
-You are in that situation when a plan under `docs/plans/` governs the task, or when your instruction
-says the scope is authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - The plan's scope section decides what gets built. Do not re-plan, and build nothing that is not
   listed under `Included`.

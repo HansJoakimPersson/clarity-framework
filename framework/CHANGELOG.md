@@ -11,6 +11,29 @@ ever tagged is folded into the release that shipped it rather than left as a hea
 tag that does not exist — `framework-update` and `clarity-bootstrap` both resolve the latest stable
 tag, so an untagged heading here is a version no project can reach.
 
+## [4.8.0] – Unreleased
+
+### Added
+
+- Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
+  before runtime setup; documentation and governance do not depend on multi-agent automation.
+- Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,
+  coverage/evidence verification and retirement of redundant active documents.
+- Advisory execution routing and scenario regression; real client acceptance scenarios documented
+  separately from shell fixture results.
+
+### Changed
+
+- Project Driver operates without plan-driven-build for Direct/Planned execution. Mission Runner
+  is conditional on Persistent execution; existing ownership and independent audit controls remain.
+- Optional execution failure permits an explicitly recorded simpler authorized route, never
+  a permission bypass, missed required review or competing live owner.
+- All ten agent starters distinguish explicit worker assignments from plan scope and limit
+  verification to relevant operations. Bootstrap, updater, managed-runtime verification, templates
+  and guides defer dispatch configuration until that execution form is selected.
+- Runtime verification covers standalone project-driver installation without a live client.
+  Operation-specific project resource controls remain binding.
+
 ## [4.7.0] – 2026-12-06
 
 ### Added

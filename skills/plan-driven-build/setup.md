@@ -1,7 +1,8 @@
 # Setup – Plan-Driven Build
 
-One-time setup per machine. `SKILL.md` assumes this is complete and does not read this file while
-running; what a run needs when something goes wrong is in `reference.md`.
+One-time setup only when Orchestrated or Persistent execution is selected. Direct/Planned work
+requires no dispatch configuration. `SKILL.md` assumes this setup is complete for selected dispatches;
+what a run needs when something goes wrong is in `reference.md`.
 
 > **Verify flags and configuration keys against your installed version** before trusting them in an
 > unattended workflow. Codex and Claude Code have changed flag and settings names between versions.
