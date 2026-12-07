@@ -1,0 +1,10 @@
+PASS harness fixture 01 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 02 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 03 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 04 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 05 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 06 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 07 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 08 (no-op, positive, blocked, failed exit, flagged trace)
+PASS harness fixture 09 (no-op, positive, blocked, failed exit, flagged trace)
+PASS timeout and exit status; all results are harness-only, not Codex acceptance.

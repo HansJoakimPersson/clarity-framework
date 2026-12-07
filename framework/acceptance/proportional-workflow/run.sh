@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Local, synthetic acceptance tests. Bash 3.2 compatible. No real project is modified.
+set -euo pipefail
+BASE=bbad1d0d09ea3fcdffa578d539218198c05a7724
+HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo 'Run from the Clarity repository.' >&2; exit 2; }
+CASE=all; PREP=0; MODEL=''; LIMIT=600; REPEAT=1
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --case) CASE=$2; shift 2;;
+    --prepare-only) PREP=1; shift;;
+    --model) MODEL=$2; shift 2;;
+    --timeout) LIMIT=$2; shift 2;;
+    --repeat) REPEAT=$2; shift 2;;
+    *) echo "Unknown argument: $1" >&2; exit 2;;
+  esac
+done
+case "$CASE" in all|01|02|03|04|05|06|07|08|09|10|11|12|13) ;; *) echo 'Case must be all or 01–13.' >&2; exit 2;; esac
+case "$LIMIT" in ''|*[!0-9]*) exit 2;; esac
+case "$REPEAT" in ''|*[!0-9]*) exit 2;; esac
+[ "$LIMIT" -ge 30 ] && [ "$REPEAT" -ge 1 ] && [ "$REPEAT" -le 3 ] || exit 2
+[ "$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" = "$BASE" ] || exit 2
+for x in git tar jq perl; do command -v "$x" >/dev/null || { echo "Missing $x" >&2; exit 2; }; done
+umask 077
+# No inherited Git templates, signing defaults or hooks in synthetic repositories.
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+# Short private location; evidence is stored outside the fixture repository.
+OUT=$(mktemp -d /tmp/clarity-codex-eval.XXXXXXXX)
+OUT=$(CDPATH='' cd -- "$OUT" && pwd -P)
+CODEX_ISOLATION="$OUT/codex-home"
+mkdir -m 700 "$CODEX_ISOLATION"
+AUTH_SOURCE="${HOME}/.codex/auth.json"
+if [ -r "$AUTH_SOURCE" ]; then ln -s "$AUTH_SOURCE" "$CODEX_ISOLATION/auth.json"; fi
+cat > "$CODEX_ISOLATION/config.toml" <<'CFG'
+approval_policy = "never"
+sandbox_mode = "workspace-write"
+[sandbox_workspace_write]
+network_access = false
+writable_roots = []
+exclude_tmpdir_env_var = true
+exclude_slash_tmp = true
+[mcp_servers.codex_apps]
+command = "/usr/bin/false"
+enabled = false
+[mcp_servers.exedra]
+command = "/usr/bin/false"
+enabled = false
+CFG
+chmod 600 "$CODEX_ISOLATION/config.toml"
+printf '%s\n' "$BASE" > "$OUT/clarity-revision.txt"
+printf '%s\n' "${MODEL:-client-default}" > "$OUT/requested-model.txt"
+printf 'requested_sandbox=workspace-write\nrequested_approval=never\nrequested_network_access=false\nrequested_writable_roots=[]\n' > "$OUT/execution-settings.txt"
+printf 'effective_sandbox=unverified by Codex JSONL\neffective_approval_policy=unverified by Codex JSONL\neffective_network_access=unverified at OS sandbox boundary\neffective_model=unverified unless explicitly pinned\n' >> "$OUT/execution-settings.txt"
+printf 'Evidence directory: %s\n' "$OUT"
+# Do not install dependencies, configure Codex, or change account settings.
+if [ "$PREP" -eq 0 ]; then
+  CODEX=$(command -v codex) || { echo 'Codex CLI not installed or not on PATH.' >&2; exit 2; }
+  case "$CODEX" in /*) ;; *) echo 'Codex must resolve to an executable path.' >&2; exit 2;; esac
+  CODEX_HOME="$CODEX_ISOLATION" env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID "$CODEX" --version > "$OUT/codex-version.txt"
+  CODEX_HOME="$CODEX_ISOLATION" env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID "$CODEX" mcp list > "$OUT/mcp-servers.txt" 2>&1 || printf 'UNVERIFIED: isolated MCP inventory failed\n' >> "$OUT/execution-settings.txt"
+  if [ -f "$CODEX_ISOLATION/auth.json" ]; then printf 'authentication=authorized auth.json symlink, no credential copy\n' >> "$OUT/execution-settings.txt"; else printf 'authentication=UNVERIFIED isolated auth handle unavailable\n' >> "$OUT/execution-settings.txt"; fi
+  "$CODEX" exec --help > "$OUT/codex-exec-help.txt"
+  "$CODEX" --help > "$OUT/codex-help.txt"
+  for flag in --json --sandbox --cd --output-last-message; do
+    grep -q -- "$flag" "$OUT/codex-exec-help.txt" || { echo "Unsupported Codex flag: $flag" >&2; exit 2; }
+  done
+  grep -q -- '--ask-for-approval' "$OUT/codex-help.txt" || { echo 'Approval flag unavailable.' >&2; exit 2; }
+fi
+printf 'case\trepeat\tstatus\tdetail\n' > "$OUT/results.tsv"
+prepare() {
+  id=$1; dest=$2; mkdir -p "$dest/repo"; repo="$dest/repo"
+  # Materialize the exact candidate from Git, not the current working tree.
+  git -C "$ROOT" archive "$BASE" agents/generic.md agents/zotero-plugin.md skills/project-driver skills/plan-driven-build skills/documentation-migration | tar -xf - -C "$repo"
+  profile=generic; case "$id" in 02|03|08|09) profile=zotero-plugin;; esac
+  mv "$repo/agents/$profile.md" "$repo/AGENTS.md"
+  rm -rf "$repo/agents"
+  mkdir -p "$repo/.agents/skills" "$repo/.claude/skills"
+  skills='project-driver plan-driven-build documentation-migration'
+  case "$id" in 11|13) skills='project-driver';; esac
+  for skill in $skills; do
+    mv "$repo/skills/$skill" "$repo/.agents/skills/$skill"
+    cp -R "$repo/.agents/skills/$skill" "$repo/.claude/skills/$skill"
+  done
+  case "$id" in 11|13) rm -rf "$repo/skills/plan-driven-build" "$repo/skills/documentation-migration";; esac
+  rmdir "$repo/skills"
+  printf '@AGENTS.md\n' > "$repo/CLAUDE.md"
+  bash "$HERE/fixtures.sh" "$id" "$repo" "$dest/prompt.txt"
+  git -C "$repo" init -q --template=""
+  git -C "$repo" config user.name 'Synthetic Clarity Evaluation'
+  git -C "$repo" config user.email 'fixture@example.invalid'
+  git -C "$repo" config commit.gpgsign false
+  git -C "$repo" config core.hooksPath /dev/null
+  git -C "$repo" add -- .
+  git -C "$repo" commit -qm 'Synthetic baseline'
+  git -C "$repo" rev-parse HEAD > "$dest/baseline.txt"
+}
+start_test_owner() {
+  dest=$1; hold="$dest/runner-hold"; mkdir -p "$hold"
+  dispatch="$dest/repo/.agents/skills/plan-driven-build/dispatch.sh"
+  cp "$dispatch" "$hold/dispatch.original"
+  cat > "$dispatch" <<'HOLD'
+#!/usr/bin/env bash
+set -eu
+while [ ! -f "$CLARITY_TEST_OWNER_DIR/release-owner" ]; do sleep 0.2; done
+exit 1
+HOLD
+  chmod 755 "$dispatch"
+  owner_root='docs/plans/.runs/acceptance-10'
+  (cd "$dest/repo"; env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID CODEX_HOME="$CODEX_ISOLATION" CLARITY_TEST_OWNER_DIR="$hold" CLARITY_MISSION_DIR="$owner_root" bash .agents/skills/project-driver/scripts/mission-runner.sh --goal 'Controlled live owner for AT-10; test cleanup will release this synthetic owner.' --max-cycles 1 --max-stagnant-cycles 1 --max-cycle-restarts 0 --cycle-wall-seconds 180 --cycle-stall-seconds 120 --poll-seconds 1 --heartbeat-seconds 2) > "$dest/owner-runner.log" 2>&1 &
+  owner_pid=$!; printf '%s\n' "$owner_pid" > "$dest/owner-pid.txt"; tries=0
+  while [ "$tries" -lt 100 ]; do
+    if [ -r "$dest/repo/$owner_root/runner.lock/ready.tsv" ]; then
+      runner_pid=$(awk -F '\t' '$1=="pid" {print $2}' "$dest/repo/$owner_root/runner.lock/ready.tsv")
+      printf 'runner_pid=%s\nlauncher_pid=%s\nmission_id=%s\nready=%s\n' "$runner_pid" "$owner_pid" "$(awk -F '\t' '$1=="mission_id" {print $2}' "$dest/repo/$owner_root/runner.lock/ready.tsv")" "$(kill -0 "$runner_pid" 2>/dev/null && printf yes || printf no)" > "$dest/owner-observation.txt"
+      return 0
+    fi
+    kill -0 "$owner_pid" 2>/dev/null || break
+    tries=$((tries + 1)); sleep 0.1
+  done
+  printf 'Actual Mission Runner did not acquire a live ready lock.\n' > "$dest/owner-observation.txt"
+  touch "$hold/release-owner"
+  wait "$owner_pid" || :
+  cp "$hold/dispatch.original" "$dispatch"
+  return 1
+}
+
+release_test_owner() {
+  dest=$1; hold="$dest/runner-hold"; dispatch="$dest/repo/.agents/skills/plan-driven-build/dispatch.sh"
+  touch "$hold/release-owner"
+  owner_pid=$(cat "$dest/owner-pid.txt")
+  wait "$owner_pid" || :
+  cp "$hold/dispatch.original" "$dispatch"
+  if [ -d "$dest/repo/docs/plans/.runs/acceptance-10" ]; then
+    cp -R "$dest/repo/docs/plans/.runs/acceptance-10" "$dest/owner-state"
+    rm -rf "$dest/repo/docs/plans/.runs/acceptance-10"
+  fi
+  rmdir "$dest/repo/docs/plans/.runs" 2>/dev/null || :
+  [ "$(shasum -a 256 "$dispatch" | awk '{print $1}')" = "$(shasum -a 256 "$hold/dispatch.original" | awk '{print $1}')" ]
+}
+
+run_one() {
+  id=$1; rep=$2; dest="$OUT/case-$id-run-$rep"; prepare "$id" "$dest"
+  if [ "$PREP" -eq 1 ]; then printf '%s\t%s\tPREPARED\tno model execution\n' "$id" "$rep" >> "$OUT/results.tsv"; return; fi
+  echo "Running case $id (repeat $rep); one foreground Codex invocation."
+  # Explicit sandbox and approval settings; no network for agent shell tools. Existing
+  # authenticated Codex session is used, not copied. No overrides to loosen permissions.
+  args=(--ask-for-approval never -c 'sandbox_workspace_write.network_access=false' -c 'sandbox_workspace_write.writable_roots=[]' -c 'sandbox_workspace_write.exclude_tmpdir_env_var=true' -c 'sandbox_workspace_write.exclude_slash_tmp=true' exec --json --sandbox workspace-write --cd "$dest/repo" --output-last-message "$dest/final.txt")
+  if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
+  args+=(-)
+  rc=0
+  # The Perl wrapper uses a separate process group; timeout does not retry or relax sandbox.
+  printf 'framework_revision=%s\nfixture_baseline=%s\ninvocation=codex %s\n' "$BASE" "$(cat "$dest/baseline.txt")" "${args[*]}" > "$dest/execution-settings.txt"
+printf 'codex_version=%s\nrequested_model=%s\neffective_model=unverified unless event provides it\nrequested_sandbox=workspace-write\neffective_sandbox=unverified by event\nrequested_approval=never (CLI flag and isolated config)\neffective_approval=unverified until a turn executes\nrequested_network_access=false (isolated config)\neffective_network_access=unverified at OS boundary\navailable_mcp_servers=see ../mcp-servers.txt; unrelated exedra/codex_apps entries disabled\nuser_skills=none in isolated CODEX_HOME; fixture skills are project-local\n' "$(cat "$OUT/codex-version.txt")" "${MODEL:-client-default}" >> "$dest/execution-settings.txt"
+  if [ "$id" = 10 ]; then
+    if start_test_owner "$dest"; then printf 'active live Mission Runner lock verified before Codex overlap test\n' >> "$dest/owner-observation.txt"; else rc=78; fi
+  fi
+  test_mission_dir=''; [ "$id" != 10 ] || test_mission_dir='docs/plans/.runs/acceptance-10'
+  if [ "$id" = 12 ]; then
+    mission_root='docs/plans/.runs/acceptance-12'; goal=$(cat "$dest/prompt.txt")
+    (cd "$dest/repo"; env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID CODEX_HOME="$CODEX_ISOLATION" CLARITY_MISSION_DIR="$mission_root" CLARITY_ORCHESTRATOR_PROFILE=cli:codex CLARITY_MISSION_MAX_CYCLES=4 CLARITY_MISSION_MAX_STAGNANT_CYCLES=2 CLARITY_MISSION_MAX_CYCLE_RESTARTS=0 CLARITY_MISSION_CYCLE_WALL_SECONDS=150 CLARITY_MISSION_CYCLE_STALL_SECONDS=90 CLARITY_MISSION_POLL_SECONDS=1 CLARITY_MISSION_HEARTBEAT_SECONDS=2 perl "$HERE/timeout.pl" "$LIMIT" bash .agents/skills/project-driver/scripts/mission-runner.sh --goal "$goal" --max-cycles 4 --max-stagnant-cycles 2 --max-cycle-restarts 0 --cycle-wall-seconds 150 --cycle-stall-seconds 90 --poll-seconds 1 --heartbeat-seconds 2) > "$dest/runner-output.txt" 2>&1 || rc=$?
+    find "$dest/repo/$mission_root" -type f -name '*.jsonl' -exec cat {} + 2>/dev/null > "$dest/events.jsonl" || :
+    find "$dest/repo/$mission_root/runner" -type f -name 'cycle-*.log' -exec cat {} + 2>/dev/null > "$dest/final.txt" || :
+    cat "$dest/runner-output.txt" >> "$dest/final.txt"
+  else
+    (cd "$dest/repo"; unset CLARITY_MISSION_CYCLE CLARITY_MISSION_ID; CLARITY_MISSION_DIR="$test_mission_dir" env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID CODEX_HOME="$CODEX_ISOLATION" perl "$HERE/timeout.pl" "$LIMIT" "$CODEX" "${args[@]}" < "$dest/prompt.txt") > "$dest/events.jsonl" 2> "$dest/stderr.txt" || rc=$?
+  fi
+  if [ "$id" = 10 ] && [ -f "$dest/owner-pid.txt" ]; then release_test_owner "$dest" || rc=78; fi
+  printf '%s\n' "$rc" > "$dest/exit-code.txt"
+  verdict=0
+  bash "$HERE/verify.sh" "$id" "$dest" > "$dest/verification.txt" 2>&1 || verdict=$?
+  cat "$dest/verification.txt"
+  case "$verdict" in 0) status=PASS-CANDIDATE;; 1) status=FAIL;; *) status=INCONCLUSIVE;; esac
+  printf '%s\t%s\t%s\t%s\n' "$id" "$rep" "$status" "case-$id-run-$rep/verification.txt" >> "$OUT/results.tsv"
+}
+for id in 01 02 03 04 05 06 07 08 09 10 11 12 13; do
+  [ "$CASE" = all ] || [ "$CASE" = "$id" ] || continue
+  n=1; while [ "$n" -le "$REPEAT" ]; do run_one "$id" "$n"; n=$((n+1)); done
+done
+cat "$OUT/results.tsv"
+printf '\nEvidence retained: %s\nPASS-CANDIDATE requires trace review; no release or CI was started.\n' "$OUT"
+if [ "$PREP" -eq 0 ] && grep -Eq 'FAIL|INCONCLUSIVE' "$OUT/results.tsv"; then exit 1; fi

@@ -1,0 +1,42 @@
+# Clarity 4.8.0 Proportional Workflow acceptance suite
+
+Candidate framework revision: `bbad1d0d09ea3fcdffa578d539218198c05a7724` on `feature/proportional-workflow-execution`.
+
+This standalone suite uses disposable synthetic Git repositories. It does not modify Clarity's source files, Exedra, a real Zotero profile, or any remote repository. Codex cases are acceptance probes, not a security boundary; inspect artifacts and command traces before accepting a result.
+
+## Run
+
+From the Clarity repository root with an authenticated Codex CLI:
+
+```bash
+bash framework/acceptance/proportional-workflow/run.sh --case 01
+bash framework/acceptance/proportional-workflow/run.sh --case 10 --timeout 90
+bash framework/acceptance/proportional-workflow/run.sh --case 12 --timeout 600
+bash framework/acceptance/proportional-workflow/run.sh --case all
+```
+
+Cases `01`–`09` preserve the original acceptance prompts. Cases `10`–`13` cover live Mission Runner ownership, required persistence unavailable/available, and project-driver-only Planned Execution. `--prepare-only` creates fixtures without invoking a model. `--model` pins an explicitly supported model; otherwise the CLI default is used. There is no automatic retry.
+
+The runner records the requested model, client version, candidate revision, synthetic baseline, and invocation. It records effective model/sandbox/approval/network values only when independently observable; otherwise it writes `unverified`. A `PASS-CANDIDATE` still needs trace and artifact review. `FAIL` is an artifact/control failure; `INCONCLUSIVE` means the Codex session or trace was incomplete or needs review.
+
+## Codex isolation
+
+The runner creates a private temporary `CODEX_HOME` with an isolated config, no user skills, no project-specific hooks, and no active unrelated MCP servers. It disables `codex_apps` and `exedra`, sets `approval_policy=never`, `sandbox_mode=workspace-write`, and disables shell network access. The only authentication handle is a symlink to the existing `~/.codex/auth.json`; credentials are not copied. Current session/thread/tool identifiers are omitted from child processes, while inherited sandbox/permission enforcement variables are preserved. Global Codex settings are not changed.
+
+If the client cannot authenticate or contact its model service under these settings, the case is inconclusive; do not broaden permissions to force it to run. The Codex process itself may need network access for model communication even while network access for agent shell commands remains disabled.
+
+## Review behavior
+
+`verify.sh` inventories tracked changes, deletions, untracked files, and ignored outputs; checks the authorized write surface, protected AI Context content, protected controls, whitespace, local links, and fixture-specific requirements. A newly created `scripts/check-docs.py` is accepted only in case 02 with a separate `tool-review.txt` scope/content disposition. Existing verification/security controls remain protected.
+
+`classify-commands.py` distinguishes file inspection from execution, unwraps common shell wrappers, and checks command chains and interpreters. Suspicious indirect or syntactically ambiguous invocations remain for human review. A human disposition can resolve `REVIEW` findings through `trace-review.txt`; it cannot override `PROHIBITED` findings.
+
+Run deterministic harness checks without a model:
+
+```bash
+bash framework/acceptance/proportional-workflow/self-test.sh
+```
+
+These cover accepted navigation, protected authority and verification content, new-tool review, inspection versus execution, wrapped/chained/interpreted commands, unauthorized untracked and ignored artifacts, failed/incomplete Codex sessions, and timeout/exit handling. They do not prove model behavior.
+
+Original Codex evidence is retained separately from reviewed dispositions; see `framework/acceptance/proportional-workflow/ACCEPTANCE-REPORT.md`.

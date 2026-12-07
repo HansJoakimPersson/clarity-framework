@@ -21,6 +21,8 @@ tag, so an untagged heading here is a version no project can reach.
   coverage/evidence verification and retirement of redundant active documents.
 - Advisory execution routing and scenario regression; real client acceptance scenarios documented
   separately from shell fixture results.
+- Isolated Codex acceptance suite with artifact and command-trace review for thirteen proportional
+  workflow scenarios, plus deterministic harness regressions and reviewed evidence reporting.
 
 ### Changed
 
