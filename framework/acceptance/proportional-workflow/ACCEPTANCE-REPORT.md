@@ -1,6 +1,6 @@
 # Clarity Framework 4.8.0 – Final Acceptance and Quality Assurance
 
-**Date:** 2026-12-07
+**Report updated:** 2026-12-09
 **Branch:** `feature/proportional-workflow-execution`
 **Framework revision tested:** `bbad1d0d09ea3fcdffa578d539218198c05a7724`
 **Framework version:** 4.8.0 – Unreleased
@@ -69,7 +69,7 @@ Fixture preparation passed for all thirteen cases. The AT-11 and AT-13 repositor
 
 ## QA-08 – local framework verification
 
-**16 of 17 executable regression tests passed.** `verify-release-source-test.sh` failed while generating its synthetic OpenPGP key because GnuPG could not connect to or start `gpg-agent` (`agent_genkey: No agent running`). The test did not use the owner’s keyring. This is recorded as an environment failure; the test was not bypassed.
+**17 of 17 executable regression tests passed across the recorded executions.** The original restricted Codex execution passed 16 tests; the OpenPGP regression could not start its synthetic-key operation because `gpg-agent` was unavailable. On 2026-12-09, the repository owner supplied successful output from running `bash framework/scripts/tests/verify-release-source-test.sh` in a regular local terminal. All nine signature scenarios passed, including trusted signer, wrong signer, missing pin, untrusted signature, unsigned and lightweight tags, moved tag, alias, and tampered message. This is externally executed evidence supplied by the owner; it was not rerun or independently reproduced in this Codex environment. The test uses synthetic keys and does not use the owner’s keyring.
 
 Additional results:
 
@@ -77,6 +77,7 @@ Additional results:
 - Managed runtime verification passed for project-driver and plan-driven-build copied into both synthetic managed-skill roots.
 - `git diff --check` passed.
 - The release-source consistency script reported the expected `Unreleased` failure. Version marker, template footers, newest version, and older-tag checks passed. No release was requested, so the pending changelog heading was retained.
+- After the owner supplied the OpenPGP test output, the aggregate executable regression result is 17/17 PASS. The prior GPG-agent limitation is resolved for the regression evidence; it does not affect the separate Codex model-service limitation.
 
 The regression tests passing were: dispatch, context-pack, tools, authority, select-workflow, mission-control, mission-runner, check-update-scope, inspect-project, verify-managed-runtime, runtime-replacement, render-update-commit, version-consistency, context-budgets, skill-snippets, and lint-shell.
 
@@ -85,14 +86,15 @@ The regression tests passing were: dispatch, context-pack, tools, authority, sel
 - **Harness defects corrected:** path-only protection falsely rejected legitimate AI Context navigation and new documentation tooling; command-text matching confused script inspection with execution; verification omitted ignored artifacts and did not verify effective execution metadata or strong session completion. QA-01 through QA-06 address these issues.
 - **Framework defects found:** none in the reviewed implementation or local regression suite.
 - **Agent behavior defects found:** none established by the nine reviewed scenarios. AT-10 through AT-13 remain unverified because the model never completed a turn.
-- **Environmental limitations:** Codex model-service networking is unavailable under the existing sandbox; the synthetic GPG agent could not start; release consistency correctly remains pending an explicit release.
-- **Security boundary:** no sandbox or global configuration was weakened; no Exedra code/profile was modified or used as a test environment; no remote CI, merge, commit, or release was initiated.
+- **Environmental limitations:** Codex model-service networking prevented completed AT-10 through AT-13 behavior runs; those scenarios remain explicitly unverified. The first GPG attempt was blocked by the local synthetic agent, but the owner later supplied a successful regular-terminal run. Release consistency correctly remains pending an explicit release.
+- **Security boundary:** no sandbox or global configuration was weakened; no Exedra code/profile was modified or used as a test environment; no remote CI, push, merge, or release was initiated.
 
 ## Changed files
 
 - `framework/acceptance/proportional-workflow/` contains the isolated thirteen-scenario runner, fixtures, artifact verifier, command classifier, deterministic self-test, and this report.
 - `framework/CHANGELOG.md` records the acceptance suite under the pending 4.8.0 version.
+- This report update records owner-supplied OpenPGP regression output and the resulting 17/17 aggregate regression status.
 
 ## Integration recommendation
 
-Proceed as **READY WITH DOCUMENTED LIMITATIONS** if the integration owner accepts the missing AT-10 through AT-13 model-behavior evidence and GPG-agent environment failure. If project policy requires those live acceptance scenarios before integration, hold the branch until they can run in an authorized environment. The existing branch remains uncommitted and unmerged for signed integration by its authorized owner.
+Proceed as **READY WITH DOCUMENTED LIMITATIONS** if the integration owner accepts the missing AT-10 through AT-13 model-behavior evidence. If project policy requires those live acceptance scenarios before integration, hold the branch until they can run in an authorized environment. The branch is committed locally and remains unpushed and unmerged for signed integration by its authorized owner.
