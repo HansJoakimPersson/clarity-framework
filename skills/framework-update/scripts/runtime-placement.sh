@@ -11,6 +11,7 @@ while [ "$#" -gt 0 ]; do
     --local-only-skills) [ "$#" -ge 2 ] || die 'missing desired list'; desired=$2; desired_set=yes; shift 2 ;;
     --apply) [ "$mode" = plan ] || die 'conflicting modes'; mode=apply; shift ;;
     --restore) [ "$mode" = plan ] || die 'conflicting modes'; mode=restore; shift ;;
+    --verify) [ "$mode" = plan ] || die 'conflicting modes'; mode=verify; shift ;;
     *) die "unknown argument $1" ;;
   esac
 done
@@ -52,8 +53,8 @@ managed=$(normalize "$managed") || exit 2
 old=$(normalize "$old") || exit 2
 [ -n "$managed" ] || die 'no managed skill inventory'
 [ "$(read_field skill-paths)" = .agents/skills,.claude/skills ] || die 'unexpected runtime roots'
-if [ "$mode" = restore ]; then
-  [ "$desired_set" = no ] || die 'restore uses the recorded placement'
+if [ "$mode" = restore ] || [ "$mode" = verify ]; then
+  [ "$desired_set" = no ] || die 'verification/restoration uses the recorded placement'
   desired=$old
 else
   [ "$desired_set" = yes ] || die '--local-only-skills LIST or none required'
@@ -99,13 +100,18 @@ git -C "$source_repo" archive "$commit" -- skills | tar -x -C "$lab/source" ||
 verify="$tool_root/verify-managed-runtime.sh"
 [ -r "$verify" ] || die 'trusted sibling runtime verifier unavailable'
 verify_args=(--target-root "$lab/source" --managed-skills "$managed" --local-only-skills "$old" --smoke no)
-if [ "$mode" = restore ]; then
-  git diff --quiet HEAD -- "$ctx" "$ignore" || die 'commit placement metadata before restoration'
+if [ "$mode" = restore ] || [ "$mode" = verify ]; then
+  git diff --quiet HEAD -- "$ctx" "$ignore" || die 'commit placement metadata before verification/restoration'
   for file in "$ctx" "$ignore"; do
     git show "HEAD:$file" | cmp -s - "$file" || die "metadata differs from HEAD: $file"
   done
-  bash "$verify" "${verify_args[@]}" --materialize-missing-local yes
-  printf '%s\n' 'PLACEMENT: recorded runtime restored; no commit or publication'
+  if [ "$mode" = restore ]; then
+    bash "$verify" "${verify_args[@]}" --materialize-missing-local yes
+    printf '%s\n' 'PLACEMENT: recorded runtime restored; no commit or publication'
+  else
+    bash "$verify" "${verify_args[@]}"
+    printf '%s\n' 'PLACEMENT: authenticated recorded skill payload verified; no client acceptance implied'
+  fi
   exit 0
 fi
 status=$(git status --porcelain --untracked-files=all) || die 'cannot inspect worktree'

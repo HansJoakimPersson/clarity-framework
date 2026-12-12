@@ -46,6 +46,10 @@ commits are retained, not published. Divergence, a dirty tree, wrong branch or f
 stop for synchronization only: inspect both histories and reconcile without discarding changes.
 Do not start overlapping work while a live owner is active.
 
+The optional common entry point is `bash framework/scripts/clarity.sh help`. From this exact
+trusted maintainer checkout, `sync` and `verify --framework` delegate to the existing commands;
+consumer commands are described in the security guide. No separate CLI installer is required.
+
 ## Deterministic verification
 
 ```bash
@@ -54,7 +58,7 @@ bash framework/scripts/verify-local.sh
 
 The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 22 commands. ShellCheck and GnuPG are
+success/failure. The current suite has 23 commands. ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
 Release consistency remains separate and expects an undated candidate heading to fail before
 release. For actual model behavior run the applicable [proportional workflow acceptance

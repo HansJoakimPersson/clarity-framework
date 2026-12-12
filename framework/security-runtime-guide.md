@@ -287,6 +287,33 @@ and restore its recorded local-only runtime. Existing older local copies must be
 moved aside intact before restoration; do not overwrite or publish them. Full automatic promotion,
 cross-release template migration, renames/retirements and live-client acceptance remain open.
 
+### Common CLI
+
+The experimental entry point is `framework/scripts/clarity.sh` in a separately trusted full
+Clarity checkout. Invoke it by absolute path from the consumer root; it resolves helpers only
+relative to its own distribution, not from consumer-managed runtime directories. You may expose
+that trusted entry point as `clarity` in your own shell. The CLI does not install itself or change PATH.
+
+| Command | Effect |
+| --- | --- |
+| status | Recorded version/profile, inventory and worktree state; not authenticated |
+| doctor | Same status plus existing advisory project-health checks |
+| verify --source REPO | Authenticate exact recorded source and verify skill copies, no installation |
+| restore --source REPO | Authenticate and materialize missing local copies only |
+| placement --source REPO --local-only-skills LIST | Preview; add --apply to stage |
+| update --base-source REPO --target-source REPO --destination DIR | Prepare isolated compatible candidate |
+| source NEW_REPO_DIR TAG | Prepare authenticated source with optional bundle cache |
+| sync / verify --framework | Existing maintainer-only synchronization / verification |
+
+Consumer verification requires committed canonical metadata, the enrolled release pins and the
+trusted verifier path. It checks managed skill payload, not application correctness or live-client
+behavior. Status does not contact GitHub, disclose remote URLs or infer trust from recorded pins.
+Doctor findings are advisory (exit zero is not a clean bill of health). Argument/metadata
+rejections exit 2; delegated commands retain their existing exit codes. There is no automatic
+commit, publish, promotion, trust enrollment or permission change. Initialization, renamed/retired
+skills and structural document migration still use the authenticated skills; the CLI does not
+claim to implement them.
+
 The new installed bootstrap and updater contain the same verification logic as the standalone
 helper. A synthetic GPG regression checks all three copies. This authenticates the release source,
 not the runtime environment on every invocation. Use the existing managed-runtime comparisons

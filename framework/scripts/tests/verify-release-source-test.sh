@@ -318,4 +318,22 @@ grep -F 'DOCS_REVIEW_REQUIRED:' "$lab/structural-upgrade.out" >/dev/null
 test ! -e "$lab/structural-upgrade"
 test -z "$(git -C "$project" status --porcelain)"
 printf 'PASS upgrade: signed two-release candidates for all profiles, original unchanged, structural and trust guards\n'
+# Exercise the common entry point with the real signed fixture, not a stub.
+cli="$root/framework/scripts/clarity.sh"
+(cd "$project" && bash "$cli" status) > "$lab/cli-status"
+grep -Fx 'profile=external' "$lab/cli-status" >/dev/null
+(cd "$project" && bash "$cli" verify --source "$repo") > "$lab/cli-verify"
+grep -F 'authenticated recorded skill payload verified' "$lab/cli-verify" >/dev/null
+# A fresh clone lacks local-only skills: verify must not install them.
+git clone -q "$project" "$lab/cli-clone"
+if (cd "$lab/cli-clone" && bash "$cli" verify --source "$repo") > "$lab/cli-missing" 2>&1; then
+  printf 'FAIL CLI: missing runtime passed verification\n' >&2; exit 1
+fi
+test ! -e "$lab/cli-clone/.agents/skills/alpha"
+(cd "$lab/cli-clone" && bash "$cli" restore --source "$repo")
+(cd "$lab/cli-clone" && bash "$cli" verify --source "$repo")
+test -z "$(git -C "$lab/cli-clone" status --porcelain)"
+(cd "$project" && bash "$cli" update --base-source "$repo" --target-source "$repo" --destination "$lab/cli-upgrade")
+test -z "$(git -C "$lab/cli-upgrade" remote)"
+printf 'PASS CLI: authenticated verify, explicit restoration and candidate preparation\n'
 printf 'verify-release-source-test: ok\n'

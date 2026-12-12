@@ -31,5 +31,6 @@ check bash framework/scripts/tests/lint-shell-test.sh
 check bash framework/scripts/lint-shell.sh
 check bash framework/scripts/tests/sync-local-test.sh
 check cmp templates/plan.md skills/plan-driven-build/plan-template.md
+check bash framework/scripts/tests/clarity-cli-test.sh
 printf '\nVERIFY passed_commands=%s failed_commands=%s\n' "$passed" "$failed"
 [ "$failed" -eq 0 ]
