@@ -269,7 +269,10 @@ before removal.
 For each existing `docs/NN-*.md` with a corresponding target template:
 
 1. Use the target template as the structural destination.
-2. Move filled-in project passages to the matching section **unchanged**.
+2. Move filled-in project passages to the matching section **unchanged**. For compacted templates,
+   replace demonstrably unmodified framework explanatory text with the target guidance; never
+   remove a project-authored rule, value, mandate or restriction as if it were boilerplate. If
+   provenance is unclear, retain the passage and flag it for review.
 3. Keep new template sections with their placeholder text when the project has no content yet —
    unless the section cannot apply to this project (a deployment section in a library, a UI section
    in a CLI). Write `Not applicable – <reason in one line>` there instead of leaving placeholders

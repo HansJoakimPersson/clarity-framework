@@ -40,4 +40,37 @@ if (cd "$bad_context" && CLARITY_MAX_AGENT_BYTES=1000 CLARITY_MAX_AI_CONTEXT_BYT
 fi
 grep -F 'templates/00-ai-context.md' "$TEST_ROOT/bad-context.out" >/dev/null
 
+# The default is a stricter unfilled-template budget, not the installed project limit.
+default_context=$(make_repo default-context)
+awk 'BEGIN { for (i=0; i<13000; i++) printf "x" }' >> "$default_context/templates/00-ai-context.md"
+if (cd "$default_context" && unset CLARITY_MAX_AI_CONTEXT_BYTES && bash "$CHECKER" > "$TEST_ROOT/default.out" 2>&1); then
+  printf 'context-budget-test: template above 12 KiB should fail by default\n' >&2
+  exit 1
+fi
+grep -F '(max 12288)' "$TEST_ROOT/default.out" >/dev/null
+(cd "$default_context" && CLARITY_MAX_AI_CONTEXT_BYTES=16384 bash "$CHECKER" > "$TEST_ROOT/override.out")
+
+# Protect the real shipped template's consumer-facing anchors during compaction.
+template="$SCRIPT_DIR/../../templates/00-ai-context.md"
+for anchor in '## AI workflow' '## Where is more context?' 'agents-starter:' 'skills:' 'skill-paths:' \
+  '<!-- clarity-authority:start -->' '<!-- clarity-authority:end -->' \
+  'mode=autonomous' 'human_gate=reserved-only' 'unknown_reversible=delegated' \
+  'unknown_external=escalation' '**Development synchronization (owner-maintained; default not authorized):**' \
+  '**Build environment:**' '**Plans:**' '**Run journal:**' '**Orchestrator budget:**' \
+  '**Context-pack budget:**' '**Parallelism:**' '**Dispatch watchdog:**' '**Mission Runner:**' \
+  '**Default gate profile:**' '**Delegated authority:**' '**Escalate when:**' '**Reserved for a human:**' \
+  '| Level | Agent / profile pool | Model | Rollout budget | Sandbox + approval | Responsibility |' \
+  '| Question | Document | Canonical name |'; do
+  grep -F -- "$anchor" "$template" >/dev/null || {
+    printf 'context-budget-test: missing shipped template anchor: %s\n' "$anchor" >&2
+    exit 1
+  }
+done
+for field in 'status: not-authorized' 'VCS/repository/destination:' 'commit scope:' 'source refs:' \
+  'evidence:' 'issue updates:' 'publish checks:' 'identity/signing:' 'owner decision:'; do
+  grep -F -- "$field" "$template" >/dev/null || {
+    printf 'context-budget-test: missing publication mandate field: %s\n' "$field" >&2
+    exit 1
+  }
+done
 printf 'context-budget-test: ok\n'

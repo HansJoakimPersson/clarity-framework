@@ -2,11 +2,9 @@
 
 ## [Product name]
 
-> **Purpose:** A compact project overview for a new AI session or team member.
-> **Length:** Everything above `## AI workflow` is one page, about 100 lines. The AI workflow
-> section is a runtime contract and is not counted; the whole file stays under 16 KB. Brevity is a
-> quality, not a deficiency.
-> **Update when:** The phase changes, an ADR is added, an NFR changes, or technical debt changes.
+> **Purpose:** Compact onboarding and current project contract.
+> **Length:** About 100 lines before `## AI workflow`; entire filled document at most 16 KiB.
+> **Update when:** Intent, phase, ADRs, NFRs, boundaries or debt change.
 
 | | |
 | --- | --- |
@@ -18,7 +16,7 @@
 
 ## What is this?
 
-[2–3 sentences: what the product does, which problem it solves, and for whom. An AI should gain immediate understanding without additional context.]
+[Product, problem and users in 2–3 sentences.]
 
 ---
 
@@ -36,7 +34,7 @@
 
 ## Architecture at a glance
 
-[3–5 sentences about the architecture pattern, key components, and their responsibilities. Enough for an AI to make local design decisions consistent with the whole.]
+[Architecture pattern, components and responsibilities in 3–5 sentences.]
 
 ---
 
@@ -63,8 +61,7 @@
 
 ## Open questions and decisions
 
-[List unresolved architectural or product questions. This helps the AI distinguish real Escalation
-decisions from ordinary Delegated assumptions.]
+[Unresolved material product or architecture decisions.]
 
 - [ ] [Open question 1]
 - [ ] [Open question 2]
@@ -81,7 +78,7 @@ decisions from ordinary Delegated assumptions.]
 
 ## Important boundaries
 
-[What has deliberately been excluded from the product. Prevents the AI from suggesting solutions outside scope.]
+[Explicit exclusions and boundaries.]
 
 - [Out-of-scope 1]
 - [Out-of-scope 2]
@@ -90,16 +87,9 @@ decisions from ordinary Delegated assumptions.]
 
 ## Project conventions
 
-Record the authorized Git identity or account and any project-specific commit-signing requirements
-here when they differ from the configured defaults. AI-assisted commits follow `AGENTS.md`.
-
-> Rules specific to this project that override the framework-owned `AGENTS.md`. This is the home for
-> conventions with no other numbered document: everything architectural belongs in `03-sad.md`,
-> operational commands in `07-runbook.md`, test rules in `06-test-documentation.md`, and visual rules
-> in `09-visual-profile.md`. Never put project rules in `CLAUDE.md`; it contains only `@AGENTS.md`.
->
-> Keep this list short. A convention that needs a paragraph of justification is a decision, and
-> decisions belong in an ADR in `03-sad.md` §6.
+Record authorized Git identity and signing exceptions here; follow `AGENTS.md`.
+Keep project-only conventions short. Architecture/ADRs: 03; operations: 07; tests: 06;
+visual rules: 09. Never edit managed agent instructions or add rules to `CLAUDE.md`.
 
 | Convention | Reason |
 | --- | --- |
@@ -110,37 +100,27 @@ here when they differ from the configured defaults. AI-assisted commits follow `
 
 ## AI workflow
 
-Keep project authority and managed-skill ownership even without multiple agents. Select the
-lightest sufficient execution form before runtime setup: Direct / Planned / Orchestrated /
-Persistent. A continuation instruction or plan does not require a runner. Record required versus
-optional execution controls; if an optional mechanism fails, use a simpler authorized route.
-Never bypass actual operation controls or required independent verification.
+Choose Direct / Planned / Orchestrated / Persistent before runtime setup. A plan or continuation
+request does not require dispatch or a runner. Optional runtime failure permits a simpler
+authorized route; required controls and independent review remain binding.
 
-The profile table and dispatch budgets apply only to selected dispatch execution. Omit or mark
-not configured when unused; do not fabricate values or block ordinary work on missing runtime.
-
-The worker pool binds roles to `cli:codex` or aimux profiles (comma-separated in priority order).
-Profiles select CLI/authentication/subscription; they are not roles. Implementation model and
-rollout budget remain fixed across profile fallback. Configure only when dispatch is selected.
+Configure the following table and budgets only for selected dispatch; otherwise mark not
+configured. Pools are ordered `cli:codex` or aimux profiles. Implementation model and budget
+remain fixed across fallback. Use separate subscriptions when project policy requires it.
 
 | Level | Agent / profile pool | Model | Rollout budget | Sandbox + approval | Responsibility |
 | --- | --- | --- | --- | --- | --- |
-| Orchestrator | [e.g. Claude Code or Codex] | — | — | [e.g. allowlist in `.claude/settings.json` or a Codex orchestrator profile] | Sequences the workflow, exercises Delegated authority, resolves Escalations internally, and presents only Reserved human gates. An active project-driver mission persists continuation across increments and resumed sessions. Does not read the codebase or diff itself in Orchestrated execution. |
-| Reasoning | [e.g. pool `codework1,codework2` — aimux profile names] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Writes the plan to `docs/plans/` and verifies the diff against it. Does not build or approve its own work. Use a distinct subscription only when required by project policy. |
-| Review *(optional)* | [e.g. reuse Reasoning's pool, or its own] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Reviews the plan cold against the code, from a different prompt file than Reasoning's. Requires a fresh invocation; subscription separation is optional. |
-| Implementation | [e.g. pool `codework3,codework4` — aimux profile names] | [required exact model, e.g. `gpt-5.6-luna`] | [required positive token ceiling sized to the plan, e.g. `300000`; see `plan-driven-build` `setup.md`, "Sizing the rollout budget"] | `workspace-write` + approval `never` | Builds the approved plan. Model and budget remain fixed when another profile pays. May resolve local reversible implementation gaps but must escalate boundary changes. |
+| Orchestrator | [client/profile] | — | — | [effective sandbox and approval] | Sequences, resolves Escalations, records evidence and routes Reserved gates. In Orchestrated mode, reads bounded reports rather than writing code. |
+| Reasoning | [worker pool] | [optional] | [optional] | `read-only` + approval `never` | Plans and verifies; does not implement. |
+| Review *(optional)* | [worker pool] | [optional] | [optional] | `read-only` + approval `never` | Fresh invocation critiques plan; distinct review contract. |
+| Implementation | [worker pool] | [required exact model] | [required positive rollout ceiling] | `workspace-write` + approval `never` | Implements approved scope; resolves reversible gaps, escalates boundary changes. |
 
-> Sandbox and approval are independent settings. If only the sandbox is set, approval remains at its
-> default and an unattended run may stop to ask. Always set both.
+Set sandbox and approval separately. Do not waive effective-permission checks.
+**Skill paths:** identical managed copies in `.agents/skills/<name>/` and
+`.claude/skills/<name>/`; invoke with `$<name>` in Codex or `/<name>` in Claude Code.
+Skill `prompts/` are internal resources.
 
-**Skill paths:** Clarity skills used by both clients are installed as identical copies under
-`.agents/skills/<name>/` for Codex and `.claude/skills/<name>/` for Claude Code. Claude invokes
-`/<name>`; Codex invokes `$<name>` or selects the skill through `/skills`. Internal `prompts/`
-directories are resources for the skill's scripts, not client custom-prompt directories.
-
-**Clarity-managed setup:** written by `clarity-bootstrap` and refreshed by `framework-update`. The
-framework version and date are not repeated here — they live in this document's header table, and a
-second copy would only drift from it.
+**Clarity-managed setup:** maintained by bootstrap/update; version is in the header.
 
 ```text
 agents-starter: [starter name without .md, or none]
@@ -148,60 +128,41 @@ skills: [comma-separated Clarity-managed skill names]
 skill-paths: .agents/skills, .claude/skills
 ```
 
-The `skills:` line is the ownership boundary `framework-update` reads: those names are replaced
-wholesale on update, and every other skill in the runtime roots is left untouched. A skill missing
-from this list is treated as project- or third-party-owned, so adding a Clarity skill later means
-adding it here too.
+Only names on `skills:` are framework-owned and replaced on update. Preserve all other skills;
+add a managed skill's name when installing it.
 
-**Build environment:** [None, or path such as `.agents/build-env.sh`. State the required local
-runtime/toolchain versions and the project-owned verification that fails on the wrong one, e.g. Maven
-Enforcer, package-manager `engines`, `go.mod`, or CI image. State any workspace-local dependency
-cache path used by sandboxed builds, e.g. `.m2/repository`.]
+**Build environment:** [None, or environment file, toolchain versions, verification command
+and local dependency cache.]
 
-**Plans:** `docs/plans/YYYY-MM-DD-short-name.md` (template: framework `templates/plan.md`). Publish
-only under the synchronization mandate below; a cloud agent that cannot read the authorized shared
-state cannot be assumed to have the plan. Delete it when the change is merged.
+**Plans:** `docs/plans/YYYY-MM-DD-short-name.md`; publish only under the mandate below.
+Delete on integration after preserving durable decisions/evidence.
 
-**Run journal:** `docs/plans/YYYY-MM-DD-short-name.run.md` – workflow state outside the orchestrator's
-context: completed step, next action, and report locations. Commit it with the plan. It enables
-another session or CLI to take over an interrupted run. Raw output in `docs/plans/.runs/` is local
-and gitignored.
+**Run journal:** `docs/plans/YYYY-MM-DD-short-name.run.md`; record completed step, next action
+and evidence locations. Commit with the plan. Raw output in `docs/plans/.runs/` stays local/ignored.
 
 **Orchestrator budget:** [Bounded plan, review and verification report limits; dispatch only.]
 
-**Context-pack budget:** [default `65536` bytes total; whole-file references default to at most
-`24576` bytes. Larger material must be cited by exact Markdown heading. `docs/archive/` is cold
-context and is never packed automatically.]
+**Context-pack budget:** [Default 65536 bytes total, 24576 per whole file; larger references
+by exact heading. Never pack `docs/archive/` automatically.]
 
-**Parallelism:** [default `max-workflows: 2`; only dependency-independent increments with disjoint
-write surfaces may share a wave. Prefer sequential execution when synchronization or shared-contract
-work would erase the latency benefit.]
+**Parallelism:** [Default max-workflows: 2; only independent increments with disjoint writes.]
 
-**Dispatch watchdog:** [default heartbeat `30s`; stall timeout `1800s`; wall timeout `7200s`;
-maximum clean self-heal restarts `1`. A timed-out project-driver increment is retried only from a
-fresh orchestrator-owned worktree created from the same baseline.]
+**Dispatch watchdog:** [Default heartbeat 30s, stall 1800s, wall 7200s, clean restart limit 1.
+Retry timed-out writing work only from a fresh isolated worktree at the same baseline.]
 
-**Mission Runner:** [Persistent only; use `--ensure-running` with a verified launcher. Record any
-non-default profile, cycle, no-progress and retry limits. Exclusive ownership, independent completion
-audit and native permissions remain binding. Direct/Planned completion uses task acceptance.]
+**Mission Runner:** [Persistent only; verified launcher, `--ensure-running`, optional override
+of profile/cycle/stagnation/retry limits. Exclusive ownership and independent completion audit.]
 
-**Default gate profile:** [semi-automatic (default) / interactive / unattended — supervision/reporting
-level for standalone `plan-driven-build`. During an active project-driver mission, the mission mandate
-takes precedence: Delegated work continues and only Reserved actions may create a human gate.]
+**Default gate profile:** [semi-automatic / interactive / unattended; active mission authority
+wins over routine pauses.]
 
-**Delegated authority:** [e.g. decompose approved requirements, local architecture-consistent design,
-tests, dependency-neutral refactors, commits, temporary branches/worktrees, merge worktrees back to
-the task branch, push to a named task branch]
+**Delegated authority:** [Project-specific reversible decisions, routine implementation,
+tests, documentation, commits and internal integration.]
 
-These are action classifications, not a standing publication mandate. See the owner-maintained
-synchronization scope below before publishing source, evidence, or issue updates.
+**Escalate when:** [Material scope, architecture, security, cost or behavior decisions.]
+Resolve within the orchestrator first.
 
-**Escalate when:** [e.g. project scope materially changes; a new paid/external dependency is needed;
-architecture, security/privacy, cost, or externally visible behavior has materially different
-reasonable alternatives]
-
-**Reserved for a human:** [e.g. production release/deployment, destructive data migration, credential
-or permission changes, deletion of production data, push/merge to protected main]
+**Reserved for a human:** [Project-specific additions to the mandatory Reserved floor below.]
 
 **Development synchronization (owner-maintained; default not authorized):**
 `status: not-authorized | authorized | revoked`; `VCS/repository/destination: [exact target or none]`;
@@ -213,10 +174,8 @@ owner decision may authorize or amend this record. State scope and any supersede
 decisions replace only overlapping scope. Revocation is effective immediately within its scope.
 `git.push.task-branch` being Delegated does not itself grant publication authority.
 
-The block below is the machine-readable approval policy consumed by
-`project-driver/scripts/authority.sh`. Keep one action per line. Project entries can override
-non-Reserved defaults; built-in Reserved actions and impacts cannot be lowered. `Escalation`
-routes to the orchestrator, not directly to the human.
+Machine-readable policy for `project-driver/scripts/authority.sh`: one action per line.
+Project entries may override non-Reserved defaults, never the Reserved floor.
 
 <!-- clarity-authority:start -->
 mode=autonomous
@@ -240,21 +199,17 @@ Delegated by default: `code.*`, `tests.*`, `docs.*`, `plan.*`, `debug.*`, `ci.fi
 `dependency.update-existing`, `dependency.add-free-local`, `migration.create-reversible`,
 `network.dependency-resolution`.
 
-This block guides what an agent may decide; it is not an authenticated approval or sandbox.
-Native client permissions and isolation must enforce the effective boundary. Never relax them
-based on this block or a gate file. Record any owner-approved exceptions separately.
-
-> Resolve ordinary uncertainty from project evidence and the least-consequential reversible
-> option. During active missions, only an issued `HUMAN_GATE` permits a Reserved approval question.
+This is decision guidance, not authenticated approval or a sandbox. Native controls remain
+binding. Resolve reversible uncertainty from evidence; active missions require an issued
+`HUMAN_GATE` for Reserved approval questions. Delegated push classification is not publication
+authorization. Record owner-approved exceptions separately.
 
 ---
 
 ## Where is more context?
 
-> The **Canonical name** column is how agent starters, skills, and `framework-update` refer to a
-> document. When the project names a file differently (another language, another convention), write
-> the project's path in **Document** and leave the canonical name as it is. Delete rows for
-> documents the project does not have.
+> Keep canonical names unchanged; put actual project paths in **Document**.
+> Remove rows for absent documents.
 
 | Question | Document | Canonical name |
 | --- | --- | --- |

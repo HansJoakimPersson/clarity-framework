@@ -105,8 +105,14 @@ template. The release-only consistency job was skipped, as intended.
 The subsequent implementation revision (`476b718b940a68125d41feda2fd0fdbdae08758e`) adds
 path-safe health checks and proportional worker-pool prerequisites. Its separate
 [run 399](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48967120580)
-passed all 21 deterministic commands on Ubuntu CI; the macOS job was still in progress at the last observation.
-Inspect the current revision's results rather than reusing an earlier pass. Targeted Linux synthetic tests for skill ownership, paths with spaces/newlines and
+passed all 21 deterministic commands on Ubuntu and completed successfully on macOS.
+The subsequent documentation revisions also passed on both platforms ([run 400](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48967370326),
+[run 401](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48967454085)).
+Inspect the current revision's results rather than reusing an earlier pass.
+The next context-consolidation increment starts from `cbddd627218a97d21990c1f1067b3acd1244e1d1`.
+Static UTF-8 size comparison: AI Context 14724 -> 9915 bytes; Java starter
+24519 -> 23900; Zotero starter 24366 -> 23332. These are byte counts,
+not measured model tokens or end-to-end performance. Actual client acceptance remains open. Targeted Linux synthetic tests for skill ownership, paths with spaces/newlines and
 fast-forward synchronization were observed in the chat environment; these do not substitute for
 the full revision-specific regression suite.
 

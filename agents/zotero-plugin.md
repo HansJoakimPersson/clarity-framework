@@ -1,4 +1,4 @@
-# AGENTS.md - Zotero Plugin v1.1
+# AGENTS.md - Zotero Plugin v1.2
 
 Guidance for agents developing plugins for the Zotero desktop application. A Zotero plugin is
 privileged code running inside somebody else's application and library, not a browser extension,
@@ -41,29 +41,18 @@ responsiveness of the application as part of every change.
 
 ### Workflow
 
-1. Read `AGENTS.md` and `docs/00-ai-context.md` when it exists. If AI Context is absent, use
-   `README.md` and the task-relevant numbered documents. If a plan in `docs/plans/` governs the
-   task, its Goal, Included, Excluded, requirements, and documented boundaries are authoritative.
-2. Read other documents only when the change touches their subject:
-   - `docs/01-vision-scope.md` and `docs/02-requirements.md` for feature scope and acceptance.
-   - `docs/03-sad.md` for host boundaries, lifecycle ownership, services, and architecture.
-   - `docs/04-data-model-api.md` for library identity, schemas, migrations, and API contracts.
-   - `docs/09-visual-profile.md` before UI changes; use host conventions and documented tokens.
-     If visual rules are missing, establish or report the gap rather than inventing arbitrary values.
-   - `docs/05-deployment-view.md` for supported Zotero versions, platforms, packaging and updates.
-   - `docs/06-test-documentation.md` for verification commands, fixtures and acceptance evidence.
-   - `docs/07-runbook.md` for diagnostics, recovery, storage and operational changes.
-   - `docs/08-change-management.md` for compatibility changes and releases where applicable.
-   Never scan `docs/archive/` unless historical evidence is required by the task.
-3. Docs, analysis and administration: work directly/from a plan; skip implementation-only gates.
-   Do not launch Zotero, build tools, agents or supervisors just for documentation.
-4. For implementation, inspect manifest, entry points, build, lockfile, types and tests; identify
-   target Zotero versions, runtime, component and lifecycle scope. Verify affected host APIs
-   against version-matched sources and establish a relevant local baseline.
-5. Add or update tests, implement the complete task, and update the Clarity document that owns
-   each changed fact. Keep durable rules in `docs/`, not in a second agent instruction file.
-6. Run relevant local checks; for implementation include applicable build, package and host gates.
-   Verify isolation before host tests; never push merely to test. Report evidence and unverified gates.
+1. Read injected instructions and AI Context (or README and relevant docs). A governing plan's
+   Goal, Included, Excluded, requirements and boundaries are authoritative.
+2. Read only relevant canonical docs: 01/02 scope and acceptance; 03 host boundaries/lifecycle;
+   04 identity/schema/API; 05 supported hosts/platforms and packaging; 06 verification;
+   07 operations/recovery; 08 compatibility/releases; 09 before UI work. Use host conventions
+   and documented visual tokens; report or establish missing rules. Archive is explicit lookup only.
+3. Docs/analysis/admin: Direct or Planned; do not launch Zotero, builds, agents or supervisors solely
+   for docs. For implementation inspect manifest, entry points, build, lockfile, types and tests;
+   verify affected host APIs against version-matched sources and establish a local baseline.
+4. Add/update tests, implement complete scope, update owning documents. Run relevant local checks,
+   including applicable build/package/host gates. Verify host isolation before testing; never push
+   merely to test. Report evidence and unverified gates.
 
 ### When You Are a Dispatched Agent
 

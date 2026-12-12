@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.6
+# AGENTS.md - Java Application v1.7
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -25,26 +25,20 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 - Prefer standard Java/JDK/framework facilities over custom infrastructure.
 - Never commit credentials, tokens, personal data, private paths or secrets.
 - Do not weaken security, validation, tests, or quality gates to make a change pass.
-- Ask only at Escalation/Reserved boundaries; resolve reversible details from evidence and documented intent.
+- Resolve reversible details from evidence; route Escalation to the orchestrator and ask only for
+  Reserved decisions during an active mission.
 
 ### Workflow
 
-1. Use the runtime-injected instructions; do not reread `AGENTS.md` merely because a prompt names it.
-2. Read `docs/00-ai-context.md` when present, then only task-relevant hot/warm sections. For a
-   dispatched Clarity run, use its frozen context pack instead of scanning `docs/`. Read the
-   remaining documents only when the task touches their subject, never speculatively:
-   - `docs/03-sad.md` — the change adds or moves a component, crosses a module boundary, or the
-     destination is unclear
-   - `docs/02-requirements.md` — the task touches functional behavior
-   - `docs/04-data-model-api.md` — the task touches persistence, data structures, or API contracts
-3. Docs/analysis/admin: direct or planned work; skip implementation-only steps and gates.
-   For code, inspect source, tests, build and config; identify the affected boundary.
-5. For non-trivial logic, write or update a failing test first when the repository supports it.
-6. Implement the smallest coherent change and run targeted checks before broader checks.
-7. Update Clarity documents only when requirements, architecture, contracts, deployment, testing,
-   operations, or durable decisions changed — in the owning section, never as an appended dated
-   note; a new ADR takes the highest number plus one.
-8. Report completion, evidence and unresolved decisions.
+1. Use injected instructions and `docs/00-ai-context.md` when present. Read only task-relevant
+   documents: 03 for architecture, 02 for behavior, 04 for data/API. A dispatched run uses its
+   frozen context pack instead of scanning docs.
+2. Docs/analysis/admin: Direct or Planned; skip implementation-only gates. For code, inspect
+   source, tests, build and config; identify the affected boundary.
+3. For non-trivial logic, write/update a failing test first when supported; implement the smallest
+   coherent change and run targeted then broader checks.
+4. Update only affected canonical document sections; new ADRs use the next ID. Report outcome,
+   evidence and unresolved decisions.
 
 ### When dispatched by an orchestrator
 

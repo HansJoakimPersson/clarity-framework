@@ -37,7 +37,10 @@ tag, so an untagged heading is not an installable stable release.
   existing development guide for resumable local work.
   Document the initial fast-forward needed before the sync script exists in an older checkout.
 - Reduce redundant explanatory prose in the AI Context template while preserving its project
-  fields, managed-skill inventory, runtime contract and authority block.
+  fields, managed-skill inventory, runtime contract and authority block. Enforce a 12 KiB unfilled
+  template budget (installed projects retain 16 KiB), check stable template anchors, and compact
+  Java and Zotero starter navigation without removing stack-specific safeguards. Preserve project
+  content when adopting compacted guidance through framework-update.
 - Separate worker role, invocation and subscription allocation; use direct Codex pools without
   aimux when no separate capacity is required. Preserve explicit project resource and security policy.
 

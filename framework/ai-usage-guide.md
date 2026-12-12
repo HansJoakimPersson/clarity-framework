@@ -77,7 +77,9 @@ report any unavailable verification rather than guessing.
 
 `templates/00-ai-context.md` is a compact project overview intended for the start of a new session.
 Keep the project overview — everything above its `## AI workflow` section — to one page; the
-workflow section is a runtime contract and is not counted, and the whole file stays under 16 KB.
+workflow section is a runtime contract and is not counted, and the filled file stays under 16 KiB.
+The unfilled framework template has a separate 12 KiB regression ceiling, leaving room for project
+content. Keep project fields and required policy locally available; omit unused dispatch configuration.
 `plan-driven-build/project-health.sh` reports when either limit is passed. Update it when Vision & Scope changes, an ADR is approved, an NFR changes, the
 project phase changes, or technical debt is added or removed.
 

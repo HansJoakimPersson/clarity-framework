@@ -3,7 +3,8 @@
 set -euo pipefail
 
 MAX_AGENT_BYTES=${CLARITY_MAX_AGENT_BYTES:-24576}
-MAX_AI_CONTEXT_BYTES=${CLARITY_MAX_AI_CONTEXT_BYTES:-16384}
+MAX_AI_CONTEXT_BYTES=${CLARITY_MAX_AI_CONTEXT_BYTES:-12288}
+# Unfilled template budget; installed project context retains its 16 KiB allowance.
 
 die() { printf '%s\n' "$1" >&2; exit 2; }
 
