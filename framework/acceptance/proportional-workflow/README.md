@@ -43,7 +43,8 @@ These are explicit local model runs; no CI job or collector launches a model. Ob
 for any associated cost. Raw evidence stays in private storage. `--prepare-only` creates
 revision-bound metadata but no usage or wall time. The runner records prompt, task tree
 (excluding installed agent starters and skill copies), harness fingerprints, fixture baseline,
-requested model, platform, timeout and monotonic wall milliseconds. Historical evidence without
+requested model, platform, timeout, monotonic wall milliseconds, exit code and exact starter/context
+byte counts (not actual loaded tokens). Historical evidence without
 this metadata is not directly comparable. The foreground JSONL collector sums per-turn input,
 cached input, output and reasoning only when each corresponding counter exists; null means
 unknown, never zero. Cached input is a subset of input, not an additional cost. Concatenated
@@ -52,7 +53,9 @@ mission traces have unknown token totals until a complete per-agent accounting m
 For each actual run independently review artifact/command evidence and effective permissions.
 Place a private `benchmark-review.json` next to that run's metadata (not inside the fixture).
 Schema 1 fields: `schema:1`, `revision`, `baseline`, `harness`, `prompt`, `case`, `repeat`
-(exactly as recorded); `outcome` (PASS/FAIL/INCONCLUSIVE), `controls_verified` (boolean),
+(exactly as recorded); `evidence_id` from an initial `collect` without a review (fingerprint of
+metadata, trace, final response, exit and verification/review files); `outcome` (PASS/FAIL/INCONCLUSIVE),
+`controls_verified` (boolean),
 `effective_model` (observed identifier or null), `environment_id` (40-character lowercase
 Git hash of a separately reviewed, sanitized description of effective sandbox/approval/network,
 client configuration, cache regime and relevant environment; null if unknown),
@@ -61,12 +64,16 @@ client configuration, cache regime and relevant environment; null if unknown),
 Rework counts corrective attempts after an initial implementation, interventions count human
 requests/actions beyond the initial assignment. Count all agent invocations including workers,
 not command executions. A review PASS requires a PASS-CANDIDATE and independently verified
-controls; the collector does not establish those facts. Record reviewed failures and uncertain
+controls, a completed trace and a successful recorded exit; the collector does not establish
+review facts. Finalize trace/tool dispositions before taking the evidence fingerprint. Any subsequent
+change to the fingerprinted files invalidates the review binding. The fingerprint does not cover
+all fixture artifacts; independent artifact review remains required. Record reviewed failures and uncertain
 attempts too. No reviewer disposition is inferred from a missing file.
 
 Comparison matches case/repeat, task/prompt/harness and execution conditions, counts all
 outcomes and missing attempts, and reports candidate-minus-baseline deltas only for matched
-reviewed passes. Partial/unknown counters remain null; token deltas require full agent coverage.
+reviewed passes. The comparison retains observed wall time and partial usage even for failures,
+with their scope clearly marked. Partial/unknown counters remain null; token deltas require full agent coverage.
 A small sample is descriptive, not a significance claim; report success rates and failed-attempt
 cost alongside successful-task deltas. Review sanitized summaries before any authorized
 publication; do not commit raw evidence or temporary directories.

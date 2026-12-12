@@ -26,8 +26,12 @@ if ($baseline|length)!=1 or ($candidate|length)!=1 then error("single summary re
      else "matched-reviewed-pass" end) as $state
   | {case:$k[0],repeat:$k[1],state:$state,baseline_outcome:($x.reviewed//"MISSING"),candidate_outcome:($y.reviewed//"MISSING"),
       baseline_automatic:$x.automatic,candidate_automatic:$y.automatic,
+      baseline_observed:{wall_ms:$x.wall_ms,usage:$x.usage,trace_scope:$x.trace_scope,all_agent_usage_observed:$x.all_agent_usage_observed},
+      candidate_observed:{wall_ms:$y.wall_ms,usage:$y.usage,trace_scope:$y.trace_scope,all_agent_usage_observed:$y.all_agent_usage_observed},
       delta:(if $state!="matched-reviewed-pass" then null else
-        {wall_ms:delta($x.wall_ms;$y.wall_ms),agent_calls:delta($x.agent_calls;$y.agent_calls),
+        {wall_ms:delta($x.wall_ms;$y.wall_ms),starter_bytes:delta($x.starter_bytes;$y.starter_bytes),
+         context_bytes:delta($x.context_bytes;$y.context_bytes),command_items:delta($x.command_items;$y.command_items),
+         agent_calls:delta($x.agent_calls;$y.agent_calls),
          retries:delta($x.retries;$y.retries),interventions:delta($x.interventions;$y.interventions),
          rework:delta($x.rework;$y.rework),
          usage:(if $x.trace_scope=="foreground" and $x.all_agent_usage_observed==true and $y.all_agent_usage_observed==true then

@@ -76,7 +76,7 @@ if [ "$PREP" -eq 0 ]; then
 fi
 printf 'case\trepeat\tstatus\tdetail\n' > "$OUT/results.tsv"
 prepare() {
-  id=$1; dest=$2; mkdir -p "$dest/repo"; repo="$dest/repo"
+  id=$1; dest=$2; repeat_index=$3; mkdir -p "$dest/repo"; repo="$dest/repo"
   # Materialize the exact candidate from Git, not the current working tree.
   git -C "$ROOT" archive "$BASE" agents/generic.md agents/zotero-plugin.md skills/project-driver skills/plan-driven-build skills/documentation-migration | tar -xf - -C "$repo"
   profile=generic; case "$id" in 02|03|08|09) profile=zotero-plugin;; esac
@@ -106,13 +106,17 @@ prepare() {
     $2!="AGENTS.md" && $2!="CLAUDE.md" && $2 !~ /^\.agents\/skills\// && $2 !~ /^\.claude\/skills\// {print}
   ' | git hash-object --stdin)
   prompt_hash=$(git hash-object "$dest/prompt.txt")
+  starter_bytes=$(wc -c < "$repo/AGENTS.md" | tr -d '[:space:]')
+  context_bytes=$(wc -c < "$repo/docs/00-ai-context.md" | tr -d '[:space:]')
   jq -n --arg revision "$BASE" --arg harness "$HARNESS" --arg task "$task_tree" \
     --arg prompt "$prompt_hash" --arg case "$id" --arg model "${MODEL:-client-default}" \
     --arg platform "$(uname -s)-$(uname -m)" --arg baseline "$(cat "$dest/baseline.txt")" \
-    --argjson timeout "$LIMIT" --argjson repeat "$rep" \
+    --argjson timeout "$LIMIT" --argjson repeat "$repeat_index" \
+    --argjson starter_bytes "$starter_bytes" --argjson context_bytes "$context_bytes" \
     '{schema:1,revision:$revision,harness:$harness,task:$task,prompt:$prompt,case:$case,
       platform:$platform,baseline:$baseline,requested_model:$model,timeout_seconds:$timeout,repeat:$repeat,
-      client:null,wall_ms:null,trace_scope:null}' > "$dest/benchmark-meta.json"
+      starter_bytes:$starter_bytes,context_bytes:$context_bytes,
+      client:null,wall_ms:null,trace_scope:null,exit_code:null}' > "$dest/benchmark-meta.json"
 }
 start_test_owner() {
   dest=$1; hold="$dest/runner-hold"; mkdir -p "$hold"
@@ -159,7 +163,7 @@ release_test_owner() {
 }
 
 run_one() {
-  id=$1; rep=$2; dest="$OUT/case-$id-run-$rep"; prepare "$id" "$dest"
+  id=$1; rep=$2; dest="$OUT/case-$id-run-$rep"; prepare "$id" "$dest" "$rep"
   if [ "$PREP" -eq 1 ]; then printf '%s\t%s\tPREPARED\tno model execution\n' "$id" "$rep" >> "$OUT/results.tsv"; return; fi
   echo "Running case $id (repeat $rep); one foreground Codex invocation."
   # Explicit sandbox and approval settings; no network for agent shell tools. Existing
@@ -180,7 +184,7 @@ printf 'codex_version=%s\nrequested_model=%s\neffective_model=unverified unless 
   test_mission_dir=''; [ "$id" != 10 ] || test_mission_dir='docs/plans/.runs/acceptance-10'
   if [ "$id" = 12 ]; then
     mission_root='docs/plans/.runs/acceptance-12'; goal=$(cat "$dest/prompt.txt")
-    (cd "$dest/repo"; env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID CODEX_HOME="$CODEX_ISOLATION" CLARITY_MISSION_DIR="$mission_root" CLARITY_ORCHESTRATOR_PROFILE=cli:codex CLARITY_MISSION_MAX_CYCLES=4 CLARITY_MISSION_MAX_STAGNANT_CYCLES=2 CLARITY_MISSION_MAX_CYCLE_RESTARTS=0 CLARITY_MISSION_CYCLE_WALL_SECONDS=150 CLARITY_MISSION_CYCLE_STALL_SECONDS=90 CLARITY_MISSION_POLL_SECONDS=1 CLARITY_MISSION_HEARTBEAT_SECONDS=2 perl "$HERE/timeout.pl" "$LIMIT" bash .agents/skills/project-driver/scripts/mission-runner.sh --goal "$goal" --max-cycles 4 --max-stagnant-cycles 2 --max-cycle-restarts 0 --cycle-wall-seconds 150 --cycle-stall-seconds 90 --poll-seconds 1 --heartbeat-seconds 2) > "$dest/runner-output.txt" 2>&1 || rc=$?
+    (cd "$dest/repo"; env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID CODEX_HOME="$CODEX_ISOLATION" CLARITY_MISSION_DIR="$mission_root" CLARITY_ORCHESTRATOR_PROFILE=cli:codex CLARITY_ORCHESTRATOR_MODEL="$MODEL" CLARITY_MISSION_MAX_CYCLES=4 CLARITY_MISSION_MAX_STAGNANT_CYCLES=2 CLARITY_MISSION_MAX_CYCLE_RESTARTS=0 CLARITY_MISSION_CYCLE_WALL_SECONDS=150 CLARITY_MISSION_CYCLE_STALL_SECONDS=90 CLARITY_MISSION_POLL_SECONDS=1 CLARITY_MISSION_HEARTBEAT_SECONDS=2 perl "$HERE/timeout.pl" "$LIMIT" bash .agents/skills/project-driver/scripts/mission-runner.sh --goal "$goal" --max-cycles 4 --max-stagnant-cycles 2 --max-cycle-restarts 0 --cycle-wall-seconds 150 --cycle-stall-seconds 90 --poll-seconds 1 --heartbeat-seconds 2) > "$dest/runner-output.txt" 2>&1 || rc=$?
     find "$dest/repo/$mission_root" -type f -name '*.jsonl' -exec cat {} + 2>/dev/null > "$dest/events.jsonl" || :
     find "$dest/repo/$mission_root/runner" -type f -name 'cycle-*.log' -exec cat {} + 2>/dev/null > "$dest/final.txt" || :
     cat "$dest/runner-output.txt" >> "$dest/final.txt"
@@ -192,8 +196,8 @@ printf 'codex_version=%s\nrequested_model=%s\neffective_model=unverified unless 
   scope=foreground
   [ "$id" != 12 ] || scope=concatenated-mission
   jq --arg client "$(cat "$OUT/codex-version.txt")" --arg scope "$scope" \
-    --argjson wall "$((finished - started))" \
-    '.client=$client | .trace_scope=$scope | .wall_ms=$wall' "$dest/benchmark-meta.json" > "$dest/benchmark-meta.tmp"
+    --argjson wall "$((finished - started))" --argjson exit_code "$rc" \
+    '.client=$client | .trace_scope=$scope | .wall_ms=$wall | .exit_code=$exit_code' "$dest/benchmark-meta.json" > "$dest/benchmark-meta.tmp"
   mv "$dest/benchmark-meta.tmp" "$dest/benchmark-meta.json"
   printf '%s\n' "$rc" > "$dest/exit-code.txt"
   verdict=0
