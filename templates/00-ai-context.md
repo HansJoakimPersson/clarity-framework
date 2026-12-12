@@ -192,7 +192,8 @@ unknown_external=escalation
 <!-- clarity-authority:end -->
 
 Use `authority.sh` when installed for exact action names/defaults; never infer permission from its result.
-Mandatory Reserved classification:
+Mandatory Reserved impacts: production, irreversible, credential, permission or economic.
+Reserved actions:
 `production.deploy`, `production.release`,
 `production-data.delete`, `migration.destructive`, `credential.*`, `permission.*`,
 `economic.commitment`, `git.push.protected-main`, `git.merge.protected-main`,

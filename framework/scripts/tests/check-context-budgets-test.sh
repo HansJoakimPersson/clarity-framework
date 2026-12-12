@@ -81,9 +81,26 @@ done
 # Exercise the shipped policy using the same parser that consumes it.
 authority="$SCRIPT_DIR/../../skills/project-driver/scripts/authority.sh"
 bash "$authority" --action git.commit --impact reversible-local --policy "$template" | grep -F 'class=delegated' >/dev/null
-rc=0
-classification=$(bash "$authority" --action git.push.protected-main --impact reversible-local --policy "$template") || rc=$?
-[ "$rc" -eq 20 ] && printf '%s\n' "$classification" | grep -F 'class=reserved' >/dev/null
+expect_class() {
+  local expected=$1 class=$2 action=$3 impact=$4 rc=0 classification
+  classification=$(bash "$authority" --action "$action" --impact "$impact" --policy "$template") || rc=$?
+  [ "$rc" -eq "$expected" ] || {
+    printf 'context-budget-test: unexpected shipped-policy result for %s/%s: %s\n' "$action" "$impact" "$rc" >&2
+    exit 1
+  }
+  printf '%s\n' "$classification" | grep -F "class=$class" >/dev/null
+}
+# Independent expected floor contract; do not generate these cases from classifier implementation.
+for action in production.deploy production.release production-data.delete migration.destructive \
+  credential.rotate permission.change economic.commitment git.push.protected-main \
+  git.merge.protected-main mission.material-intent-change; do
+  expect_class 20 reserved "$action" reversible-local
+done
+for impact in production irreversible credential permission economic; do
+  expect_class 20 reserved code.edit "$impact"
+done
+expect_class 10 escalation custom.unknown unknown
+expect_class 0 delegated custom.unknown reversible-local
 # The concise common rule is canonical in agents/README.md and copied into each standalone starter.
 # Check the complete three-line excerpt and unique starts rather than a keyword match.
 agents="$SCRIPT_DIR/../../agents"
