@@ -176,6 +176,44 @@ For upgrade drift detection, independently authenticate the installed release an
 checkout as the inspection base. If unavailable, differences require reconciliation before
 replacement; a cache hit must not bypass preservation of project-authored content.
 
+### Experimental runtime placement (not an automatic migration)
+
+Embedded remains the supported default: both managed runtime copies are tracked. External and
+Hybrid are evaluated here only for **skill payload placement**, not for removing project
+instructions or documentation:
+
+| Placement | Tracked skill copies | Local-only skill copies |
+| --- | --- | --- |
+| Embedded | All managed names | None |
+| External (experimental) | None | All managed names |
+| Hybrid (experimental) | Selected managed names | Remaining managed names |
+
+For an isolated consumer fixture, record the exact local-only subset using a
+`local-only-skills: <comma-separated names>` line in the existing Clarity-managed setup block.
+It is a subset of `skills:`, not a new ownership mechanism. Explicitly ignore only those two
+directories per name in the project's `.gitignore`. Keep AGENTS.md, CLAUDE.md, project context
+and release provenance tracked. Do not select this mode in an existing tracked installation
+without a separate reviewed migration preserving unique work.
+
+From an independently authenticated checkout of the exact recorded release, the runtime verifier
+supports a read-only `--local-only-skills` option and explicit `--materialize-missing-local yes`.
+It preflights the declared names, refuses tracked paths (index and HEAD), non-ignored files,
+symlinks and differing existing copies, and copies only missing local directories. Example for a
+disposable fixture with both names shipped by the pinned release:
+
+```bash
+bash "$TARGET_UPDATE_SKILLDIR/scripts/verify-managed-runtime.sh" \
+  --target-root "$TMP/cf" --managed-skills project-driver,plan-driven-build \
+  --local-only-skills plan-driven-build --materialize-missing-local yes --smoke no
+```
+
+This does not enroll trust, change ignore rules, migrate tracked files, remove old copies, publish
+anything, or make local-only tools available to a cloud agent without materialization. A failed
+copy may leave partial local files; preserve and inspect them before retrying. Do not run during
+concurrent edits. The normal embedded updater explicitly stops on a nonempty local-only marker.
+Full upgrade/rollback, fresh-machine and live-client discovery acceptance remains required
+before these profiles are supported in ordinary bootstrap/update.
+
 The new installed bootstrap and updater contain the same verification logic as the standalone
 helper. A synthetic GPG regression checks all three copies. This authenticates the release source,
 not the runtime environment on every invocation. Use the existing managed-runtime comparisons

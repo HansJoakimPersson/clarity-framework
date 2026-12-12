@@ -86,4 +86,19 @@ if run_checker "$retired_repo" retired-skill > "$TEST_ROOT/retired.out" 2>&1; th
 fi
 grep -F '.agents/skills/retired-skill/SKILL.md' "$TEST_ROOT/retired.out" >/dev/null
 
+# The ordinary updater must not convert a local-only deployment silently.
+local_repo=$(make_repo local-profile)
+printf 'local-only-skills: plan-driven-build\n' > "$local_repo/docs/00-ai-context.md"
+git -C "$local_repo" add docs/00-ai-context.md
+git -C "$local_repo" commit -qm profile
+if run_checker "$local_repo" > "$TEST_ROOT/profile.out" 2>&1; then
+  printf '%s\n' 'expected experimental local-only profile to block embedded update' >&2
+  exit 1
+fi
+grep -F 'embedded update refused' "$TEST_ROOT/profile.out" >/dev/null
+printf 'local-only-skills: none\n' > "$local_repo/docs/00-ai-context.md"
+git -C "$local_repo" add docs/00-ai-context.md
+git -C "$local_repo" commit -qm embedded
+run_checker "$local_repo" >/dev/null
+
 printf '%s\n' 'check-update-scope-test: ok'

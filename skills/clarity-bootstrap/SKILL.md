@@ -180,6 +180,9 @@ setup into an approval checklist.
 
 ## Step 5 — Apply without losing existing work
 
+Bootstrap uses Embedded placement. If a project already declares nonempty `local-only-skills:`,
+stop before changes: this is an experimental placement requiring an explicit migration.
+
 When the resolved setup has no outstanding Escalation/Reserved decision:
 
 1. When initialization is selected under the authority rules above, run `git init` before writing anything, so every file this

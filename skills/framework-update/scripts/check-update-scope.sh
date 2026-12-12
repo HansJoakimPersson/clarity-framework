@@ -20,6 +20,11 @@ done
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die 'check-update-scope.sh: run from a Git repository'
 cd -- "$REPO_ROOT"
 [ -n "$FRAMEWORK_SKILLS" ] || die 'check-update-scope.sh: --framework-skills is required'
+# Local-only placement is experimental. The ordinary embedded update must not reclassify it.
+if [ -r docs/00-ai-context.md ]; then
+  local_only=$(sed -n 's/^local-only-skills:[[:space:]]*//p' docs/00-ai-context.md | tr -d '[:blank:]')
+  case "$local_only" in ''|none) ;; *) die 'UPDATE-SCOPE: local-only runtime profile requires an explicit migration; embedded update refused' ;; esac
+fi
 
 ALL_SKILLS="$FRAMEWORK_SKILLS"
 [ -z "$MANAGED_SKILLS" ] || ALL_SKILLS="$ALL_SKILLS,$MANAGED_SKILLS"

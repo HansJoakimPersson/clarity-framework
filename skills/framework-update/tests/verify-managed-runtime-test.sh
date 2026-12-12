@@ -125,4 +125,64 @@ if verify_plan_only > "$TEST_ROOT/mode.out" 2>&1; then
 fi
 grep -F 'not executable: .agents/skills/plan-driven-build/dispatch.sh' "$TEST_ROOT/mode.out" >/dev/null
 
+# Local-only and hybrid placement is experimental; use a separate consumer fixture.
+HYBRID="$TEST_ROOT/hybrid"
+mkdir -p "$HYBRID" "$TARGET/skills/local-demo" "$TARGET/skills/embedded-demo"
+printf 'local skill\n' > "$TARGET/skills/local-demo/SKILL.md"
+mkdir -p "$TARGET/skills/local-demo/nested"
+printf 'nested payload\n' > "$TARGET/skills/local-demo/nested/resource.txt"
+printf 'embedded skill\n' > "$TARGET/skills/embedded-demo/SKILL.md"
+git -C "$HYBRID" init -q
+git -C "$HYBRID" config user.name Fixture
+git -C "$HYBRID" config user.email fixture@example.invalid
+for runtime_root in .agents/skills .claude/skills; do
+  mkdir -p "$HYBRID/$runtime_root/third-party"
+  cp -R "$TARGET/skills/embedded-demo" "$HYBRID/$runtime_root/embedded-demo"
+  printf 'project-owned\n' > "$HYBRID/$runtime_root/third-party/SKILL.md"
+done
+printf '/.agents/skills/local-demo/\n/.claude/skills/local-demo/\n' > "$HYBRID/.gitignore"
+git -C "$HYBRID" add .
+git -C "$HYBRID" commit -qm fixture
+hybrid() {
+  (cd "$HYBRID" && bash "$VERIFY" --target-root "$TARGET" \
+    --managed-skills embedded-demo,local-demo --local-only-skills local-demo --smoke no "$@")
+}
+if hybrid > "$TEST_ROOT/local-missing.out" 2>&1; then echo 'missing local runtime passed' >&2; exit 1; fi
+grep -F 'missing installed skill' "$TEST_ROOT/local-missing.out" >/dev/null
+# A missing ignore rule blocks the entire preflight before either copy is created.
+printf '/.agents/skills/local-demo/\n' > "$HYBRID/.gitignore"
+if hybrid --materialize-missing-local yes > "$TEST_ROOT/local-ignore.out" 2>&1; then echo 'missing ignore rule passed' >&2; exit 1; fi
+grep -F 'local-only directory not ignored' "$TEST_ROOT/local-ignore.out" >/dev/null
+test ! -e "$HYBRID/.agents/skills/local-demo"
+test ! -e "$HYBRID/.claude/skills/local-demo"
+git -C "$HYBRID" checkout -- .gitignore
+hybrid --materialize-missing-local yes > "$TEST_ROOT/hybrid.out"
+grep -F 'local_only_skills=local-demo' "$TEST_ROOT/hybrid.out" >/dev/null
+hybrid >/dev/null
+test -z "$(git -C "$HYBRID" status --porcelain --untracked-files=all)"
+for runtime_root in .agents/skills .claude/skills; do
+  test "$(cat "$HYBRID/$runtime_root/third-party/SKILL.md")" = project-owned
+  test "$(cat "$HYBRID/$runtime_root/local-demo/nested/resource.txt")" = 'nested payload'
+done
+# Fresh materialization is idempotent and cannot overwrite a modified copy.
+hybrid --materialize-missing-local yes >/dev/null
+printf 'unique local edit\n' > "$HYBRID/.agents/skills/local-demo/SKILL.md"
+if hybrid --materialize-missing-local yes > "$TEST_ROOT/local-drift.out" 2>&1; then echo 'modified local runtime passed' >&2; exit 1; fi
+test "$(cat "$HYBRID/.agents/skills/local-demo/SKILL.md")" = 'unique local edit'
+cp "$TARGET/skills/local-demo/SKILL.md" "$HYBRID/.agents/skills/local-demo/SKILL.md"
+git -C "$HYBRID" add -f .agents/skills/local-demo/SKILL.md
+if hybrid > "$TEST_ROOT/local-tracked.out" 2>&1; then echo 'tracked local runtime passed' >&2; exit 1; fi
+grep -F 'tracked in index' "$TEST_ROOT/local-tracked.out" >/dev/null
+git -C "$HYBRID" reset -q HEAD -- .agents/skills/local-demo/SKILL.md
+# External profile: all selected runtime skills local-only (no embedded subset).
+(cd "$HYBRID" && bash "$VERIFY" --target-root "$TARGET" --managed-skills local-demo \
+  --local-only-skills local-demo --smoke no) >/dev/null
+if (cd "$HYBRID" && bash "$VERIFY" --target-root "$TARGET" --managed-skills local-demo \
+  --local-only-skills third-party --smoke no) > "$TEST_ROOT/local-scope.out" 2>&1; then echo 'undeclared local skill passed' >&2; exit 1; fi
+grep -F 'not declared managed' "$TEST_ROOT/local-scope.out" >/dev/null
+mv "$HYBRID/.agents/skills/local-demo" "$TEST_ROOT/local-saved"
+ln -s "$TEST_ROOT/local-saved" "$HYBRID/.agents/skills/local-demo"
+if hybrid > "$TEST_ROOT/local-link.out" 2>&1; then echo 'symlink local runtime passed' >&2; exit 1; fi
+grep -F 'symlink in local-only path' "$TEST_ROOT/local-link.out" >/dev/null
+printf '%s\n' 'PASS local-only materialization: hybrid, local-only, ignored, untracked, no overwrite, name scope'
 printf '%s\n' 'verify-managed-runtime-test: ok'

@@ -4,9 +4,11 @@
 # For plan-driven-build and project-driver, also verify the required payload and optionally run the
 # installed runtime's smoke tests.
 #
-# It writes nothing, so it also serves as a standalone check between updates: point --target-root
+# Read-only by default, so it also serves as a standalone check between updates: point --target-root
 # at a checkout of the release the project records and run it with --smoke no in a project gate to
 # catch an edited or half-copied managed skill before the next update does.
+# Experimental local-only materialization is explicit, never replaces an existing directory,
+# and must be run only against a separately authenticated source checkout.
 
 set -euo pipefail
 
@@ -15,25 +17,39 @@ die() { printf '%s\n' "$1" >&2; exit 2; }
 TARGET_ROOT=''
 MANAGED_SKILLS=''
 SMOKE=yes
+LOCAL_ONLY_SKILLS=''
+MATERIALIZE=no
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --target-root) TARGET_ROOT="${2:-}"; shift 2 ;;
     --managed-skills) MANAGED_SKILLS="${2:-}"; shift 2 ;;
     --smoke) SMOKE="${2:-}"; shift 2 ;;
+    --local-only-skills) LOCAL_ONLY_SKILLS="${2:-}"; shift 2 ;;
+    --materialize-missing-local) MATERIALIZE="${2:-}"; shift 2 ;;
     *) die "verify-managed-runtime.sh: unknown argument '$1'" ;;
   esac
 done
 
 [ -n "$TARGET_ROOT" ] || die 'verify-managed-runtime.sh: --target-root is required'
 [ -d "$TARGET_ROOT/skills" ] || die "verify-managed-runtime.sh: target skills directory missing: $TARGET_ROOT/skills"
-git rev-parse --show-toplevel >/dev/null 2>&1 ||
+TARGET_ROOT=$(CDPATH='' cd -- "$TARGET_ROOT" && pwd)
+SELF=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)/$(basename -- "$0")
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) ||
   die 'verify-managed-runtime.sh: run from the project Git repository'
+cd -- "$ROOT"
 case "$SMOKE" in yes|no) ;; *) die 'verify-managed-runtime.sh: --smoke must be yes or no' ;; esac
+case "$MATERIALIZE" in yes|no) ;; *) die 'verify-managed-runtime.sh: --materialize-missing-local must be yes or no' ;; esac
 
-declare -a SKILLS=()
+declare -a SKILLS=() LOCAL_ONLY=() MISSING=()
+valid_csv() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]*(,[a-z0-9][a-z0-9-]*)*$ ]]; }
 if [ -n "$MANAGED_SKILLS" ]; then
+  valid_csv "$MANAGED_SKILLS" || die 'verify-managed-runtime.sh: invalid managed skills list'
   IFS=',' read -r -a SKILLS <<< "$MANAGED_SKILLS"
+fi
+if [ -n "$LOCAL_ONLY_SKILLS" ]; then
+  valid_csv "$LOCAL_ONLY_SKILLS" || die 'verify-managed-runtime.sh: invalid local-only skills list'
+  IFS=',' read -r -a LOCAL_ONLY <<< "$LOCAL_ONLY_SKILLS"
 fi
 
 has_skill() {
@@ -44,13 +60,63 @@ has_skill() {
   return 1
 }
 
+is_local_only() {
+  local wanted=$1 name
+  for name in ${LOCAL_ONLY[@]+"${LOCAL_ONLY[@]}"}; do
+    [ "$name" = "$wanted" ] && return 0
+  done
+  return 1
+}
+seen=','
 for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
-  [[ "$skill" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "verify-managed-runtime.sh: invalid skill name '$skill'"
+  case "$seen" in *",$skill,"*) die "RUNTIME-VERIFY: duplicate managed skill $skill" ;; esac
+  seen="$seen$skill,"
+done
+seen=','
+for skill in ${LOCAL_ONLY[@]+"${LOCAL_ONLY[@]}"}; do
+  has_skill "$skill" || die "RUNTIME-VERIFY: local-only skill not declared managed: $skill"
+  case "$seen" in *",$skill,"*) die "RUNTIME-VERIFY: duplicate local-only skill $skill" ;; esac
+  seen="$seen$skill,"
+done
+# Experimental local-only materialization: preflight every declared path before copying anything.
+# The caller must supply a separately authenticated source checkout. Never infer ownership from
+# ignore rules or delete/overwrite existing files. Verification remains read-only by default.
+for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
   [ -d "$TARGET_ROOT/skills/$skill" ] ||
     die "RUNTIME-VERIFY: managed skill '$skill' is not shipped by target release"
 
   for runtime_root in .agents/skills .claude/skills; do
     installed="$runtime_root/$skill"
+    if is_local_only "$skill"; then
+      parent=${runtime_root%/*}
+      for path in "$parent" "$runtime_root" "$installed"; do
+        [ ! -L "$path" ] || die "RUNTIME-VERIFY: symlink in local-only path: $path"
+        [ ! -e "$path" ] || [ -d "$path" ] || die "RUNTIME-VERIFY: non-directory local-only path: $path"
+      done
+      [ -f "$TARGET_ROOT/skills/$skill/SKILL.md" ] || die "RUNTIME-VERIFY: target skill missing SKILL.md: $skill"
+      links=$(find "$TARGET_ROOT/skills/$skill" -type l -print) || die 'RUNTIME-VERIFY: cannot inspect target'
+      [ -z "$links" ] || die "RUNTIME-VERIFY: target local-only skill contains symlinks: $skill"
+      tracked=$(git ls-files -- "$installed") || die 'RUNTIME-VERIFY: cannot inspect index'
+      [ -z "$tracked" ] || die "RUNTIME-VERIFY: local-only skill tracked in index: $installed"
+      if git rev-parse --verify HEAD >/dev/null 2>&1; then
+        committed=$(git ls-tree -r --name-only HEAD -- "$installed") || die 'RUNTIME-VERIFY: cannot inspect HEAD'
+        [ -z "$committed" ] || die "RUNTIME-VERIFY: local-only skill tracked in HEAD: $installed"
+      fi
+      git check-ignore -q --no-index -- "$installed/" || die "RUNTIME-VERIFY: local-only directory not ignored: $installed"
+      while IFS= read -r -d '' target_file; do
+        rel=${target_file#"$TARGET_ROOT/skills/$skill/"}
+        git check-ignore -q --no-index -- "$installed/$rel" ||
+          die "RUNTIME-VERIFY: local-only file not ignored: $installed/$rel"
+      done < <(find "$TARGET_ROOT/skills/$skill" -type f -print0)
+      if [ ! -d "$installed" ] && [ "$MATERIALIZE" = yes ]; then
+        MISSING+=("$installed")
+        continue
+      fi
+      if [ -d "$installed" ]; then
+        links=$(find "$installed" -type l -print) || die 'RUNTIME-VERIFY: cannot inspect installed skill'
+        [ -z "$links" ] || die "RUNTIME-VERIFY: local-only skill contains symlinks: $installed"
+      fi
+    fi
     [ -d "$installed" ] || die "RUNTIME-VERIFY: missing installed skill: $installed"
     if ! diff -qr -x .DS_Store "$TARGET_ROOT/skills/$skill" "$installed" >/dev/null; then
       printf 'RUNTIME-VERIFY: installed %s differs from target release at %s\n' "$skill" "$installed" >&2
@@ -64,12 +130,26 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
     while IFS= read -r -d '' target_file; do
       rel=${target_file#"$TARGET_ROOT/skills/$skill/"}
       installed_file="$installed/$rel"
-      if git check-ignore -q -- "$installed_file"; then
+      if ! is_local_only "$skill" && git check-ignore -q -- "$installed_file"; then
         die "RUNTIME-VERIFY: managed runtime file is ignored by Git: $installed_file"
       fi
     done < <(find "$TARGET_ROOT/skills/$skill" -type f -print0)
   done
 done
+
+if [ "${MISSING[0]+set}" = set ]; then
+  for installed in "${MISSING[@]}"; do
+    skill=${installed##*/}
+    mkdir -p -- "${installed%/*}"
+    # mkdir refuses an existing path; never replace a concurrent writer's work.
+    mkdir -- "$installed" || die "RUNTIME-VERIFY: destination appeared during materialization: $installed"
+    cp -pR "$TARGET_ROOT/skills/$skill/." "$installed/"
+    printf 'RUNTIME-MATERIALIZE: created %s\n' "$installed"
+  done
+  # Repeat the complete read-only verification against the installed copies.
+  exec bash "$SELF" --target-root "$TARGET_ROOT" --managed-skills "$MANAGED_SKILLS" \
+    --local-only-skills "$LOCAL_ONLY_SKILLS" --smoke "$SMOKE"
+fi
 
 if has_skill plan-driven-build; then
   required_plan_driver=(
@@ -143,4 +223,5 @@ if has_skill project-driver; then
   fi
 fi
 
+[ -z "$LOCAL_ONLY_SKILLS" ] || printf 'RUNTIME-VERIFY: local_only_skills=%s\n' "$LOCAL_ONLY_SKILLS"
 printf 'RUNTIME-VERIFY: ok managed_skills=%s smoke=%s\n' "${MANAGED_SKILLS:-none}" "$SMOKE"

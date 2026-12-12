@@ -21,6 +21,8 @@ tag, so an untagged heading is not an installable stable release.
   Record stable release object, commit and signer provenance in the existing AI Context header.
 - Permit separate authenticated installed-release inspection when a target-only cache lacks older
   tag refs. Block replacement of differing content with unknown base; retain inspection failures.
+- Experimental local-only/hybrid runtime verification and missing-copy materialization with
+  name-scoped, ignored, untracked paths, no overwrite, and an embedded-updater compatibility guard.
 - Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
   before runtime setup; documentation and governance do not depend on multi-agent automation.
 - Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,

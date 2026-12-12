@@ -128,6 +128,10 @@ Every path has exactly one owner, and nothing crosses between them. This table i
 belonging to each managed name and nothing else — not `.claude/` broadly, not every skill it finds.
 That is what makes it safe to keep your own skills beside Clarity's.
 
+**Runtime placement.** Embedded remains the default. Experimental local-only/hybrid materialization
+is described in the [security guide](framework/security-runtime-guide.md#experimental-runtime-placement-not-an-automatic-migration);
+it is not an automatic installation or upgrade mode.
+
 **Optional release cache.** Use the separately trusted owner-side source-preparation helper to
 reuse authenticated Git bundles across projects, including explicit offline use. Each use
 re-authenticates the exact owner pin. See [authenticated distribution](framework/security-runtime-guide.md#authenticated-distribution).

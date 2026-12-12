@@ -122,11 +122,17 @@ the full revision-specific regression suite.
 The local checkout, stashes, worktrees, ignored artifacts and installed clients were inaccessible
 from ChatGPT; inspect them with the commands above.
 
-The distribution increment adds a trusted optional bundle cache and source provenance; it does
+The distribution increment adds a trusted optional bundle cache and source provenance.
+[Run 404](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48974140207)
+passed on Ubuntu and macOS, including synthetic OpenPGP and offline cache fixtures. The subsequent
+base-inspection revision passed its targeted Ubuntu regression but failed ShellCheck due to two
+empty-variable assignments; the next revision corrects those findings. The cache does
 not change stable-release enrollment or support unsigned candidates. A target-only bundle is not
 an installed-release baseline: authenticate that separately for upgrade inspection, or reconcile
 differing content before replacement. Embedded remains the default;
-local-only and hybrid runtime placement are separately evaluated before claiming full support.
+local-only and hybrid runtime placement have an experimental same-release verifier and
+missing-copy materialization path. Full profile migration, upgrade and live-client discovery
+remain open; the embedded updater refuses nonempty local-only markers.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path

@@ -48,10 +48,10 @@ done
 
 [ -n "$TARGET_ROOT" ] || die 'inspect-project.sh: --target-root is required'
 [ -d "$TARGET_ROOT/skills" ] || die "inspect-project.sh: target skills directory missing: $TARGET_ROOT/skills"
-TARGET_ROOT=$(CDPATH= cd -- "$TARGET_ROOT" && pwd)
+TARGET_ROOT=$(CDPATH='' cd -- "$TARGET_ROOT" && pwd)
 if [ -n "$BASE_ROOT" ]; then
   [ -d "$BASE_ROOT/skills" ] && [ -d "$BASE_ROOT/agents" ] || die "inspect-project.sh: invalid authenticated base checkout"
-  BASE_ROOT=$(CDPATH= cd -- "$BASE_ROOT" && pwd)
+  BASE_ROOT=$(CDPATH='' cd -- "$BASE_ROOT" && pwd)
 fi
 TARGET_VERSION=${TARGET_VERSION#v}
 [[ "$TARGET_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'inspect-project.sh: --target-version must be X.Y.Z'
