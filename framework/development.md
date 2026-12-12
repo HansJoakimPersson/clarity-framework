@@ -25,7 +25,9 @@ the instruction, not a credential or blanket standing authorization beyond the s
 
 Reuse the existing checkout. Check its branch, dirty paths, local commits, stashes and worktrees
 before switching. Ensure the configured origin is this repository without exposing credentials.
-If the branch is not checked out, preserve work first, fetch it and switch explicitly.
+If the branch is not checked out, preserve work first, fetch it and switch explicitly. Proceed
+only with a clean worktree. The initial fast-forward makes the new sync script available in an
+older checkout; stop if any command fails, especially on divergent history.
 
 ```bash
 git status --short --branch
@@ -34,6 +36,7 @@ git worktree list
 git stash list
 git fetch --no-tags origin
 git switch feature/proportional-workflow-execution
+git merge --ff-only origin/feature/proportional-workflow-execution
 bash framework/scripts/sync-local.sh
 ```
 
@@ -102,8 +105,8 @@ template. The release-only consistency job was skipped, as intended.
 The subsequent implementation revision (`476b718b940a68125d41feda2fd0fdbdae08758e`) adds
 path-safe health checks and proportional worker-pool prerequisites. Its separate
 [run 399](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48967120580)
-was in progress at handover preparation; inspect the actual conclusion rather than reusing the
-earlier pass. Targeted Linux synthetic tests for skill ownership, paths with spaces/newlines and
+passed all 21 deterministic commands on Ubuntu CI; the macOS job was still in progress at the last observation.
+Inspect the current revision's results rather than reusing an earlier pass. Targeted Linux synthetic tests for skill ownership, paths with spaces/newlines and
 fast-forward synchronization were observed in the chat environment; these do not substitute for
 the full revision-specific regression suite.
 

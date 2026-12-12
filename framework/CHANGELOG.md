@@ -35,6 +35,7 @@ tag, so an untagged heading is not an installable stable release.
   framework repository's single development branch and local handover.
 - Record revision-specific consolidation evidence and the long-term maintainer objective in the
   existing development guide for resumable local work.
+  Document the initial fast-forward needed before the sync script exists in an older checkout.
 - Reduce redundant explanatory prose in the AI Context template while preserving its project
   fields, managed-skill inventory, runtime contract and authority block.
 - Separate worker role, invocation and subscription allocation; use direct Codex pools without
