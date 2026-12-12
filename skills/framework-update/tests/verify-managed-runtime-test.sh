@@ -156,6 +156,23 @@ grep -F 'local-only directory not ignored' "$TEST_ROOT/local-ignore.out" >/dev/n
 test ! -e "$HYBRID/.agents/skills/local-demo"
 test ! -e "$HYBRID/.claude/skills/local-demo"
 git -C "$HYBRID" checkout -- .gitignore
+# Simulate a copy that writes a partial staging file and then fails. No installed path
+# or staging directory may remain; a fresh retry must succeed without deleting user data.
+mkdir -p "$TEST_ROOT/fake-bin"
+cat > "$TEST_ROOT/fake-bin/cp" <<'COPYFAIL'
+#!/bin/sh
+for last do :; done
+printf 'partial\n' > "$last/partial"
+exit 1
+COPYFAIL
+chmod +x "$TEST_ROOT/fake-bin/cp"
+if PATH="$TEST_ROOT/fake-bin:$PATH" hybrid --materialize-missing-local yes > "$TEST_ROOT/copy-failure.out" 2>&1; then
+  echo 'failed copy unexpectedly passed' >&2; exit 1
+fi
+grep -F 'copy failed before installation' "$TEST_ROOT/copy-failure.out" >/dev/null
+test ! -e "$HYBRID/.agents/skills/local-demo"
+test ! -e "$HYBRID/.claude/skills/local-demo"
+test -z "$(find "$HYBRID" -name '.clarity-stage.*' -print)"
 hybrid --materialize-missing-local yes > "$TEST_ROOT/hybrid.out"
 grep -F 'local_only_skills=local-demo' "$TEST_ROOT/hybrid.out" >/dev/null
 hybrid >/dev/null
@@ -183,6 +200,20 @@ grep -F 'not declared managed' "$TEST_ROOT/local-scope.out" >/dev/null
 mv "$HYBRID/.agents/skills/local-demo" "$TEST_ROOT/local-saved"
 ln -s "$TEST_ROOT/local-saved" "$HYBRID/.agents/skills/local-demo"
 if hybrid > "$TEST_ROOT/local-link.out" 2>&1; then echo 'symlink local runtime passed' >&2; exit 1; fi
-grep -F 'symlink in local-only path' "$TEST_ROOT/local-link.out" >/dev/null
-printf '%s\n' 'PASS local-only materialization: hybrid, local-only, ignored, untracked, no overwrite, name scope'
+grep -F 'symlink in runtime path' "$TEST_ROOT/local-link.out" >/dev/null
+# Restore the fixture, then check embedded payload mode and link drift, too.
+rm "$HYBRID/.agents/skills/local-demo"
+mv "$TEST_ROOT/local-saved" "$HYBRID/.agents/skills/local-demo"
+chmod +x "$HYBRID/.agents/skills/embedded-demo/SKILL.md"
+if hybrid > "$TEST_ROOT/embedded-mode.out" 2>&1; then echo 'embedded mode drift passed' >&2; exit 1; fi
+grep -F 'unexpected executable bit' "$TEST_ROOT/embedded-mode.out" >/dev/null
+chmod -x "$HYBRID/.agents/skills/embedded-demo/SKILL.md"
+mv "$HYBRID/.agents/skills/embedded-demo/SKILL.md" "$TEST_ROOT/embedded-saved"
+ln -s "$TEST_ROOT/embedded-saved" "$HYBRID/.agents/skills/embedded-demo/SKILL.md"
+if hybrid > "$TEST_ROOT/embedded-link.out" 2>&1; then echo 'embedded payload symlink passed' >&2; exit 1; fi
+grep -F 'non-regular payload' "$TEST_ROOT/embedded-link.out" >/dev/null
+rm "$HYBRID/.agents/skills/embedded-demo/SKILL.md"
+mv "$TEST_ROOT/embedded-saved" "$HYBRID/.agents/skills/embedded-demo/SKILL.md"
+hybrid >/dev/null
+printf '%s\n' 'PASS local-only materialization: hybrid, local-only, ignored, untracked, no overwrite, name scope, failed-copy recovery, modes and links'
 printf '%s\n' 'verify-managed-runtime-test: ok'

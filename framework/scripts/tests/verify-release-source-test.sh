@@ -192,7 +192,11 @@ git -C "$project" commit -qm hybrid
 place --restore
 git clone -q "$project" "$lab/consumer-clone"
 test ! -e "$lab/consumer-clone/.agents/skills/beta"
+# Mutable source checkout bytes must not be used, even when the source is signed.
+printf 'uncommitted source change\n' > "$repo/skills/beta/SKILL.md"
 (cd "$lab/consumer-clone" && bash "$placement" --source "$repo" --restore)
+test "$(cat "$lab/consumer-clone/.agents/skills/beta/SKILL.md")" = beta
+git -C "$repo" checkout -- skills/beta/SKILL.md
 test -f "$lab/consumer-clone/.agents/skills/beta/SKILL.md"
 test -z "$(git -C "$lab/consumer-clone" status --porcelain)"
 # Project content inside a managed block is not assumed to be disposable.

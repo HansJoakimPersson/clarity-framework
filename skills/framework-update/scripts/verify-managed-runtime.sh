@@ -8,7 +8,7 @@
 # at a checkout of the release the project records and run it with --smoke no in a project gate to
 # catch an edited or half-copied managed skill before the next update does.
 # Experimental local-only materialization is explicit, never replaces an existing directory,
-# and must be run only against a separately authenticated source checkout.
+# and must be run only against a separately authenticated source checkout with an exclusive writer.
 
 set -euo pipefail
 
@@ -78,24 +78,41 @@ for skill in ${LOCAL_ONLY[@]+"${LOCAL_ONLY[@]}"}; do
   case "$seen" in *",$skill,"*) die "RUNTIME-VERIFY: duplicate local-only skill $skill" ;; esac
   seen="$seen$skill,"
 done
+check_regular_tree() {
+  local dir=$1 special
+  special=$(find "$dir" ! -type f ! -type d -print) || die "RUNTIME-VERIFY: cannot inspect $dir"
+  [ -z "$special" ] || die "RUNTIME-VERIFY: non-regular payload in $dir"
+}
+check_payload_modes() {
+  local source=$1 installed=$2 target_file rel installed_file
+  while IFS= read -r -d '' target_file; do
+    rel=${target_file#"$source/"}
+    installed_file="$installed/$rel"
+    if [ -x "$target_file" ]; then
+      [ -x "$installed_file" ] || die "RUNTIME-VERIFY: executable bit lost: $installed_file"
+    else
+      [ ! -x "$installed_file" ] || die "RUNTIME-VERIFY: unexpected executable bit: $installed_file"
+    fi
+  done < <(find "$source" -type f -print0)
+}
 # Experimental local-only materialization: preflight every declared path before copying anything.
 # The caller must supply a separately authenticated source checkout. Never infer ownership from
 # ignore rules or delete/overwrite existing files. Verification remains read-only by default.
 for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
-  [ -d "$TARGET_ROOT/skills/$skill" ] ||
-    die "RUNTIME-VERIFY: managed skill '$skill' is not shipped by target release"
+  source="$TARGET_ROOT/skills/$skill"
+  [ -d "$source" ] && [ ! -L "$source" ] && [ ! -L "$TARGET_ROOT/skills" ] ||
+    die "RUNTIME-VERIFY: managed skill '$skill' is missing or not a regular directory"
+  check_regular_tree "$source"
+  [ -f "$source/SKILL.md" ] || die "RUNTIME-VERIFY: target skill missing SKILL.md: $skill"
 
   for runtime_root in .agents/skills .claude/skills; do
     installed="$runtime_root/$skill"
+    parent=${runtime_root%/*}
+    for path in "$parent" "$runtime_root" "$installed"; do
+      [ ! -L "$path" ] || die "RUNTIME-VERIFY: symlink in runtime path: $path"
+      [ ! -e "$path" ] || [ -d "$path" ] || die "RUNTIME-VERIFY: non-directory runtime path: $path"
+    done
     if is_local_only "$skill"; then
-      parent=${runtime_root%/*}
-      for path in "$parent" "$runtime_root" "$installed"; do
-        [ ! -L "$path" ] || die "RUNTIME-VERIFY: symlink in local-only path: $path"
-        [ ! -e "$path" ] || [ -d "$path" ] || die "RUNTIME-VERIFY: non-directory local-only path: $path"
-      done
-      [ -f "$TARGET_ROOT/skills/$skill/SKILL.md" ] || die "RUNTIME-VERIFY: target skill missing SKILL.md: $skill"
-      links=$(find "$TARGET_ROOT/skills/$skill" -type l -print) || die 'RUNTIME-VERIFY: cannot inspect target'
-      [ -z "$links" ] || die "RUNTIME-VERIFY: target local-only skill contains symlinks: $skill"
       tracked=$(git ls-files -- "$installed") || die 'RUNTIME-VERIFY: cannot inspect index'
       [ -z "$tracked" ] || die "RUNTIME-VERIFY: local-only skill tracked in index: $installed"
       if git rev-parse --verify HEAD >/dev/null 2>&1; then
@@ -112,13 +129,10 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
         MISSING+=("$installed")
         continue
       fi
-      if [ -d "$installed" ]; then
-        links=$(find "$installed" -type l -print) || die 'RUNTIME-VERIFY: cannot inspect installed skill'
-        [ -z "$links" ] || die "RUNTIME-VERIFY: local-only skill contains symlinks: $installed"
-      fi
     fi
     [ -d "$installed" ] || die "RUNTIME-VERIFY: missing installed skill: $installed"
-    if ! diff -qr -x .DS_Store "$TARGET_ROOT/skills/$skill" "$installed" >/dev/null; then
+    check_regular_tree "$installed"
+    if ! diff -qr -x .DS_Store "$source" "$installed" >/dev/null; then
       printf 'RUNTIME-VERIFY: installed %s differs from target release at %s\n' "$skill" "$installed" >&2
       diff -qr -x .DS_Store "$TARGET_ROOT/skills/$skill" "$installed" >&2 || true
       if find "$installed" -type f -name '* [0-9]*' 2>/dev/null | grep -E ' [0-9]+(\.[^/ ]+)*$' >/dev/null; then
@@ -127,6 +141,7 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
       exit 2
     fi
 
+    check_payload_modes "$source" "$installed"
     while IFS= read -r -d '' target_file; do
       rel=${target_file#"$TARGET_ROOT/skills/$skill/"}
       installed_file="$installed/$rel"
@@ -138,14 +153,29 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
 done
 
 if [ "${MISSING[0]+set}" = set ]; then
+  staging=''
+  cleanup_staging() { [ -z "$staging" ] || rm -rf -- "$staging"; }
+  trap cleanup_staging EXIT
+  trap 'exit 130' HUP INT TERM
   for installed in "${MISSING[@]}"; do
     skill=${installed##*/}
-    mkdir -p -- "${installed%/*}"
-    # mkdir refuses an existing path; never replace a concurrent writer's work.
-    mkdir -- "$installed" || die "RUNTIME-VERIFY: destination appeared during materialization: $installed"
-    cp -pR "$TARGET_ROOT/skills/$skill/." "$installed/"
+    parent=${installed%/*}
+    mkdir -p -- "$parent"
+    # Exclusive project writer is required. Stage a whole copy on the same filesystem;
+    # copy failures and ordinary interruptions never expose a partial installed skill.
+    staging=$(mktemp -d "$parent/.clarity-stage.$skill.XXXXXXXX") || die 'RUNTIME-MATERIALIZE: cannot stage copy'
+    cp -pR "$TARGET_ROOT/skills/$skill/." "$staging/" || die 'RUNTIME-MATERIALIZE: copy failed before installation'
+    check_regular_tree "$staging"
+    diff -qr "$TARGET_ROOT/skills/$skill" "$staging" >/dev/null ||
+      die 'RUNTIME-MATERIALIZE: staged copy differs from source'
+    check_payload_modes "$TARGET_ROOT/skills/$skill" "$staging"
+    [ ! -e "$installed" ] && [ ! -L "$installed" ] ||
+      die "RUNTIME-VERIFY: destination appeared during materialization: $installed"
+    mv -- "$staging" "$installed" || die 'RUNTIME-MATERIALIZE: cannot publish staged directory'
+    staging=''
     printf 'RUNTIME-MATERIALIZE: created %s\n' "$installed"
   done
+  trap - EXIT HUP INT TERM
   # Repeat the complete read-only verification against the installed copies.
   exec bash "$SELF" --target-root "$TARGET_ROOT" --managed-skills "$MANAGED_SKILLS" \
     --local-only-skills "$LOCAL_ONLY_SKILLS" --smoke "$SMOKE"

@@ -133,7 +133,9 @@ an installed-release baseline: authenticate that separately for upgrade inspecti
 differing content before replacement. Embedded remains the default;
 local-only and hybrid runtime placement have an experimental same-release verifier and
 missing-copy materialization path. A reviewed same-release placement helper now previews and
-stages explicit profile changes, and restores from a fresh checkout. Cross-release upgrade and
+stages explicit profile changes, and restores from a fresh checkout. Missing copies are staged
+and compared before placement, with regression cases for copy failures, mode drift and links.
+Cross-release upgrade and
 live-client discovery remain open; the embedded updater refuses nonempty local-only markers.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not

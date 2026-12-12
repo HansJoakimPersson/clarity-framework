@@ -25,6 +25,8 @@ tag, so an untagged heading is not an installable stable release.
   name-scoped, ignored, untracked paths, no overwrite, and an embedded-updater compatibility guard.
 - Experimental authenticated same-release placement migration with preview, isolated prospective
   index, scoped metadata rollback, and fresh-checkout restoration; no runtime deletion or commit.
+- Stage and verify missing local copies before exposing them to a client. Check all managed
+  payloads for non-regular files and executable-mode drift; test failed-copy recovery.
 - Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
   before runtime setup; documentation and governance do not depend on multi-agent automation.
 - Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,

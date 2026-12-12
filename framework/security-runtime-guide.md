@@ -208,9 +208,12 @@ bash "$TARGET_UPDATE_SKILLDIR/scripts/verify-managed-runtime.sh" \
 ```
 
 This does not enroll trust, change ignore rules, migrate tracked files, remove old copies, publish
-anything, or make local-only tools available to a cloud agent without materialization. A failed
-copy may leave partial local files; preserve and inspect them before retrying. Do not run during
-concurrent edits. The normal embedded updater explicitly stops on a nonempty local-only marker.
+anything, or make local-only tools available to a cloud agent without materialization. Each missing
+copy is staged and checked before it is moved into the runtime directory. A failed copy or ordinary
+signal removes its staging directory; a hard interruption can leave a hidden `.clarity-stage.*`
+directory to inspect. Previously completed copies remain valid and can be reused on retry. Do not
+run during concurrent edits. Runtime verification also checks regular payloads and executable modes
+for all managed names; it does not make the filesystem race-proof. The normal embedded updater explicitly stops on a nonempty local-only marker.
 For explicit same-release placement transitions, use the reviewed `runtime-placement.sh`
 helper beside the runtime verifier. The owner supplies the same independently enrolled release
 pins and absolute trusted verifier path as for source preparation. The recorded source header
