@@ -60,6 +60,15 @@ printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
 out=$(bash "$MISSION" resolve-gate --gate "$gate" --resolution approved)
 printf '%s\n' "$out" | grep -F 'decision=GATE_RESOLVED' >/dev/null
 
+# An unresolved controller lock cannot be bypassed or silently deleted.
+mkdir "$CLARITY_MISSION_DIR/controller.lock"
+rc=0
+out=$(bash "$MISSION" resolve-gate --gate "$gate" --resolution declined 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'controller busy or unresolved lock' >/dev/null
+test -d "$CLARITY_MISSION_DIR/controller.lock"
+bash "$MISSION" status >/dev/null
+rmdir "$CLARITY_MISSION_DIR/controller.lock"
 # A closed decision cannot be overwritten through the controller API.
 set +e
 out=$(bash "$MISSION" resolve-gate --gate "$gate" --resolution declined 2>&1)
@@ -74,6 +83,23 @@ rc=$?
 set -e
 [ "$rc" -eq 2 ]
 printf '%s\n' "$out" | grep -F 'invalid gate ID' >/dev/null
+
+# Concurrent decisions on the same open gate must never both succeed.
+rc=0
+out=$(bash "$MISSION" authorize --action production.deploy --impact production --policy "$POLICY") || rc=$?
+test "$rc" -eq 20
+race_gate=$(printf '%s\n' "$out" | sed -n 's/.*gate_id=\([^[:space:]]*\).*/\1/p' | tail -1)
+(bash "$MISSION" resolve-gate --gate "$race_gate" --resolution approved > "$TEST_ROOT/race-a.out" 2>&1) &
+pa=$!
+(bash "$MISSION" resolve-gate --gate "$race_gate" --resolution declined > "$TEST_ROOT/race-b.out" 2>&1) &
+pb=$!
+ra=0; rb=0
+wait "$pa" || ra=$?
+wait "$pb" || rb=$?
+case "$ra:$rb" in 0:2|2:0) ;; *) echo "concurrent resolution unexpected: $ra/$rb" >&2; exit 1 ;; esac
+test ! -d "$CLARITY_MISSION_DIR/controller.lock"
+if [ "$ra" -eq 0 ]; then winner=approved; else winner=declined; fi
+grep -Fx "$(printf 'resolution\t%s' "$winner")" "$CLARITY_MISSION_DIR/gates/$race_gate.tsv" >/dev/null
 
 out=$(bash "$MISSION" checkpoint --project-complete no --ready-work yes --recoverable no)
 printf '%s\n' "$out" | grep -F 'decision=CONTINUE' >/dev/null

@@ -283,7 +283,12 @@ if ! mkdir "$LOCK_DIR" 2>/dev/null; then
   printf '%s\n' 'MISSION_RUNNER decision=OWNER_UNRESOLVED; existing lock retained; inspect owner and worker state before explicit recovery' >&2
   exit 36
 fi
+cycle_unresolved=no
 cleanup() {
+  if [ "$cycle_unresolved" = yes ]; then
+    printf '%s\n' 'MISSION_RUNNER: cycle outcome unresolved; retaining runner ownership marker for explicit recovery' >&2
+    return
+  fi
   # Only remove files created by this invocation, never recursively delete unknown contents.
   if [ "$(cat "$LOCK_DIR/pid" 2>/dev/null || true)" = "$RUNNER_PID" ]; then
     rm -f -- "$LOCK_DIR/ready.tsv" "$LOCK_DIR/ready.tsv.tmp.$RUNNER_PID" "$LOCK_DIR/owner.tsv" "$LOCK_DIR/pid"
@@ -456,6 +461,9 @@ while :; do
   else
     unset CLARITY_MISSION_COMPLETION_AUDIT 2>/dev/null || true
   fi
+  # A failed launch can still have created a supervisor/worker. Keep ownership until
+  # a matching terminal sentinel and ledger have been observed.
+  cycle_unresolved=yes
   summary=$(bash "$DISPATCH" "${args[@]}")
   unset CLARITY_MISSION_CYCLE CLARITY_MISSION_ID CLARITY_MISSION_CYCLE_KIND
   unset CLARITY_MISSION_COMPLETION_AUDIT 2>/dev/null || true
@@ -507,6 +515,7 @@ while :; do
     printf 'MISSION_RUNNER decision=STOP_INCONSISTENT_RESULT cycle=%s\n' "$cycle_count"
     exit 34
   fi
+  cycle_unresolved=no
   if [ "$(mission_id)" != "$current_id" ]; then
     printf 'MISSION_RUNNER decision=STOP_REPLACED old_mission=%s active_mission=%s\n' "$current_id" "$(mission_id)"
     exit 39

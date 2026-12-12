@@ -353,8 +353,14 @@ printf 'mission_id\t%s\n' "$mission5" > "$CLARITY_MISSION_DIR/runner.lock/owner.
 out=$(bash "$RUNNER" --ensure-running)
 printf '%s\n' "$out" | grep -F 'decision=ALREADY_RUNNING' >/dev/null
 
-# The same live PID cannot claim a different active mission.
-bash "$MISSION" start --replace --goal 'Mission five replacement' --mode until-complete >/dev/null
+# An external replacement is blocked while ownership exists.
+rc=0
+out=$(bash "$MISSION" start --replace --goal 'Mission five replacement' --mode until-complete 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'existing runner ownership blocks' >/dev/null
+test "$(awk -F '\t' '$1=="id"{print $2}' "$CLARITY_MISSION_DIR/active.tsv")" = "$mission5"
+# Simulate a state mismatch directly in the disposable fixture, not through the controller.
+printf 'mission_id\tdifferent-mission\n' > "$CLARITY_MISSION_DIR/runner.lock/owner.tsv"
 set +e
 out=$(bash "$RUNNER" --ensure-running 2>&1)
 rc=$?

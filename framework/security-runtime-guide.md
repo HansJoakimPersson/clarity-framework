@@ -73,8 +73,10 @@ scoped. Do not treat inability to sandbox a GUI workload as permission to grant 
   fail closed rather than defaulting to delegation. The mandatory Reserved floor remains first.
 - Runner ownership is acquired before mission/runner-state initialization. Existing incomplete or
   stale locks are retained for explicit recovery; no PID-based automatic takeover.
-- Gate IDs are validated; sequential re-resolution of a closed gate is rejected. This does not
-  authenticate the owner, prevent direct edits to the gate file or serialize concurrent resolutions.
+- Gate IDs are validated; cooperating controller writes are serialized and a closed gate
+  cannot be resolved again. A competing writer fails rather than overwriting another decision.
+  This does not authenticate the owner, prevent direct edits or provide a transactional database.
+  Unresolved dispatch outcomes retain the runner ownership marker for explicit recovery.
 - Context references reject symbolic links in any path component and non-regular files. This is a
   static validation step; it does not prevent concurrent path replacement, hard-link aliases,
   secret data in legitimate project files or unsafe plan/output paths supplied by the caller.
@@ -332,7 +334,7 @@ key rotation/revocation procedures and owner trust enrollment remain operational
 ## Remaining work
 
 Native client enforcement tests, authority parser validation, independent human authentication,
-concurrent gate decisions, trusted evidence, context/output races, and isolation of host hooks and
+crash-consistent state transitions, trusted evidence, context/output races, and isolation of host hooks and
 process lifecycle remain deployment or future-hardening work. No new security boundary is claimed.
 The four reproduced baseline observations are not all closed by these changes.
 

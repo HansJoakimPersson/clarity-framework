@@ -301,7 +301,10 @@ Runner state also lives under the mission runtime directory. It persists cycle c
 no-progress count, retry budget, last exit, and lifecycle status so a restarted runner cannot forget
 its safety limits. Only one cooperating runner may own a mission at a time. An existing incomplete,
 stale or otherwise unresolved lock blocks startup; inspect the prior runner and worker state before
-owner-authorized recovery. Never infer safe takeover from a missing PID.
+owner-authorized recovery. Never infer safe takeover from a missing PID. An unresolved
+dispatch outcome retains the runner marker. The controller serializes cooperating writes,
+including gate decisions, and blocks mission replacement under existing runner ownership.
+Do not delete unresolved controller/runner locks without inspecting actual process state.
 
 `authority.sh` consumes the machine-readable `clarity-authority` block in `00-ai-context.md`.
 Unknown reversible local actions default to Delegated; unknown externally consequential actions

@@ -92,7 +92,9 @@ tag, so an untagged heading is not an installable stable release.
 
 - Reject malformed authority policy blocks, invalid patterns and duplicate scalar fields before
   non-Reserved classification. Acquire Mission Runner ownership before state initialization;
-  retain unresolved locks rather than automatically deleting them.
+  retain unresolved locks rather than automatically deleting them. Serialize cooperating mission
+  controller writers, reject replacement under runner ownership, and preserve ownership when a
+  dispatched cycle has no consistent terminal result.
 
 - Require an explicit independently authenticated comparison snapshot for ordinary upgrade drift
   inspection; never trust an older tag just because it is present in the target clone. Preserve

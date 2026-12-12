@@ -15,6 +15,8 @@ STATE="$STATE_ROOT/active.tsv"
 GOAL="$STATE_ROOT/goal.txt"
 GATES="$STATE_ROOT/gates"
 LOCK_DIR="$STATE_ROOT/runner.lock"
+CONTROL_LOCK="$STATE_ROOT/controller.lock"
+umask 077
 
 get_state() {
   local key=$1
@@ -24,7 +26,7 @@ get_state() {
 
 put_state() {
   local key=$1 value=$2 tmp
-  tmp="$STATE.tmp.$"
+  tmp=$(mktemp "$STATE.tmp.XXXXXXXX") || die 'mission-control.sh: cannot create state staging file'
   awk -F '\t' -v k="$key" '$1 != k { print }' "$STATE" > "$tmp"
   printf '%s\t%s\n' "$key" "$value" >> "$tmp"
   mv -- "$tmp" "$STATE"
@@ -32,7 +34,7 @@ put_state() {
 
 drop_state() {
   local key=$1 tmp
-  tmp="$STATE.tmp.$"
+  tmp=$(mktemp "$STATE.tmp.XXXXXXXX") || die 'mission-control.sh: cannot create state staging file'
   awk -F '\t' -v k="$key" '$1 != k { print }' "$STATE" > "$tmp"
   mv -- "$tmp" "$STATE"
 }
@@ -93,6 +95,21 @@ command=${1:-}
 [ -n "$command" ] || die 'mission-control.sh: command required'
 shift
 
+# Serialize cooperating controller writers, including gate resolutions. Do not recover
+# abandoned locks automatically. Read-only status remains available for diagnosis.
+case "$command" in
+  start|authorize|resolve-gate|checkpoint|finalize-completion-request|discard-completion-request|confirm-completion|finalize-completion-audit)
+    mkdir -p -- "$STATE_ROOT"
+    if ! mkdir "$CONTROL_LOCK" 2>/dev/null; then
+      die 'mission-control.sh: controller busy or unresolved lock; inspect before recovery'
+    fi
+    trap 'rmdir "$CONTROL_LOCK" 2>/dev/null || true' EXIT
+    trap 'exit 130' HUP INT TERM
+    ;;
+  status) ;;
+  *) die "mission-control.sh: unknown command '$command'" ;;
+esac
+
 case "$command" in
   start)
     goal=''
@@ -132,6 +149,13 @@ case "$command" in
       exit 0
     fi
 
+    # A runner may initialize its own mission after acquiring the runner lock.
+    # An external caller must not replace/create a mission under an unresolved owner.
+    if [ -e "$LOCK_DIR" ] || [ -L "$LOCK_DIR" ]; then
+      owner_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
+      [ "$replace" != yes ] && [ "$owner_pid" = "$PPID" ] ||
+        die 'mission-control.sh: existing runner ownership blocks mission replacement or creation'
+    fi
     mkdir -p -- "$GATES"
     id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
     {
@@ -141,8 +165,10 @@ case "$command" in
       printf 'started_epoch\t%s\n' "$(date +%s)"
       printf 'deadline_epoch\t%s\n' "$deadline"
       printf 'human_gate_policy\t%s\n' "$gate_policy"
-    } > "$STATE"
-    printf '%s\n' "$goal" > "$GOAL"
+    } > "$STATE.new.$"
+    printf '%s\n' "$goal" > "$GOAL.new.$"
+    mv -- "$GOAL.new.$" "$GOAL"
+    mv -- "$STATE.new.$" "$STATE"
     printf 'MISSION\tdecision=STARTED\tid=%s\tmode=%s\n' "$id" "$mode"
     ;;
 
@@ -223,7 +249,7 @@ case "$command" in
     require_gate_for_active_mission "$gate_file"
     gate_status=$(awk -F '\t' '$1 == "status" { print $2; exit }' "$gate_file")
     [ "$gate_status" = open ] || die "mission-control.sh resolve-gate: gate '$gate' is not open"
-    tmp="$gate_file.tmp.$$"
+    tmp=$(mktemp "$gate_file.tmp.XXXXXXXX") || die 'mission-control.sh: cannot stage gate resolution'
     awk -F '\t' '$1 != "status" && $1 != "resolution" { print }' "$gate_file" > "$tmp"
     printf 'status\tclosed\nresolution\t%s\n' "$resolution" >> "$tmp"
     mv -- "$tmp" "$gate_file"
@@ -254,6 +280,7 @@ case "$command" in
         die 'mission-control.sh: mission completion must be requested by a runner-owned work cycle'
       [ "${CLARITY_MISSION_COMPLETION_AUDIT:-0}" != 1 ] ||
         die 'mission-control.sh: completion audit must use confirm-completion, not checkpoint --project-complete yes'
+      [[ "$CLARITY_MISSION_CYCLE" =~ ^[0-9]+$ ]] || die 'mission-control.sh: invalid cycle ID'
       put_state completion_requested_by_cycle "$CLARITY_MISSION_CYCLE"
       put_state completion_requested_epoch "$(date +%s)"
       printf 'MISSION\tdecision=COMPLETION_REQUESTED\tid=%s\tcycle=%s\n'         "$(get_state id)" "$CLARITY_MISSION_CYCLE"
@@ -359,6 +386,7 @@ case "$command" in
       die 'mission-control.sh confirm-completion: --result must be complete or continue' ;;
     esac
 
+    [[ "${CLARITY_MISSION_CYCLE:-}" =~ ^[0-9]+$ ]] || die 'mission-control.sh: invalid audit cycle ID'
     mkdir -p -- "$STATE_ROOT"
     printf '%s\n' "$reason" > "$STATE_ROOT/completion-audit-reason.txt"
     put_state completion_audit_result "$result"
