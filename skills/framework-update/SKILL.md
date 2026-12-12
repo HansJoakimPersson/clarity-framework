@@ -479,8 +479,11 @@ bash "$TARGET_UPDATE_SKILLDIR/scripts/render-update-commit.sh" --version "$NEW_V
 bash -n "$TMP/commit-update.sh"
 ```
 
-Always commit through the renderer; do not write the `git add`/`git commit` by hand. It commits
-exactly the listed paths, leaves staged work that is not part of the update staged and uncommitted,
+Always commit through the renderer; do not write the `git add`/`git commit` by hand. It accepts
+exact managed skill directories and project Markdown/agent/ignore paths, rejects broad roots,
+archive and source paths, and uses literal Git pathspecs from the project root.
+The caller still reviews actual ownership and the complete update diff, including explicit
+mapped documents. It leaves staged work outside those paths staged and uncommitted,
 and produces the same message for every project. The renderer also auto-includes tracked active
 `docs/NN-*.md` carrying a Clarity marker. That is a backward-compatibility safeguard for older
 updater procedures that rendered before stamping. A project commit hook that rejects the message

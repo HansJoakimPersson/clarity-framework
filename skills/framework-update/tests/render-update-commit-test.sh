@@ -42,8 +42,8 @@ if grep -F 'docs/archive/' "$OUTPUT" >/dev/null; then
   printf '%s\n' 'render-update-commit-test: cold archive must not be auto-included' >&2
   exit 1
 fi
-grep -Fx 'git add -- "${UPDATE_PATHS[@]}"' "$OUTPUT" >/dev/null
-grep -Fx 'git commit --only -m "[minor] Update Clarity Framework to v4.3.0" -- "${UPDATE_PATHS[@]}"' "$OUTPUT" >/dev/null
+grep -Fx 'git --literal-pathspecs add -- "${UPDATE_PATHS[@]}"' "$OUTPUT" >/dev/null
+grep -Fx 'git --literal-pathspecs commit --only -m "[minor] Update Clarity Framework to v4.3.0" -- "${UPDATE_PATHS[@]}"' "$OUTPUT" >/dev/null
 
 ARRAY_ONLY="$TEST_ROOT/array.sh"
 sed -n '/^UPDATE_PATHS=(/,/^)/p' "$OUTPUT" > "$ARRAY_ONLY"
@@ -85,4 +85,13 @@ if (
   exit 1
 fi
 
+for invalid in . docs .agents/skills .agents/skills/'*' ':(glob)**' src/App.java docs/archive/stories-2026.md docs/.. docs/../AGENTS.md; do
+  if (cd "$REPO" && bash "$RENDERER" --version 4.3.0 --path "$invalid" > "$TEST_ROOT/invalid.out" 2>&1); then
+    printf 'renderer accepted out-of-scope path: %s\n' "$invalid" >&2; exit 1
+  fi
+done
+# Literal pathspecs are essential even for valid mapped Markdown filenames.
+(cd "$REPO" && bash "$RENDERER" --version 4.3.0 --path 'docs/requirements[local].md') > "$TEST_ROOT/literal.sh"
+grep -F 'git --literal-pathspecs commit' "$TEST_ROOT/literal.sh" >/dev/null
+bash -n "$TEST_ROOT/literal.sh"
 printf '%s\n' 'render-update-commit-test: ok'

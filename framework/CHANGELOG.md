@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Exercise the Embedded replacement lifecycle in the existing consumer fixture, including unknown
+  base, ignored unique content, installed runtime smoke checks, scoped commit and fresh checkout.
+  Restrict rendered update commits to exact update paths and literal Git pathspecs.
+
 - Reject failed payload enumeration and Git ignore probes instead of accepting incomplete
   verification; inspect ignore rules even for tracked managed files. Preserve conflict-looking
   files and refuse occupied unmanaged destinations when adding or bootstrapping skills.

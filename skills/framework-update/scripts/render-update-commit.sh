@@ -21,8 +21,9 @@ done
 [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'render-update-commit.sh: --version must be X.Y.Z'
 [ "${#UPDATE_PATHS[@]}" -gt 0 ] || die 'render-update-commit.sh: provide at least one --path'
 
-git rev-parse --show-toplevel >/dev/null 2>&1 ||
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) ||
   die 'render-update-commit.sh: run from a Git repository'
+cd -- "$ROOT"
 
 contains_path() {
   local want=$1 existing
@@ -34,23 +35,41 @@ contains_path() {
 
 for path in "${UPDATE_PATHS[@]}"; do
   [ -n "$path" ] || die 'render-update-commit.sh: path may not be empty'
-  [[ "$path" != /* && "$path" != *$'\n'* && "$path" != ../* && "$path" != */../* ]] \
-    || die "render-update-commit.sh: path must be a relative project path: '$path'"
+  [[ "$path" != /* && "$path" != *$'\n'* && "$path" != *$'\r'* &&
+     "$path" != :* && "$path" != */ && "$path" != *//* ]] ||
+    die "render-update-commit.sh: path must be a relative project path: '$path'"
+  case "/$path/" in */../*|*/./*|*/.git/*) die 'render-update-commit.sh: invalid path component' ;; esac
+  case "$path" in
+    AGENTS.md|CLAUDE.md|.gitignore|docs/*.md)
+      case "$path" in docs/archive/*) die 'render-update-commit.sh: archive is outside update scope' ;; esac
+      ;;
+    .agents/skills/*|.claude/skills/*)
+      skill_name=${path#*/skills/}
+      [[ "$skill_name" =~ ^[a-z0-9][a-z0-9-]*$ ]] ||
+        die 'render-update-commit.sh: supply an exact managed skill directory, not a wildcard or broad root'
+      ;;
+    *) die 'render-update-commit.sh: path outside framework update surface' ;;
+  esac
 done
 
 # All tracked active standard docs carrying a Clarity marker will be stamped during an upgrade.
 # Include them even if they are still clean at render time. Do not traverse docs/archive/.
-while IFS= read -r marker_path; do
-  [ -n "$marker_path" ] || continue
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+rc=0
+git grep -lzE 'Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+' -- 'docs/[0-9][0-9]-*.md' > "$scratch/markers" || rc=$?
+[ "$rc" -le 1 ] || die 'render-update-commit.sh: cannot inspect version markers'
+while IFS= read -r -d '' marker_path; do
+  case "$marker_path" in docs/*/*|*$'\n'*|*$'\r'*) die 'render-update-commit.sh: ambiguous active document path' ;; esac
   contains_path "$marker_path" || UPDATE_PATHS+=("$marker_path")
-done < <(git grep -lE 'Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+' -- 'docs/[0-9][0-9]-*.md' 2>/dev/null || true)
+done < "$scratch/markers"
 
-printf '%s\n' 'UPDATE_PATHS=('
+printf '%s\n' 'set -e' 'cd -- "$(git rev-parse --show-toplevel)"' 'UPDATE_PATHS=('
 for path in "${UPDATE_PATHS[@]}"; do
   printf '  %q\n' "$path"
 done
 printf '%s\n\n' ')'
-printf '%s\n' 'git add -- "${UPDATE_PATHS[@]}"'
-printf '%s\n' 'git diff --cached --name-only -- "${UPDATE_PATHS[@]}"'
-printf 'git commit --only -m "[minor] Update Clarity Framework to v%s" -- "${UPDATE_PATHS[@]}"\n' \
+printf '%s\n' 'git --literal-pathspecs add -- "${UPDATE_PATHS[@]}"'
+printf '%s\n' 'git --literal-pathspecs diff --cached --name-only -- "${UPDATE_PATHS[@]}"'
+printf 'git --literal-pathspecs commit --only -m "[minor] Update Clarity Framework to v%s" -- "${UPDATE_PATHS[@]}"\n' \
   "$VERSION"

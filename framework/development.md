@@ -218,7 +218,14 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   It is a comparison helper, not a verifier of the snapshot's provenance. Retired and renamed
   payloads, executable modes, symbolic/special files and occupied rename targets need reconciliation.
 - **Scope guard:** malformed duplicate placement markers and Git status errors must not be interpreted
-  as a clean Embedded update. Verify the corrected guard using the canonical suite.
+  as a clean Embedded update. Check failed filesystem enumeration and ignore probes too.
+  New managed names may not overwrite occupied runtime paths; preserve partial copies.
+- **Embedded lifecycle fixture:** the existing replacement test now joins scope/inspection,
+  unknown-base and ignored-content blockers, documented exact replacement, installed smoke tests,
+  version stamping, rendered literal-pathspec commit, staged/unstaged source preservation and
+  fresh-checkout verification. It uses synthetic snapshots, not a live client or stable release.
+  Separate signed-release tests exercise authentication and placement; real-client bootstrap and
+  structural migration remain open. No new harness or required runtime was introduced.
 - **Instruction ownership:** run 426 failed the new independent floor test on both platforms:
   the classifier's default namespace patterns contained a doubled dot. Correct the patterns rather
   than relax the expectation; test default provenance as well as classification. The execution guide
