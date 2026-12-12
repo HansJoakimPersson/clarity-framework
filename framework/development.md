@@ -142,6 +142,9 @@ and compared before placement, with regression cases for copy failures, mode dri
 [Run 407](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48975595469)
 passed on Ubuntu and macOS. [Run 408](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48975784335)
 passed all 22 deterministic commands on both Ubuntu and macOS, including failed-copy recovery.
+[Runs 409](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48976482460) and
+[410](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48976628030) passed all
+22 commands on both platforms, including the signed three-profile upgrade candidate fixtures.
 Experimental cross-release preparation now supports a narrow version-compatible candidate path
 with both release pins and an unchanged original checkout. Structural migration, promotion,
 renames/retirements and live-client discovery remain open; the embedded updater still refuses

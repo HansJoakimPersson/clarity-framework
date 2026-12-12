@@ -18,6 +18,8 @@ tag, so an untagged heading is not an installable stable release.
 - Experimental common CLI for recorded status, advisory diagnostics, authenticated skill
   verification/restoration, placement, candidate preparation, source cache and maintainer commands.
   Reuse trusted helpers, preserve their exit codes and retain explicit initialization/migration gates.
+  Check embedded committed inventory and index in authenticated verification, while allowing
+  unrelated worktree changes.
 - Optional owner-managed authenticated release bundle cache with exact tag-object key, fresh
   source repository, per-use signature checks, offline fail-closed behavior and synthetic GPG
   regressions. Bootstrap/update can use the trusted helper without replacing their own verifier.

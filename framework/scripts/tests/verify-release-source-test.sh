@@ -320,6 +320,26 @@ test -z "$(git -C "$project" status --porcelain)"
 printf 'PASS upgrade: signed two-release candidates for all profiles, original unchanged, structural and trust guards\n'
 # Exercise the common entry point with the real signed fixture, not a stub.
 cli="$root/framework/scripts/clarity.sh"
+# A hybrid clone has authentic files but a staged removal of an embedded path is not a
+# verified Embedded placement. Unrelated dirty application files do not block verification.
+(cd "$lab/consumer-clone" && bash "$cli" verify --source "$repo")
+git -C "$lab/consumer-clone" rm --cached .agents/skills/alpha/SKILL.md >/dev/null
+if (cd "$lab/consumer-clone" && bash "$cli" verify --source "$repo") > "$lab/cli-index" 2>&1; then
+  printf 'FAIL CLI: staged embedded removal accepted\n' >&2; exit 1
+fi
+grep -F 'embedded index differs from HEAD' "$lab/cli-index" >/dev/null
+git -C "$lab/consumer-clone" restore --staged -- .agents/skills/alpha/SKILL.md
+printf 'local work\n' > "$lab/consumer-clone/unrelated.txt"
+(cd "$lab/consumer-clone" && bash "$cli" verify --source "$repo")
+test "$(cat "$lab/consumer-clone/unrelated.txt")" = 'local work'
+# A committed deletion with identical bytes still present on disk must also fail.
+git -C "$lab/consumer-clone" rm --cached .agents/skills/alpha/SKILL.md >/dev/null
+git -C "$lab/consumer-clone" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm 'incomplete embedded fixture'
+if (cd "$lab/consumer-clone" && bash "$cli" verify --source "$repo") > "$lab/cli-head" 2>&1; then
+  printf 'FAIL CLI: incomplete committed embedded payload accepted\n' >&2; exit 1
+fi
+grep -F 'committed payload inventory differs' "$lab/cli-head" >/dev/null
+test -f "$lab/consumer-clone/.agents/skills/alpha/SKILL.md"
 (cd "$project" && bash "$cli" status) > "$lab/cli-status"
 grep -Fx 'profile=external' "$lab/cli-status" >/dev/null
 (cd "$project" && bash "$cli" verify --source "$repo") > "$lab/cli-verify"

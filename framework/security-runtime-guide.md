@@ -306,8 +306,10 @@ that trusted entry point as `clarity` in your own shell. The CLI does not instal
 | sync / verify --framework | Existing maintainer-only synchronization / verification |
 
 Consumer verification requires committed canonical metadata, the enrolled release pins and the
-trusted verifier path. It checks managed skill payload, not application correctness or live-client
-behavior. Status does not contact GitHub, disclose remote URLs or infer trust from recorded pins.
+trusted verifier path. It checks managed skill payload and recorded Git placement (embedded committed inventory,
+bytes and index; local-only exclusion), not application correctness or live-client behavior.
+Unrelated worktree changes do not prevent verification. Placement migration still requires a
+clean checkout. Status does not contact GitHub, disclose remote URLs or infer trust from recorded pins.
 Doctor findings are advisory (exit zero is not a clean bill of health). Argument/metadata
 rejections exit 2; delegated commands retain their existing exit codes. There is no automatic
 commit, publish, promotion, trust enrollment or permission change. Initialization, renamed/retired

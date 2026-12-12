@@ -102,24 +102,19 @@ verify="$tool_root/verify-managed-runtime.sh"
 verify_args=(--target-root "$lab/source" --managed-skills "$managed" --local-only-skills "$old" --smoke no)
 if [ "$mode" = restore ] || [ "$mode" = verify ]; then
   git diff --quiet HEAD -- "$ctx" "$ignore" || die 'commit placement metadata before verification/restoration'
-  for file in "$ctx" "$ignore"; do
-    git show "HEAD:$file" | cmp -s - "$file" || die "metadata differs from HEAD: $file"
-  done
-  if [ "$mode" = restore ]; then
-    bash "$verify" "${verify_args[@]}" --materialize-missing-local yes
-    printf '%s\n' 'PLACEMENT: recorded runtime restored; no commit or publication'
-  else
-    bash "$verify" "${verify_args[@]}"
-    printf '%s\n' 'PLACEMENT: authenticated recorded skill payload verified; no client acceptance implied'
-  fi
-  exit 0
+else
+  status=$(git status --porcelain --untracked-files=all) || die 'cannot inspect worktree'
+  [ -z "$status" ] || die 'clean index and worktree required'
 fi
-status=$(git status --porcelain --untracked-files=all) || die 'cannot inspect worktree'
-[ -z "$status" ] || die 'clean index and worktree required'
 for file in "$ctx" "$ignore"; do
   git show "HEAD:$file" | cmp -s - "$file" || die "metadata differs from HEAD: $file"
+  git diff --cached --quiet HEAD -- "$file" || die "metadata index differs from HEAD: $file"
 done
-bash "$verify" "${verify_args[@]}" || die 'current runtime must match the pinned release; restore missing local copies first'
+if [ "$mode" = restore ]; then
+  bash "$verify" "${verify_args[@]}" --materialize-missing-local yes
+else
+  bash "$verify" "${verify_args[@]}" || die 'current runtime must match the pinned release; restore missing local copies first'
+fi
 IFS=',' read -r -a skills <<< "$managed"
 # Verify exact regular payload and index state, including executable modes and hidden local changes.
 for name in "${skills[@]}"; do
@@ -130,7 +125,17 @@ for name in "${skills[@]}"; do
     done
     special=$(find "$lab/source/skills/$name" "$path" ! -type f ! -type d -print) || die 'cannot inspect payload'
     [ -z "$special" ] || die "non-regular payload: $path"
-    diff -qr "$lab/source/skills/$name" "$path" >/dev/null || die "payload differs: $path"
+    if [ "$mode" = plan ] || [ "$mode" = apply ]; then
+      diff -qr "$lab/source/skills/$name" "$path" >/dev/null || die "payload differs: $path"
+    fi
+    if ! contains "$old" "$name"; then
+      git diff --cached --quiet HEAD -- "$path" || die "embedded index differs from HEAD: $path"
+      expected_count=$(find "$lab/source/skills/$name" -type f -print0 | tr -cd '\000' | wc -c | tr -d '[:space:]') ||
+        die "cannot count authenticated payload: $name"
+      committed_count=$(git ls-tree -r -z --name-only HEAD -- "$path" | tr -cd '\000' | wc -c | tr -d '[:space:]') ||
+        die "cannot count committed payload: $path"
+      [ "$expected_count" = "$committed_count" ] || die "committed payload inventory differs: $path"
+    fi
     while IFS= read -r -d '' target; do
       rel=${target#"$lab/source/skills/$name/"}
       installed="$path/$rel"
@@ -144,6 +149,13 @@ for name in "${skills[@]}"; do
     done < <(find "$lab/source/skills/$name" -type f -print0)
   done
 done
+if [ "$mode" = restore ]; then
+  printf '%s\n' 'PLACEMENT: recorded runtime restored; no commit or publication'
+  exit 0
+elif [ "$mode" = verify ]; then
+  printf '%s\n' 'PLACEMENT: authenticated recorded skill payload verified; no client acceptance implied'
+  exit 0
+fi
 # Only this marked ignore block is owned by the placement helper. Other patterns are preserved.
 begin='# clarity-local-only:start'
 end='# clarity-local-only:end'
