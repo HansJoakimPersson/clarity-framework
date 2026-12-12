@@ -1,4 +1,4 @@
-# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.3
+# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.4
 
 Guidance for agents working in a monorepo or closely coupled project with a Spring Boot backend and a native
 iOS/iPadOS frontend in Swift. Apply the Core Rules to every task, then apply the profiles that match the surface
@@ -36,6 +36,8 @@ boundary.
   (omit unknown model; repeat for distinct contributors). Sign commits when available and official
   release tags always, unless explicitly exempted. Never spoof identities or rewrite published
   history without approval; verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.

@@ -46,8 +46,8 @@ Together they give an agent enough context to make local decisions without guess
 That is the entire procedure. **Do not edit the copied starter.**
 
 Each starter conditionally applies its own sections. The agent decides which profiles are relevant;
-a profile for a technology the project does not use costs nothing. Deleting it in advance only makes
-the file impossible to update mechanically.
+unused profiles need not be applied, but their text still occupies the loaded instruction context.
+Keep the starter compact rather than removing framework-owned sections in individual projects.
 
 `AGENTS.md` is framework-owned and replaced wholesale when the project updates to a new framework
 release. Project-specific material belongs in `docs/`, which the framework never overwrites.
@@ -79,6 +79,20 @@ lets Claude Code read the same `AGENTS.md` Codex reads.
 Every starter includes the framework's AI-assisted commit rule. Keep it when adding a starter;
 see the [AI Usage Guide](../framework/ai-usage-guide.md#commit-provenance-and-signing) for the
 full policy. Project-specific identity and stricter signing requirements belong in project docs.
+
+## Common authority and publication rule
+
+All standalone starters carry the following compact rule because they must remain usable without
+a separately installed orchestration skill:
+
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+
+The [workflow execution guide](../framework/workflow-execution-guide.md) owns the full operation
+and authority contract; the project records its actual scope in AI Context. During an active
+mission, Reserved approval uses the existing gate mechanism. A project may impose stricter
+constraints; it cannot lower mandatory Reserved classifications or native security boundaries.
+The context-contract regression checks that every starter carries this wording.
 
 ## Adding a new starter
 

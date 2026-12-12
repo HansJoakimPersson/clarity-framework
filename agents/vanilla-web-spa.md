@@ -1,4 +1,4 @@
-# AGENTS.md - Vanilla Web SPA v1.4
+# AGENTS.md - Vanilla Web SPA v1.5
 
 Guidance for agents working in small single-page web applications without a framework or build step.
 
@@ -17,6 +17,8 @@ Guidance for agents working in small single-page web applications without a fram
   (omit unknown model; repeat for distinct contributors). Sign commits when available and official
   release tags always, unless explicitly exempted. Never spoof identities or rewrite published
   history without approval; verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Keep the application simple and dependency-free unless the task explicitly requires otherwise.
 - Preserve the no-build workflow when that is an established project constraint.
 - Prefer plain HTML, CSS, and JavaScript over introducing tooling.

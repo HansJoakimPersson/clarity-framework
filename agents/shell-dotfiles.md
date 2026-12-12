@@ -1,4 +1,4 @@
-# AGENTS.md - Shell and Dotfiles v1.4
+# AGENTS.md - Shell and Dotfiles v1.5
 
 Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 
@@ -17,6 +17,8 @@ Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
   (omit unknown model; repeat for distinct contributors). Sign commits when available and official
   release tags always, unless explicitly exempted. Never spoof identities or rewrite published
   history without approval; verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Preserve behavior while improving clarity.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.

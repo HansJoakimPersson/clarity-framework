@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.7
+# AGENTS.md - Java Application v1.8
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -25,8 +25,8 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 - Prefer standard Java/JDK/framework facilities over custom infrastructure.
 - Never commit credentials, tokens, personal data, private paths or secrets.
 - Do not weaken security, validation, tests, or quality gates to make a change pass.
-- Resolve reversible details from evidence; route Escalation to the orchestrator and ask only for
-  Reserved decisions during an active mission.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 
 ### Workflow
 

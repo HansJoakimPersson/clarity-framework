@@ -1,4 +1,4 @@
-# AGENTS.md - Generic Application v1.3
+# AGENTS.md - Generic Application v1.4
 
 Baseline instructions for projects that do not match a more specific Clarity Framework starter.
 
@@ -29,7 +29,8 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 - Never commit secrets, credentials, tokens, personal data, private paths, or production-only configuration.
 - Do not add dependencies, services, background jobs, or external integrations without a task-driven reason.
 - Keep the project buildable. Stop and report when existing failures or missing prerequisites prevent verification.
-- Ask before destructive, irreversible, production-facing, or externally visible actions.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 
 ## Workflow
 

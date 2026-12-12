@@ -52,8 +52,9 @@ Do not start overlapping work while a live owner is active.
 bash framework/scripts/verify-local.sh
 ```
 
-The same command is used by existing CI. It runs all deterministic regression commands and the
-new sync fixture, and reports aggregate command success/failure. ShellCheck and GnuPG are
+The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
+context/authority contract checks and exact plan-template parity, then reports aggregate command
+success/failure. The current suite has 22 commands. ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
 Release consistency remains separate and expects an undated candidate heading to fail before
 release. For actual model behavior run the applicable [proportional workflow acceptance
@@ -112,7 +113,9 @@ Inspect the current revision's results rather than reusing an earlier pass.
 The next context-consolidation increment starts from `cbddd627218a97d21990c1f1067b3acd1244e1d1`.
 Static UTF-8 size comparison: AI Context 14724 -> 9915 bytes; Java starter
 24519 -> 23900; Zotero starter 24366 -> 23332. These are byte counts,
-not measured model tokens or end-to-end performance. Actual client acceptance remains open. Targeted Linux synthetic tests for skill ownership, paths with spaces/newlines and
+not measured model tokens or end-to-end performance. Actual client acceptance remains open.
+The follow-up consolidates the common authority/publication excerpt across standalone starters;
+its parity check and plan-template comparison run in the same verification suite. Targeted Linux synthetic tests for skill ownership, paths with spaces/newlines and
 fast-forward synchronization were observed in the chat environment; these do not substitute for
 the full revision-specific regression suite.
 

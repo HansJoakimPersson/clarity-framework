@@ -41,6 +41,8 @@ tag, so an untagged heading is not an installable stable release.
   template budget (installed projects retain 16 KiB), check stable template anchors, and compact
   Java and Zotero starter navigation without removing stack-specific safeguards. Preserve project
   content when adopting compacted guidance through framework-update.
+- Standardize the short authority/publication rule in all standalone starters; check its parity
+  against the canonical excerpt and enforce plan-template copy parity in local/CI verification.
 - Separate worker role, invocation and subscription allocation; use direct Codex pools without
   aimux when no separate capacity is required. Preserve explicit project resource and security policy.
 

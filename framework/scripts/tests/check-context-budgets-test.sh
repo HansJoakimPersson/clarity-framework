@@ -73,4 +73,17 @@ for field in 'status: not-authorized' 'VCS/repository/destination:' 'commit scop
     exit 1
   }
 done
+# The concise common rule is canonical in agents/README.md and copied into each standalone starter.
+# Check the complete two-line excerpt rather than relying on a keyword match.
+agents="$SCRIPT_DIR/../../agents"
+rule=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; exit }' "$agents/README.md")
+[ -n "$rule" ] || { printf 'context-budget-test: missing canonical starter rule\n' >&2; exit 1; }
+for starter in "$agents"/*.md; do
+  [ "$starter" != "$agents/README.md" ] || continue
+  actual=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; exit }' "$starter")
+  if [ "$actual" != "$rule" ]; then
+    printf 'context-budget-test: common authority rule drift: %s\n' "$starter" >&2
+    exit 1
+  fi
+done
 printf 'context-budget-test: ok\n'
