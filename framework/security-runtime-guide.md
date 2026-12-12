@@ -211,8 +211,44 @@ This does not enroll trust, change ignore rules, migrate tracked files, remove o
 anything, or make local-only tools available to a cloud agent without materialization. A failed
 copy may leave partial local files; preserve and inspect them before retrying. Do not run during
 concurrent edits. The normal embedded updater explicitly stops on a nonempty local-only marker.
-Full upgrade/rollback, fresh-machine and live-client discovery acceptance remains required
-before these profiles are supported in ordinary bootstrap/update.
+For explicit same-release placement transitions, use the reviewed `runtime-placement.sh`
+helper beside the runtime verifier. The owner supplies the same independently enrolled release
+pins and absolute trusted verifier path as for source preparation. The recorded source header
+must exactly match the authenticated tag, object, commit and signer; never derive trust from it.
+Normalize an older free-text source row only after independently authenticating its actual release.
+
+```bash
+bash "$TRUSTED_TOOLS/runtime-placement.sh" --source "$SOURCE_TMP/cf" --local-only-skills plan-driven-build
+# After reviewing the preview, and with no other writers:
+bash "$TRUSTED_TOOLS/runtime-placement.sh" --source "$SOURCE_TMP/cf" --local-only-skills plan-driven-build --apply
+git diff --cached --stat
+git diff --cached -- docs/00-ai-context.md .gitignore
+```
+
+Use `none` for Embedded, all managed names for External, or a subset for Hybrid. Migration
+requires a committed clean worktree, exact authenticated current payload and regular tracked
+metadata. It only changes a delimited ignore block, the existing placement marker and the
+index for managed skill directories. Unexpected entries in an existing managed ignore block
+block the migration rather than being removed. It never removes runtime files, modifies other ignore
+patterns, commits or pushes. The prospective index is built separately and applied as a patch;
+on preparation failure, metadata is restored if the real index is unchanged. Review all staged
+changes before the authorized commit. To abandon an uncommitted migration, with no later work,
+use `git restore --staged -- <exact paths shown by git diff --cached --name-only>` and
+`git restore --worktree -- docs/00-ai-context.md .gitignore` (never restore runtime worktree
+paths). If an older manual ignore rule conflicts, reconcile that rule explicitly before retry.
+Git history still contains previously published embedded copies; this is not history erasure.
+
+After committing the placement or cloning that commit on a new machine, run:
+
+```bash
+bash "$TRUSTED_TOOLS/runtime-placement.sh" --source "$SOURCE_TMP/cf" --restore
+```
+
+This authenticates the recorded source, extracts the signed payload from Git objects, and
+materializes missing local copies only. No commit is needed. Verify any required client
+discovery separately. The helper is an experimental same-release operation; full cross-release
+upgrade/rollback and live-client discovery remain required before ordinary bootstrap/update
+supports these profiles.
 
 The new installed bootstrap and updater contain the same verification logic as the standalone
 helper. A synthetic GPG regression checks all three copies. This authenticates the release source,

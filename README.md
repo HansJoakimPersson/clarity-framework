@@ -130,7 +130,9 @@ That is what makes it safe to keep your own skills beside Clarity's.
 
 **Runtime placement.** Embedded remains the default. Experimental local-only/hybrid materialization
 is described in the [security guide](framework/security-runtime-guide.md#experimental-runtime-placement-not-an-automatic-migration);
-it is not an automatic installation or upgrade mode.
+it is not an automatic installation or upgrade mode. The experimental same-release helper
+previews and stages placement changes without deleting runtime files, and restores a recorded
+profile after a fresh checkout.
 
 **Optional release cache.** Use the separately trusted owner-side source-preparation helper to
 reuse authenticated Git bundles across projects, including explicit offline use. Each use

@@ -23,6 +23,8 @@ tag, so an untagged heading is not an installable stable release.
   tag refs. Block replacement of differing content with unknown base; retain inspection failures.
 - Experimental local-only/hybrid runtime verification and missing-copy materialization with
   name-scoped, ignored, untracked paths, no overwrite, and an embedded-updater compatibility guard.
+- Experimental authenticated same-release placement migration with preview, isolated prospective
+  index, scoped metadata rollback, and fresh-checkout restoration; no runtime deletion or commit.
 - Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
   before runtime setup; documentation and governance do not depend on multi-agent automation.
 - Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,

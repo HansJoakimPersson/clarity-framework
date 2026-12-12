@@ -126,13 +126,15 @@ The distribution increment adds a trusted optional bundle cache and source prove
 [Run 404](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48974140207)
 passed on Ubuntu and macOS, including synthetic OpenPGP and offline cache fixtures. The subsequent
 base-inspection revision passed its targeted Ubuntu regression but failed ShellCheck due to two
-empty-variable assignments; the next revision corrects those findings. The cache does
+empty-variable assignments; [run 406](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48974763159)
+passed on Ubuntu and macOS after correction, including local-only runtime fixtures. The cache does
 not change stable-release enrollment or support unsigned candidates. A target-only bundle is not
 an installed-release baseline: authenticate that separately for upgrade inspection, or reconcile
 differing content before replacement. Embedded remains the default;
 local-only and hybrid runtime placement have an experimental same-release verifier and
-missing-copy materialization path. Full profile migration, upgrade and live-client discovery
-remain open; the embedded updater refuses nonempty local-only markers.
+missing-copy materialization path. A reviewed same-release placement helper now previews and
+stages explicit profile changes, and restores from a fresh checkout. Cross-release upgrade and
+live-client discovery remain open; the embedded updater refuses nonempty local-only markers.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path

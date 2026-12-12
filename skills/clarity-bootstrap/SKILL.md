@@ -234,11 +234,13 @@ unable to tell a Clarity skill from a third-party one. There is no separate vers
 agents-starter: <starter name without .md, or none>
 skills: <comma-separated Clarity-managed names>
 skill-paths: .agents/skills, .claude/skills
+local-only-skills: none
 ```
 
 Set the framework version and date in the document's header table (**Framework version** and
 **Last updated**), not in the block. Fill **Framework source** with the authenticated stable tag,
 full tag-object ID, verified commit and enrolled signer fingerprint (public metadata only).
+Use the exact header row format `| **Framework source** | tag=TAG; tag-object=OBJECT; commit=COMMIT; signer=FINGERPRINT |`.
 
 When `00-ai-context.md` was not selected in step 3 — no agent will work on the project — skip the
 marker and say so in the report. Nothing reads it in that case, and `framework-update` falls back to

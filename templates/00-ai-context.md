@@ -10,7 +10,7 @@
 | --- | --- |
 | **Last updated** | YYYY-MM-DD |
 | **Framework version** | Clarity Framework v4.8.0 |
-| **Framework source** | [stable tag; tag-object SHA; commit SHA; signer fingerprint] |
+| **Framework source** | tag=[stable tag]; tag-object=[full SHA]; commit=[full SHA]; signer=[primary fingerprint] |
 | **Project phase** | Initiation / Requirements / Design / Implementation / Operations |
 
 ---
@@ -127,6 +127,7 @@ Skill `prompts/` are internal resources.
 agents-starter: [starter name without .md, or none]
 skills: [comma-separated Clarity-managed skill names]
 skill-paths: .agents/skills, .claude/skills
+local-only-skills: none
 ```
 
 Only names on `skills:` are framework-owned and replaced on update. Preserve all other skills;

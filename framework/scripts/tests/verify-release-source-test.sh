@@ -139,4 +139,101 @@ rm "$bundle"
 mv "$lab/saved.bundle" "$bundle"
 test "$(sh "$prepare" "$lab/recovered" v1.0.0)" = "$commit"
 printf 'PASS cache: authenticated fill and offline reuse, failed closed on invalid entries\n'
+# Same-release profile migration and fresh clone restoration using signed synthetic skill objects.
+unset CLARITY_RELEASE_CACHE CLARITY_RELEASE_OFFLINE GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+mkdir -p "$repo/skills/alpha/nested" "$repo/skills/beta"
+printf 'alpha\n' > "$repo/skills/alpha/SKILL.md"
+printf '#!/bin/sh\nexit 0\n' > "$repo/skills/alpha/nested/run.sh"
+chmod +x "$repo/skills/alpha/nested/run.sh"
+printf 'beta\n' > "$repo/skills/beta/SKILL.md"
+git -C "$repo" add skills
+git -C "$repo" commit -qm 'synthetic runtime release'
+git -C "$repo" -c gpg.format=openpgp -c "user.signingkey=$owner" tag -s v1.1.0 -m 'Runtime fixture'
+export CLARITY_RELEASE_TAG=v1.1.0
+export CLARITY_RELEASE_OBJECT
+CLARITY_RELEASE_OBJECT=$(git -C "$repo" rev-parse refs/tags/v1.1.0)
+export CLARITY_VERIFY_RELEASE="$root/framework/scripts/verify-release-source.sh"
+runtime_commit=$(git -C "$repo" rev-parse HEAD)
+project="$lab/consumer"
+mkdir -p "$project/docs"
+git -C "$project" init -q
+git -C "$project" config user.name Fixture
+git -C "$project" config user.email fixture@example.invalid
+printf '# keep this rule\n/local-config\n' > "$project/.gitignore"
+cat > "$project/docs/00-ai-context.md" <<CTX
+| **Framework version** | Clarity Framework v1.1.0 |
+| **Framework source** | tag=$CLARITY_RELEASE_TAG; tag-object=$CLARITY_RELEASE_OBJECT; commit=$runtime_commit; signer=$owner |
+agents-starter: generic
+skills: alpha,beta
+skill-paths: .agents/skills, .claude/skills
+local-only-skills: none
+CTX
+for runtime in .agents/skills .claude/skills; do
+  mkdir -p "$project/$runtime/third-party"
+  cp -pR "$repo/skills/alpha" "$project/$runtime/"
+  cp -pR "$repo/skills/beta" "$project/$runtime/"
+  printf 'project-owned\n' > "$project/$runtime/third-party/SKILL.md"
+done
+git -C "$project" add .
+git -C "$project" commit -qm embedded
+placement="$root/skills/framework-update/scripts/runtime-placement.sh"
+place() { (cd "$project" && bash "$placement" --source "$repo" "$@"); }
+place --local-only-skills beta > "$lab/placement.out"
+grep -F 'preview only' "$lab/placement.out" >/dev/null
+test -z "$(git -C "$project" status --porcelain)"
+CLARITY_RELEASE_SIGNER=$other place --local-only-skills beta --apply > "$lab/wrong-pin.out" 2>&1 && {
+  printf 'FAIL placement: wrong signer accepted\n' >&2; exit 1;
+}
+place --local-only-skills beta --apply
+test -f "$project/.agents/skills/beta/SKILL.md"
+test -z "$(git -C "$project" ls-files -- .agents/skills/beta .claude/skills/beta)"
+test "$(git -C "$project" diff --cached --name-only | wc -l | tr -d ' ')" = 4
+git -C "$project" commit -qm hybrid
+place --restore
+git clone -q "$project" "$lab/consumer-clone"
+test ! -e "$lab/consumer-clone/.agents/skills/beta"
+(cd "$lab/consumer-clone" && bash "$placement" --source "$repo" --restore)
+test -f "$lab/consumer-clone/.agents/skills/beta/SKILL.md"
+test -z "$(git -C "$lab/consumer-clone" status --porcelain)"
+# Project content inside a managed block is not assumed to be disposable.
+awk '/^# clarity-local-only:end$/ { print "/other-project-file" } { print }' \
+  "$project/.gitignore" > "$lab/edited-ignore"
+cat "$lab/edited-ignore" > "$project/.gitignore"
+git -C "$project" add .gitignore
+git -C "$project" commit -qm 'unexpected ignore block entry'
+if place --local-only-skills none --apply > "$lab/block-edit.out" 2>&1; then
+  printf 'FAIL placement: unexpected ignore content accepted\n' >&2; exit 1
+fi
+grep -Fx '/other-project-file' "$project/.gitignore" >/dev/null
+test -z "$(git -C "$project" status --porcelain)"
+git -C "$project" revert --no-edit HEAD >/dev/null
+# A conflicting independent ignore rule must fail before publication, leaving metadata unchanged.
+printf '/.agents/skills/beta/\n' >> "$project/.gitignore"
+git -C "$project" add .gitignore
+git -C "$project" commit -qm 'independent ignore'
+if place --local-only-skills none --apply > "$lab/conflict.out" 2>&1; then
+  printf 'FAIL placement: conflicting ignore accepted\n' >&2; exit 1
+fi
+test -z "$(git -C "$project" status --porcelain)"
+test -z "$(git -C "$project" ls-files -- .agents/skills/beta)"
+test -f "$project/.agents/skills/beta/SKILL.md"
+git -C "$project" revert --no-edit HEAD >/dev/null
+printf 'unique change\n' >> "$project/.agents/skills/beta/SKILL.md"
+if place --local-only-skills none --apply > "$lab/drift.out" 2>&1; then
+  printf 'FAIL placement: modified runtime accepted\n' >&2; exit 1
+fi
+grep -F 'unique change' "$project/.agents/skills/beta/SKILL.md" >/dev/null
+cp "$repo/skills/beta/SKILL.md" "$project/.agents/skills/beta/SKILL.md"
+place --local-only-skills alpha,beta --apply
+git -C "$project" commit -qm external
+test -z "$(git -C "$project" ls-files -- .agents/skills/alpha .claude/skills/alpha)"
+place --restore
+place --local-only-skills none --apply
+git -C "$project" commit -qm embedded-again
+place --restore
+test -x "$project/.agents/skills/alpha/nested/run.sh"
+test "$(cat "$project/.claude/skills/third-party/SKILL.md")" = project-owned
+grep -Fx '/local-config' "$project/.gitignore" >/dev/null
+test -z "$(git -C "$project" status --porcelain)"
+printf 'PASS placement: signed embedded/hybrid/external round trip, clone restore, conflict rollback and drift preservation\n'
 printf 'verify-release-source-test: ok\n'

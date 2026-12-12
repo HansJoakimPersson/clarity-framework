@@ -168,6 +168,7 @@ Read the project's Clarity-managed setup block when present:
 agents-starter: <name or none>
 skills: <comma-separated managed names>
 skill-paths: .agents/skills, .claude/skills
+local-only-skills: none
 ```
 
 If the project already reports `$NEW_VERSION`, still verify that the selected starter and every
@@ -401,7 +402,7 @@ Stamp the target version in **active standard project documents only** (`docs/NN
 
 - update the `Framework version` field in `docs/00-ai-context.md`;
 - fill or add the `Framework source` header row with the authenticated tag, full tag-object ID,
-  verified commit and enrolled signer fingerprint. Never use a previous source record as trust enrollment;
+  verified commit and enrolled signer fingerprint, using `| **Framework source** | tag=TAG; tag-object=OBJECT; commit=COMMIT; signer=FINGERPRINT |`. Never use a previous source record as trust enrollment;
 - update existing `*Clarity Framework vX.Y.Z*` footers;
 - refresh the Clarity-managed setup block when the starter or managed skill list changed.
 
