@@ -165,10 +165,10 @@ case "$command" in
       printf 'started_epoch\t%s\n' "$(date +%s)"
       printf 'deadline_epoch\t%s\n' "$deadline"
       printf 'human_gate_policy\t%s\n' "$gate_policy"
-    } > "$STATE.new.$"
-    printf '%s\n' "$goal" > "$GOAL.new.$"
-    mv -- "$GOAL.new.$" "$GOAL"
-    mv -- "$STATE.new.$" "$STATE"
+    } > "$STATE.new.$$"
+    printf '%s\n' "$goal" > "$GOAL.new.$$"
+    mv -- "$GOAL.new.$$" "$GOAL"
+    mv -- "$STATE.new.$$" "$STATE"
     printf 'MISSION\tdecision=STARTED\tid=%s\tmode=%s\n' "$id" "$mode"
     ;;
 
@@ -257,13 +257,25 @@ case "$command" in
     if ! mkdir "$claim" 2>/dev/null; then
       die "mission-control.sh resolve-gate: gate '$gate' resolution already claimed; inspect before recovery"
     fi
-    printf 'gate_id\t%s\nmission_id\t%s\nresolution\t%s\n' "$gate" "$(get_state id)" "$resolution" > "$claim/decision.tsv"
+    # Publish a complete decision with a no-replacement hard link, not a redirection
+    # that could truncate an existing decision. Keep the claim if anything fails.
+    decision_tmp=$(mktemp "$GATES/.decision.XXXXXXXX") ||
+      die 'mission-control.sh resolve-gate: cannot stage decision; claim retained'
+    printf 'gate_id\t%s\nmission_id\t%s\nresolution\t%s\n' "$gate" "$(get_state id)" "$resolution" > "$decision_tmp"
+    if ! ln "$decision_tmp" "$claim/decision.tsv"; then
+      rm -f -- "$decision_tmp"
+      die 'mission-control.sh resolve-gate: decision already exists or could not be published; claim retained'
+    fi
+    cmp -s "$decision_tmp" "$claim/decision.tsv" ||
+      die 'mission-control.sh resolve-gate: inconsistent decision publication; claim retained'
+    rm -f -- "$decision_tmp"
     tmp=$(mktemp "$gate_file.tmp.XXXXXXXX") || die 'mission-control.sh: cannot stage gate resolution'
     awk -F '\t' '$1 != "status" && $1 != "resolution" { print }' "$gate_file" > "$tmp"
     printf 'status\tclosed\nresolution\t%s\n' "$resolution" >> "$tmp"
     mv -- "$tmp" "$gate_file"
     # A successful report must agree with the committed gate record and the retained claim.
-    grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$gate_file" ||
+    grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$claim/decision.tsv" &&
+      grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$gate_file" ||
       die 'mission-control.sh resolve-gate: inconsistent gate record; claim retained'
     printf 'MISSION\tdecision=GATE_RESOLVED\tgate_id=%s\tresolution=%s\n' "$gate" "$resolution"
     ;;

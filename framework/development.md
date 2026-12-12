@@ -247,6 +247,12 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   rejected one race contender with an unexpected diagnostic (line 114); run 428 passed Ubuntu.
   Preserve the rejected contender output on future failures; do not broaden expected success or
   rejection criteria without explaining the underlying behavior.
+  Runs 428 and 429 passed both platforms. Run 430 failed two Ubuntu installed-runtime commands:
+  the rejected contender reported an inconsistent gate record, not a normal ownership rejection.
+  Publish the complete per-gate decision using an exclusive hard link instead of truncating
+  redirection, and verify both decision and gate record. A synthetic collision test checks that
+  existing decision bytes survive. This requires a filesystem supporting hard links; failure
+  retains the claim and stops. No change to acceptance criteria, no assertion of a root cause.
   Existing unresolved locks and claims are intentionally retained. The failure's underlying
   timing cause has not been independently reproduced outside CI.
 - **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,

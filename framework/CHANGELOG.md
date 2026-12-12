@@ -90,6 +90,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Publish gate decisions using a no-replacement hard link and check the retained decision as
+  well as the gate record; preserve collisions for reconciliation. Correct mission staging names.
+
 - Exercise the Embedded replacement lifecycle in the existing consumer fixture, including unknown
   base, ignored unique content, installed runtime smoke checks, scoped commit and fresh checkout.
   Restrict rendered update commits to exact update paths and literal Git pathspecs.

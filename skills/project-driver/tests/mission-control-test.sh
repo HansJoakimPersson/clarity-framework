@@ -137,6 +137,27 @@ printf '%s\n' "$out" | grep -F 'resolution already claimed' >/dev/null
 cmp "$race_file" "$TEST_ROOT/stale-gate"
 grep -Fx "$(printf 'resolution\t%s' "$winner")" "$race_file.resolution/decision.tsv" >/dev/null
 cp "$TEST_ROOT/closed-gate" "$race_file"
+# Inject a second-writer condition after the directory claim, but before publication.
+# A no-replacement publication must not truncate an already existing decision.
+rc=0
+out=$(bash "$MISSION" authorize --action production.deploy --impact production --policy "$POLICY") || rc=$?
+test "$rc" -eq 20
+link_gate=$(printf '%s\n' "$out" | sed -n 's/.*gate_id=\([^[:space:]]*\).*/\1/p' | tail -1)
+mkdir -p "$TEST_ROOT/fake-bin"
+REAL_LN=$(command -v ln)
+export REAL_LN
+cat > "$TEST_ROOT/fake-bin/ln" <<'LINKRACE'
+#!/bin/sh
+printf 'pre-existing decision\n' > "$2"
+exec "$REAL_LN" "$@"
+LINKRACE
+chmod +x "$TEST_ROOT/fake-bin/ln"
+rc=0
+out=$(PATH="$TEST_ROOT/fake-bin:$PATH" bash "$MISSION" resolve-gate --gate "$link_gate" --resolution approved 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'decision already exists or could not be published' >/dev/null
+test "$(cat "$CLARITY_MISSION_DIR/gates/$link_gate.tsv.resolution/decision.tsv")" = 'pre-existing decision'
+grep -Fx "$(printf 'status\topen')" "$CLARITY_MISSION_DIR/gates/$link_gate.tsv" >/dev/null
 # An interrupted claim with no decision bytes is not permission to retry.
 rc=0
 out=$(bash "$MISSION" authorize --action production.deploy --impact production --policy "$POLICY") || rc=$?
