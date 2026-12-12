@@ -90,6 +90,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Distinguish an existing valid gate decision from a failed or invalid decision publication;
+  both reject the contender. Preserve the existing claim and verify exact gate/mission identity.
+
 - Run version consistency in candidate mode before release; check structural markers and unique
   template footers without treating historical narrative as a version stamp. Strict release mode
   still rejects the undated candidate heading.

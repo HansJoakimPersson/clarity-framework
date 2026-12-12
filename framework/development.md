@@ -267,6 +267,10 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   existing decision bytes survive. This requires a filesystem supporting hard links; failure
   retains the claim and stops. No change to acceptance criteria, no assertion of a root cause.
   Runs 431 and 432 passed both platforms after the no-replacement publication change.
+  Run 433 Ubuntu rejected a contender because its hard link already existed; the installed
+  runtime test failed on the unexpected diagnostic. Distinguish a valid existing decision
+  from an unresolved I/O failure; test both cases. Continue to require exactly one successful
+  resolver and matching retained and final decision bytes. No root cause has been established.
   Existing unresolved locks and claims are intentionally retained. The failure's underlying
   timing cause has not been independently reproduced outside CI.
 - **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,

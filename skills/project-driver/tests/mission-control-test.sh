@@ -111,7 +111,7 @@ case "$ra:$rb" in
      echo "concurrent resolution unexpected: $ra/$rb" >&2; exit 1 ;;
 esac
 grep -F 'decision=GATE_RESOLVED' "$TEST_ROOT/race-$success.out" >/dev/null
-if ! grep -E 'controller busy or unresolved lock|is not open|resolution already claimed' "$TEST_ROOT/race-$rejected.out" >/dev/null; then
+if ! grep -E 'controller busy or unresolved lock|is not open|resolution already claimed|resolution already published' "$TEST_ROOT/race-$rejected.out" >/dev/null; then
   printf '%s\n' 'mission-control-test: contender rejected with unexpected diagnostic:' >&2
   cat "$TEST_ROOT/race-$rejected.out" >&2
   exit 1
@@ -157,6 +157,25 @@ out=$(PATH="$TEST_ROOT/fake-bin:$PATH" bash "$MISSION" resolve-gate --gate "$lin
 test "$rc" -eq 2
 printf '%s\n' "$out" | grep -F 'decision already exists or could not be published' >/dev/null
 test "$(cat "$CLARITY_MISSION_DIR/gates/$link_gate.tsv.resolution/decision.tsv")" = 'pre-existing decision'
+grep -Fx "$(printf 'status\topen')" "$CLARITY_MISSION_DIR/gates/$link_gate.tsv" >/dev/null
+# A well-formed competing decision is classified distinctly from a generic I/O
+# failure. It is not approval for the current process and must not be overwritten.
+rc=0
+out=$(bash "$MISSION" authorize --action production.deploy --impact production --policy "$POLICY") || rc=$?
+test "$rc" -eq 20
+link_gate=$(printf '%s\n' "$out" | sed -n 's/.*gate_id=\([^[:space:]]*\).*/\1/p' | tail -1)
+cat > "$TEST_ROOT/fake-bin/ln" <<'VALIDLINKRACE'
+#!/bin/sh
+awk -F '\t' '$1!="resolution"{print}' "$1" > "$2"
+printf 'resolution\tdeclined\n' >> "$2"
+exec "$REAL_LN" "$@"
+VALIDLINKRACE
+chmod +x "$TEST_ROOT/fake-bin/ln"
+rc=0
+out=$(PATH="$TEST_ROOT/fake-bin:$PATH" bash "$MISSION" resolve-gate --gate "$link_gate" --resolution approved 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'resolution already published; claim retained' >/dev/null
+grep -Fx "$(printf 'resolution\tdeclined')" "$CLARITY_MISSION_DIR/gates/$link_gate.tsv.resolution/decision.tsv" >/dev/null
 grep -Fx "$(printf 'status\topen')" "$CLARITY_MISSION_DIR/gates/$link_gate.tsv" >/dev/null
 # An interrupted claim with no decision bytes is not permission to retry.
 rc=0

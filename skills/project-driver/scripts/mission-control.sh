@@ -264,6 +264,20 @@ case "$command" in
     printf 'gate_id\t%s\nmission_id\t%s\nresolution\t%s\n' "$gate" "$(get_state id)" "$resolution" > "$decision_tmp"
     if ! ln "$decision_tmp" "$claim/decision.tsv"; then
       rm -f -- "$decision_tmp"
+      # A valid existing decision is an explicit competing-resolution rejection,
+      # not a successful retry. An invalid or unavailable decision is unresolved.
+      existing="$claim/decision.tsv"
+      if [ -f "$existing" ] && [ ! -L "$existing" ] &&
+         awk -F '\t' -v gate="$gate" -v mission="$(get_state id)" '
+           NF != 2 { bad=1 }
+           $1=="gate_id" { g++; if ($2!=gate) bad=1; next }
+           $1=="mission_id" { m++; if ($2!=mission) bad=1; next }
+           $1=="resolution" { r++; if ($2!="approved" && $2!="declined") bad=1; next }
+           { bad=1 }
+           END { exit !(g==1 && m==1 && r==1 && !bad) }
+         ' "$existing"; then
+        die 'mission-control.sh resolve-gate: resolution already published; claim retained'
+      fi
       die 'mission-control.sh resolve-gate: decision already exists or could not be published; claim retained'
     fi
     cmp -s "$decision_tmp" "$claim/decision.tsv" ||
