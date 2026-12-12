@@ -363,11 +363,11 @@ release the project already records (step 1 with the corresponding owner-supplie
        [ ! -e "$root" ] || [ -d "$root" ] || exit 2
        [ ! -e "${root%/*}" ] || [ -d "${root%/*}" ] || exit 2
      done
-     test -f "$TMP/cf/skills/$SKILL_NAME/SKILL.md"
+     test -f "$TMP/cf/skills/$SKILL_NAME/SKILL.md" || exit 2
      for root in .agents/skills .claude/skills; do
-       mkdir -p "$root"
-       mkdir "$root/$SKILL_NAME"
-       cp -pR "$TMP/cf/skills/$SKILL_NAME/." "$root/$SKILL_NAME/"
+       mkdir -p "$root" || exit 2
+       mkdir "$root/$SKILL_NAME" || exit 2
+       cp -pR "$TMP/cf/skills/$SKILL_NAME/." "$root/$SKILL_NAME/" || exit 2
      done
    ) || exit 2
    diff -qr ".agents/skills/${SKILL_NAME}" ".claude/skills/${SKILL_NAME}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
-trap 'printf "runtime fixture: failure at line %s (status %s)\n" "$LINENO" "$?" >&2' ERR
+trap 'rc=$?; case $- in *e*) printf "runtime fixture: unexpected failure at line %s (status %s)\n" "$LINENO" "$rc" >&2 ;; esac' ERR
 
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 VERIFY="$SCRIPT_DIR/scripts/verify-managed-runtime.sh"

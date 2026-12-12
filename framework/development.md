@@ -243,6 +243,10 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   stable. Run 424 passed Ubuntu; run 425 passed macOS but failed three Ubuntu commands, and
   run 426 failed the floor test on both platforms plus two runtime smoke commands on Ubuntu.
   Add precise synthetic fixture diagnostics; no full current candidate pass is claimed.
+  Run 427 passed the authority and context tests but Ubuntu's installed runtime replacement fixture
+  rejected one race contender with an unexpected diagnostic (line 114); run 428 passed Ubuntu.
+  Preserve the rejected contender output on future failures; do not broaden expected success or
+  rejection criteria without explaining the underlying behavior.
   Existing unresolved locks and claims are intentionally retained. The failure's underlying
   timing cause has not been independently reproduced outside CI.
 - **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,

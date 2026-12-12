@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 set -Eeuo pipefail
-trap 'printf "mission-control-test: failure at line %s (status %s)\n" "$LINENO" "$?" >&2' ERR
+trap 'rc=$?; case $- in *e*) printf "mission-control-test: unexpected failure at line %s (status %s)\n" "$LINENO" "$rc" >&2 ;; esac' ERR
 
 SKILLDIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 MISSION="$SKILLDIR/scripts/mission-control.sh"
@@ -111,7 +111,11 @@ case "$ra:$rb" in
      echo "concurrent resolution unexpected: $ra/$rb" >&2; exit 1 ;;
 esac
 grep -F 'decision=GATE_RESOLVED' "$TEST_ROOT/race-$success.out" >/dev/null
-grep -E 'controller busy or unresolved lock|is not open|resolution already claimed' "$TEST_ROOT/race-$rejected.out" >/dev/null
+if ! grep -E 'controller busy or unresolved lock|is not open|resolution already claimed' "$TEST_ROOT/race-$rejected.out" >/dev/null; then
+  printf '%s\n' 'mission-control-test: contender rejected with unexpected diagnostic:' >&2
+  cat "$TEST_ROOT/race-$rejected.out" >&2
+  exit 1
+fi
 if grep -F 'decision=GATE_RESOLVED' "$TEST_ROOT/race-$rejected.out" >/dev/null; then
   echo 'rejected contender reported resolution' >&2; exit 1
 fi
