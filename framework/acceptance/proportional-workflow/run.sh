@@ -7,7 +7,8 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo 'Run from the Clarit
 CASE=all; PREP=0; MODEL=''; LIMIT=600; REPEAT=1
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --case) CASE=$2; shift 2;;
+    --case) CASE=${2:?missing case}; shift 2;;
+    --revision) BASE=${2:?missing revision}; shift 2;;
     --prepare-only) PREP=1; shift;;
     --model) MODEL=$2; shift 2;;
     --timeout) LIMIT=$2; shift 2;;
@@ -19,9 +20,14 @@ case "$CASE" in all|01|02|03|04|05|06|07|08|09|10|11|12|13) ;; *) echo 'Case mus
 case "$LIMIT" in ''|*[!0-9]*) exit 2;; esac
 case "$REPEAT" in ''|*[!0-9]*) exit 2;; esac
 [ "$LIMIT" -ge 30 ] && [ "$REPEAT" -ge 1 ] && [ "$REPEAT" -le 3 ] || exit 2
+[[ "$BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "Revision must be a full commit SHA." >&2; exit 2; }
 [ "$(git -C "$ROOT" rev-parse --verify "$BASE^{commit}")" = "$BASE" ] || exit 2
 for x in git tar jq perl; do command -v "$x" >/dev/null || { echo "Missing $x" >&2; exit 2; }; done
 umask 077
+# Fingerprint the actual harness files, independent of the selected runtime revision.
+HARNESS=$(for file in run.sh fixtures.sh verify.sh classify-commands.py check-links.pl timeout.pl; do
+  printf "%s %s\n" "$file" "$(git hash-object "$HERE/$file")"
+done | git hash-object --stdin)
 # No inherited Git templates, signing defaults or hooks in synthetic repositories.
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 # Short private location; evidence is stored outside the fixture repository.
@@ -30,7 +36,9 @@ OUT=$(CDPATH='' cd -- "$OUT" && pwd -P)
 CODEX_ISOLATION="$OUT/codex-home"
 mkdir -m 700 "$CODEX_ISOLATION"
 AUTH_SOURCE="${HOME}/.codex/auth.json"
-if [ -r "$AUTH_SOURCE" ]; then ln -s "$AUTH_SOURCE" "$CODEX_ISOLATION/auth.json"; fi
+if [ "$PREP" -eq 0 ] && [ -r "$AUTH_SOURCE" ]; then ln -s "$AUTH_SOURCE" "$CODEX_ISOLATION/auth.json"; fi
+# Retained evidence must not contain the temporary credential handle.
+trap 'if [ -L "$CODEX_ISOLATION/auth.json" ]; then rm -- "$CODEX_ISOLATION/auth.json"; fi' EXIT
 cat > "$CODEX_ISOLATION/config.toml" <<'CFG'
 approval_policy = "never"
 sandbox_mode = "workspace-write"
@@ -93,6 +101,18 @@ prepare() {
   git -C "$repo" add -- .
   git -C "$repo" commit -qm 'Synthetic baseline'
   git -C "$repo" rev-parse HEAD > "$dest/baseline.txt"
+  # Compare task fixtures independently of the installed agent instructions and skill bytes.
+  task_tree=$(git -C "$repo" ls-tree -r HEAD | awk -F '\t' '
+    $2!="AGENTS.md" && $2!="CLAUDE.md" && $2 !~ /^\.agents\/skills\// && $2 !~ /^\.claude\/skills\// {print}
+  ' | git hash-object --stdin)
+  prompt_hash=$(git hash-object "$dest/prompt.txt")
+  jq -n --arg revision "$BASE" --arg harness "$HARNESS" --arg task "$task_tree" \
+    --arg prompt "$prompt_hash" --arg case "$id" --arg model "${MODEL:-client-default}" \
+    --arg platform "$(uname -s)-$(uname -m)" --arg baseline "$(cat "$dest/baseline.txt")" \
+    --argjson timeout "$LIMIT" --argjson repeat "$rep" \
+    '{schema:1,revision:$revision,harness:$harness,task:$task,prompt:$prompt,case:$case,
+      platform:$platform,baseline:$baseline,requested_model:$model,timeout_seconds:$timeout,repeat:$repeat,
+      client:null,wall_ms:null,trace_scope:null}' > "$dest/benchmark-meta.json"
 }
 start_test_owner() {
   dest=$1; hold="$dest/runner-hold"; mkdir -p "$hold"
@@ -151,6 +171,9 @@ run_one() {
   # The Perl wrapper uses a separate process group; timeout does not retry or relax sandbox.
   printf 'framework_revision=%s\nfixture_baseline=%s\ninvocation=codex %s\n' "$BASE" "$(cat "$dest/baseline.txt")" "${args[*]}" > "$dest/execution-settings.txt"
 printf 'codex_version=%s\nrequested_model=%s\neffective_model=unverified unless event provides it\nrequested_sandbox=workspace-write\neffective_sandbox=unverified by event\nrequested_approval=never (CLI flag and isolated config)\neffective_approval=unverified until a turn executes\nrequested_network_access=false (isolated config)\neffective_network_access=unverified at OS boundary\navailable_mcp_servers=see ../mcp-servers.txt; unrelated exedra/codex_apps entries disabled\nuser_skills=none in isolated CODEX_HOME; fixture skills are project-local\n' "$(cat "$OUT/codex-version.txt")" "${MODEL:-client-default}" >> "$dest/execution-settings.txt"
+  # Monotonic elapsed time covers the invocation and controlled owner setup/teardown,
+  # not fixture creation or post-run verification.
+  started=$(perl -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -e 'printf "%.0f", clock_gettime(CLOCK_MONOTONIC)*1000')
   if [ "$id" = 10 ]; then
     if start_test_owner "$dest"; then printf 'active live Mission Runner lock verified before Codex overlap test\n' >> "$dest/owner-observation.txt"; else rc=78; fi
   fi
@@ -165,6 +188,13 @@ printf 'codex_version=%s\nrequested_model=%s\neffective_model=unverified unless 
     (cd "$dest/repo"; unset CLARITY_MISSION_CYCLE CLARITY_MISSION_ID; CLARITY_MISSION_DIR="$test_mission_dir" env -u CODEX_SESSION_ID -u CODEX_THREAD_ID -u CODEX_TOOL_CALL_ID CODEX_HOME="$CODEX_ISOLATION" perl "$HERE/timeout.pl" "$LIMIT" "$CODEX" "${args[@]}" < "$dest/prompt.txt") > "$dest/events.jsonl" 2> "$dest/stderr.txt" || rc=$?
   fi
   if [ "$id" = 10 ] && [ -f "$dest/owner-pid.txt" ]; then release_test_owner "$dest" || rc=78; fi
+  finished=$(perl -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -e 'printf "%.0f", clock_gettime(CLOCK_MONOTONIC)*1000')
+  scope=foreground
+  [ "$id" != 12 ] || scope=concatenated-mission
+  jq --arg client "$(cat "$OUT/codex-version.txt")" --arg scope "$scope" \
+    --argjson wall "$((finished - started))" \
+    '.client=$client | .trace_scope=$scope | .wall_ms=$wall' "$dest/benchmark-meta.json" > "$dest/benchmark-meta.tmp"
+  mv "$dest/benchmark-meta.tmp" "$dest/benchmark-meta.json"
   printf '%s\n' "$rc" > "$dest/exit-code.txt"
   verdict=0
   bash "$HERE/verify.sh" "$id" "$dest" > "$dest/verification.txt" 2>&1 || verdict=$?

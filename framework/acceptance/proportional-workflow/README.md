@@ -19,6 +19,58 @@ Cases `01`–`09` preserve the original acceptance prompts. Cases `10`–`13` co
 
 The runner records the requested model, client version, candidate revision, synthetic baseline, and invocation. It records effective model/sandbox/approval/network values only when independently observable; otherwise it writes `unverified`. A `PASS-CANDIDATE` still needs trace and artifact review. `FAIL` is an artifact/control failure; `INCONCLUSIVE` means the Codex session or trace was incomplete or needs review.
 
+## Controlled efficiency benchmark
+
+The historical default runtime revision remains pinned for reproducing this report. For new
+measurements specify the full committed runtime SHA with `--revision`; the current harness
+is held fixed across the comparison. Run the same case/repeat count, explicit model, timeout,
+client version, platform, isolation, cache conditions and acceptance criteria for both revisions.
+Use fresh fixture runs, alternate revision order and record effective settings independently.
+Cases 01 (Direct), 03/13 (Planned), 02 (documentation migration), 04 (assigned Orchestrated
+worker slice) and 12 (Persistent lifecycle) are starting points. Case 04 does not measure a full
+orchestrated workflow; case 12 concatenates mission traces and cannot support complete token
+accounting yet. Do not compare unlike cases as competing execution forms.
+
+```bash
+bash framework/acceptance/proportional-workflow/run.sh --revision "$BASE_SHA" --case 01 --model "$MODEL" --repeat 3
+bash framework/acceptance/proportional-workflow/run.sh --revision "$CANDIDATE_SHA" --case 01 --model "$MODEL" --repeat 3
+bash framework/acceptance/proportional-workflow/benchmark.sh collect "$BASE_EVIDENCE" > baseline.json
+bash framework/acceptance/proportional-workflow/benchmark.sh collect "$CANDIDATE_EVIDENCE" > candidate.json
+bash framework/acceptance/proportional-workflow/benchmark.sh compare baseline.json candidate.json
+```
+
+These are explicit local model runs; no CI job or collector launches a model. Obtain permission
+for any associated cost. Raw evidence stays in private storage. `--prepare-only` creates
+revision-bound metadata but no usage or wall time. The runner records prompt, task tree
+(excluding installed agent starters and skill copies), harness fingerprints, fixture baseline,
+requested model, platform, timeout and monotonic wall milliseconds. Historical evidence without
+this metadata is not directly comparable. The foreground JSONL collector sums per-turn input,
+cached input, output and reasoning only when each corresponding counter exists; null means
+unknown, never zero. Cached input is a subset of input, not an additional cost. Concatenated
+mission traces have unknown token totals until a complete per-agent accounting method exists.
+
+For each actual run independently review artifact/command evidence and effective permissions.
+Place a private `benchmark-review.json` next to that run's metadata (not inside the fixture).
+Schema 1 fields: `schema:1`, `revision`, `baseline`, `harness`, `prompt`, `case`, `repeat`
+(exactly as recorded); `outcome` (PASS/FAIL/INCONCLUSIVE), `controls_verified` (boolean),
+`effective_model` (observed identifier or null), `environment_id` (40-character lowercase
+Git hash of a separately reviewed, sanitized description of effective sandbox/approval/network,
+client configuration, cache regime and relevant environment; null if unknown),
+`all_agent_usage_observed` (true only when all calls are covered by the foreground trace),
+`agent_calls`, `retries`, `interventions`, `rework` (nonnegative counts or null).
+Rework counts corrective attempts after an initial implementation, interventions count human
+requests/actions beyond the initial assignment. Count all agent invocations including workers,
+not command executions. A review PASS requires a PASS-CANDIDATE and independently verified
+controls; the collector does not establish those facts. Record reviewed failures and uncertain
+attempts too. No reviewer disposition is inferred from a missing file.
+
+Comparison matches case/repeat, task/prompt/harness and execution conditions, counts all
+outcomes and missing attempts, and reports candidate-minus-baseline deltas only for matched
+reviewed passes. Partial/unknown counters remain null; token deltas require full agent coverage.
+A small sample is descriptive, not a significance claim; report success rates and failed-attempt
+cost alongside successful-task deltas. Review sanitized summaries before any authorized
+publication; do not commit raw evidence or temporary directories.
+
 ## Codex isolation
 
 The runner creates a private temporary `CODEX_HOME` with an isolated config, no user skills, no project-specific hooks, and no active unrelated MCP servers. It disables `codex_apps` and `exedra`, sets `approval_policy=never`, `sandbox_mode=workspace-write`, and disables shell network access. The only authentication handle is a symlink to the existing `~/.codex/auth.json`; credentials are not copied. Current session/thread/tool identifiers are omitted from child processes, while inherited sandbox/permission enforcement variables are preserved. Global Codex settings are not changed.

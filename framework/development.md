@@ -58,7 +58,7 @@ bash framework/scripts/verify-local.sh
 
 The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 23 commands. ShellCheck and GnuPG are
+success/failure. The current suite has 24 commands (including the offline benchmark fixture). ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
 Release consistency remains separate and expects an undated candidate heading to fail before
 release. For actual model behavior run the applicable [proportional workflow acceptance
@@ -176,7 +176,7 @@ continuity and verification in supported real environments. Prefer fewer compone
    Address starters closest to their existing size limit. Preserve ownership and authority
    markers, project fields, backward-compatible upgrade paths, stack-specific safety rules and
    offline access to required instructions. Add mechanical parity/consistency checks where useful.
-3. **Measure and improve efficiency.** Compare representative direct, planned, documentation
+3. **Measure and improve efficiency.** Use the [controlled benchmark](acceptance/proportional-workflow/README.md#controlled-efficiency-benchmark) with the existing acceptance harness and explicit runtime SHAs. Compare representative direct, planned, documentation
    migration and orchestrated tasks with a controlled baseline. Record model/client, task and
    acceptance criteria, token input/cache/output, elapsed time, calls, retries, human interventions
    and successful outcomes. Demonstrate reduced overhead on comparable tasks without sacrificing

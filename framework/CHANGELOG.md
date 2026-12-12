@@ -15,6 +15,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Revision-selectable acceptance runner, monotonic timing, task/harness fingerprints and offline
+  benchmark collection/comparison. Keep unreviewed and incomplete metrics distinct from measured
+  outcomes; no model invocation in the deterministic benchmark fixture.
 - Experimental common CLI for recorded status, advisory diagnostics, authenticated skill
   verification/restoration, placement, candidate preparation, source cache and maintainer commands.
   Reuse trusted helpers, preserve their exit codes and retain explicit initialization/migration gates.
