@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Clarify instruction precedence across all standalone starters; project rules cannot override
+  mandatory Reserved floors, required checks or native controls. Consolidate rule ownership in
+  the execution guide and validate the shipped context policy and unique inventory markers.
+
 - Reject malformed authority policy blocks, invalid patterns and duplicate scalar fields before
   non-Reserved classification. Acquire Mission Runner ownership before state initialization;
   retain unresolved locks rather than automatically deleting them. Serialize cooperating mission

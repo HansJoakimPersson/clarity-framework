@@ -219,6 +219,9 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   payloads, executable modes, symbolic/special files and occupied rename targets need reconciliation.
 - **Scope guard:** malformed duplicate placement markers and Git status errors must not be interpreted
   as a clean Embedded update. Verify the corrected guard using the canonical suite.
+- **Instruction ownership:** the execution guide now maps canonical rules to standalone projections.
+  The starters share an explicit precedence rule, and the context regression exercises the actual
+  shipped policy parser. Do not copy complete default action catalogs into every starter.
 - **Avoid parallel lifecycle implementations:** the CLI delegates to existing helpers. Keep the
   restricted candidate updater experimental; reuse ordinary content-preserving migration rather
   than expand it into another general migration engine. Do not automate promotion until recovery

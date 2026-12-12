@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.8
+# AGENTS.md - Java Application v1.9
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -6,7 +6,7 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 
 - Apply **Core Rules** to every Java task.
 - Apply only profiles matching the repository.
-- Framework-owned; replaced on update. Project rules in `docs/` take precedence.
+- Framework-owned; replaced on update. Project rules belong in `docs/`.
 - `docs/00-ai-context.md` maps canonical document names to project paths. Read `docs/archive/` only for needed history.
 
 ## Core Rules
@@ -27,6 +27,7 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 - Do not weaken security, validation, tests, or quality gates to make a change pass.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 
 ### Workflow
 

@@ -88,9 +88,10 @@
 
 ## Project conventions
 
-Record authorized Git identity and signing exceptions here; follow `AGENTS.md`.
-Keep project-only conventions short. Architecture/ADRs: 03; operations: 07; tests: 06;
-visual rules: 09. Never edit managed agent instructions or add rules to `CLAUDE.md`.
+Record authorized Git identity/signing exceptions here. Project decisions override stack defaults,
+not mandatory Reserved floors, required checks or native controls. Keep conventions short;
+ADRs: 03, operations: 07, tests: 06, visual rules: 09. Never edit managed instructions or add
+rules to `CLAUDE.md`.
 
 | Convention | Reason |
 | --- | --- |
@@ -101,9 +102,9 @@ visual rules: 09. Never edit managed agent instructions or add rules to `CLAUDE.
 
 ## AI workflow
 
-Choose Direct / Planned / Orchestrated / Persistent before runtime setup. A plan or continuation
-request does not require dispatch or a runner. Optional runtime failure permits a simpler
-authorized route; required controls and independent review remain binding.
+Choose Direct / Planned / Orchestrated / Persistent before setup. A plan or continuation
+request does not require dispatch. On optional failure, reconcile effects and live ownership
+before a simpler authorized route; required controls/review remain binding.
 
 Configure the following table and budgets only for selected dispatch; otherwise mark not
 configured. Pools are ordered `cli:codex` or aimux profiles. Implementation model and budget
@@ -130,14 +131,13 @@ skill-paths: .agents/skills, .claude/skills
 local-only-skills: none
 ```
 
-Only names on `skills:` are framework-owned and replaced on update. Preserve all other skills;
-add a managed skill's name when installing it.
+Only `skills:` names are framework-owned; preserve others. Record managed installations.
 
 **Build environment:** [None, or environment file, toolchain versions, verification command
 and local dependency cache.]
 
 **Plans:** `docs/plans/YYYY-MM-DD-short-name.md`; publish only under the mandate below.
-Delete on integration after preserving durable decisions/evidence.
+Remove on integration only after preserving durable decisions/evidence and within cleanup authority.
 
 **Run journal:** `docs/plans/YYYY-MM-DD-short-name.run.md`; record completed step, next action
 and evidence locations. Commit with the plan. Raw output in `docs/plans/.runs/` stays local/ignored.
@@ -191,22 +191,20 @@ unknown_external=escalation
 # reserve=project-specific.irreversible-action
 <!-- clarity-authority:end -->
 
-Use the framework's action names where one fits. Mandatory Reserved classification:
+Use `authority.sh` when installed for exact action names/defaults; never infer permission from its result.
+Mandatory Reserved classification:
 `production.deploy`, `production.release`,
 `production-data.delete`, `migration.destructive`, `credential.*`, `permission.*`,
 `economic.commitment`, `git.push.protected-main`, `git.merge.protected-main`,
 `mission.material-intent-change`. Escalation by default: `architecture.material-change`,
 `product-scope.material-change`, `dependency.new-external-service`, `dependency.new-paid-service`,
 `public-api.breaking-change`, `security-boundary.change`, `externally-visible-behavior.change`.
-Delegated by default: `code.*`, `tests.*`, `docs.*`, `plan.*`, `debug.*`, `ci.fix`, `git.commit`,
-`git.worktree.*`, `git.branch.local`, `git.merge.internal`, `git.push.task-branch`,
-`dependency.update-existing`, `dependency.add-free-local`, `migration.create-reversible`,
-`network.dependency-resolution`.
+Delegated defaults cover reversible code/tests/docs/planning/debugging, CI fixes, internal Git,
+existing/free-local dependencies, reversible migrations and dependency resolution.
 
-This is decision guidance, not authenticated approval or a sandbox. Native controls remain
-binding. Resolve reversible uncertainty from evidence; active missions require an issued
-`HUMAN_GATE` for Reserved approval questions. Delegated push classification is not publication
-authorization. Record owner-approved exceptions separately.
+Classification is not approval or a sandbox. Native controls bind; resolve reversible uncertainty
+from evidence. Active missions require an issued `HUMAN_GATE` for Reserved approval questions.
+Publication requires its own mandate; record owner-approved exceptions separately.
 
 ---
 

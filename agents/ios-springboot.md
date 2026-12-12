@@ -1,4 +1,4 @@
-# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.4
+# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.5
 
 Guidance for agents working in a monorepo or closely coupled project with a Spring Boot backend and a native
 iOS/iPadOS frontend in Swift. Apply the Core Rules to every task, then apply the profiles that match the surface
@@ -7,8 +7,7 @@ boundary.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -24,7 +23,6 @@ boundary.
 - Add **Authentication** when the task involves login, token handling, session management, or protected endpoints.
 - Add **Persistence** when the task involves the server-side database (JPA, Flyway, DBI).
 - Add **Distribution** when the task involves TestFlight, App Store submission, or backend deployment.
-- The project's documents in `docs/` always take precedence over this file when they disagree.
 
 ---
 
@@ -38,6 +36,7 @@ boundary.
   history without approval; verify attribution after push.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.

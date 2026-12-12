@@ -1,12 +1,11 @@
-# AGENTS.md - R/Shiny Application v1.4
+# AGENTS.md - R/Shiny Application v1.5
 
 Guidance for agents working in R and Shiny projects. Apply the Core Rules to every R/Shiny project, then apply only the
 optional profiles that match the project in front of you.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -20,7 +19,6 @@ optional profiles that match the project in front of you.
 - Add **Persistence** when the project connects to a relational database via DBI, RSQLite, RPostgres, or similar.
 - Add **Plumber** when the project exposes a REST API via the plumber package.
 - Add **Deployment** when the project deploys to shinyapps.io, Posit Connect, Shiny Server, or Docker.
-- The project's documents in `docs/` always take precedence over this file when they disagree.
 
 ## Core Rules
 
@@ -32,6 +30,7 @@ optional profiles that match the project in front of you.
   history without approval; verify attribution after push.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.

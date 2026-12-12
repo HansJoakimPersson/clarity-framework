@@ -1,4 +1,4 @@
-# AGENTS.md - Zotero Plugin v1.3
+# AGENTS.md - Zotero Plugin v1.4
 
 Guidance for agents developing plugins for the Zotero desktop application. A Zotero plugin is
 privileged code running inside somebody else's application and library, not a browser extension,
@@ -7,8 +7,7 @@ responsiveness of the application as part of every change.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently,
   the "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -17,8 +16,7 @@ responsiveness of the application as part of every change.
 ## How To Use This Guide
 
 - Always follow **Core Rules**. Apply the remaining sections only when the task touches their
-  subject. The project's documents in `docs/` take precedence; report security, data integrity,
-  or acceptance-boundary conflicts.
+  subject. Report security, data integrity or acceptance-boundary conflicts.
 - Infer the stack from repository evidence. Do not impose TypeScript, a scaffold, toolkit, UI
   framework, database, or external runtime on a working project merely because it is common.
 
@@ -32,6 +30,7 @@ responsiveness of the application as part of every change.
   history without approval; verify attribution after push.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Deliver the complete scope, not a skeleton or mock-only substitute. Avoid unrelated refactors,
   formatting, and dependency churn. Preserve host behavior, library integrity and public contracts.
 - Never weaken safeguards. Isolate host access behind narrow adapters; keep domain logic testable

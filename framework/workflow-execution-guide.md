@@ -7,6 +7,26 @@ session. Execution automation is a separate optional layer. The user's desired o
 the work; tool availability never redefines the outcome. Continue within authority, not at the
 expense of authorization, required verification or an exclusive live owner.
 
+## Instruction ownership and precedence
+
+| Concern | Authoritative source | Consumer projection |
+| --- | --- | --- |
+| Execution selection, required independence, continuity and domain separation | This guide | Compact workflow/mandate rules in AI Context and standalone starters |
+| Action names, classification floors, project override grammar | `skills/project-driver/scripts/authority.sh` (executable defaults) and this guide's boundaries | AI Context policy block and brief classification guidance |
+| Actual objective, project facts, scope, mandate and project-specific policy | Project-owned canonical documents | AI Context and applicable plan/journal |
+| Agent stack practices | `agents/` starter for the selected stack | Standalone `AGENTS.md`; `CLAUDE.md` is only an import |
+| Dispatch behavior and options | `skills/plan-driven-build/reference.md` and implementation | Skill procedures and selected project configuration |
+| Release authentication and distribution limits | [Native agent security guide](security-runtime-guide.md) | Bootstrap/update procedure; optional trusted CLI |
+| Verification scope and evidence | This guide and the project's test documentation | Relevant evidence/report, never inferred from implementation |
+
+Project decisions override stack defaults, not mandatory Reserved floors, required checks or native
+controls. A project may choose stricter controls; a framework example cannot authorize an operation.
+No skill or tool availability changes the owner's intent. If a detailed guide or optional skill
+is absent, use the standalone rules; do not infer missing authority or waive required checks.
+Keep exact default action names in the executable classifier, not separate lists in every starter.
+Its policy parser permits non-Reserved override rules and rejects malformed blocks. Preserve the
+mandatory Reserved action and impact floors, separate publication authority and effective client controls.
+
 ## Select the execution form before prerequisites
 
 | Form | Choose when | Minimum record | Extra runtime |

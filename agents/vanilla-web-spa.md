@@ -1,11 +1,10 @@
-# AGENTS.md - Vanilla Web SPA v1.5
+# AGENTS.md - Vanilla Web SPA v1.6
 
 Guidance for agents working in small single-page web applications without a framework or build step.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -19,6 +18,7 @@ Guidance for agents working in small single-page web applications without a fram
   history without approval; verify attribution after push.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Keep the application simple and dependency-free unless the task explicitly requires otherwise.
 - Preserve the no-build workflow when that is an established project constraint.
 - Prefer plain HTML, CSS, and JavaScript over introducing tooling.

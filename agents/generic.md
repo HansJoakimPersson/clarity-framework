@@ -1,11 +1,10 @@
-# AGENTS.md - Generic Application v1.4
+# AGENTS.md - Generic Application v1.5
 
 Baseline instructions for projects that do not match a more specific Clarity Framework starter.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -15,7 +14,6 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 
 - Follow these rules for every task.
 - Read build manifests and existing scripts before choosing commands or tools.
-- The project's documents in `docs/` take precedence over this file when they disagree.
 - Replace this starter with a stack-specific Clarity starter when one becomes available.
 
 ## Core Rules
@@ -31,6 +29,7 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 - Keep the project buildable. Stop and report when existing failures or missing prerequisites prevent verification.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 
 ## Workflow
 

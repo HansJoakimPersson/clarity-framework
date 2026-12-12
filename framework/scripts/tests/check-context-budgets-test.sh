@@ -55,7 +55,7 @@ template="$SCRIPT_DIR/../../templates/00-ai-context.md"
 for anchor in '## AI workflow' '## Where is more context?' 'agents-starter:' 'skills:' 'skill-paths:' \
   '<!-- clarity-authority:start -->' '<!-- clarity-authority:end -->' \
   'mode=autonomous' 'human_gate=reserved-only' 'unknown_reversible=delegated' \
-  'unknown_external=escalation' '**Development synchronization (owner-maintained; default not authorized):**' \
+  'unknown_external=escalation' 'local-only-skills:' '| **Framework source** |' '**Development synchronization (owner-maintained; default not authorized):**' \
   '**Build environment:**' '**Plans:**' '**Run journal:**' '**Orchestrator budget:**' \
   '**Context-pack budget:**' '**Parallelism:**' '**Dispatch watchdog:**' '**Mission Runner:**' \
   '**Default gate profile:**' '**Delegated authority:**' '**Escalate when:**' '**Reserved for a human:**' \
@@ -73,14 +73,27 @@ for field in 'status: not-authorized' 'VCS/repository/destination:' 'commit scop
     exit 1
   }
 done
+# Validate unique structural fields, not just string presence.
+for prefix in 'agents-starter:' 'skills:' 'skill-paths:' 'local-only-skills:' '<!-- clarity-authority:start -->' '<!-- clarity-authority:end -->'; do
+  count=$(awk -v prefix="$prefix" 'index($0,prefix)==1 {n++} END{print n+0}' "$template")
+  [ "$count" -eq 1 ] || { printf 'context-budget-test: ambiguous template field: %s\n' "$prefix" >&2; exit 1; }
+done
+# Exercise the shipped policy using the same parser that consumes it.
+authority="$SCRIPT_DIR/../../skills/project-driver/scripts/authority.sh"
+bash "$authority" --action git.commit --impact reversible-local --policy "$template" | grep -F 'class=delegated' >/dev/null
+rc=0
+classification=$(bash "$authority" --action git.push.protected-main --impact reversible-local --policy "$template") || rc=$?
+[ "$rc" -eq 20 ] && printf '%s\n' "$classification" | grep -F 'class=reserved' >/dev/null
 # The concise common rule is canonical in agents/README.md and copied into each standalone starter.
-# Check the complete two-line excerpt rather than relying on a keyword match.
+# Check the complete three-line excerpt and unique starts rather than a keyword match.
 agents="$SCRIPT_DIR/../../agents"
-rule=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; exit }' "$agents/README.md")
+rule=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; getline; print; exit }' "$agents/README.md")
 [ -n "$rule" ] || { printf 'context-budget-test: missing canonical starter rule\n' >&2; exit 1; }
 for starter in "$agents"/*.md; do
   [ "$starter" != "$agents/README.md" ] || continue
-  actual=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; exit }' "$starter")
+  count=$(grep -cF -- '- Resolve Delegated work; route Escalation to the orchestrator first.' "$starter" || true)
+  [ "$count" -eq 1 ] || { printf 'context-budget-test: duplicate/missing authority rule: %s\n' "$starter" >&2; exit 1; }
+  actual=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; getline; print; exit }' "$starter")
   if [ "$actual" != "$rule" ]; then
     printf 'context-budget-test: common authority rule drift: %s\n' "$starter" >&2
     exit 1

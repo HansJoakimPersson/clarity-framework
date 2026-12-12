@@ -50,7 +50,7 @@ unused profiles need not be applied, but their text still occupies the loaded in
 Keep the starter compact rather than removing framework-owned sections in individual projects.
 
 `AGENTS.md` is framework-owned and replaced wholesale when the project updates to a new framework
-release. Project-specific material belongs in `docs/`, which the framework never overwrites.
+release. Preserve project-specific content in `docs/` during authorized structural migrations.
 
 ## Integration with Clarity Framework
 
@@ -66,7 +66,7 @@ instead of editing `AGENTS.md`. Every starter tells the agent to resolve names t
 
 ```text
 Clarity Framework documents in docs/
-  ↓ always take precedence; they are the project's own decisions
+  ↓ govern project facts and choices within mandatory controls
 Stack-specific rules from this starter, imported by CLAUDE.md
   ↓ govern the way of working where docs/ is silent
 ```
@@ -87,12 +87,13 @@ a separately installed orchestration skill:
 
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 
 The [workflow execution guide](../framework/workflow-execution-guide.md) owns the full operation
 and authority contract; the project records its actual scope in AI Context. During an active
 mission, Reserved approval uses the existing gate mechanism. A project may impose stricter
 constraints; it cannot lower mandatory Reserved classifications or native security boundaries.
-The context-contract regression checks that every starter carries this wording.
+The context-contract regression checks that every starter carries each line of this wording exactly once.
 
 ## Adding a new starter
 
