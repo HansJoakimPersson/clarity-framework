@@ -249,10 +249,22 @@ case "$command" in
     require_gate_for_active_mission "$gate_file"
     gate_status=$(awk -F '\t' '$1 == "status" { print $2; exit }' "$gate_file")
     [ "$gate_status" = open ] || die "mission-control.sh resolve-gate: gate '$gate' is not open"
+    # A per-gate claim is permanent for this gate ID, independent of the transient
+    # controller mutex. Even a contender that read an outdated open record cannot
+    # acquire the same claim after the first resolver releases the controller lock.
+    # An interruption after claiming is deliberately unresolved, never retried.
+    claim="$gate_file.resolution"
+    if ! mkdir "$claim" 2>/dev/null; then
+      die "mission-control.sh resolve-gate: gate '$gate' resolution already claimed; inspect before recovery"
+    fi
+    printf 'gate_id\t%s\nmission_id\t%s\nresolution\t%s\n' "$gate" "$(get_state id)" "$resolution" > "$claim/decision.tsv"
     tmp=$(mktemp "$gate_file.tmp.XXXXXXXX") || die 'mission-control.sh: cannot stage gate resolution'
     awk -F '\t' '$1 != "status" && $1 != "resolution" { print }' "$gate_file" > "$tmp"
     printf 'status\tclosed\nresolution\t%s\n' "$resolution" >> "$tmp"
     mv -- "$tmp" "$gate_file"
+    # A successful report must agree with the committed gate record and the retained claim.
+    grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$gate_file" ||
+      die 'mission-control.sh resolve-gate: inconsistent gate record; claim retained'
     printf 'MISSION\tdecision=GATE_RESOLVED\tgate_id=%s\tresolution=%s\n' "$gate" "$resolution"
     ;;
 

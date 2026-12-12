@@ -110,13 +110,40 @@ case "$ra:$rb" in
      echo "concurrent resolution unexpected: $ra/$rb" >&2; exit 1 ;;
 esac
 grep -F 'decision=GATE_RESOLVED' "$TEST_ROOT/race-$success.out" >/dev/null
-grep -E 'controller busy or unresolved lock|is not open' "$TEST_ROOT/race-$rejected.out" >/dev/null
+grep -E 'controller busy or unresolved lock|is not open|resolution already claimed' "$TEST_ROOT/race-$rejected.out" >/dev/null
 if grep -F 'decision=GATE_RESOLVED' "$TEST_ROOT/race-$rejected.out" >/dev/null; then
   echo 'rejected contender reported resolution' >&2; exit 1
 fi
 test ! -d "$CLARITY_MISSION_DIR/controller.lock"
 if [ "$ra" -eq 0 ]; then winner=approved; else winner=declined; fi
 grep -Fx "$(printf 'resolution\t%s' "$winner")" "$CLARITY_MISSION_DIR/gates/$race_gate.tsv" >/dev/null
+grep -Fx "$(printf 'resolution\t%s' "$winner")" "$CLARITY_MISSION_DIR/gates/$race_gate.tsv.resolution/decision.tsv" >/dev/null
+
+# A stale open record must not let a second resolver replace the original claim.
+race_file="$CLARITY_MISSION_DIR/gates/$race_gate.tsv"
+cp "$race_file" "$TEST_ROOT/closed-gate"
+awk -F '\t' '$1!="status" && $1!="resolution"{print}' "$race_file" > "$TEST_ROOT/stale-gate"
+printf 'status\topen\n' >> "$TEST_ROOT/stale-gate"
+cp "$TEST_ROOT/stale-gate" "$race_file"
+rc=0
+out=$(bash "$MISSION" resolve-gate --gate "$race_gate" --resolution declined 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'resolution already claimed' >/dev/null
+cmp "$race_file" "$TEST_ROOT/stale-gate"
+grep -Fx "$(printf 'resolution\t%s' "$winner")" "$race_file.resolution/decision.tsv" >/dev/null
+cp "$TEST_ROOT/closed-gate" "$race_file"
+# An interrupted claim with no decision bytes is not permission to retry.
+rc=0
+out=$(bash "$MISSION" authorize --action production.deploy --impact production --policy "$POLICY") || rc=$?
+test "$rc" -eq 20
+pending_gate=$(printf '%s\n' "$out" | sed -n 's/.*gate_id=\([^[:space:]]*\).*/\1/p' | tail -1)
+mkdir "$CLARITY_MISSION_DIR/gates/$pending_gate.tsv.resolution"
+rc=0
+out=$(bash "$MISSION" resolve-gate --gate "$pending_gate" --resolution approved 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'resolution already claimed' >/dev/null
+grep -Fx "$(printf 'status\topen')" "$CLARITY_MISSION_DIR/gates/$pending_gate.tsv" >/dev/null
+test ! -e "$CLARITY_MISSION_DIR/gates/$pending_gate.tsv.resolution/decision.tsv"
 
 out=$(bash "$MISSION" checkpoint --project-complete no --ready-work yes --recoverable no)
 printf '%s\n' "$out" | grep -F 'decision=CONTINUE' >/dev/null

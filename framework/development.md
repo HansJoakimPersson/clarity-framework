@@ -223,9 +223,12 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   restricted candidate updater experimental; reuse ordinary content-preserving migration rather
   than expand it into another general migration engine. Do not automate promotion until recovery
   and ownership are established.
-- **Runtime hardening:** strict authority block validation, cooperative controller/runner/dispatch
-  ownership and conservative unresolved-attempt recovery are implemented; validate the updated
-  fixtures on the exact candidate. Existing unresolved locks are intentionally not removed.
+- **Runtime hardening:** run 420 passed on both platforms; Ubuntu runs 421–423 found intermittent
+  competing gate resolutions reporting success (macOS passed). Run 423 captured both success
+  messages, not just wait status. A permanent per-gate resolution claim has been added in addition
+  to the controller mutex; current CI must verify this correction before the gate is considered
+  stable. Existing unresolved locks and claims are intentionally retained. The failure's underlying
+  timing cause has not been independently reproduced outside CI.
 - **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,
   crash consistency across state files, private evidence review, and launcher hook/process
   isolation remain explicit limitations. See the security guide; do not represent classification

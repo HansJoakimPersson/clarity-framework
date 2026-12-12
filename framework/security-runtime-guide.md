@@ -73,8 +73,10 @@ scoped. Do not treat inability to sandbox a GUI workload as permission to grant 
   fail closed rather than defaulting to delegation. The mandatory Reserved floor remains first.
 - Runner ownership is acquired before mission/runner-state initialization. Existing incomplete or
   stale locks are retained for explicit recovery; no PID-based automatic takeover.
-- Gate IDs are validated; cooperating controller writes are serialized and a closed gate
-  cannot be resolved again. A competing writer fails rather than overwriting another decision.
+- Gate IDs are validated and cooperating controller writes use a mutex. Gate resolution also
+  creates a permanent per-gate claim before changing the gate record; a second resolver must
+  not acquire that claim even if it read a stale open record. An incomplete claim requires
+  explicit reconciliation; it must not be deleted to repeat the decision.
   This does not authenticate the owner, prevent direct edits or provide a transactional database.
   Unresolved dispatch outcomes retain the runner ownership marker for explicit recovery.
 - Background dispatch acquires a cooperative launch lock before touching prior attempt artifacts.

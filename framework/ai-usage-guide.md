@@ -304,6 +304,8 @@ stale or otherwise unresolved lock blocks startup; inspect the prior runner and 
 owner-authorized recovery. Never infer safe takeover from a missing PID. An unresolved
 dispatch outcome retains the runner marker. The controller serializes cooperating writes,
 including gate decisions, and blocks mission replacement under existing runner ownership.
+A gate resolution additionally retains a permanent claim; interrupted claims require explicit
+reconciliation rather than a second resolution.
 Do not delete unresolved controller/runner locks without inspecting actual process state.
 
 `authority.sh` consumes the machine-readable `clarity-authority` block in `00-ai-context.md`.
