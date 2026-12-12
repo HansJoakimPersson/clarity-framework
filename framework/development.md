@@ -192,7 +192,7 @@ release decision-maker. Freeze expansion; prioritize correction, verification an
 
 | Gate | State at 2026-12-12 consolidation | Required evidence before release decision |
 | --- | --- | --- |
-| Deterministic framework suite | 25/25 on Ubuntu and macOS at run 417; later fixes require rerun | Current exact candidate, all commands passed, zero skipped required checks |
+| Deterministic framework suite | 25/25 on Ubuntu and macOS at run 419; later fixes require rerun | Current exact candidate, all commands passed, zero skipped required checks |
 | Proportional workflow | Historical nine dispositions; complementary AT-10–13 unverified | Rerun applicable cases on exact candidate; inspect artifacts, actual controls and independent review |
 | Synchronization and continuity | Deterministic fixtures; no real-client SYNC-AT pass | Applicable SYNC-AT01–16 in supported authenticated Codex and Claude Code sessions |
 | Native permissions | Deployment-specific; no new boundary established | Positive and negative probes from actual orchestrator/worker paths per security guide |
@@ -223,9 +223,13 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   restricted candidate updater experimental; reuse ordinary content-preserving migration rather
   than expand it into another general migration engine. Do not automate promotion until recovery
   and ownership are established.
-- **Remaining security debt:** native enforcement, runtime integrity races, gate authentication and
-  concurrent resolution, private evidence review, and launcher hook isolation remain explicit
-  limitations. See the security guide; do not represent classification as a security boundary.
+- **Runtime hardening:** strict authority block validation, cooperative controller/runner/dispatch
+  ownership and conservative unresolved-attempt recovery are implemented; validate the updated
+  fixtures on the exact candidate. Existing unresolved locks are intentionally not removed.
+- **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,
+  crash consistency across state files, private evidence review, and launcher hook/process
+  isolation remain explicit limitations. See the security guide; do not represent classification
+  or cooperative locking as a security boundary.
 
 Local Codex should synchronize the existing branch, inspect unique work and run the canonical
 suite with private revision-bound evidence. Then run the applicable real-client matrices in

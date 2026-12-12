@@ -430,3 +430,5 @@ Why the rules in `SKILL.md` are what they are. None of this is needed to run the
 - **Why cost separation.** The point is not fewer total tokens — it is keeping the orchestrator's
   session small and moving the expensive reading onto profiles it is not metered against. The full
   rationale is in the framework's `ai-usage-guide.md` § 5.
+
+Background attempt ownership uses a cooperative launch lock; unresolved locks or incomplete prior attempts require explicit recovery.

@@ -77,6 +77,9 @@ scoped. Do not treat inability to sandbox a GUI workload as permission to grant 
   cannot be resolved again. A competing writer fails rather than overwriting another decision.
   This does not authenticate the owner, prevent direct edits or provide a transactional database.
   Unresolved dispatch outcomes retain the runner ownership marker for explicit recovery.
+- Background dispatch acquires a cooperative launch lock before touching prior attempt artifacts.
+  Incomplete attempts cannot be automatically archived or reused; an unresolved lock requires
+  process and evidence review. This does not isolate a malicious process or prove descendant exit.
 - Context references reject symbolic links in any path component and non-regular files. This is a
   static validation step; it does not prevent concurrent path replacement, hard-link aliases,
   secret data in legitimate project files or unsafe plan/output paths supplied by the caller.

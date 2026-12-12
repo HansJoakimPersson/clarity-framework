@@ -757,6 +757,25 @@ fi
 grep -F -- '--protect file not found' "$TEST_ROOT/out/protect-missing.err" >/dev/null
 test ! -e "$TEST_ROOT/out/protect-missing.exit"
 
+# 46a. A competing launcher before the first heartbeat must not touch the prior evidence.
+mkdir "$TEST_ROOT/out/pending.launch.lock"
+printf 'unresolved original evidence\n' > "$TEST_ROOT/out/pending.log"
+if "$D" --profile reg --mode workspace-write --background --prompt test \
+  --log "$TEST_ROOT/out/pending.log" 2>"$TEST_ROOT/out/pending.err"; then
+  fail 'unresolved launch ownership accepted'
+fi
+grep -F 'ownership is unresolved' "$TEST_ROOT/out/pending.err" >/dev/null
+test -d "$TEST_ROOT/out/pending.launch.lock"
+test "$(cat "$TEST_ROOT/out/pending.log")" = 'unresolved original evidence'
+# Even legacy evidence without a lock must not be archived as a finished attempt.
+rmdir "$TEST_ROOT/out/pending.launch.lock"
+if "$D" --profile reg --mode workspace-write --background --prompt test \
+  --log "$TEST_ROOT/out/pending.log" 2>"$TEST_ROOT/out/pending-legacy.err"; then
+  fail 'incomplete prior evidence accepted'
+fi
+grep -F 'no regular terminal sentinel' "$TEST_ROOT/out/pending-legacy.err" >/dev/null
+test "$(cat "$TEST_ROOT/out/pending.log")" = 'unresolved original evidence'
+test ! -d "$TEST_ROOT/out/pending.launch.lock"
 # 47. a launch is refused while a supervisor for the same log is still alive
 CF_TEST_HANG=1
 export CF_TEST_HANG
@@ -772,6 +791,7 @@ unset CF_TEST_HANG
 grep -F 'is still running' "$TEST_ROOT/out/live.err" >/dev/null
 wait_for "$TEST_ROOT/out/live.exit"
 test "$(cat "$TEST_ROOT/out/live.exit")" = '124'
+test ! -d "$TEST_ROOT/out/live.launch.lock"
 
 printf 'dispatch-test: ok
 '

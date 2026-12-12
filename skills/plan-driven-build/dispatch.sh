@@ -144,7 +144,9 @@ TMP_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/clarity-dispatch.XXXXXX")
 # shells a readonly-assignment error can even leave an apparent success status.
 # Preserve ordinary exit codes, but never report success from an unfinished hook.
 CF_DISPATCH_ENV_PENDING=0
+launch_lock_owned=''
 cleanup() {
+  [ -z "$launch_lock_owned" ] || rmdir "$launch_lock_owned" 2>/dev/null || true
   [ -z "${FG_WORKER_PID:-}" ] || kill -TERM "$FG_WORKER_PID" 2>/dev/null || true
   rm -rf "$TMP_ROOT"
 }
@@ -641,9 +643,9 @@ run_preflight() {
     printf '%s\n' 'dispatch.sh: preflight failed: current directory is not a Git repository' >&2
     return 78
   fi
-  git_dir=$(git rev-parse --git-dir 2>/dev/null) || return 78
-  [ ! -e "$git_dir/index.lock" ] || {
-    printf '%s\n' "dispatch.sh: preflight failed: Git index lock exists at $git_dir/index.lock" >&2
+  index_path=$(git rev-parse --git-path index 2>/dev/null) || return 78
+  [ ! -e "$index_path.lock" ] && [ ! -L "$index_path.lock" ] || {
+    printf '%s\n' "dispatch.sh: preflight failed: Git index lock exists at $index_path.lock" >&2
     return 78
   }
   if [ -n "$PREFLIGHT" ]; then
@@ -800,22 +802,25 @@ if [ "$BACKGROUND" -eq 1 ]; then
   protect_manifest="$log_base.protect"
   mkdir -p "$log_dir"
 
-  # Never start a second writer on a log whose supervisor is still alive, and never overwrite the
-  # record of an earlier attempt: move it aside first.
+  # Acquire before inspecting or modifying attempt artifacts, not after the first heartbeat.
+  # A stale/missing PID does not prove that the earlier worker has stopped.
+  launch_lock="$log_base.launch.lock"
+  mkdir "$launch_lock" 2>/dev/null ||
+    die "dispatch.sh: a dispatch for $LOG is still running or ownership is unresolved; retain the launch lock and inspect before recovery"
+  launch_lock_owned=$launch_lock
   if [ -r "$health_file" ] && [ ! -e "$exit_file" ]; then
-    prior_pid=$(awk -F '\t' '$1 == "supervisor_pid" { print $2; exit }' "$health_file")
-    case "$prior_pid" in
-      ''|*[!0-9]*) ;;
-      *) if kill -0 "$prior_pid" 2>/dev/null; then
-           die "dispatch.sh: a dispatch for $LOG is still running (supervisor pid $prior_pid); wait for its sentinel or stop it before starting another"
-         fi ;;
-    esac
+    die "dispatch.sh: prior dispatch for $LOG is still running or lacks a terminal sentinel; preserve its evidence and inspect before recovery"
   fi
   prior_found=0
   for prior in "$LOG" "$exit_file" "$health_file" "$LOG.events.jsonl" "$final_file" "$BUILD_REPORT" "$untracked_file" "$protect_manifest" "$LEDGER"; do
     [ -e "$prior" ] && prior_found=1
   done
   if [ "$prior_found" -eq 1 ]; then
+    [ -f "$exit_file" ] && [ ! -L "$exit_file" ] ||
+      die "dispatch.sh: prior attempt has no regular terminal sentinel; preserve its evidence before retry"
+    prior_exit=$(cat "$exit_file")
+    case "$prior_exit" in ''|*[!0-9]*) die 'dispatch.sh: invalid prior sentinel' ;; esac
+    [ "$prior_exit" -le 255 ] 2>/dev/null || die 'dispatch.sh: invalid prior sentinel'
     attempt_n=1
     while [ -e "$log_dir/attempts/$(basename "$log_base")-$attempt_n" ]; do attempt_n=$((attempt_n + 1)); done
     archive_dir="$log_dir/attempts/$(basename "$log_base")-$attempt_n"
@@ -878,8 +883,12 @@ PROTECT_LIST
   export CFD_EXIT_FILE CFD_HEALTH_FILE CFD_LEDGER CFD_JOB_ID CFD_PHASE
   export CFD_STALL_TIMEOUT_SECONDS CFD_WALL_TIMEOUT_SECONDS CFD_HEARTBEAT_SECONDS
   export CFD_ROLLOUT_CONFIG CFD_FINAL_FILE CFD_REPORT_FILE CFD_UNTRACKED_BEFORE CFD_PROTECT_MANIFEST
-  export CFD_SKILLDIR
+  CFD_LAUNCH_LOCK=$launch_lock
+  export CFD_SKILLDIR CFD_LAUNCH_LOCK
 
+  # Transfer ownership before launch. If the launcher dies during handoff, the
+  # retained lock requires inspection, never automatic takeover.
+  launch_lock_owned=''
   nohup sh "$SKILLDIR/background-supervisor.sh" > "$LOG" 2>&1 < /dev/null &
   supervisor_pid=$!
   printf 'DISPATCH started  profile=%s  cli=%s  model=%s  reasoning_effort=%s  rollout_budget=%s  mode=%s  supervisor_pid=%s  log=%s  sentinel=%s  health=%s  report=%s  stall_timeout=%ss  wall_timeout=%ss  heartbeat=%ss\n' \

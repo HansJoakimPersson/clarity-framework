@@ -94,7 +94,9 @@ tag, so an untagged heading is not an installable stable release.
   non-Reserved classification. Acquire Mission Runner ownership before state initialization;
   retain unresolved locks rather than automatically deleting them. Serialize cooperating mission
   controller writers, reject replacement under runner ownership, and preserve ownership when a
-  dispatched cycle has no consistent terminal result.
+  dispatched cycle has no consistent terminal result. Acquire background dispatch launch ownership
+  before artifact inspection; refuse incomplete prior attempts instead of overwriting evidence.
+  Resolve the actual Git index path for preflight lock detection.
 
 - Require an explicit independently authenticated comparison snapshot for ordinary upgrade drift
   inspection; never trust an older tag just because it is present in the target clone. Preserve

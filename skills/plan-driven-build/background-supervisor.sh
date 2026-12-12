@@ -328,5 +328,14 @@ bytes=$(progress_bytes)
 write_health finished "$failure_class" "$finished" "$bytes"
 exit_tmp="$CFD_EXIT_FILE.tmp.$$"
 printf '%s\n' "$status" > "$exit_tmp"
+# Release only the expected empty lock, after all result artifacts are ready and
+# before exposing the terminal sentinel. The launcher refuses incomplete attempts
+# in the short interval between lock removal and sentinel publication.
+if [ -n "${CFD_LAUNCH_LOCK:-}" ]; then
+  expected_lock="${CFD_EXIT_FILE%.exit}.launch.lock"
+  [ "$CFD_LAUNCH_LOCK" = "$expected_lock" ] && [ ! -L "$CFD_LAUNCH_LOCK" ] ||
+    die 'background-supervisor.sh: invalid launch lock path'
+  rmdir "$CFD_LAUNCH_LOCK" || die 'background-supervisor.sh: cannot release launch lock'
+fi
 mv -- "$exit_tmp" "$CFD_EXIT_FILE"
 exit "$status"
