@@ -65,6 +65,8 @@ if run_checker "$copy_repo" > "$TEST_ROOT/copy.out" 2>&1; then
   exit 1
 fi
 grep -F 'hint: 1 untracked path(s) end in a space and a number' "$TEST_ROOT/copy.out" >/dev/null
+grep -F 'do not delete based on the name' "$TEST_ROOT/copy.out" >/dev/null
+test -f "$copy_repo/.agents/skills/plan-driven-build/SKILL 2.md"
 
 skill_repo=$(make_repo skill-conflict)
 printf '// local skill edit\n' >> "$skill_repo/.agents/skills/plan-driven-build/SKILL.md"

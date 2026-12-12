@@ -50,9 +50,13 @@ CTX
   printf '%s\n' "$project"
 }
 
+# The explicit base is a synthetic authenticated-snapshot substitute.
+BASE="$TEST_ROOT/base-only"
+mkdir -p "$BASE"
+git -C "$FW" archive v1.0.0 | tar -x -C "$BASE"
 inspect() {
   local project=$1; shift
-  (cd "$project" && bash "$INSPECT" --target-root "$FW" --target-version 1.1.0 "$@")
+  (cd "$project" && bash "$INSPECT" --target-root "$FW" --target-version 1.1.0 --base-root "$BASE" "$@")
 }
 
 # 1. An untouched project on the older release: the rename is resolved, nothing needs a decision,
@@ -103,7 +107,7 @@ grep -q '^DECISION ahead project records Clarity Framework v1.2.0' "$TEST_ROOT/v
 
 # 6. Without the recorded base, preserve differing installed files and require reconciliation.
 set +e
-inspect "$edited" --current-version 0.9.0 > "$TEST_ROOT/nobase.out"; rc=$?
+inspect "$edited" --base-root "" --current-version 0.9.0 > "$TEST_ROOT/nobase.out"; rc=$?
 set -e
 [ "$rc" -eq 3 ] || fail "an unknown base with differing files must block replacement, got $rc"
 grep -q '^NOTE     unknown-base ' "$TEST_ROOT/nobase.out" || fail 'unknown base not reported'
@@ -113,10 +117,8 @@ grep -q '^DECISION unknown-base AGENTS.md ' "$TEST_ROOT/nobase.out" || fail 'unk
 
 # 6a. A target-only cache can use a separate authenticated base snapshot. The fixture models
 # that snapshot; signature authentication itself is covered in verify-release-source-test.sh.
-BASE="$TEST_ROOT/base-only"
 TARGET_ONLY="$TEST_ROOT/target-only"
-mkdir -p "$BASE" "$TARGET_ONLY"
-git -C "$FW" archive v1.0.0 | tar -x -C "$BASE"
+mkdir -p "$TARGET_ONLY"
 git -C "$FW" archive v1.1.0 | tar -x -C "$TARGET_ONLY"
 (cd "$clean" && bash "$INSPECT" --target-root "$TARGET_ONLY" --target-version 1.1.0 --base-root "$BASE") > "$TEST_ROOT/base-only.out" || fail 'separate base must permit an unchanged older installation'
 grep -qx 'INSPECT managed=new-build decisions=0 notes=1' "$TEST_ROOT/base-only.out" || fail 'separate base summary differs'
@@ -133,19 +135,49 @@ printf '# Local copy\n\n*Clarity Framework v1.0.0 – Plan*\n\nEnd\n' > "$clutte
 printf '# Local copy\n\n*Clarity Framework v1.0.0 - Plan*\n\nEnd\n' > "$clutter/docs/copied-plan-ascii.md"
 git -C "$clutter" mv docs/02-requirements.md docs/02-kravdokumentation.md
 printf 'fallback: --local-fallback\n' >> "$clutter/docs/00-ai-context.md"
-inspect "$clutter" > "$TEST_ROOT/clutter.out" || fail 'clutter alone must not need a decision'
+rc=0
+inspect "$clutter" > "$TEST_ROOT/clutter.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'unique conflict-looking file must block replacement'
 grep -q "^NOTE     conflict-copy '.claude/skills/old-build/SKILL 2.md'" "$TEST_ROOT/clutter.out" || fail 'conflict copy not reported'
 grep -q '^NOTE     template-copy docs/plan.md ' "$TEST_ROOT/clutter.out" || fail 'template copy not reported'
 grep -q '^NOTE     template-copy docs/copied-plan.md ' "$TEST_ROOT/clutter.out" || fail 'template footer not reported'
 grep -q '^NOTE     template-copy docs/copied-plan-ascii.md ' "$TEST_ROOT/clutter.out" || fail 'ASCII template footer not reported'
 grep -q '^NOTE     doc-name docs/02-kravdokumentation.md .*02-requirements.md' "$TEST_ROOT/clutter.out" || fail 'translated document name not reported'
 grep -q '^NOTE     pool-syntax ' "$TEST_ROOT/clutter.out" || fail 'old pool syntax not reported'
-if grep -q 'local-edit' "$TEST_ROOT/clutter.out"; then fail 'a conflict copy was reported as a local edit'; fi
+grep -F 'DECISION local-edit .claude/skills/old-build/SKILL 2.md' "$TEST_ROOT/clutter.out" >/dev/null
+test "$(cat "$clutter/.claude/skills/old-build/SKILL 2.md")" = dup
 
 # 8. A name that is neither shipped nor renamed is retired.
 inspect "$clean" --managed-skills old-build,gone > "$TEST_ROOT/retired.out"
 grep -qx 'RETIRED  gone' "$TEST_ROOT/retired.out" || fail 'retired skill not reported'
 
+# A tag existing in the target clone is not an authenticated base.
+rc=0
+inspect "$clean" --base-root "" > "$TEST_ROOT/untrusted-tag.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'implicit tag baseline trusted'
+grep -q '^DECISION unknown-base ' "$TEST_ROOT/untrusted-tag.out"
+# Retired payload must be inspected, including local modifications.
+retired=$(make_project retired-content)
+mkdir -p "$retired/.agents/skills/gone"
+printf 'unique retained rule\n' > "$retired/.agents/skills/gone/SKILL.md"
+rc=0
+inspect "$retired" --managed-skills old-build,gone > "$TEST_ROOT/retired-content.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'retired content not protected'
+grep -q '^DECISION unknown-base .agents/skills/gone ' "$TEST_ROOT/retired-content.out"
+# Mode-only drift and symlinks must not be hidden by diff -q.
+mode=$(make_project mode)
+chmod +x "$mode/.agents/skills/old-build/run.sh"
+rc=0
+inspect "$mode" > "$TEST_ROOT/mode.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'mode drift not detected'
+grep -q '^DECISION local-edit .agents/skills/old-build/run.sh ' "$TEST_ROOT/mode.out"
+linked=$(make_project linked)
+mv "$linked/.agents/skills/old-build/run.sh" "$TEST_ROOT/saved-run"
+ln -s "$TEST_ROOT/saved-run" "$linked/.agents/skills/old-build/run.sh"
+rc=0
+inspect "$linked" > "$TEST_ROOT/link.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'symlink not blocked'
+grep -q '^DECISION non-regular ' "$TEST_ROOT/link.out"
 # 9. Usage errors.
 set +e
 (cd "$clean" && bash "$INSPECT" --target-root "$FW" --target-version latest) > /dev/null 2>&1; rc=$?

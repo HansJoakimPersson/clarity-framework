@@ -173,7 +173,9 @@ continue to verify the result themselves. Cache retention is owner-managed; do n
 or modify trust roots automatically. A cached bundle is only a source optimization, not a
 runtime installation or integrity monitor. A target-only cache does not contain every older tag.
 For upgrade drift detection, independently authenticate the installed release and supply its
-checkout as the inspection base. If unavailable, differences require reconciliation before
+fresh snapshot of the verified commit as the explicit inspection base. A tag in the target clone is
+not a trusted comparison baseline. The inspector assumes the caller has authenticated the snapshot.
+If unavailable, differences require reconciliation before
 replacement; a cache hit must not bypass preservation of project-authored content.
 
 ### Experimental runtime placement (not an automatic migration)

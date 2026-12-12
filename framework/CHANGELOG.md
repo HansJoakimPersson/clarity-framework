@@ -13,6 +13,12 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+### Fixed
+
+- Require an explicit independently authenticated comparison snapshot for ordinary upgrade drift
+  inspection; never trust an older tag just because it is present in the target clone. Preserve
+  conflict-looking, retired, non-regular and mode-modified payloads pending reconciliation.
+
 ### Added
 
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly

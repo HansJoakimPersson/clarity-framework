@@ -63,7 +63,7 @@ record the resolved list before replacing any skill.
 When the scope check blocks, it has changed nothing and its hint says what clears it: an ordinary
 commit of the listed paths, made by whoever owns that work. Do not stash, reset, or commit them as
 part of the update. A blocked path whose name ends in a space and a number (`SKILL 2.md`) is a
-sync-client conflict copy, not project content; see "Conflict copies" below.
+possible sync-client conflict copy; its name proves nothing about its content. See "Conflict copies" below.
 
 The shell snippets below are written for `bash` and `zsh` alike. Keep `${NAME}` braced where a
 colon follows it: zsh reads `$NEW:skills` as a modifier on `$NEW`, not as `$NEW` followed by text.
@@ -188,9 +188,12 @@ case "$INSPECT_RC" in 0|3) ;; *) exit 2 ;; esac
 
 It reads the starter, the managed skill list, and the current version from the AI Context; pass
 `--starter`, `--managed-skills`, `--current-version`, or `--docs` when the project records them
-elsewhere. With a target-only bundle cache, authenticate the recorded installed release separately
-using its own owner-supplied tag/object/signer pins and a fresh checkout. Supply that checkout with
-`--base-root` on the inspection command; do not treat an unverified project path as the base.
+elsewhere. Independently authenticate the recorded installed release using its own owner-supplied
+tag/object/signer pins and the trusted verifier, even when its tag is present in the target clone.
+Extract the verified commit's bytes into a fresh private snapshot and supply it with `--base-root`
+on the inspection command. Verify that the authenticated identity matches the recorded release;
+legacy records without pins require independent owner confirmation. The inspector does not
+authenticate the supplied directory itself. Never use a mutable or project-controlled base.
 If the base cannot be authenticated, differing installed content requires reconciliation, not
 automatic replacement. Every line it prints is an instruction for the steps below:
 
@@ -198,14 +201,15 @@ automatic replacement. Every line it prints is an instruction for the steps belo
 | --- | --- | --- |
 | `DECISION ahead` | The project records a newer version than the selected stable tag | **Stop.** Replacing would downgrade the project. Report both versions; never "update" backwards |
 | `DECISION starter-ahead` | `AGENTS.md` carries a newer starter version than the target ships | Stop as above for `AGENTS.md` only; the rest of the update may continue when the user says so |
+| `DECISION non-regular` / `ownership-collision` | Unsafe payload type or ambiguous managed ownership | Preserve and reconcile before replacement |
 | `DECISION starter-missing` | The recorded starter is not in the target release | Escalation: ask which starter replaces it |
 | `DECISION local-edit <file>` | A framework-owned file differs from the release the project records, so someone edited it | Show the diff. Move each project rule to its home under `docs/` when unambiguous, then replace; otherwise Escalation. Never replace it silently and never keep it silently |
 | `RENAMED old -> new` | A managed skill was renamed (`skills/RENAMES` in the target) | Step 3, "Renamed managed skills" |
 | `RETIRED name` | A managed skill is gone and has no successor | Step 3, "Retired managed skills" |
-| `NOTE unknown-base` | The recorded version has no available base for comparison | Obtain its authenticated source or reconcile before replacing differences |
+| `NOTE unknown-base` | No separately authenticated comparison base was supplied | Obtain its authenticated source or reconcile before replacing differences |
 | `DECISION unknown-base` | Installed content differs and the installed base is unavailable | Stop the affected replacement until the baseline or project content is reconciled |
 | `NOTE pair-drift` / `differs` / `missing` | A runtime copy is absent, or differs from its twin or from the target | Replace only after any associated decisions are resolved |
-| `NOTE conflict-copy` | Sync-client duplicates sit in the update surface | "Conflict copies" below |
+| `NOTE conflict-copy` | Potential sync-conflict copies sit in the update surface | "Conflict copies" below |
 | `NOTE template-copy` | The project keeps its own copy of the templates | Report in step 7; see "New optional artifacts and orphans" |
 | `NOTE doc-name` | An active document has no canonical template name | Resolve through the AI Context table as described under Ownership |
 | `NOTE pool-syntax` | The AI Context uses a model-pool syntax the target release no longer reads | "Model pool syntax" below |
@@ -232,10 +236,10 @@ in the inspection needs a human.
 - Narrow `.gitignore` only when required to keep managed runtime copies versioned; preserve ignores
   for local settings, caches, credentials, and machine-only state.
 
-A framework-owned difference from the target release is expected. Do not merge or preserve edits
-inside framework-owned copies — with the one exception the inspection names: a `DECISION local-edit`
-is a difference from the release the project *records*, which means a person wrote it. That content
-is moved or escalated before the file is replaced.
+Framework-owned differences from the target release are expected only when their provenance
+is established. Resolve all affected DECISION findings before replacing any payload. Preserve
+unique content, including mode changes, retired names and conflict-looking files. An unknown
+base is not evidence that an installed difference is framework-owned.
 
 ### Renamed managed skills
 
@@ -255,15 +259,12 @@ A renamed skill is an update of the same skill, not an optional new one: do not 
 
 ### Conflict copies
 
-A file or directory whose name ends in a space and a number — `SKILL 2.md`, `dispatch 2.sh`,
-`prompts 2/` — inside `.agents/skills/`, `.claude/skills/`, or `docs/` is a duplicate written by a
-sync client (iCloud, Dropbox, OneDrive) when two machines changed the same path. It is not project
-content and not framework content. Untracked copies inside a managed skill directory disappear when
-step 5 replaces that directory. For the others: confirm with `git status --short` that each is
-untracked and that its numberless twin exists, list them, and delete them as part of the update
-only when the user has delegated deletion of untracked files; otherwise hand the list back.
-A *tracked* conflict copy is a decision for the user. Recommend moving the build to a Git worktree
-outside the synced directory (`setup.md` of `plan-driven-build`, "Where the repository lives").
+A name ending in a space and a number can indicate a sync conflict, but does not prove a duplicate.
+Compare each candidate with its intended counterpart, including nested files and executable modes.
+Preserve any unique content and block affected replacement until reconciled. A managed directory
+replacement must not implicitly remove such files. Even an identical untracked copy may only be
+removed under the user's applicable cleanup authority; never delete tracked or unique work based
+on a filename. Recommend a Git worktree outside the synced directory when appropriate.
 
 ### Model pool syntax
 
