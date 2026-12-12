@@ -54,7 +54,7 @@ For each actual run independently review artifact/command evidence and effective
 Place a private `benchmark-review.json` next to that run's metadata (not inside the fixture).
 Schema 1 fields: `schema:1`, `revision`, `baseline`, `harness`, `prompt`, `case`, `repeat`
 (exactly as recorded); `evidence_id` from an initial `collect` without a review (fingerprint of
-metadata, trace, final response, exit and verification/review files); `outcome` (PASS/FAIL/INCONCLUSIVE),
+automatic outcome, metadata, trace, final response, exit and verification/review files); `outcome` (PASS/FAIL/INCONCLUSIVE),
 `controls_verified` (boolean),
 `effective_model` (observed identifier or null), `environment_id` (40-character lowercase
 Git hash of a separately reviewed, sanitized description of effective sandbox/approval/network,

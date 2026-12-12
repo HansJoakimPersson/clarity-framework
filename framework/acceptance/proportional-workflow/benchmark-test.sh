@@ -58,12 +58,18 @@ cp "$lab/review" "$dest/benchmark-review.json"
 sed 's/PASS-CANDIDATE/FAIL/' "$lab/target/results.tsv" > "$lab/results"
 cp "$lab/results" "$lab/target/results.tsv"
 if collect "$lab/target" > /dev/null 2>&1; then echo 'FAIL benchmark: invalid pass accepted' >&2; exit 1; fi
-jq '.outcome="FAIL"' "$lab/review" > "$dest/benchmark-review.json"
+rm "$dest/benchmark-review.json"
+id=$(collect "$lab/target" | jq -er '.attempts[0].evidence_id')
+jq --arg id "$id" '.outcome="FAIL" | .evidence_id=$id' "$lab/review" > "$dest/benchmark-review.json"
 collect "$lab/target" > "$lab/target.json"
 compare | jq -e '.candidate_outcomes==[{outcome:"FAIL",count:1}] and .pairs[0].delta==null' >/dev/null
+# Complete multi-turn counters are summed; a missing counter in any turn remains unknown.
+rm "$dest/benchmark-review.json"
+printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":10,"cached_input_tokens":3,"output_tokens":2}}' \
+  '{"type":"turn.completed","usage":{"input_tokens":20,"output_tokens":4}}' > "$dest/events.jsonl"
+collect "$lab/target" | jq -e '.attempts[0] | .usage.input==30 and .usage.output==6 and .usage.cached_input==null and .uncached_input==null' >/dev/null
 # Malformed trace stays unknown; never turns into zero.
 printf 'not json\n' > "$dest/events.jsonl"
-rm "$dest/benchmark-review.json"
 collect "$lab/target" | jq -e '.attempts[0].usage.input==null and .attempts[0].trace_complete==false' >/dev/null
 # Missing counterpart is retained, not dropped from comparison.
 jq '.attempts[0].case="02"' "$lab/base.json" > "$lab/target.json"

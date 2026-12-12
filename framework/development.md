@@ -150,6 +150,14 @@ with both release pins and an unchanged original checkout. Structural migration,
 renames/retirements and live-client discovery remain open; the embedded updater still refuses
 nonempty local-only markers.
 
+[Runs 411](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48977062460) and
+[412](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48977248413) passed all
+23 commands on both platforms. The offline benchmark adds a 24th command. Initial Ubuntu run
+[413](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48980178564) passed the
+other 23 commands but found a reserved jq function name in the new parser; the follow-up fixes
+that compile error. Check the latest CI rather than treating this correction as a verified pass.
+Real comparative model measurements remain open.
+
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path
 to consume this branch in other projects.

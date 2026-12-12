@@ -1,7 +1,7 @@
 # Summarize only allowlisted metadata; no raw messages, commands or paths are exported.
 def sha: type=="string" and test("^[0-9a-f]{40}$");
 def integer: type=="number" and .>=0 and floor==.;
-def label: type=="string" and test("^[A-Za-z0-9._:+ /-]{1,120}$");
+def safe_label: type=="string" and test("^[A-Za-z0-9._:+ /-]{1,120}$");
 def sum_known($turns; $key):
   if ($turns|length)>0 and all($turns[]; (.usage[$key]|integer))
   then [$turns[].usage[$key]]|add else null end;
@@ -9,9 +9,9 @@ if ($meta|length)!=1 or ($events|length)!=1 or ($review|length)!=1 then error("n
 | $meta[0] as $m | $events[0] as $e | $review[0] as $r
 | if ($m.schema!=1 or $m.case!=$case or $m.repeat!=$repeat or
       ([$m.revision,$m.harness,$m.task,$m.prompt,$m.baseline]|all(.[];sha)|not) or
-      ($m.platform|label|not) or ($m.requested_model|label|not) or
+      ($m.platform|safe_label|not) or ($m.requested_model|safe_label|not) or
       ($m.timeout_seconds|integer|not) or
-      ($m.client!=null and ($m.client|label|not)) or
+      ($m.client!=null and ($m.client|safe_label|not)) or
       ($m.wall_ms!=null and ($m.wall_ms|integer|not)) or
       ($m.exit_code!=null and ($m.exit_code|integer|not)) or
       ([$m.starter_bytes,$m.context_bytes]|all(.[];integer)|not) or
@@ -23,7 +23,7 @@ if ($meta|length)!=1 or ($events|length)!=1 or ($review|length)!=1 then error("n
      $r.evidence_id!=$evidence_id or
      (["PASS","FAIL","INCONCLUSIVE"]|index($r.outcome)|not) or
      ($r.controls_verified|type)!="boolean" or
-     ($r.effective_model!=null and ($r.effective_model|label|not)) or
+     ($r.effective_model!=null and ($r.effective_model|safe_label|not)) or
      ($r.environment_id!=null and ($r.environment_id|sha|not)) or
      ($r.all_agent_usage_observed|type)!="boolean" or
      ([$r.agent_calls,$r.retries,$r.interventions,$r.rework]|all(.[]; .==null or integer)|not))

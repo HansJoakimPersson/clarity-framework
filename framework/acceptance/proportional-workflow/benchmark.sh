@@ -28,12 +28,13 @@ case "$mode" in
       else printf 'null\n' > "$events"; fi
       # Bind a review to the actual retained evidence bytes, not just the runtime revision.
       # This identifies the files reviewed; it does not prove that the reviewer examined them.
-      evidence_id=$(for file in benchmark-meta.json events.jsonl verification.txt final.txt exit-code.txt commands.tsv command-review.tsv trace-review.txt tool-review.txt; do
+      evidence_id=$({ printf "automatic %s\n" "$status"
+      for file in benchmark-meta.json events.jsonl verification.txt final.txt exit-code.txt commands.tsv command-review.tsv trace-review.txt tool-review.txt; do
         if [ -f "$dest/$file" ]; then
           hash=$(git hash-object --no-filters "$dest/$file") || exit 2
           printf "%s %s\n" "$file" "$hash"
         else printf "%s missing\n" "$file"; fi
-      done | git hash-object --stdin) || die 'cannot fingerprint evidence'
+      done; } | git hash-object --stdin) || die 'cannot fingerprint evidence'
       review="$lab/review"
       if [ -f "$dest/benchmark-review.json" ]; then
         jq -ce 'if type=="object" then . else error("invalid review") end' "$dest/benchmark-review.json" > "$review" || die 'invalid review JSON'
