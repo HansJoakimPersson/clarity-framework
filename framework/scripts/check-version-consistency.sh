@@ -56,7 +56,7 @@ fi
 unreleased_count=$(grep -cE '^## \[.*Unreleased|^## \[[0-9]+\.[0-9]+\.[0-9]+\].*Unreleased' framework/CHANGELOG.md || true)
 first_heading=$(grep -m1 '^## \[' framework/CHANGELOG.md || true)
 if [ "$candidate" = yes ] && [ "$unreleased_count" -eq 1 ] &&
-   printf '%s\n' "$first_heading" | grep -Eq '^## \[[0-9]+\.[0-9]+\.[0-9]+\] (–|-) Unreleased$'; then
+   grep -Eq '^## \[[0-9]+\.[0-9]+\.[0-9]+\] (–|-) Unreleased$' <<< "$first_heading"; then
   printf 'PASS  changelog: versioned unreleased candidate (not release-ready)\n'
 elif [ "$unreleased_count" -eq 0 ]; then
   printf 'PASS  changelog: no Unreleased heading\n'

@@ -107,6 +107,27 @@ grep -F 'versioned unreleased candidate (not release-ready)' "$TEST_ROOT/candida
 if run_checker "$candidate_repo" > "$TEST_ROOT/candidate-release.out" 2>&1; then
   echo 'unreleased candidate passed release mode' >&2; exit 1
 fi
+
+ascii_candidate_repo=$(make_repo candidate-ascii-dash)
+printf '# CHANGELOG\n\n## [1.2.3] - Unreleased\n\n- Candidate\n' > "$ascii_candidate_repo/framework/CHANGELOG.md"
+run_checker "$ascii_candidate_repo" --candidate > "$TEST_ROOT/candidate-ascii.out"
+grep -F 'versioned unreleased candidate (not release-ready)' "$TEST_ROOT/candidate-ascii.out" >/dev/null
+
+malformed_candidate_repo=$(make_repo candidate-malformed)
+printf '# CHANGELOG\n\n## [1.2.3] — Unreleased\n\n- Candidate\n' > "$malformed_candidate_repo/framework/CHANGELOG.md"
+if run_checker "$malformed_candidate_repo" --candidate > "$TEST_ROOT/candidate-malformed.out" 2>&1; then
+  echo 'malformed candidate heading passed' >&2; exit 1
+fi
+grep -F 'FAIL  changelog' "$TEST_ROOT/candidate-malformed.out" >/dev/null
+
+repeated_candidate_repo=$(make_repo candidate-repeated-unreleased)
+printf '# CHANGELOG\n\n## [1.2.3] - Unreleased\n\n- Candidate\n\n## [1.2.2] – Unreleased\n\n- Duplicate\n' \
+  > "$repeated_candidate_repo/framework/CHANGELOG.md"
+if run_checker "$repeated_candidate_repo" --candidate > "$TEST_ROOT/candidate-repeated.out" 2>&1; then
+  echo 'repeated Unreleased headings passed candidate mode' >&2; exit 1
+fi
+grep -F 'FAIL  changelog: 2 Unreleased heading(s) still present' "$TEST_ROOT/candidate-repeated.out" >/dev/null
+
 # Historical narrative may mention old releases; a structural marker may not drift.
 printf '\nHistorical reference: Clarity Framework v1.0.0.\n' >> "$candidate_repo/README.md"
 run_checker "$candidate_repo" --candidate >/dev/null

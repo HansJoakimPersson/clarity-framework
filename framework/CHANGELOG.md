@@ -58,6 +58,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Changed
 
+- Use a here-string for candidate changelog-heading validation, avoiding ShellCheck SC2337 under
+  `pipefail`; cover both supported dash forms, malformed and repeated candidate headings, and strict
+  release-mode rejection.
 - Consolidate maintainer verification into one local/CI command; add fast-forward-only source
   synchronization and a regression fixture for clean, dirty, ahead and divergent histories.
 - Clarify release-candidate status, owner-selected release pins, operation authority and the
