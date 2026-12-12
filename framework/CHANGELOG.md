@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Correct default authority namespace patterns: an extra literal dot prevented matching credential,
+  permission and routine delegated action prefixes. Test default provenance so fallback classification
+  cannot conceal a broken wildcard. Keep independent mandatory floor expectations unchanged.
+
 - Clarify instruction precedence across all standalone starters; project rules cannot override
   mandatory Reserved floors, required checks or native controls. Consolidate rule ownership in
   the execution guide and validate the shipped context policy and unique inventory markers.

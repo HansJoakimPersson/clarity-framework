@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-set -euo pipefail
+set -Eeuo pipefail
+trap 'printf "mission-control-test: failure at line %s (status %s)\n" "$LINENO" "$?" >&2' ERR
 
 SKILLDIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 MISSION="$SKILLDIR/scripts/mission-control.sh"

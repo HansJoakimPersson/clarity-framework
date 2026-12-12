@@ -110,6 +110,24 @@ set -e
 [ "$rc" -eq 20 ]
 printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
 
+# Wildcard defaults must match their intended namespace (not a doubled dot).
+# Test the source as well as the class so the unknown-action fallback cannot mask a bug.
+for action in credential.rotate permission.change; do
+  rc=0
+  out=$(bash "$AUTHORITY" --action "$action" --impact reversible-local --policy "$POLICY") || rc=$?
+  test "$rc" -eq 20
+  printf '%s\n' "$out" | grep -F 'source=default' >/dev/null
+done
+for action in code.edit tests.run docs.edit git.worktree.create plan.write debug.inspect; do
+  out=$(bash "$AUTHORITY" --action "$action" --impact unknown --policy "$POLICY")
+  printf '%s\n' "$out" | grep -F 'class=delegated' >/dev/null
+  printf '%s\n' "$out" | grep -F 'source=default' >/dev/null
+done
+# Prefix boundaries must not match similar unrelated names.
+for action in credentialish.rotate permissionish.change; do
+  out=$(bash "$AUTHORITY" --action "$action" --impact reversible-local --policy "$POLICY")
+  printf '%s\n' "$out" | grep -F 'source=fallback' >/dev/null
+done
 # Malformed blocks must not silently delegate otherwise routine actions.
 reject_policy() {
   local rc=0

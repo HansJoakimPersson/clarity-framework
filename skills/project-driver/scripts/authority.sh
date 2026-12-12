@@ -56,8 +56,8 @@ DEFAULT_RESERVED=(
   production.release
   production-data.delete
   migration.destructive
-  credential.'.*'
-  permission.'.*'
+  'credential.*'
+  'permission.*'
   economic.commitment
   git.push.protected-main
   git.merge.protected-main
@@ -153,11 +153,11 @@ DEFAULT_ESCALATION=(
   externally-visible-behavior.change
 )
 DEFAULT_DELEGATED=(
-  code.'.*'
-  tests.'.*'
-  docs.'.*'
+  'code.*'
+  'tests.*'
+  'docs.*'
   git.commit
-  git.worktree.'.*'
+  'git.worktree.*'
   git.branch.local
   git.merge.internal
   git.push.task-branch
@@ -165,8 +165,8 @@ DEFAULT_DELEGATED=(
   dependency.add-free-local
   migration.create-reversible
   network.dependency-resolution
-  plan.'.*'
-  debug.'.*'
+  'plan.*'
+  'debug.*'
   ci.fix
 )
 

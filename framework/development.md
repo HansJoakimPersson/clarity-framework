@@ -219,7 +219,10 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   payloads, executable modes, symbolic/special files and occupied rename targets need reconciliation.
 - **Scope guard:** malformed duplicate placement markers and Git status errors must not be interpreted
   as a clean Embedded update. Verify the corrected guard using the canonical suite.
-- **Instruction ownership:** the execution guide now maps canonical rules to standalone projections.
+- **Instruction ownership:** run 426 failed the new independent floor test on both platforms:
+  the classifier's default namespace patterns contained a doubled dot. Correct the patterns rather
+  than relax the expectation; test default provenance as well as classification. The execution guide
+  now maps canonical rules to standalone projections.
   The starters share an explicit precedence rule, and the context regression exercises the actual
   shipped policy parser. Do not copy complete default action catalogs into every starter.
 - **Avoid parallel lifecycle implementations:** the CLI delegates to existing helpers. Keep the
@@ -230,7 +233,10 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   competing gate resolutions reporting success (macOS passed). Run 423 captured both success
   messages, not just wait status. A permanent per-gate resolution claim has been added in addition
   to the controller mutex; current CI must verify this correction before the gate is considered
-  stable. Existing unresolved locks and claims are intentionally retained. The failure's underlying
+  stable. Run 424 passed Ubuntu; run 425 passed macOS but failed three Ubuntu commands, and
+  run 426 failed the floor test on both platforms plus two runtime smoke commands on Ubuntu.
+  Add precise synthetic fixture diagnostics; no full current candidate pass is claimed.
+  Existing unresolved locks and claims are intentionally retained. The failure's underlying
   timing cause has not been independently reproduced outside CI.
 - **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,
   crash consistency across state files, private evidence review, and launcher hook/process
