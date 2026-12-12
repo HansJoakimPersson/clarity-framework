@@ -53,7 +53,8 @@ awk -v old="$base_tag" -v new="$target_tag" 'BEGIN {
 }' || die 'target must be a newer stable release'
 cd -- "$root"
 ctx=docs/00-ai-context.md
-[ -z "$(git status --porcelain --untracked-files=all)" ] || die 'clean consumer checkout required'
+status=$(git status --porcelain --untracked-files=all) || die 'cannot inspect consumer status'
+[ -z "$status" ] || die 'clean consumer checkout required'
 head=$(git rev-parse --verify HEAD) || die 'committed project baseline required'
 # Reuse same-release placement preview for recorded provenance, full base payload,
 # index/HEAD ownership and existing ignore rules. It does not write project files.
@@ -96,7 +97,9 @@ done
 # Conservative compatibility check. Active document structure must be identical except
 # framework version markers; do not infer mappings or discard project-authored content.
 normalize_template() {
-  sed -E 's/Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+/Clarity Framework VERSION/g' "$1"
+  # Only the standard header and footer markers are normalized, never narrative text.
+  sed -E '/^\| \*\*Framework version\*\* \| Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+ \|$/s/Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+/Clarity Framework VERSION/
+    /^\*Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+[[:space:]]/s/^\*Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+/*Clarity Framework VERSION/' "$1"
 }
 [ -d docs ] && [ ! -L docs ] || die 'regular docs directory required'
 docs_to_stamp=()
@@ -124,7 +127,8 @@ for file in docs/*.md; do
   esac
 done
 [ "${docs_to_stamp[0]+set}" = set ] || die 'no active document inventory'
-[ "$(git rev-parse HEAD)" = "$head" ] && [ -z "$(git status --porcelain --untracked-files=all)" ] ||
+status=$(git status --porcelain --untracked-files=all) || die 'cannot recheck consumer status'
+[ "$(git rev-parse HEAD)" = "$head" ] && [ -z "$status" ] ||
   die 'consumer changed during preparation'
 # No clone remote, no persistent worktree registration and no automatic commit.
 # Keep any created candidate on failure for explicit inspection, never recursively delete it.
@@ -159,13 +163,22 @@ git -C "$destination" -c core.hooksPath=/dev/null checkout -q --detach "$head"
   fi
   # Only version markers and the exact source row change; never substitute throughout prose.
   for file in "${docs_to_stamp[@]}"; do
+    # Only AI Context owns the release-source header. Duplicate or unexpected headers block.
+    if [ "$file" = "$ctx" ]; then
+      [ "$(grep -cF '| **Framework version** |' "$file" || true)" = 1 ] || die 'ambiguous framework version'
+      [ "$(grep -cF '| **Framework source** |' "$file" || true)" = 1 ] || die 'ambiguous framework source'
+      context=yes
+    else
+      context=no
+    fi
     awk -v old="$base_tag" -v new="$target_tag" -v oid="$target_oid" \
-        -v commit="$target_commit" -v signer="$target_signer" '
+        -v commit="$target_commit" -v signer="$target_signer" -v context="$context" '
       /^\| \*\*Framework version\*\* \|/ {
         if ($0!="| **Framework version** | Clarity Framework " old " |") exit 2
         print "| **Framework version** | Clarity Framework " new " |"; next
       }
       /^\| \*\*Framework source\*\* \|/ {
+        if (context!="yes") exit 2
         print "| **Framework source** | tag=" new "; tag-object=" oid "; commit=" commit "; signer=" signer " |"; next
       }
       /^\*Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+[[:space:]]/ {
@@ -202,9 +215,26 @@ git -C "$destination" -c core.hooksPath=/dev/null checkout -q --detach "$head"
       fi
     done
   done
-  [ -z "$(git diff --name-only)" ] || die 'candidate has unstaged tracked changes'
-  [ -z "$(git ls-files --others --exclude-standard)" ] || die 'candidate has unexpected untracked files'
-  [ -z "$(git remote)" ] || die 'unexpected candidate remote'
+  # Check the final staged path scope and exact metadata bytes. Git filters must not alter them.
+  while IFS= read -r -d '' changed; do
+    permitted=no
+    for allowed in "${stage[@]}"; do
+      case "$changed" in "$allowed"|"$allowed/"*) permitted=yes; break ;; esac
+    done
+    [ "$permitted" = yes ] || die "unexpected staged path: $changed"
+  done < <(git diff --cached --name-only -z --no-renames)
+  for file in "${docs_to_stamp[@]}"; do
+    git show ":$file" | cmp -s - "$file" || die "staged document differs: $file"
+  done
+  if [ "$starter" != none ]; then
+    git show :AGENTS.md | cmp -s - "$lab/target/agents/$starter.md" || die 'staged starter differs'
+  fi
+  unstaged=$(git diff --name-only) || die 'cannot inspect unstaged paths'
+  untracked=$(git ls-files --others --exclude-standard) || die 'cannot inspect untracked paths'
+  remotes=$(git remote) || die 'cannot inspect remotes'
+  [ -z "$unstaged" ] || die 'candidate has unstaged tracked changes'
+  [ -z "$untracked" ] || die 'candidate has unexpected untracked files'
+  [ -z "$remotes" ] || die 'unexpected candidate remote'
   printf 'UPGRADE: staged candidate at %s\n' "$destination"
   printf 'UPGRADE: base=%s target=%s project=%s local-only=%s\n' "$base_commit" "$target_commit" "$head" "${local_only:-none}"
   git diff --cached --stat

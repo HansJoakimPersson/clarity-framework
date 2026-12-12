@@ -49,8 +49,9 @@ record the resolved list before replacing any skill.
 
 - Run from the project root of a Git repository.
 - The ordinary updater supports Embedded runtime placement. If the project declares a nonempty
-  `local-only-skills:` list, stop before changes; use the documented experimental placement only
-  for same-release materialization, not automatic upgrades or profile conversion.
+  `local-only-skills:` list, stop before changes. The security guide describes separate experimental
+  placement, restoration and version-compatible cross-release candidate preparation. These are not
+  automatic upgrades or profile conversion; structural migration still requires reviewed content mapping.
 - Git and a trusted source route are available: upstream access or an explicitly configured
   authenticated offline bundle cache.
 - Unrelated source/build/test/application changes may remain dirty and staged.

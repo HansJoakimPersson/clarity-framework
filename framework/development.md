@@ -136,7 +136,8 @@ missing-copy materialization path. A reviewed same-release placement helper now 
 stages explicit profile changes, and restores from a fresh checkout. Missing copies are staged
 and compared before placement, with regression cases for copy failures, mode drift and links.
 [Run 407](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48975595469)
-passed on Ubuntu and macOS. Run 408 passed on Ubuntu; inspect current macOS status separately.
+passed on Ubuntu and macOS. [Run 408](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48975784335)
+passed all 22 deterministic commands on both Ubuntu and macOS, including failed-copy recovery.
 Experimental cross-release preparation now supports a narrow version-compatible candidate path
 with both release pins and an unchanged original checkout. Structural migration, promotion,
 renames/retirements and live-client discovery remain open; the embedded updater still refuses

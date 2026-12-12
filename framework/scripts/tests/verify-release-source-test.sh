@@ -173,7 +173,7 @@ local-only-skills: none
 CTX
 cp "$repo/agents/generic.md" "$project/AGENTS.md"
 printf '@AGENTS.md\n' > "$project/CLAUDE.md"
-printf '# Requirements\n\nProject-specific requirement.\n\n*Clarity Framework v1.1.0 – Requirements*\n' > "$project/docs/02-requirements.md"
+printf '# Requirements\n\nProject-specific requirement.\nHistorical reference: Clarity Framework v1.1.0.\n\n*Clarity Framework v1.1.0 – Requirements*\n' > "$project/docs/02-requirements.md"
 for runtime in .agents/skills .claude/skills; do
   mkdir -p "$project/$runtime/third-party"
   cp -pR "$repo/skills/alpha" "$project/$runtime/"
@@ -278,6 +278,7 @@ for profile in none beta alpha,beta; do
   test "$(cat "$candidate/.agents/skills/alpha/SKILL.md")" = 'alpha v2'
   test "$(cat "$candidate/.claude/skills/beta/new.txt")" = 'new payload'
   grep -Fx 'Project-specific requirement.' "$candidate/docs/02-requirements.md" >/dev/null
+  grep -Fx 'Historical reference: Clarity Framework v1.1.0.' "$candidate/docs/02-requirements.md" >/dev/null
   grep -F 'Clarity Framework v1.2.0' "$candidate/docs/02-requirements.md" >/dev/null
   grep -F "tag-object=$CLARITY_TARGET_OBJECT;" "$candidate/docs/00-ai-context.md" >/dev/null
   test "$(cat "$candidate/.agents/skills/third-party/SKILL.md")" = project-owned
@@ -303,7 +304,8 @@ if CLARITY_TARGET_TAG="$CLARITY_RELEASE_TAG" CLARITY_TARGET_OBJECT="$CLARITY_REL
   printf 'FAIL upgrade: non-forward release accepted\n' >&2; exit 1
 fi
 test ! -e "$lab/same-upgrade"
-printf '\n## New structural section\n' >> "$repo/templates/02-requirements.md"
+# A narrative version reference is not a framework marker and must not be normalized away.
+printf '\nPrior example: Clarity Framework v1.3.0.\n' >> "$repo/templates/02-requirements.md"
 git -C "$repo" add templates
 git -C "$repo" commit -qm 'synthetic structural change'
 git -C "$repo" -c gpg.format=openpgp -c "user.signingkey=$owner" tag -s v1.3.0 -m 'Structural fixture'

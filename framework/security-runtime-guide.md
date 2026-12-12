@@ -277,8 +277,10 @@ reviewed upgrade. Do not treat this narrow fast path as a general document migra
 The candidate contains the staged target embedded payload, updated starter and exact provenance
 and version markers, with local-only copies reconstructed from authenticated objects and excluded
 from Git. Project-specific document prose is not reinterpreted. No remote is configured.
-Review the staged diff and run relevant project verification and required client acceptance before
-an authorized commit. Failed candidates remain for inspection; never delete unique work. The
+Review the target release's authenticated update procedure and release notes for migration
+requirements, then review the staged diff and run relevant project verification and required
+client acceptance before an authorized commit. The candidate helper is a preparation tool, not
+an alternative to target-specific migration obligations. Failed candidates remain for inspection; never delete unique work. The
 original checkout remains the rollback point. A committed, reviewed candidate can be adopted
 through an explicitly authorized Git integration; verify the destination branch and baseline,
 and restore its recorded local-only runtime. Existing older local copies must be reconciled or
