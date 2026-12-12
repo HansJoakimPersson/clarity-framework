@@ -61,26 +61,77 @@ not a new model behavior pass or authenticated publication grant. SYNC-AT01–16
 
 ## Local maintainer collaboration pilot — CF-HANDOFF-01
 
-**Status: ASSIGNED / NOT ACCEPTED (2026-12-12).**
+**Status: AWAITING REVIEW / NOT ACCEPTED (2026-12-12).**
 
 The owner requested restoration of the ChatGPT → GitHub → local agent → GitHub → ChatGPT
 collaboration process on the existing 4.8 development branch before autonomous long-term work.
 The bounded task, synchronization safeguards and acceptance criteria are in
 [development.md — Local handover acceptance](../../development.md#local-handover-acceptance--cf-handoff-01).
-Pre-handover revision: `93a90d6c45a11d09d4a13d59f08ca6f24b11f048`.
-Run 435 passed all 26 commands on Ubuntu and 25 on macOS; the latter failed ShellCheck SC2337
-in the candidate-heading predicate. The real corrective task is assigned to the local agent,
-not already implemented by ChatGPT.
+Pre-handover revision: `93a90d6c45a11d09d4a13d59f08ca6f24b11f048`. The owner-published assignment
+is revision `fd9da9e1db932a158baba8ae0115db9c0cc4b845`. The local checkout downloaded and verified
+that exact assignment revision on `feature/proportional-workflow-execution` before work began.
+Runs 434–436 failed macOS lint on ShellCheck SC2337 in the candidate-heading predicate. Run 434's
+Ubuntu job also failed an unrelated race in the mission-control contender fixture: a competing
+hard-link publication reported `Already exists` where the fixture expected its controlled
+diagnostic. Ubuntu jobs in runs 435 and 436 passed. No prior implementation was assumed to fix the
+assigned macOS defect.
 
 | Step | Evidence / disposition |
 | --- | --- |
 | Assignment published | This record and the development guide; exact assignment SHA is the introducing commit |
-| Local download and environment baseline | Pending; record downloaded SHA and inspected repository state |
-| Bounded task and local verification | Pending; record task SHA, exact commands, outcomes, platform/tool versions and sanitized revision-bound evidence |
-| Local source and evidence publication | Pending; record commits and observed remote ref |
+| Local download and environment baseline | Assignment SHA `fd9da9e1db932a158baba8ae0115db9c0cc4b845` retrieved into the existing checkout; branch/upstream and observed remote-tracking ref agreed at start. Initial worktree clean; 0 stashes; no local-only or divergent commits. Eleven ignored entries retained. Four old detached release-test worktrees are prunable because their gitdir targets are gone; none were removed. No Git operation markers found. A pre-existing long-lived Codex/aimux process had this checkout as cwd, but held no checkout files beyond cwd; no overlapping Git operation was observed. |
+| Bounded task and local verification | Signed source commit `320165314d1785b20e1aa2792f73f2ad3910695e`; full deterministic verification below is revision-bound to this SHA. Targeted results all pass. Full verifier: 25 pass, 1 fail, 0 skipped; OpenPGP regression could not start gpg-agent due sandbox IPC restriction. |
+| Local source and evidence publication | Pending. Source is locally committed and signed; remote publication and independent observation remain to be completed. |
 | ChatGPT review and published feedback | Pending; record reviewed source/evidence SHAs, findings and explicit disposition |
 | Local retrieval of feedback and final acknowledgment | Pending; record downloaded review SHA, any corrective verification and acknowledgment commit |
 | Round-trip acceptance | HOLD until the full chain is observed |
+
+### CF-HANDOFF-01 execution record
+
+- **Assignment revision:** `fd9da9e1db932a158baba8ae0115db9c0cc4b845`.
+- **Initially downloaded revision:** `fd9da9e1db932a158baba8ae0115db9c0cc4b845`.
+- **Tested source revision:** `320165314d1785b20e1aa2792f73f2ad3910695e` (clean, signed source commit).
+- **Repository/branch:** `HansJoakimPersson/clarity-framework`,
+  `feature/proportional-workflow-execution`; upstream was `origin/feature/proportional-workflow-execution`.
+  Fetch and push URLs were both configured to the repository's SSH endpoint. Initial sync and separate
+  GitHub ref observation agreed at the assignment SHA. A later network lookup was unavailable due
+  hostname resolution, so the post-task remote ref has not yet been observed.
+- **Environment:** macOS Darwin arm64; Git 2.56.1; Bash 5.3.20; ShellCheck 0.12.0; GnuPG 2.5.24;
+  jq 1.8.2; Perl 5.34.1; Python 3.15.2; Codex CLI 0.174.0; Claude Code 2.1.332. The exact
+  underlying Codex model was unavailable. No aimux execution path was selected. No credentials or
+  authentication material are included here.
+- **Corrective change:** replace the `printf | grep -Eq` candidate-heading check with a grep
+  here-string, preserving the one versioned Unreleased heading rule and both ASCII/en dash forms.
+  Add regression coverage for ASCII dash acceptance, malformed em-dash rejection, duplicate
+  Unreleased rejection, and strict release-mode rejection. `framework/CHANGELOG.md` records this
+  correction. Local ShellCheck reproduced SC2337 before the change; the post-change shell lint is
+  clean.
+- **Targeted commands and results:**
+  `bash framework/scripts/tests/check-version-consistency-test.sh` PASS;
+  `bash framework/scripts/check-version-consistency.sh --candidate` PASS;
+  `bash framework/scripts/lint-shell.sh` PASS (53 scripts);
+  `bash framework/scripts/tests/sync-local-test.sh` PASS;
+  `bash framework/scripts/tests/continuity-test.sh` PASS;
+  `bash framework/acceptance/proportional-workflow/self-test.sh` PASS (deterministic harness only).
+  `git diff --check` PASS.
+- **Complete deterministic suite:** `bash framework/scripts/verify-local.sh --evidence <private-temp-file>`
+  ran 26 checks in 2m35s on the tested source revision: **25 passed, 1 failed, 0 skipped**.
+  `bash framework/scripts/clarity.sh resume --evidence <same-private-temp-file>` exited 0 and
+  reported matching source/evidence revision, while correctly leaving acceptance and publication
+  authority unestablished. The sanitized evidence outcome is `fail` because the OpenPGP source
+  regression failed to generate its synthetic key: GnuPG could not connect to its agent over IPC
+  (`No agent running`). An isolated retry failed identically. No sandbox or signing permissions
+  were changed. Evidence remained in a mode-700 temporary directory and is not published raw.
+- **Hygiene and publication:** the source commit uses configured owner author/committer identity,
+  verifies cryptographically with the configured key, and includes `AI-assisted: Codex`. No source
+  changes occurred after evidence generation. No untracked non-ignored changes were present; ignored
+  entries were preserved. GitHub PR enumeration was unavailable because the existing CLI
+  authentication/network lookup could not resolve the host; PR state is unverified. No new CI was
+  initiated by this task.
+- **Outstanding:** publish the signed source and evidence commits to the authorized feature branch,
+  verify the resulting GitHub ref, then stop for independent ChatGPT review. The suite limitation,
+  stale worktrees, unverified PR state and exact model identity remain documented. This is not an
+  independent review and does not accept CF-HANDOFF-01.
 
 Append actual follow-up evidence in this section, preserving these original states and prior
 negative results. Keep evidence source SHA distinct from the report commit. Do not publish raw
