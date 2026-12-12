@@ -5,8 +5,9 @@ description: Use when a task is large enough to benefit from bounded multi-agent
 
 # Plan-Driven Build (plan-driven-build)
 
-Use this skill only after choosing Orchestrated execution: separate agents must add material value.
-For Direct/Planned work, exit to the current session before runtime setup. A plan alone is not a dispatch.
+Use this skill for a selected Orchestrated increment, including within Persistent execution.
+Separate agents must add value or satisfy required independence. For Direct/Planned work,
+exit to the current session before runtime setup. A plan alone is not a dispatch.
 
 You are the **orchestrator**. You sequence the flow, exercise the project's delegated authority,
 hold only material impact gates, and dispatch the thinking and building elsewhere. You write no
@@ -527,8 +528,8 @@ sanitize evidence first. A blocked test or optional supervisor does not stop ind
 publication. On push failure retain local work and report it unpublished; on divergence preserve
 both histories and report the revisions. Never reset, discard or force-push. Check the actual remote
 target before pushing and verify its resulting revision afterward.
-First look at `git status --short`: a file whose name ends in a space and a number
-(`dispatch 2.sh`, `SKILL 3.md`) is a sync-conflict copy — remove it rather than commit it. If the
+Check `git status --short`: names like `dispatch 2.sh` may indicate sync conflicts, not duplicates.
+Compare and preserve unique content; never remove a file solely because of its name. If the
 work ran in an orchestrator-created temporary branch or worktree, integrate it into the owning
 branch, verify the resulting commit contains the work, and remove the temporary worktree when
 safe. Do not merge unrelated concurrent work or overwrite a dirty target branch.
@@ -554,15 +555,15 @@ where the subject already lives, replacing what it supersedes; never append a da
 ("Update 2026-…") to the end of a document. Confirm `Current status` in `docs/00-ai-context.md`
 still describes the project, and run `sh "$SKILLDIR/project-health.sh"` once more.
 
-Use `finishing-a-development-branch` when it is installed. Then delete the plan and its journal in
-their own commit, and remove `$RUN` when that cleanup is Delegated; if plan deletion is Reserved,
-leave the artifacts and report that single pending transition. Under an active project-driver
+Use `finishing-a-development-branch` when installed. Preserve durable decisions, evidence and
+unresolved work before removing redundant plans, journals or `$RUN`. Verify integration and
+cleanup authority first. Retain anything whose ownership, evidence or necessity is unresolved. Under an active project-driver
 mission, closeout returns control to project-driver; it does not end the mission.
 
 ## Resuming an interrupted run
 
 If you are picking up a run you did not start — a new session, or another CLI taking over at a
-usage limit — read `docs/plans/*.run.md` and nothing else. It tells you the path, the last
+usage limit — identify and read the relevant `docs/plans/*.run.md` journal first. It tells you the path, the last
 completed step, whether a build is still running, and where the reports are. If it records a
 running build, ask `dispatch-health.sh` before anything else. Then re-read the current AI Context
 mandate and inspect local branch/status, unpublished commits, target remote revision, latest

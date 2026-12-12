@@ -54,7 +54,8 @@ workflow and do not make the skills depend on one another.
 `old-name new-name since-version` line each. `framework-update` reads it so that a project managing
 a skill under its old name is carried to the new one — both runtime directories, the `skills:` line
 in the AI Context, and references in active documents — instead of being left with a retired copy
-beside an uninstalled successor. Rename or retire a skill by adding a line there in the same commit.
+beside an uninstalled successor. Record a rename in that file in the same commit. A removed name without a successor is retired;
+apply the updater's content-preservation checks before removal.
 
 Adding a framework skill to a project that is already managed is a documented `framework-update`
 path ("Add a skill to a managed project"): copy the whole directory from the recorded release into

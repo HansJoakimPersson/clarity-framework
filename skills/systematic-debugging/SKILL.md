@@ -10,8 +10,9 @@ work hide the actual defect until it resurfaces somewhere else.
 
 ## Guardrails
 
-- Reproduce the failure first. If it cannot be reproduced, say so and stop guessing at fixes — a fix
-  for a failure you cannot trigger cannot be verified either.
+- Preserve the original failing evidence and reproduce the failure when possible. If it is intermittent
+  or the environment is unavailable, state that limit; use a targeted fixture to test a specific
+  hypothesis or containment. Do not claim root-cause resolution without supporting evidence.
 - State the hypothesis before changing code: what you believe is wrong, and what evidence supports
   it. A hypothesis grounded in "the log line before the crash" is worth more than one grounded in
   "this looks suspicious".
@@ -36,4 +37,5 @@ report.
 
 When used by `plan-driven-build`, receive the bounded failure output, phase, and reproduction
 command. Return the root cause, `failure_class`, `retryable` decision, evidence path, and one next
-action. Do not change the retry loop or dispatch another agent; the orchestrator owns those choices.
+action. Mark the root cause unknown if not established; separate observed failures from hypotheses
+and verified containment. Do not change the retry loop or dispatch another agent; the orchestrator owns those choices.

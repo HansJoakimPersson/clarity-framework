@@ -10,8 +10,9 @@ and just enough context to judge it — not a narrative of how the work went.
 
 ## Guardrails
 
-- Hand over the actual diff (or PR link), not a description of the diff. A reviewer who has to
-  reconstruct what changed from prose will miss what the prose omitted.
+- Give the reviewer the actual diff or exact base/head references (or an authorized PR link), not
+  just prose. Keep source and raw evidence private unless publication is separately authorized.
+  Required independent review uses a fresh invocation with the relevant verification contract.
 - State what changed, why, and how it was verified — three short items, not a changelog.
 - Keep the change reviewable in size. A diff too large to read in one sitting gets a shallower
   review than a smaller one, regardless of how carefully the reviewer means to read it. Split it if
@@ -30,6 +31,6 @@ was deliberately left out.
 ## Integration contract
 
 When used by `plan-driven-build`, receive the plan, review base, current head, verification evidence,
-and global constraints. Produce a uniquely named review package and a request containing the change,
+and global constraints. Produce a local, uniquely named review package and a request containing the change,
 risk, verification status, and open questions. Do not implement fixes or decide whether a finding is
 accepted.

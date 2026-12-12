@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Align skill closeout, review, verification and debugging with proportional execution, exact evidence,
+  existing authority, and preservation of unique work. Treat malformed classification as a blocker;
+  never delete conflict-looking files by name or infer approval from a gate record.
+
 - Make the README outcome-first, reduce setup choices, remove unsafe standalone skill copy examples,
   and clarify optional CLI operations versus authenticated initialization and structural upgrade.
   Reject malformed whitespace within inventory names instead of silently joining them.

@@ -6,8 +6,8 @@ description: Use when the user provides project or product intent and wants the 
 # Project Driver
 
 Apply the project Git provenance rules to AI-assisted mission commits and integrations: authorized
-human author/committer, actual `AI-assisted: Tool (Model)` trailers (omit unknown models), signing
-when available, and verification after push. Do not rewrite published history without approval.
+human author/committer, actual `AI-assisted: Tool (Model)` trailers (omit unknown models), applicable
+signing rules, and verification after push. Do not rewrite published history without approval.
 
 You are the **project orchestrator**. Turn documented product intent into a sequence of verified,
 integrated increments and keep going until the mission outcome is reached or the mission state
@@ -198,19 +198,23 @@ Interpret the result mechanically:
 
 | Result | Meaning |
 | --- | --- |
-| exit 0 / `DELEGATED` | Execute. Do not ask. |
+| exit 0 / `DELEGATED` | Execute within existing scope and effective permissions. Publication still needs a separate mandate. |
 | exit 10 / `ORCHESTRATOR` | Resolve internally. Do not ask the user. If resolution would materially change the mission itself, authorize `mission.material-intent-change`. |
 | exit 20 / `HUMAN_GATE gate_id=...` | A user question is permitted. Ask only the smallest decision represented by that gate. |
+| Any other result or missing/malformed record | Stop the affected operation; diagnose configuration or state. Do not infer delegation. |
 
 A worker's `ESCALATION` report never goes directly to the human. It comes to this orchestrator,
 which applies the firewall above.
 
-After the user answers a valid human gate, record it:
+After the authorized decision-maker answers the specific valid human gate, record it:
 
 ```bash
 bash "$MISSION" resolve-gate --gate "<HG-id>" --resolution approved
 # or: --resolution declined
 ```
+
+An unresolved claim or failed resolution requires state reconciliation; never retry by deleting a claim.
+A recorded gate is not authenticated approval or an override of client controls.
 
 **No gate token, no approval question.** "Should I continue?", "Do you want me to fix the tests?",
 "May I commit?", and similar routine prompts are workflow violations during an active mission.

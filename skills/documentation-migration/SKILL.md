@@ -1,6 +1,6 @@
 ---
 name: documentation-migration
-description: Migrate and consolidate an existing documentation set into Clarity while preserving content, identifiers, decisions, status and evidence; retire superseded active documents after reconciliation.
+description: Use when an existing documentation set needs consolidation or migration into Clarity.
 ---
 
 # Documentation Migration

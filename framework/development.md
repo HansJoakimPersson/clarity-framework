@@ -192,11 +192,11 @@ release decision-maker. Freeze expansion; prioritize correction, verification an
 
 | Gate | State at 2026-12-12 consolidation | Required evidence before release decision |
 | --- | --- | --- |
-| Deterministic framework suite | 25/25 on Ubuntu and macOS at run 419; later fixes require rerun | Current exact candidate, all commands passed, zero skipped required checks |
+| Deterministic framework suite | 25/25 on Ubuntu and macOS at runs 431–432; later fixes require rerun | Current exact candidate, all commands passed, zero skipped required checks |
 | Proportional workflow | Historical nine dispositions; complementary AT-10–13 unverified | Rerun applicable cases on exact candidate; inspect artifacts, actual controls and independent review |
 | Synchronization and continuity | Deterministic fixtures; no real-client SYNC-AT pass | Applicable SYNC-AT01–16 in supported authenticated Codex and Claude Code sessions |
 | Native permissions | Deployment-specific; no new boundary established | Positive and negative probes from actual orchestrator/worker paths per security guide |
-| Embedded bootstrap and update | Default supported route; drift-inspection hardening pending CI | Signed release-to-release synthetic consumer, explicit authenticated base, content preservation, scope, recovery and client discovery |
+| Embedded bootstrap and update | Default supported route; joined lifecycle fixture passed both platforms at 429 | Signed release-to-release synthetic consumer, explicit authenticated base, content preservation, scope, recovery and client discovery |
 | Experimental CLI, External/Hybrid | Synthetic regressions; limited lifecycle | Keep explicitly experimental; do not promote before structural migration, candidate adoption, actual client discovery and recovery are verified |
 | Efficiency | Static byte budgets and deterministic benchmark fixture pass | Controlled real-client comparison; no measured performance claim yet |
 | Repository and integration | Single existing development branch; main untouched | Reconcile local/remote work, account for dependency proposal, clean relevant checkout, review exact diff and signing policy |
@@ -220,6 +220,10 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
 - **Scope guard:** malformed duplicate placement markers and Git status errors must not be interpreted
   as a clean Embedded update. Check failed filesystem enumeration and ignore probes too.
   New managed names may not overwrite occupied runtime paths; preserve partial copies.
+- **Skill quality review:** reconcile full-diff verification with bounded orchestrator context,
+  independent review with publication scope, closeout with unique-work preservation, and
+  debugging with honest intermittent-failure containment. Keep the ten skills optional and
+  purpose-specific; actual client interpretation remains part of acceptance.
 - **Consumer onboarding:** the README now starts with a minimal decision path, separates
   ordinary use from experimental CLI and runtime setup, and points to canonical procedures.
   The skill catalog no longer recommends unverified copying into occupied destinations.
@@ -257,6 +261,7 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   redirection, and verify both decision and gate record. A synthetic collision test checks that
   existing decision bytes survive. This requires a filesystem supporting hard links; failure
   retains the claim and stops. No change to acceptance criteria, no assertion of a root cause.
+  Runs 431 and 432 passed both platforms after the no-replacement publication change.
   Existing unresolved locks and claims are intentionally retained. The failure's underlying
   timing cause has not been independently reproduced outside CI.
 - **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,

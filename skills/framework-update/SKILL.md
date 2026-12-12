@@ -1,6 +1,6 @@
 ---
 name: framework-update
-description: Use when a project is on an older Clarity Framework version, a new release is out, or the user asks to update or sync the framework — upgrades documents and tooling without losing anything already written.
+description: Use when an existing Clarity project needs a framework version update or a managed skill installation.
 ---
 
 # Framework Update (framework-update)
