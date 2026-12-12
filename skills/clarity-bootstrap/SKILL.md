@@ -73,7 +73,7 @@ stable tag (`CLARITY_RELEASE_TAG`), annotated tag-object SHA (`CLARITY_RELEASE_O
 previously enrolled OpenPGP primary fingerprint (`CLARITY_RELEASE_SIGNER`) through the trusted
 launcher environment. The corresponding trusted public key must be in the local GPG keyring.
 Do not discover trust pins in the fetched repository. Missing or invalid pins stop the operation.
-See the native security guide for initial installation and migration.
+See the native security guide for initial installation, optional trusted cache preparation and migration.
 
 ```bash
 # clarity-verify-release:start
@@ -113,9 +113,16 @@ clarity_verified_commit() (
 
 export GIT_NO_REPLACE_OBJECTS=1
 BOOTSTRAP_TMP=$(mktemp -d) || exit 2
-git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
-  https://github.com/HansJoakimPersson/clarity-framework "$BOOTSTRAP_TMP/cf" || exit 2
 CLARITY_TAG=${CLARITY_RELEASE_TAG:-}
+if [ -n "${CLARITY_PREPARE_RELEASE:-}" ]; then
+  case "$CLARITY_PREPARE_RELEASE" in /*) ;; *) exit 2 ;; esac
+  sh "$CLARITY_PREPARE_RELEASE" "$BOOTSTRAP_TMP/cf" "$CLARITY_TAG" >/dev/null || exit 2
+else
+  # Cache/offline settings require the separately trusted helper; never silently use the network.
+  [ -z "${CLARITY_RELEASE_CACHE:-}" ] && [ "${CLARITY_RELEASE_OFFLINE:-0}" = 0 ] || exit 2
+  git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
+    https://github.com/HansJoakimPersson/clarity-framework "$BOOTSTRAP_TMP/cf" || exit 2
+fi
 CLARITY_COMMIT=$(clarity_verified_commit "$BOOTSTRAP_TMP/cf" "$CLARITY_TAG") || exit 2
 CLARITY_VERSION=${CLARITY_TAG#v}
 git -C "$BOOTSTRAP_TMP/cf" cat-file -e \
@@ -227,7 +234,8 @@ skill-paths: .agents/skills, .claude/skills
 ```
 
 Set the framework version and date in the document's header table (**Framework version** and
-**Last updated**), not in the block. One fact, one place.
+**Last updated**), not in the block. Fill **Framework source** with the authenticated stable tag,
+full tag-object ID, verified commit and enrolled signer fingerprint (public metadata only).
 
 When `00-ai-context.md` was not selected in step 3 — no agent will work on the project — skip the
 marker and say so in the report. Nothing reads it in that case, and `framework-update` falls back to

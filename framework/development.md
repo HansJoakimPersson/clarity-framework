@@ -122,6 +122,10 @@ the full revision-specific regression suite.
 The local checkout, stashes, worktrees, ignored artifacts and installed clients were inaccessible
 from ChatGPT; inspect them with the commands above.
 
+The distribution increment adds a trusted optional bundle cache and source provenance; it does
+not change stable-release enrollment or support unsigned candidates. Embedded remains the default;
+local-only and hybrid runtime placement are separately evaluated before claiming full support.
+
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path
 to consume this branch in other projects.

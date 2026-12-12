@@ -10,6 +10,7 @@
 | --- | --- |
 | **Last updated** | YYYY-MM-DD |
 | **Framework version** | Clarity Framework v4.8.0 |
+| **Framework source** | [stable tag; tag-object SHA; commit SHA; signer fingerprint] |
 | **Project phase** | Initiation / Requirements / Design / Implementation / Operations |
 
 ---

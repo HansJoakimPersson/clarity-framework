@@ -149,6 +149,30 @@ to the new skills. Clean up the staging clone after use. Never run downloaded co
 whether the download is trustworthy. Old unsigned tags are not silently accepted; a separate
 owner-reviewed legacy recovery decision is required. Upgrades continue to refuse downgrades.
 
+### Optional owner-managed release cache
+
+The optional `framework/scripts/prepare-release-source.sh` helper is a separately trusted local
+companion to `verify-release-source.sh`. Install the reviewed pair together outside any consumer
+repository. Set `CLARITY_PREPARE_RELEASE` to its absolute path, and optionally set
+`CLARITY_RELEASE_CACHE` to an absolute, private, owner-controlled directory (outside Git and shared
+or cloud-synced folders). The caller must trust the shell, Git/GPG binaries, configuration, parent
+paths and current keyring. Do not share a writable cache with untrusted users or agents.
+
+The helper fetches the exact stable tag into a new no-checkout repository, verifies the pinned
+object, direct commit and enrolled signer, then optionally stores a Git bundle keyed by tag and
+object ID. Each cache hit fetches into a fresh repository and repeats authentication. No cached
+checkout, trust decision, executable configuration or alternate tag is reused. Set
+`CLARITY_RELEASE_OFFLINE=1` to require a cache hit; a missing or invalid entry fails closed without
+network fallback. The cache does not supply trust pins or revocation information; use the current
+owner-selected pins and keyring. Do not use this path for unsigned candidates.
+
+In the initial-installation snippet above, the owner may replace the clone command with
+`sh "$CLARITY_PREPARE_RELEASE" "$SOURCE_TMP/cf" "$CLARITY_RELEASE_TAG"`, retaining the independent
+verification and checkout commands. Bootstrap and update accept the same optional helper and
+continue to verify the result themselves. Cache retention is owner-managed; do not remove entries
+or modify trust roots automatically. A cached bundle is only a source optimization, not a
+runtime installation or integrity monitor.
+
 The new installed bootstrap and updater contain the same verification logic as the standalone
 helper. A synthetic GPG regression checks all three copies. This authenticates the release source,
 not the runtime environment on every invocation. Use the existing managed-runtime comparisons

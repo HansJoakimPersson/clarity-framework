@@ -99,4 +99,44 @@ git -C "$repo" update-ref refs/tags/v1.0.0 "$tampered"
 CLARITY_RELEASE_OBJECT=$tampered reject 'tampered signed message' v1.0.0
 git -C "$repo" update-ref refs/tags/v1.0.0 "$tag"
 test "$(clarity_verified_commit "$repo" v1.0.0)" = "$commit"
+# Reuse the ephemeral signed fixture for cache tests (no production keys or network).
+# Trusted fixture-only URL rewrite directs the canonical upstream to the local repository.
+export GIT_CONFIG_COUNT=1
+export GIT_CONFIG_KEY_0="url.file://$repo.insteadOf"
+export GIT_CONFIG_VALUE_0=https://github.com/HansJoakimPersson/clarity-framework
+export CLARITY_RELEASE_CACHE="$lab/cache"
+prepare="$root/framework/scripts/prepare-release-source.sh"
+test "$(sh "$prepare" "$lab/fresh" v1.0.0)" = "$commit"
+bundle="$CLARITY_RELEASE_CACHE/v1.0.0-$tag.bundle"
+test -f "$bundle"
+test "$(git -C "$lab/fresh" rev-parse --verify refs/tags/v1.0.0)" = "$tag"
+test ! -e "$lab/fresh/README.md"
+# Offline reuse is independent of the upstream and creates a fresh destination.
+export CLARITY_RELEASE_OFFLINE=1
+export GIT_CONFIG_VALUE_0=https://example.invalid/never-used
+test "$(sh "$prepare" "$lab/offline" v1.0.0)" = "$commit"
+git -C "$lab/offline" checkout -q --detach "$commit"
+test "$(cat "$lab/offline/README.md")" = fixture
+cache_reject() {
+  local label=$1 dest=$2 version=$3
+  if sh "$prepare" "$dest" "$version" > "$lab/cache.out" 2>&1; then
+    printf 'FAIL cache: %s\n' "$label" >&2; exit 1
+  fi
+  grep -F 'SOURCE BLOCKED:' "$lab/cache.out" >/dev/null
+  printf 'PASS cache: %s\n' "$label"
+}
+cache_reject 'offline miss' "$lab/miss" v1.0.9
+CLARITY_RELEASE_SIGNER=$other cache_reject 'wrong signer on hit' "$lab/wrong-signer" v1.0.0
+CLARITY_RELEASE_OBJECT='' cache_reject 'missing pin' "$lab/missing-pin" v1.0.0
+cache_reject 'existing destination' "$lab/offline" v1.0.0
+mv "$bundle" "$lab/saved.bundle"
+printf 'not a bundle\n' > "$bundle"
+cache_reject 'corrupt cache entry' "$lab/corrupt" v1.0.0
+rm "$bundle"
+ln -s "$lab/saved.bundle" "$bundle"
+cache_reject 'symlink cache entry' "$lab/symlink" v1.0.0
+rm "$bundle"
+mv "$lab/saved.bundle" "$bundle"
+test "$(sh "$prepare" "$lab/recovered" v1.0.0)" = "$commit"
+printf 'PASS cache: authenticated fill and offline reuse, failed closed on invalid entries\n'
 printf 'verify-release-source-test: ok\n'

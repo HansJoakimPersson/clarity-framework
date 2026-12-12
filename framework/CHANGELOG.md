@@ -15,6 +15,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Optional owner-managed authenticated release bundle cache with exact tag-object key, fresh
+  source repository, per-use signature checks, offline fail-closed behavior and synthetic GPG
+  regressions. Bootstrap/update can use the trusted helper without replacing their own verifier.
+  Record stable release object, commit and signer provenance in the existing AI Context header.
 - Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
   before runtime setup; documentation and governance do not depend on multi-agent automation.
 - Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,

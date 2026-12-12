@@ -68,7 +68,7 @@ colon follows it: zsh reads `$NEW:skills` as a modifier on `$NEW`, not as `$NEW`
 The owner supplies `CLARITY_RELEASE_TAG`, `CLARITY_RELEASE_OBJECT` and `CLARITY_RELEASE_SIGNER`
 from a trusted channel, with the enrolled OpenPGP public key in the local keyring. Do not fetch
 trust pins from an unverified checkout. Stop if a pin or key is unavailable; never fall back to
-an unsigned release or another tag. See the native security guide for initial migration.
+an unsigned release or another tag. See the native security guide for initial migration and optional trusted cache preparation.
 
 ```bash
 # clarity-verify-release:start
@@ -108,9 +108,16 @@ clarity_verified_commit() (
 
 export GIT_NO_REPLACE_OBJECTS=1
 TMP=$(mktemp -d) || exit 2
-git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
-  https://github.com/HansJoakimPersson/clarity-framework "$TMP/cf" || exit 2
 NEW=${CLARITY_RELEASE_TAG:-}
+if [ -n "${CLARITY_PREPARE_RELEASE:-}" ]; then
+  case "$CLARITY_PREPARE_RELEASE" in /*) ;; *) exit 2 ;; esac
+  sh "$CLARITY_PREPARE_RELEASE" "$TMP/cf" "$NEW" >/dev/null || exit 2
+else
+  # Cache/offline settings require the separately trusted helper; never silently use the network.
+  [ -z "${CLARITY_RELEASE_CACHE:-}" ] && [ "${CLARITY_RELEASE_OFFLINE:-0}" = 0 ] || exit 2
+  git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
+    https://github.com/HansJoakimPersson/clarity-framework "$TMP/cf" || exit 2
+fi
 NEW_COMMIT=$(clarity_verified_commit "$TMP/cf" "$NEW") || exit 2
 NEW_VERSION=${NEW#v}
 
@@ -382,6 +389,8 @@ source changes may remain staged; do not reset, unstage, or include them.
 Stamp the target version in **active standard project documents only** (`docs/NN-*.md`):
 
 - update the `Framework version` field in `docs/00-ai-context.md`;
+- fill or add the `Framework source` header row with the authenticated tag, full tag-object ID,
+  verified commit and enrolled signer fingerprint. Never use a previous source record as trust enrollment;
 - update existing `*Clarity Framework vX.Y.Z*` footers;
 - refresh the Clarity-managed setup block when the starter or managed skill list changed.
 
