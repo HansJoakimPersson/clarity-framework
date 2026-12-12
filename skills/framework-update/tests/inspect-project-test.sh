@@ -178,6 +178,21 @@ rc=0
 inspect "$linked" > "$TEST_ROOT/link.out" || rc=$?
 [ "$rc" -eq 3 ] || fail 'symlink not blocked'
 grep -q '^DECISION non-regular ' "$TEST_ROOT/link.out"
+# A rename must not overwrite an existing destination, even if it is ignored.
+collision=$(make_project collision)
+mkdir -p "$collision/.claude/skills/new-build"
+printf 'third-party rule\n' > "$collision/.claude/skills/new-build/SKILL.md"
+printf '/.claude/skills/new-build/\n' > "$collision/.gitignore"
+rc=0
+inspect "$collision" > "$TEST_ROOT/collision.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'existing rename destination not blocked'
+grep -q '^DECISION ownership-collision rename destination .claude/skills/new-build ' "$TEST_ROOT/collision.out"
+test "$(cat "$collision/.claude/skills/new-build/SKILL.md")" = 'third-party rule'
+# No integer overflow or octal interpretation in dotted versions.
+rc=0
+inspect "$clean" --current-version 999999999999999999999999999999.0.0 > "$TEST_ROOT/large-version.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'large newer version not detected'
+grep -q '^DECISION ahead ' "$TEST_ROOT/large-version.out"
 # 9. Usage errors.
 set +e
 (cd "$clean" && bash "$INSPECT" --target-root "$FW" --target-version latest) > /dev/null 2>&1; rc=$?

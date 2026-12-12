@@ -59,7 +59,14 @@ REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die 'inspect-project.s
 cd -- "$REPO_ROOT"
 
 CTX="$DOCS/00-ai-context.md"
+if [ -L "$CTX" ] || [ -L "$DOCS" ]; then
+  die 'inspect-project.sh: symbolic document path requires reconciliation'
+fi
 if [ -r "$CTX" ]; then
+  for field in skills agents-starter; do
+    count=$(grep -c "^$field:" "$CTX" || true)
+    [ "$count" -le 1 ] || die "inspect-project.sh: ambiguous $field inventory"
+  done
   if [ "$MANAGED_SET" -eq 0 ]; then
     MANAGED=$(sed -n 's/^skills:[[:space:]]*//p' "$CTX" | head -1 | tr -d '[:space:]')
   fi
@@ -79,16 +86,15 @@ note() { notes=$((notes + 1)); printf 'NOTE     %s\n' "$1"; }
 
 # 0 when $1 is a higher version than $2; both are dotted numbers of any length.
 version_gt() {
-  local -a a b
-  local i x y
-  IFS=. read -r -a a <<< "$1"
-  IFS=. read -r -a b <<< "$2"
-  for i in 0 1 2; do
-    x=${a[$i]:-0}; y=${b[$i]:-0}
-    [ "$((10#$x))" -gt "$((10#$y))" ] && return 0
-    [ "$((10#$x))" -lt "$((10#$y))" ] && return 1
-  done
-  return 1
+  LC_ALL=C awk -v left="$1" -v right="$2" 'BEGIN {
+    split(left,a,"."); split(right,b,".")
+    for(i=1;i<=3;i++) {
+      sub(/^0+/,"",a[i]); sub(/^0+/,"",b[i])
+      if(length(a[i])!=length(b[i])) exit !(length(a[i])>length(b[i]))
+      if("x"a[i]!="x"b[i]) exit !("x"a[i]>"x"b[i])
+    }
+    exit 1
+  }'
 }
 
 is_conflict_copy() { [[ "$1" =~ \ [0-9]+(\.[^/\ ]+)*$ ]]; }
@@ -168,7 +174,7 @@ same_file() {
     { if [ -x "$1" ]; then [ -x "$2" ]; else [ ! -x "$2" ]; fi; }
 }
 report_local_edits() {
-  local installed=$1 base=$2 target=$3 file rel listed=0 differs=0 special
+  local installed=$1 base=$2 target=$3 file rel listed=0 differs=0 special component
   for component in "${installed%%/*}" "${installed%/*}" "$installed"; do
     if [ -L "$component" ]; then decision "non-regular $component is a symlink; reconcile before replacement"; return; fi
   done
@@ -206,6 +212,9 @@ for name in ${RESOLVED[@]+"${RESOLVED[@]}"}; do
   i=$((i + 1))
   base=$(base_tree "skills/$old")
   for root in .agents/skills .claude/skills; do
+    if [ "$old" != "$name" ] && { [ -e "$root/$name" ] || [ -L "$root/$name" ]; }; then
+      decision "ownership-collision rename destination $root/$name already exists; preserve and reconcile before replacing"
+    fi
     report_local_edits "$root/$old" "$base" "$TARGET_ROOT/skills/$name"
   done
   if [ -d ".agents/skills/$old" ] && [ -d ".claude/skills/$old" ] &&

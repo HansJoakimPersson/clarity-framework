@@ -2,7 +2,7 @@
 
 **Status:** Workflow hardening; actual native client enforcement remains deployment-specific.
 **Source baseline:** `5396b58959b78a52679c5c33dcbd8f196b5d42b6`.
-**Release:** 4.7.0; this is not a security certification.
+**Historical review release:** 4.7.0. Distribution and continuity sections include pending 4.8.0 changes; this is not a security certification.
 
 ## Design decision
 

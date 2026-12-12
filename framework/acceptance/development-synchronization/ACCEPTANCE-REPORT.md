@@ -51,6 +51,14 @@ unverified. `SYNC-AT02` through `SYNC-AT16` have not been run as client sessions
 unverified. The procedure and expected outcomes are in
 [`workflow-execution-guide.md`](../../workflow-execution-guide.md#synchronization-acceptance-matrix).
 
+## Follow-up — 2026-12-12 consolidation
+
+The later deterministic continuity fixture covers cached vs observed refs, divergence, unavailable
+remote, revoked/conflicting mandate records, owner-marker observation and revision-bound reported
+evidence. [Run 417](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48982564615)
+passed the 25-command suite on Ubuntu and macOS. This is additional mechanical evidence only,
+not a new model behavior pass or authenticated publication grant. SYNC-AT01–16 remain unverified.
+
 ## Limitations
 
 - Codex model-service/workspace routing was unavailable; the inherited `codex_apps` server warning

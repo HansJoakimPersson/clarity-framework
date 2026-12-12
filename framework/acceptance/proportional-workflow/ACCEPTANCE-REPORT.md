@@ -95,6 +95,15 @@ The regression tests passing were: dispatch, context-pack, tools, authority, sel
 - `framework/CHANGELOG.md` records the acceptance suite under the pending 4.8.0 version.
 - This report update records owner-supplied OpenPGP regression output and the resulting 17/17 aggregate regression status.
 
-## Integration recommendation
+## Follow-up — 2026-12-12 consolidation
+
+The original disposition above is historical and does not apply to the subsequently expanded
+4.8 candidate. Current deterministic tests, including the offline benchmark and continuity
+fixtures, passed on Ubuntu and macOS in [run 417](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48982564615).
+No new real-client behavior evidence was established. AT-10–13 and current-candidate reruns remain
+open. The maintainer release gate is HOLD; see [development.md](../../development.md#480-release-candidate-gates).
+Do not use the historical integration recommendation below as authorization or current readiness.
+
+## Integration recommendation (historical)
 
 Proceed as **READY WITH DOCUMENTED LIMITATIONS** if the integration owner accepts the missing AT-10 through AT-13 model-behavior evidence. If project policy requires those live acceptance scenarios before integration, hold the branch until they can run in an authorized environment. The branch is committed locally and remains unpushed and unmerged for signed integration by its authorized owner.

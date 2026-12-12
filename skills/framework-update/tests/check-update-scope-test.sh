@@ -102,5 +102,12 @@ printf 'local-only-skills: none\n' > "$local_repo/docs/00-ai-context.md"
 git -C "$local_repo" add docs/00-ai-context.md
 git -C "$local_repo" commit -qm embedded
 run_checker "$local_repo" >/dev/null
+printf 'local-only-skills: none\n' >> "$local_repo/docs/00-ai-context.md"
+git -C "$local_repo" add docs/00-ai-context.md
+git -C "$local_repo" commit -qm ambiguous
+if run_checker "$local_repo" > "$TEST_ROOT/ambiguous.out" 2>&1; then
+  echo 'ambiguous profile marker accepted' >&2; exit 1
+fi
+grep -F 'ambiguous local-only marker' "$TEST_ROOT/ambiguous.out" >/dev/null
 
 printf '%s\n' 'check-update-scope-test: ok'

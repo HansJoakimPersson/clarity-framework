@@ -185,6 +185,57 @@ The 4.8 candidate is not a signed stable distribution. The framework repository 
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path
 to consume this branch in other projects.
 
+## 4.8.0 release candidate gates
+
+**Disposition: HOLD — development candidate, not an approved release.** The owner is the only
+release decision-maker. Freeze expansion; prioritize correction, verification and consolidation.
+
+| Gate | State at 2026-12-12 consolidation | Required evidence before release decision |
+| --- | --- | --- |
+| Deterministic framework suite | 25/25 on Ubuntu and macOS at run 417; later fixes require rerun | Current exact candidate, all commands passed, zero skipped required checks |
+| Proportional workflow | Historical nine dispositions; complementary AT-10–13 unverified | Rerun applicable cases on exact candidate; inspect artifacts, actual controls and independent review |
+| Synchronization and continuity | Deterministic fixtures; no real-client SYNC-AT pass | Applicable SYNC-AT01–16 in supported authenticated Codex and Claude Code sessions |
+| Native permissions | Deployment-specific; no new boundary established | Positive and negative probes from actual orchestrator/worker paths per security guide |
+| Embedded bootstrap and update | Default supported route; drift-inspection hardening pending CI | Signed release-to-release synthetic consumer, explicit authenticated base, content preservation, scope, recovery and client discovery |
+| Experimental CLI, External/Hybrid | Synthetic regressions; limited lifecycle | Keep explicitly experimental; do not promote before structural migration, candidate adoption, actual client discovery and recovery are verified |
+| Efficiency | Static byte budgets and deterministic benchmark fixture pass | Controlled real-client comparison; no measured performance claim yet |
+| Repository and integration | Single existing development branch; main untouched | Reconcile local/remote work, account for dependency proposal, clean relevant checkout, review exact diff and signing policy |
+| Stable distribution | Unreleased, no release tag | Owner-approved dated changelog, protected integration and signed annotated stable tag; exact enrolled signer and tag-object ID, release consistency on tagged revision |
+
+The historical acceptance reports retain the original findings. Passing current deterministic
+regressions does not supersede real-client gaps. See the [security guide](security-runtime-guide.md),
+[proportional acceptance](acceptance/proportional-workflow/ACCEPTANCE-REPORT.md) and
+[synchronization acceptance](acceptance/development-synchronization/ACCEPTANCE-REPORT.md).
+The separate dependency proposal changes only two checkout action pins in the CI workflow
+(one unique commit relative to main). Keep it separate until runner compatibility, provenance and
+policy are reviewed; do not merge or delete it as a side effect of release preparation.
+
+### Consolidation findings and next local work
+
+- **Update drift and ownership:** the old implicit historical-tag baseline and conflict-copy filename
+  assumptions could allow loss of unique work. The inspector now needs an explicit separately
+  authenticated snapshot to classify older differing payload; no-base cases stop affected replacement.
+  It is a comparison helper, not a verifier of the snapshot's provenance. Retired and renamed
+  payloads, executable modes, symbolic/special files and occupied rename targets need reconciliation.
+- **Scope guard:** malformed duplicate placement markers and Git status errors must not be interpreted
+  as a clean Embedded update. Verify the corrected guard using the canonical suite.
+- **Avoid parallel lifecycle implementations:** the CLI delegates to existing helpers. Keep the
+  restricted candidate updater experimental; reuse ordinary content-preserving migration rather
+  than expand it into another general migration engine. Do not automate promotion until recovery
+  and ownership are established.
+- **Remaining security debt:** native enforcement, runtime integrity races, gate authentication and
+  concurrent resolution, private evidence review, and launcher hook isolation remain explicit
+  limitations. See the security guide; do not represent classification as a security boundary.
+
+Local Codex should synchronize the existing branch, inspect unique work and run the canonical
+suite with private revision-bound evidence. Then run the applicable real-client matrices in
+synthetic repositories using the existing authorized environment. If model access, client
+authentication or native controls cannot be demonstrated, record the blocker without weakening
+permissions. Use the same acceptance records, attach sanitized revision-bound summaries,
+and publish only within the recorded scope. Prioritize test findings and small corrections over
+new features. Stop before protected-main integration, tagging or release; return the exact
+candidate SHA, evidence, remaining blockers and owner decisions.
+
 ## Long-term development objective
 
 Consolidate Clarity into a lightweight, trustworthy framework for governed software development.

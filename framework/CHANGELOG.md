@@ -13,12 +13,6 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
-### Fixed
-
-- Require an explicit independently authenticated comparison snapshot for ordinary upgrade drift
-  inspection; never trust an older tag just because it is present in the target clone. Preserve
-  conflict-looking, retired, non-regular and mode-modified payloads pending reconciliation.
-
 ### Added
 
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
@@ -95,6 +89,11 @@ tag, so an untagged heading is not an installable stable release.
   remote outages and divergent history retain their existing security boundaries.
 
 ### Fixed
+
+- Require an explicit independently authenticated comparison snapshot for ordinary upgrade drift
+  inspection; never trust an older tag just because it is present in the target clone. Preserve
+  conflict-looking, retired, non-regular and mode-modified payloads pending reconciliation.
+  Block occupied rename destinations, ambiguous inventories and failed update-scope inspection.
 
 - Project health checks declared Clarity-managed skill names, missing copies and ambiguous
   inventory rather than assuming matching directory intersections prove runtime health.
