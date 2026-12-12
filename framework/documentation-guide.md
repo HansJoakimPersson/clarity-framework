@@ -22,7 +22,7 @@ because it was once written down.
 | Project | Required | Add when relevant |
 | --- | --- | --- |
 | Personal or hobby | Vision & Scope, README | Visual Profile before UI work; AI Context when agents are used |
-| Launch-bound side project | Vision & Scope, Requirements, SAD, Test Documentation, README | Data/API, Deployment, Runbook, Visual Profile, Change Management |
+| Launch-bound side project | Vision & Scope, Requirements, Test Documentation, README | SAD for meaningful components, integrations, persistence or deployment decisions; Data/API, Deployment, Runbook, Visual Profile, Change Management as applicable |
 | Small team | Vision & Scope, Requirements, SAD, Test Documentation, Change Management | Data/API, Deployment, Runbook, Visual Profile, User Stories when the backlog outgrows Requirements |
 | Larger team | Vision & Scope, Requirements, SAD, Test Documentation, Change Management | Data/API, Deployment, Runbook, Visual Profile, User Stories, stricter release controls |
 

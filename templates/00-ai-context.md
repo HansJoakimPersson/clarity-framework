@@ -53,10 +53,7 @@
 
 ## Current status
 
-> A snapshot, not a log. When an FR ships, its record moves to `08-change-management.md` §3
-> (release history); this section states only what is active now. A project observed carrying every
-> delivered FR here in reverse-chronological order for two weeks — the section had grown past 60% of
-> the document before it was pruned.
+> Snapshot, not log. Move delivered work to `08-change-management.md` §3; keep only active status here.
 
 **Work in progress:** [What is active now, e.g. “Implementing FR-005 through FR-009”]
 **Latest release:** [Version and date, or “Not released”]
@@ -122,14 +119,9 @@ Never bypass actual operation controls or required independent verification.
 The profile table and dispatch budgets apply only to selected dispatch execution. Omit or mark
 not configured when unused; do not fabricate values or block ordinary work on missing runtime.
 
-> **The profile pool column is the level-to-profile binding** that `plan-driven-build` reads at
-> step 0. Name the project's real aimux profiles here. A profile selects the CLI, authentication and
-> paying subscription and may carry a default model, but it is not a role. Any profile may fill any
-> level, one profile may fill several, and a pool (comma-separated, priority order) spreads load
-> across interchangeable subscriptions. Switching which CLI or subscription runs a level is
-> `aimux profile update <name> --cli <cli>` plus an edit to this column — never a skill edit.
-> Implementation is stricter: its Model and Rollout budget columns are mandatory execution policy,
-> so borrowing another profile changes who pays without changing what model may write code.
+The profile pool binds roles to real aimux profiles (comma-separated in priority order).
+Profiles select CLI/authentication/subscription; they are not roles. Implementation model and
+rollout budget remain fixed across profile fallback. Configure only when dispatch is selected.
 
 | Level | Agent / profile pool | Model | Rollout budget | Sandbox + approval | Responsibility |
 | --- | --- | --- | --- | --- | --- |
@@ -175,8 +167,7 @@ context: completed step, next action, and report locations. Commit it with the p
 another session or CLI to take over an interrupted run. Raw output in `docs/plans/.runs/` is local
 and gitignored.
 
-**Orchestrator budget:** [What the orchestrator may read per round, e.g. “plan + review ≤ 40 lines +
-verification ≤ DoD + 10 lines”. If it reads the codebase or diff, cost separation is illusory.]
+**Orchestrator budget:** [Bounded plan, review and verification report limits; dispatch only.]
 
 **Context-pack budget:** [default `65536` bytes total; whole-file references default to at most
 `24576` bytes. Larger material must be cited by exact Markdown heading. `docs/archive/` is cold
@@ -190,11 +181,9 @@ work would erase the latency benefit.]
 maximum clean self-heal restarts `1`. A timed-out project-driver increment is retried only from a
 fresh orchestrator-owned worktree created from the same baseline.]
 
-**Mission Runner:** [unused unless Persistent execution is selected. For Persistent execution use
-`--ensure-running`, a verified launcher, profile `cli:codex` by default, maximum cycles `100`,
-no-progress cycles `2`, retryable outer restarts `1`. Preserve exclusive ownership and the
-runner-only completion request / independent audit / finalization sequence. No automatic
-sandbox widening or takeover. Direct/Planned completion is verified against the plan, not runner state.]
+**Mission Runner:** [Persistent only; use `--ensure-running` with a verified launcher. Record any
+non-default profile, cycle, no-progress and retry limits. Exclusive ownership, independent completion
+audit and native permissions remain binding. Direct/Planned completion uses task acceptance.]
 
 **Default gate profile:** [semi-automatic (default) / interactive / unattended — supervision/reporting
 level for standalone `plan-driven-build`. During an active project-driver mission, the mission mandate
@@ -255,10 +244,8 @@ This block guides what an agent may decide; it is not an authenticated approval 
 Native client permissions and isolation must enforce the effective boundary. Never relax them
 based on this block or a gate file. Record any owner-approved exceptions separately.
 
-> Uncertainty alone is not a reason to ask. Use repository evidence, project intent, conventions, and
-> the least-consequential reversible option for Delegated decisions; record the assumption and
-> continue. A user-facing approval question during an active mission requires an issued
-> `HUMAN_GATE` token; worker Escalations are resolved by the orchestrator first.
+> Resolve ordinary uncertainty from project evidence and the least-consequential reversible
+> option. During active missions, only an issued `HUMAN_GATE` permits a Reserved approval question.
 
 ---
 

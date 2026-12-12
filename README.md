@@ -6,6 +6,9 @@
 
 **Version:** 4.8.0 · [CHANGELOG](./framework/CHANGELOG.md)
 
+Release status is authoritative in the changelog and signed tags; a version marker alone is not
+a published release. [Maintainer quick start and local handover](framework/development.md).
+
 ## Three core principles
 
 - **Just enough documentation** – every document must add value, not bureaucracy.
@@ -126,7 +129,7 @@ belonging to each managed name and nothing else — not `.claude/` broadly, not 
 That is what makes it safe to keep your own skills beside Clarity's.
 
 **The target release owns the update procedure.** An installed `framework-update` copy is only the
-bootstrap entry point. Once it resolves the latest stable tag, the target tag's
+bootstrap entry point. Once it authenticates the owner-selected stable tag, the target tag's
 `skills/framework-update/SKILL.md` and scripts govern the rest of that run. This prevents an older
 updater from interpreting a newer release with stale migration rules and makes direct upgrades across
 multiple releases deterministic.

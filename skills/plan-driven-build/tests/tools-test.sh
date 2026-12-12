@@ -129,7 +129,7 @@ printf 'two\n' > "$REPO/.claude/skills/plan-driven-build/SKILL.md"
 {
   printf '# AI Context\n\n| **Last updated** | 2020-01-01 |\n\n'
   awk 'BEGIN { for (i = 0; i < 130; i++) print "- delivered FR-" i }'
-  printf '\n## AI workflow\n\ncontract\n'
+  printf '\n## AI workflow\n\ncontract\n\nskills: plan-driven-build\n'
 } > "$REPO/docs/00-ai-context.md"
 printf '# Plan\n\n| **Delivers** | None – tooling |\n' > "$REPO/docs/plans/2020-01-01-old.md"
 touch -t 202001010000 "$REPO/docs/plans/2020-01-01-old.md"
@@ -140,6 +140,35 @@ printf '%s\n' "$out" | grep -F 'NOTE  ai-context:' >/dev/null || fail 'long AI C
 printf '%s\n' "$out" | grep -F 'NOTE  plans: untouched for more than 14 days' >/dev/null || fail 'stale plan not reported'
 printf '%s\n' "$out" | grep -F 'no run journal beside: 2020-01-01-old.md' >/dev/null || fail 'missing journal not reported'
 printf '%s\n' "$out" | grep -F 'NOTE  skills:' >/dev/null || fail 'skill drift not reported'
+
+# 12a. Scope is the declared inventory; a missing copy or invalid inventory cannot pass.
+printf 'one\n' > "$REPO/.claude/skills/plan-driven-build/SKILL.md"
+mkdir -p "$REPO/.agents/skills/third-party" "$REPO/.claude/skills/third-party"
+printf 'one\n' > "$REPO/.agents/skills/third-party/SKILL.md"
+printf 'two\n' > "$REPO/.claude/skills/third-party/SKILL.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'managed runtime copies match' >/dev/null || fail 'matching managed skills not recognized'
+if printf '%s\n' "$out" | grep -F 'NOTE  skills:' >/dev/null; then fail 'third-party skill incorrectly included'; fi
+rm "$REPO/.claude/skills/plan-driven-build/SKILL.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'managed skill plan-driven-build missing SKILL.md' >/dev/null || fail 'missing managed copy not reported'
+if printf '%s\n' "$out" | grep -F 'managed runtime copies match' >/dev/null; then fail 'missing managed copy reported as matching'; fi
+mv "$REPO/.agents/skills" "$REPO/held-skills"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'managed skill plan-driven-build missing SKILL.md' >/dev/null || fail 'missing runtime root not reported'
+mv "$REPO/held-skills" "$REPO/.agents/skills"
+printf 'one\n' > "$REPO/.claude/skills/plan-driven-build/SKILL.md"
+printf 'skills: duplicate\n' >> "$REPO/docs/00-ai-context.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'missing or ambiguous managed skills inventory' >/dev/null || fail 'ambiguous inventory not reported'
+sed '$d' "$REPO/docs/00-ai-context.md" > "$REPO/context.tmp"
+mv "$REPO/context.tmp" "$REPO/docs/00-ai-context.md"
+printf 'skills: ../bad\n' > "$REPO/context.tmp"
+mv "$REPO/docs/00-ai-context.md" "$REPO/context.saved"
+mv "$REPO/context.tmp" "$REPO/docs/00-ai-context.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'invalid managed skills inventory' >/dev/null || fail 'invalid inventory not reported'
+mv "$REPO/context.saved" "$REPO/docs/00-ai-context.md"
 
 # 13. three plans in a row that deliver no requirement are reported; a delivering plan resets it
 git -C "$REPO" add -A

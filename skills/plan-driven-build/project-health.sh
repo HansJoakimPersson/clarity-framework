@@ -139,19 +139,42 @@ case "$ROOT" in
 esac
 
 # --- Runtime copies of managed skills ------------------------------------------------------------
-if [ -d .agents/skills ] && [ -d .claude/skills ]; then
-  drift=''
-  for dir in .agents/skills/*/; do
-    [ -d "$dir" ] || continue
-    name=$(basename "$dir")
-    [ -d ".claude/skills/$name" ] || continue
-    diff -qr ".agents/skills/$name" ".claude/skills/$name" >/dev/null 2>&1 || drift="$drift $name"
-  done
-  if [ -n "$drift" ]; then
-    note skills "the .agents and .claude copies differ for:$drift. Managed skills are framework-owned; project changes inside them are lost at the next update"
-  else
-    ok skills 'runtime copies match'
-  fi
+# The project inventory, not the contents of either runtime directory, defines ownership.
+managed_count=0
+if [ -r "$ctx" ]; then
+  managed_count=$(awk '/^skills:[[:space:]]*/ { n++ } END { print n+0 }' "$ctx")
+fi
+if [ "$managed_count" -eq 1 ]; then
+  managed=$(sed -n 's/^skills:[[:space:]]*//p' "$ctx" | tr -d '[:space:]')
+  case "$managed" in
+    ''|none) ok skills 'no Clarity-managed skills declared' ;;
+    *)
+      if ! printf '%s\n' "$managed" | grep -Eq '^[a-z0-9][a-z0-9-]*(,[a-z0-9][a-z0-9-]*)*$'; then
+        note skills 'invalid managed skills inventory; cannot assess runtime copies'
+      else
+        names=$(printf '%s\n' "$managed" | tr ',' '\n')
+        duplicates=$(printf '%s\n' "$names" | sort | uniq -d)
+        if [ -n "$duplicates" ]; then
+          note skills 'duplicate names in managed skills inventory; cannot assess runtime copies'
+        else
+          drift=''
+          for name in $names; do
+            left=".agents/skills/$name"
+            right=".claude/skills/$name"
+            if [ ! -f "$left/SKILL.md" ] || [ ! -f "$right/SKILL.md" ]; then
+              note skills "managed skill $name missing SKILL.md in one or both runtime roots"
+              drift=yes
+            elif ! diff -qr -x .DS_Store "$left" "$right" >/dev/null 2>&1; then
+              note skills "managed skill $name runtime copies differ or cannot be compared"
+              drift=yes
+            fi
+          done
+          [ -n "$drift" ] || ok skills 'managed runtime copies match (pair comparison only)'
+        fi
+      fi ;;
+  esac
+elif [ "$managed_count" -gt 1 ] || [ -d .agents/skills ] || [ -d .claude/skills ]; then
+  note skills 'missing or ambiguous managed skills inventory; cannot assess runtime copies'
 fi
 
 # --- Tooling the documents claim -------------------------------------------------------------------

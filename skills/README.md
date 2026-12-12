@@ -115,7 +115,7 @@ framework update.
 | `context-pack.sh` | Compiles exact plan references into the frozen bounded document context used by review/build/verification |
 | `dispatch-tail.sh` | Prints the last events of a dispatch's JSONL stream as one bounded line each, so reading progress does not cost the orchestrator its context |
 | `evidence.sh` | Runs one orchestrator-owned command (a baseline, a browser check, the project gate) and appends a bounded, commit-stamped entry to the evidence file the verifier reads |
-| `project-health.sh` | Reports, without blocking, the rules nothing else enforces: AI Context size, stale plans, old uncommitted work, a cloud-synced or space-containing path, runtime-copy drift, and a run of plans that deliver no requirement |
+| `project-health.sh` | Reports, without blocking: AI Context size, stale plans, old uncommitted work, a cloud-synced or space-containing path, missing or different copies of declared managed skills (not authenticated release verification), and plans that deliver no requirement |
 | `usage.awk` | Extracts token usage from a Codex event stream, including a run that died on its budget before reporting a completed turn |
 | `tests/dispatch-test.sh` | Regression test for profile resolution, CLI flag ordering, telemetry, sentinels, silent hangs, hard wall timeouts, and watchdog recovery |
 | `tests/context-pack-test.sh` | Regression test for heading extraction, byte ceilings, and cold-context rejection |

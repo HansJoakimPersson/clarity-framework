@@ -93,10 +93,11 @@ two rounds was not small.
 ## Authority and gates
 
 **Authority comes first.** Classify every decision as Delegated, Escalation, or Reserved from
-`docs/00-ai-context.md`. Execute Delegated work end-to-end; stop only for Escalation or Reserved
-decisions. Scope decomposition derived from documented intent is Delegated, and so are commits and
-merges from an orchestrator-created worktree back into the work branch. A push to a shared branch,
-a release, or a deployment is gated only when the project's authority contract reserves it.
+`docs/00-ai-context.md`. Execute Delegated work end-to-end; route Escalation to the orchestrator for resolution and
+stop the affected operation for Reserved decisions until authorized. Scope decomposition derived from documented intent is Delegated, and so are commits and
+merges from an orchestrator-created worktree back into the work branch. Publication additionally requires an explicit scoped owner mandate, regardless of the action
+classification. Integration and release remain separate authorized domains; native permissions
+and protected-branch controls are binding.
 
 The plan's `Gate profile` (`semi-automatic` by default, `interactive`, or `unattended`) only
 controls how much routine execution is surfaced. When
