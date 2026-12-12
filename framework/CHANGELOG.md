@@ -19,6 +19,8 @@ tag, so an untagged heading is not an installable stable release.
   source repository, per-use signature checks, offline fail-closed behavior and synthetic GPG
   regressions. Bootstrap/update can use the trusted helper without replacing their own verifier.
   Record stable release object, commit and signer provenance in the existing AI Context header.
+- Permit separate authenticated installed-release inspection when a target-only cache lacks older
+  tag refs. Block replacement of differing content with unknown base; retain inspection failures.
 - Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
   before runtime setup; documentation and governance do not depend on multi-agent automation.
 - Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,

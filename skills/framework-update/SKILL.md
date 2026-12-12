@@ -48,7 +48,8 @@ record the resolved list before replacing any skill.
 ## Preconditions
 
 - Run from the project root of a Git repository.
-- `git` is available and github.com is reachable.
+- Git and a trusted source route are available: upstream access or an explicitly configured
+  authenticated offline bundle cache.
 - Unrelated source/build/test/application changes may remain dirty and staged.
 - A dirty update-surface path is a blocker: `AGENTS.md`, `CLAUDE.md`, `.gitignore`,
   `docs/NN-*.md`, or either runtime copy of a skill shipped by the target release or already listed
@@ -173,14 +174,20 @@ ignored by Git. A matching version marker alone is not proof of a complete updat
 Then let the target release inspect the project. The script writes nothing:
 
 ```bash
+INSPECT_RC=0
 bash "$TARGET_UPDATE_SKILLDIR/scripts/inspect-project.sh" \
-  --target-root "$TMP/cf" --target-version "$NEW_VERSION" > "$TMP/inspect.out" || true
+  --target-root "$TMP/cf" --target-version "$NEW_VERSION" > "$TMP/inspect.out" || INSPECT_RC=$?
 cat "$TMP/inspect.out"
+case "$INSPECT_RC" in 0|3) ;; *) exit 2 ;; esac
 ```
 
 It reads the starter, the managed skill list, and the current version from the AI Context; pass
 `--starter`, `--managed-skills`, `--current-version`, or `--docs` when the project records them
-elsewhere. Every line it prints is an instruction for the steps below:
+elsewhere. With a target-only bundle cache, authenticate the recorded installed release separately
+using its own owner-supplied tag/object/signer pins and a fresh checkout. Supply that checkout with
+`--base-root` on the inspection command; do not treat an unverified project path as the base.
+If the base cannot be authenticated, differing installed content requires reconciliation, not
+automatic replacement. Every line it prints is an instruction for the steps below:
 
 | Line | Meaning | Action |
 | --- | --- | --- |
@@ -190,8 +197,9 @@ elsewhere. Every line it prints is an instruction for the steps below:
 | `DECISION local-edit <file>` | A framework-owned file differs from the release the project records, so someone edited it | Show the diff. Move each project rule to its home under `docs/` when unambiguous, then replace; otherwise Escalation. Never replace it silently and never keep it silently |
 | `RENAMED old -> new` | A managed skill was renamed (`skills/RENAMES` in the target) | Step 3, "Renamed managed skills" |
 | `RETIRED name` | A managed skill is gone and has no successor | Step 3, "Retired managed skills" |
-| `NOTE unknown-base` | The recorded version has no release tag to compare against | Local edits cannot be detected: read the framework-owned files before replacing them |
-| `NOTE pair-drift` / `differs` / `missing` | A runtime copy is absent, or differs from its twin or from the target | Expected before an update; replaced in step 5 |
+| `NOTE unknown-base` | The recorded version has no available base for comparison | Obtain its authenticated source or reconcile before replacing differences |
+| `DECISION unknown-base` | Installed content differs and the installed base is unavailable | Stop the affected replacement until the baseline or project content is reconciled |
+| `NOTE pair-drift` / `differs` / `missing` | A runtime copy is absent, or differs from its twin or from the target | Replace only after any associated decisions are resolved |
 | `NOTE conflict-copy` | Sync-client duplicates sit in the update surface | "Conflict copies" below |
 | `NOTE template-copy` | The project keeps its own copy of the templates | Report in step 7; see "New optional artifacts and orphans" |
 | `NOTE doc-name` | An active document has no canonical template name | Resolve through the AI Context table as described under Ownership |

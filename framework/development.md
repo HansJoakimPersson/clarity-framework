@@ -123,7 +123,9 @@ The local checkout, stashes, worktrees, ignored artifacts and installed clients 
 from ChatGPT; inspect them with the commands above.
 
 The distribution increment adds a trusted optional bundle cache and source provenance; it does
-not change stable-release enrollment or support unsigned candidates. Embedded remains the default;
+not change stable-release enrollment or support unsigned candidates. A target-only bundle is not
+an installed-release baseline: authenticate that separately for upgrade inspection, or reconcile
+differing content before replacement. Embedded remains the default;
 local-only and hybrid runtime placement are separately evaluated before claiming full support.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not

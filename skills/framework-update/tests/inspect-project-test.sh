@@ -101,13 +101,29 @@ set -e
 [ "$rc" -eq 3 ] || fail "a project ahead of the release must exit 3, got $rc"
 grep -q '^DECISION ahead project records Clarity Framework v1.2.0' "$TEST_ROOT/version.out" || fail 'version downgrade not reported'
 
-# 6. Without a tag for the recorded release, differences are listed as notes instead of guessed.
+# 6. Without the recorded base, preserve differing installed files and require reconciliation.
 set +e
 inspect "$edited" --current-version 0.9.0 > "$TEST_ROOT/nobase.out"; rc=$?
 set -e
-[ "$rc" -eq 0 ] || fail "an unknown base must not invent decisions, got $rc"
+[ "$rc" -eq 3 ] || fail "an unknown base with differing files must block replacement, got $rc"
 grep -q '^NOTE     unknown-base ' "$TEST_ROOT/nobase.out" || fail 'unknown base not reported'
 grep -q '^NOTE     differs .agents/skills/old-build/run.sh ' "$TEST_ROOT/nobase.out" || fail 'differing file not listed'
+grep -q '^DECISION unknown-base .agents/skills/old-build ' "$TEST_ROOT/nobase.out" || fail 'unknown-base replacement not blocked'
+grep -q '^DECISION unknown-base AGENTS.md ' "$TEST_ROOT/nobase.out" || fail 'unknown starter base not blocked'
+
+# 6a. A target-only cache can use a separate authenticated base snapshot. The fixture models
+# that snapshot; signature authentication itself is covered in verify-release-source-test.sh.
+BASE="$TEST_ROOT/base-only"
+TARGET_ONLY="$TEST_ROOT/target-only"
+mkdir -p "$BASE" "$TARGET_ONLY"
+git -C "$FW" archive v1.0.0 | tar -x -C "$BASE"
+git -C "$FW" archive v1.1.0 | tar -x -C "$TARGET_ONLY"
+(cd "$clean" && bash "$INSPECT" --target-root "$TARGET_ONLY" --target-version 1.1.0 --base-root "$BASE") > "$TEST_ROOT/base-only.out" || fail 'separate base must permit an unchanged older installation'
+grep -qx 'INSPECT managed=new-build decisions=0 notes=1' "$TEST_ROOT/base-only.out" || fail 'separate base summary differs'
+rc=0
+(cd "$edited" && bash "$INSPECT" --target-root "$TARGET_ONLY" --target-version 1.1.0 --base-root "$BASE") > "$TEST_ROOT/base-edit.out" || rc=$?
+[ "$rc" -eq 3 ] || fail 'separate base must still block local edits'
+grep -q '^DECISION local-edit .agents/skills/old-build/run.sh ' "$TEST_ROOT/base-edit.out" || fail 'separate base did not detect local edit'
 
 # 7. Clutter: sync-conflict copies, a copied template, a translated document name, old pool syntax.
 clutter=$(make_project clutter)

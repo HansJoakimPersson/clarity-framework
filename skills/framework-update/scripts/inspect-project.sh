@@ -18,6 +18,7 @@
 #
 # Usage: inspect-project.sh --target-root DIR --target-version X.Y.Z
 #          [--managed-skills a,b] [--starter NAME] [--current-version X.Y.Z] [--docs DIR]
+#          [--base-root DIR] (separately authenticated checkout of the recorded release)
 # The three optional values default to what docs/00-ai-context.md records.
 
 set -euo pipefail
@@ -25,6 +26,7 @@ set -euo pipefail
 die() { printf '%s\n' "$1" >&2; exit 2; }
 
 TARGET_ROOT=''
+BASE_ROOT=''
 TARGET_VERSION=''
 MANAGED=''
 MANAGED_SET=0
@@ -34,6 +36,7 @@ DOCS=docs
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --target-root) TARGET_ROOT="${2:-}"; shift 2 ;;
+    --base-root) BASE_ROOT="${2:-}"; shift 2 ;;
     --target-version) TARGET_VERSION="${2:-}"; shift 2 ;;
     --managed-skills) MANAGED="${2:-}"; MANAGED_SET=1; shift 2 ;;
     --starter) STARTER="${2:-}"; shift 2 ;;
@@ -45,6 +48,11 @@ done
 
 [ -n "$TARGET_ROOT" ] || die 'inspect-project.sh: --target-root is required'
 [ -d "$TARGET_ROOT/skills" ] || die "inspect-project.sh: target skills directory missing: $TARGET_ROOT/skills"
+TARGET_ROOT=$(CDPATH= cd -- "$TARGET_ROOT" && pwd)
+if [ -n "$BASE_ROOT" ]; then
+  [ -d "$BASE_ROOT/skills" ] && [ -d "$BASE_ROOT/agents" ] || die "inspect-project.sh: invalid authenticated base checkout"
+  BASE_ROOT=$(CDPATH= cd -- "$BASE_ROOT" && pwd)
+fi
 TARGET_VERSION=${TARGET_VERSION#v}
 [[ "$TARGET_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'inspect-project.sh: --target-version must be X.Y.Z'
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die 'inspect-project.sh: run from the project Git repository'
@@ -90,13 +98,19 @@ trap 'rm -rf -- "$WORK"' EXIT HUP INT TERM
 # The release the project says it has, extracted from the same clone, is what separates "an older
 # framework copy" (expected, replace it) from "a copy somebody edited here" (would be lost).
 BASE_TAG=''
-if [ -n "$CURRENT" ] && git -C "$TARGET_ROOT" rev-parse -q --verify "refs/tags/v$CURRENT" >/dev/null 2>&1; then
+# A separately authenticated base checkout is supplied by the owner procedure, not discovered
+# from project-controlled paths or trusted merely because its version label matches.
+if [ -z "$BASE_ROOT" ] && [ -n "$CURRENT" ] && git -C "$TARGET_ROOT" rev-parse -q --verify "refs/tags/v$CURRENT" >/dev/null 2>&1; then
   BASE_TAG="v$CURRENT"
 fi
 
 base_tree() {
   # Print a directory holding path $1 as of the base release, or nothing when it did not exist.
   local path=$1 out="$WORK/base/$1"
+  if [ -n "$BASE_ROOT" ]; then
+    [ ! -e "$BASE_ROOT/$path" ] || printf '%s\n' "$BASE_ROOT/$path"
+    return 0
+  fi
   [ -n "$BASE_TAG" ] || return 0
   if [ ! -e "$WORK/base-done/$path" ]; then
     mkdir -p "$WORK/base" "$WORK/base-done/$(dirname "$path")"
@@ -113,8 +127,8 @@ base_tree() {
 if [ -n "$CURRENT" ] && version_gt "$CURRENT" "$TARGET_VERSION"; then
   decision "ahead project records Clarity Framework v$CURRENT but the newest release is v$TARGET_VERSION; updating would downgrade it. The project was installed from an unreleased state: wait for a release, or confirm the downgrade"
 fi
-if [ -n "$CURRENT" ] && [ -z "$BASE_TAG" ] && ! version_gt "$CURRENT" "$TARGET_VERSION"; then
-  note "unknown-base release v$CURRENT has no tag; a difference from the target cannot be told apart from a project edit, so differing framework-owned files are listed below for review"
+if [ -n "$CURRENT" ] && [ -z "$BASE_TAG" ] && [ -z "$BASE_ROOT" ] && ! version_gt "$CURRENT" "$TARGET_VERSION"; then
+  note "unknown-base release v$CURRENT has no tag; a difference from the target cannot be told apart from a project edit, so differing framework-owned files require reconciliation before replacement"
 fi
 
 # --- Managed skill names: renamed, retired, resolved ---------------------------------------------
@@ -177,6 +191,9 @@ report_local_edits() {
     fi
   done < <(find "$installed" -type f -print0 | sort -z)
   [ "$differs" -le 5 ] || note "differs $installed has $differs files that differ from v$TARGET_VERSION in total"
+  if [ "$differs" -gt 0 ]; then
+    decision "unknown-base $installed has $differs differing files and no known installed-release counterpart; authenticate the recorded base or reconcile project content before replacement"
+  fi
   return 0
 }
 
@@ -211,7 +228,7 @@ if [ -n "$STARTER" ] && [ -f AGENTS.md ]; then
       if [ -n "$base_starter" ] && ! cmp -s AGENTS.md "$base_starter"; then
         decision "local-edit AGENTS.md differs from the v$CURRENT $STARTER starter it was installed from; project rules in it are lost on replacement. Move them to docs/ first, or confirm the loss"
       elif [ -z "$base_starter" ]; then
-        note "differs AGENTS.md is not the v$TARGET_VERSION $STARTER starter; check it for project rules before it is replaced"
+        decision "unknown-base AGENTS.md differs from the v$TARGET_VERSION $STARTER starter; authenticate the recorded base or reconcile project rules before replacement"
       fi
     fi
   fi

@@ -171,7 +171,10 @@ In the initial-installation snippet above, the owner may replace the clone comma
 verification and checkout commands. Bootstrap and update accept the same optional helper and
 continue to verify the result themselves. Cache retention is owner-managed; do not remove entries
 or modify trust roots automatically. A cached bundle is only a source optimization, not a
-runtime installation or integrity monitor.
+runtime installation or integrity monitor. A target-only cache does not contain every older tag.
+For upgrade drift detection, independently authenticate the installed release and supply its
+checkout as the inspection base. If unavailable, differences require reconciliation before
+replacement; a cache hit must not bypass preservation of project-authored content.
 
 The new installed bootstrap and updater contain the same verification logic as the standalone
 helper. A synthetic GPG regression checks all three copies. This authenticates the release source,
