@@ -59,6 +59,34 @@ evidence. [Run 417](https://github.com/HansJoakimPersson/clarity-framework/actio
 passed the 25-command suite on Ubuntu and macOS. This is additional mechanical evidence only,
 not a new model behavior pass or authenticated publication grant. SYNC-AT01–16 remain unverified.
 
+## Local maintainer collaboration pilot — CF-HANDOFF-01
+
+**Status: ASSIGNED / NOT ACCEPTED (2026-12-12).**
+
+The owner requested restoration of the ChatGPT → GitHub → local agent → GitHub → ChatGPT
+collaboration process on the existing 4.8 development branch before autonomous long-term work.
+The bounded task, synchronization safeguards and acceptance criteria are in
+[development.md — Local handover acceptance](../../development.md#local-handover-acceptance--cf-handoff-01).
+Pre-handover revision: `93a90d6c45a11d09d4a13d59f08ca6f24b11f048`.
+Run 435 passed all 26 commands on Ubuntu and 25 on macOS; the latter failed ShellCheck SC2337
+in the candidate-heading predicate. The real corrective task is assigned to the local agent,
+not already implemented by ChatGPT.
+
+| Step | Evidence / disposition |
+| --- | --- |
+| Assignment published | This record and the development guide; exact assignment SHA is the introducing commit |
+| Local download and environment baseline | Pending; record downloaded SHA and inspected repository state |
+| Bounded task and local verification | Pending; record task SHA, exact commands, outcomes, platform/tool versions and sanitized revision-bound evidence |
+| Local source and evidence publication | Pending; record commits and observed remote ref |
+| ChatGPT review and published feedback | Pending; record reviewed source/evidence SHAs, findings and explicit disposition |
+| Local retrieval of feedback and final acknowledgment | Pending; record downloaded review SHA, any corrective verification and acknowledgment commit |
+| Round-trip acceptance | HOLD until the full chain is observed |
+
+Append actual follow-up evidence in this section, preserving these original states and prior
+negative results. Keep evidence source SHA distinct from the report commit. Do not publish raw
+logs, credentials or personal configuration. This maintainer pilot does not pass SYNC-AT01–16
+by itself; those client scenarios still need independent scenario-level evidence.
+
 ## Limitations
 
 - Codex model-service/workspace routing was unavailable; the inherited `codex_apps` server warning

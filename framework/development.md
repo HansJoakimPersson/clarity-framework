@@ -193,9 +193,9 @@ release decision-maker. Freeze expansion; prioritize correction, verification an
 
 | Gate | State at 2026-12-12 consolidation | Required evidence before release decision |
 | --- | --- | --- |
-| Deterministic framework suite | 25/25 on Ubuntu and macOS at runs 431–432; later fixes require rerun | Current exact candidate, all commands passed, zero skipped required checks |
+| Deterministic framework suite | Runs 431–432: 25/25 both; run 435: Ubuntu 26/26, macOS 25/26 (ShellCheck SC2337) | Current exact candidate, all commands passed, zero skipped required checks |
 | Proportional workflow | Historical nine dispositions; complementary AT-10–13 unverified | Rerun applicable cases on exact candidate; inspect artifacts, actual controls and independent review |
-| Synchronization and continuity | Deterministic fixtures; no real-client SYNC-AT pass | Applicable SYNC-AT01–16 in supported authenticated Codex and Claude Code sessions |
+| Synchronization and continuity | Deterministic fixtures; CF-HANDOFF-01 assigned, not accepted; no real-client SYNC-AT pass | Actual GitHub/local/ChatGPT round trip, then applicable SYNC-AT01–16 in supported authenticated Codex and Claude Code sessions |
 | Native permissions | Deployment-specific; no new boundary established | Positive and negative probes from actual orchestrator/worker paths per security guide |
 | Embedded bootstrap and update | Default supported route; joined lifecycle fixture passed both platforms at 429 | Signed release-to-release synthetic consumer, explicit authenticated base, content preservation, scope, recovery and client discovery |
 | Experimental CLI, External/Hybrid | Synthetic regressions; limited lifecycle | Keep explicitly experimental; do not promote before structural migration, candidate adoption, actual client discovery and recovery are verified |
@@ -287,6 +287,131 @@ and publish only within the recorded scope. Prioritize test findings and small c
 new features. Stop before protected-main integration, tagging or release; return the exact
 candidate SHA, evidence, remaining blockers and owner decisions.
 
+## Local handover acceptance — CF-HANDOFF-01
+
+**Disposition: ASSIGNED / NOT ACCEPTED.** The owner has restored access to the local development
+environment and requested a verified collaboration round trip before longer-term development.
+Use this repository and the single existing development branch, not a new consumer installation.
+The pre-handover source revision is `93a90d6c45a11d09d4a13d59f08ca6f24b11f048`.
+The actual assignment revision is the commit adding this section; record the exact revision
+downloaded locally (which may be a descendant). The owner authorizes the scoped local
+verification, corrective development and sanitized source/evidence publication on
+`refs/heads/feature/proportional-workflow-execution` in this repository. Do not infer credentials,
+native permissions, protected-main integration, destructive cleanup or release authority.
+Long-term implementation remains gated on a reviewed successful round trip; verification and
+necessary repairs to the handoff itself are in scope now.
+
+The single collaboration record is the existing
+[synchronization acceptance report](acceptance/development-synchronization/ACCEPTANCE-REPORT.md).
+No new permanent evidence branch, per-session branch, automatic verification-on-pull, daemon,
+or separate reporting format is required. This is the Equinox on-demand Git exchange pattern
+adapted to Clarity: separate lightweight synchronization from execution and explicitly publish
+reviewed, revision-bound evidence on the existing source branch. Existing CI is retained.
+
+### Local entry and preflight
+
+Reuse the trusted checkout. Inspect local status, branch/upstream, local-only commits, stashes,
+worktrees, ignored outputs, unresolved ownership and in-progress Git operations. Check both fetch
+and push URLs privately against the intended repository (including any effective Git URL rewrite).
+Preserve unique work and stop the affected synchronization if dirty, ahead, diverged, a live
+overlapping owner exists, or trust/permissions are uncertain. A local-ahead result is not a
+successful round trip. Fetch the exact target ref and inspect the downloaded diff. On a clean
+existing development branch, use an explicit `git pull --no-rebase --ff-only --no-autostash origin feature/proportional-workflow-execution`
+for the initial pull and then `bash framework/scripts/sync-local.sh`. Create a local tracking
+branch only if absent; do not create another remote development ref. Confirm HEAD, the remote
+tracking ref and the separately observed remote ref agree; the assignment revision must be an
+ancestor. Synchronization must not invoke tests or install dependencies.
+
+Verify Git, Bash (including macOS-compatible scripts), ShellCheck, GnuPG, jq, Perl and Python 3
+(the existing acceptance harness uses it), and the actual Codex/Claude Code versions/availability.
+Aimux is optional and only relevant to selected pools. There is no application build or npm
+dependency install required for this framework. Report missing prerequisites, approved tool
+installation/changes separately, and do not dump configuration, credentials or environment.
+Review AGENTS.md, CLAUDE.md, this guide, the changelog and relevant source. Do not self-bootstrap
+Clarity or weaken authenticated stable distribution to run an unsigned development candidate.
+
+### Bounded real development task
+
+Fix the known macOS ShellCheck SC2337 in `framework/scripts/check-version-consistency.sh`:
+the candidate-heading condition pipes a scalar to `grep -Eq` under pipefail. Both
+[run 434](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49007556894)
+and [run 435](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49007829503)
+reported this diagnostic on macOS; run 435 otherwise passed 25 of 26 commands there and all
+26 on Ubuntu. Reproduce with the locally installed linter where possible; use a direct input
+(e.g. a Bash here-string) or equivalent explicit match without suppressing the warning or
+relaxing the candidate/release rules. Keep the edit narrow. Extend the existing
+`framework/scripts/tests/check-version-consistency-test.sh` with valid ASCII-dash heading and
+repeated/malformed Unreleased-heading negative cases as appropriate. Verify that strict release
+mode still rejects an undated candidate. If the task was already corrected when fetched,
+review the exact correction and add a useful missing regression instead of reverting it.
+Record the observed failure or inability to reproduce honestly.
+
+Run the existing version fixture, candidate check, lint, sync fixture and continuity fixture.
+Run the canonical deterministic suite on the exact committed task revision with private evidence.
+Run the proportional acceptance self-test without a model if available; keep this distinct from
+actual client acceptance. No broad feature work or live model benchmark is required in this pilot.
+Do not omit failure diagnostics or weaken tests to make the handoff pass. Record the historical
+tag check separately if it was skipped in a shallow clone.
+
+```bash
+bash framework/scripts/tests/check-version-consistency-test.sh
+bash framework/scripts/check-version-consistency.sh --candidate
+bash framework/scripts/lint-shell.sh
+bash framework/scripts/tests/sync-local-test.sh
+bash framework/scripts/tests/continuity-test.sh
+bash framework/acceptance/proportional-workflow/self-test.sh
+```
+
+Review the task diff and update the existing changelog. Commit the task under the configured,
+authorized human identity with actual AI attribution and applicable signing rules. Then, on the
+clean task commit, use a fresh private directory and record exact-source verification:
+
+```bash
+umask 077
+PRIVATE_DIR=$(mktemp -d)
+PRIVATE_DIR=$(CDPATH='' cd -- "$PRIVATE_DIR" && pwd -P)
+TASK_SHA=$(git rev-parse HEAD)
+bash framework/scripts/verify-local.sh --evidence "$PRIVATE_DIR/verification.json"
+bash framework/scripts/clarity.sh resume --evidence "$PRIVATE_DIR/verification.json"
+```
+
+Inspect the report even if the suite returns nonzero. Record a sanitized summary in the existing
+acceptance report under CF-HANDOFF-01. It must include the assignment, downloaded and task SHAs;
+branch and before/after state; actual tool versions and platform (no host identifiers);
+commands, result/exit status, pass/fail/skip counts, evidence revision and limitations; the
+implemented change; status of unique work and outstanding blockers. Include a bounded digest
+or approved JSON fields only, never raw traces, auth files, configuration, local paths or tokens.
+The evidence report commit follows the tested source commit; do not pretend its own SHA is the
+one originally tested. Review the intended paths and contents before committing the report.
+Fetch/observe the branch immediately before the explicit authorized push; do not overwrite
+concurrent history. Push only `HEAD:refs/heads/feature/proportional-workflow-execution` to the
+verified origin, then observe the exact remote SHA and verify the source/evidence commits are
+reachable there. Report actual source and evidence publication independently. No raw log paste
+into chat is required.
+
+### Round-trip completion gate
+
+1. ChatGPT publishes this useful task and the acceptance record on the agreed branch.
+2. Local agent fetches the assignment, verifies branch and revision, performs the bounded task,
+   runs verification and publishes the task commit plus sanitized report commit.
+3. ChatGPT independently fetches the published diff, report and exact CI results, records a
+   review disposition and any corrections in the same acceptance record and publishes that
+   follow-up on the agreed branch. No successful outcome is presumed before this review.
+4. Local agent synchronizes the review commit without automatic tests, verifies its revision and
+   contents, addresses any required corrections (with new revision-bound evidence), and records
+   the final observed review SHA and disposition in the same report. Publish the acknowledgment;
+   ChatGPT verifies its presence and resulting ref.
+
+Only after all steps are observed and ChatGPT/owner records acceptance may the local agent
+start the long-term objective below. Passing a fetch, push, synthetic sync fixture or CI alone
+is insufficient. The targeted correction and relevant tests/lint must pass, the complete
+deterministic suite must be attempted with truthful results, no new unresolved handoff failure
+or loss of work is permitted, and both publication directions must be established. If unrelated
+required release checks fail, record them as release blockers, not as a synchronization pass
+substitute. If a necessary handoff control fails, correct and repeat the bounded cycle. Do not
+poll in the background or start a new feature while waiting for the review. This real maintainer
+round trip does not imply a pass of the entire synthetic real-client SYNC-AT matrix or a release.
+
 ## Long-term development objective
 
 Consolidate Clarity into a lightweight, trustworthy framework for governed software development.
@@ -296,33 +421,63 @@ continuity and verification in supported real environments. Prefer fewer compone
 
 ### Priorities and acceptance
 
-1. **Stabilize 4.8.0 before proposing a release.** Reconcile local and remote state; reproduce the
-   canonical deterministic suite on the current revision; complete the missing proportional
-   workflow and synchronization acceptance scenarios in applicable authenticated Codex and
-   Claude Code sessions. Record exact revisions, clients, effective permissions, individual
-   outcomes and evidence; required unavailable controls are blockers, not passes. Assess the
-   outstanding dependency branch independently. Prepare signed integration for the owner only
-   when release criteria are met.
+1. **Stabilize 4.8.0 before proposing a release.** Start only after CF-HANDOFF-01 acceptance.
+   Reproduce the canonical deterministic suite on the current revision (26 commands at handover;
+   require all applicable commands passed, zero required skips, on macOS and Linux). Reproduce
+   or instrument the historical concurrent gate/runner/dispatch failure: preserve original
+   evidence; test exclusive publication, stale/partial claims, process interruption, repeated
+   contention and recovery in disposable fixtures. As an engineering acceptance target exercise
+   at least 50 competing-resolution attempts on each supported OS, with exactly one successful
+   resolver, unchanged winning decision and no lost evidence; use a bounded test, not 50 full
+   framework-suite reruns. If unreproduced, distinguish tested containment from unknown root cause.
+   Verify current authority floors, malformed inputs and native effective controls; no claim of
+   authenticated human authorization from file state. Complete real-client proportional and
+   synchronization acceptance in supported authenticated Codex and Claude Code configurations,
+   mapping existing AT-01–13, PW-AT01–14 and SYNC-AT01–16 without inventing duplicated tests.
+   Cover Direct/Planned without dispatch, optional failure without widening, required independent
+   review, bounded workers, persistent ownership and independent completion audit, revocation,
+   divergence, privacy and cross-session resume. Record exact revisions, actual client versions,
+   effective permissions, case outcomes and evidence; required unavailable controls remain blockers.
+   Evaluate PR #11 separately for provenance and compatibility; do not merge/delete it implicitly.
+   Prepare owner-reviewed signed integration only after mandatory release gates are satisfied.
 2. **Reduce context and instruction drift.** Inventory duplicated rules, select their canonical
    owners, derive concise client-facing instructions, and remove redundant prose. Target at most
    12 KiB for the unfilled AI Context template without increasing its existing 16 KiB limit.
    Address starters closest to their existing size limit. Preserve ownership and authority
    markers, project fields, backward-compatible upgrade paths, stack-specific safety rules and
    offline access to required instructions. Add mechanical parity/consistency checks where useful.
-3. **Measure and improve efficiency.** Use the [controlled benchmark](acceptance/proportional-workflow/README.md#controlled-efficiency-benchmark)
+3. **Make acceptance evidence complete, then measure efficiency.** The runner currently appends
+   results only when an attempt finishes and the collector reads that result inventory; an
+   interruption can omit intended attempts. Add a revision-bound planned-attempt inventory to the
+   existing harness (not a new harness). Represent not-started, prepared, interrupted, failed,
+   inconclusive and completed/reviewed outcomes distinctly. Reject duplicates, inconsistent
+   identifiers/counters or mismatched review fingerprints; never turn unknown usage into zero.
+   Verify aborted and missing attempts, stale review, mismatched environment and incomplete
+   worker accounting with deterministic fixtures. Preserve original historical records.
+   Use the [controlled benchmark](acceptance/proportional-workflow/README.md#controlled-efficiency-benchmark)
    with the existing acceptance harness and explicit runtime SHAs. Compare representative direct,
    planned, documentation
    migration and orchestrated tasks with a controlled baseline. Record model/client, task and
    acceptance criteria, token input/cache/output, elapsed time, calls, retries, human interventions
-   and successful outcomes. Demonstrate reduced overhead on comparable tasks without sacrificing
-   correct completion or required independence; report inconclusive comparisons honestly.
+   and successful outcomes. Use at least three repetitions per comparable selected scenario on
+   the same harness and explicit runtime SHAs; alternate ordering, record cache regime and
+   effective environment, keep unknown counters null. Compare success rate and median elapsed/
+   token metrics including failed-attempt cost. Demonstrate reduced overhead on comparable tasks
+   without sacrificing correct completion or required independence; report inconclusive results
+   honestly and do not introduce new paid execution without approval.
 4. **Simplify integration and distribution.** Reuse the existing sync and verification tools;
    introduce a thin common CLI only when it replaces repeated mechanics. Evaluate embedded,
    externally installed and hybrid distribution using small reference repositories. Maintain exact
    version/provenance pins, authenticated release verification, name-scoped ownership, safe updates,
    offline and cloud-client usability. Demonstrate installation, upgrade, missing-copy recovery,
    third-party preservation and public-repository disclosure controls before offering new modes
-   as supported. Do not silently relax stable release authentication for a candidate.
+   as supported. Use disposable representative consumers (e.g. generic documentation-only,
+   Java application and Zotero plugin) with scoped fixtures, not production credentials or
+   destructive changes in downstream repositories. Validate actual Codex and Claude discovery,
+   clean clone, upgrade from older installed release, local/staged edits, retired/renamed skills,
+   dirty/ignored/third-party data, corrupt/missing source, offline cache and rollback/recovery.
+   Embedded is the default supported route; External/Hybrid/CLI remain experimental until their
+   individual lifecycle gates pass. Do not silently relax stable release authentication for a candidate.
 5. **Make continuity reliable.** Keep implementation, local commit, publication, verification and
    acceptance states distinct. Prefer the existing project-owned mandate and evidence records;
    introduce structured machine-readable state only where it removes repeated manual work.
