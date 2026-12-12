@@ -24,8 +24,8 @@ make_repo() {
 }
 
 run_checker() {
-  local repo=$1
-  (cd "$repo" && "$CHECKER")
+  local repo=$1; shift
+  (cd "$repo" && "$CHECKER" "$@")
 }
 
 good_repo=$(make_repo consistent)
@@ -100,4 +100,29 @@ git -C "$tagged_repo" tag v1.2.2
 run_checker "$tagged_repo" > "$TEST_ROOT/tagged.out"
 grep -qF 'PASS  changelog tags' "$TEST_ROOT/tagged.out"
 
+candidate_repo=$(make_repo candidate)
+printf '# CHANGELOG\n\n## [1.2.3] – Unreleased\n\n- Candidate\n' > "$candidate_repo/framework/CHANGELOG.md"
+run_checker "$candidate_repo" --candidate > "$TEST_ROOT/candidate.out"
+grep -F 'versioned unreleased candidate (not release-ready)' "$TEST_ROOT/candidate.out" >/dev/null
+if run_checker "$candidate_repo" > "$TEST_ROOT/candidate-release.out" 2>&1; then
+  echo 'unreleased candidate passed release mode' >&2; exit 1
+fi
+# Historical narrative may mention old releases; a structural marker may not drift.
+printf '\nHistorical reference: Clarity Framework v1.0.0.\n' >> "$candidate_repo/README.md"
+run_checker "$candidate_repo" --candidate >/dev/null
+printf '\n**Version:** 1.2.4\n' >> "$candidate_repo/README.md"
+if run_checker "$candidate_repo" --candidate > "$TEST_ROOT/explicit.out" 2>&1; then
+  echo 'wrong explicit version passed' >&2; exit 1
+fi
+grep -F 'FAIL  explicit version' "$TEST_ROOT/explicit.out" >/dev/null
+sed '/^\*\*Version:/d' "$candidate_repo/README.md" > "$TEST_ROOT/readme"
+cat "$TEST_ROOT/readme" > "$candidate_repo/README.md"
+printf '\n*Clarity Framework v1.2.3*\n' >> "$candidate_repo/templates/02-b.md"
+if run_checker "$candidate_repo" --candidate > "$TEST_ROOT/duplicate.out" 2>&1; then
+  echo 'repeated footer passed' >&2; exit 1
+fi
+grep -F 'missing or repeated' "$TEST_ROOT/duplicate.out" >/dev/null
+if run_checker "$unreleased_repo" --candidate >/dev/null 2>&1; then
+  echo 'unversioned unreleased passed candidate mode' >&2; exit 1
+fi
 printf '%s\n' 'check-version-consistency-test: ok'

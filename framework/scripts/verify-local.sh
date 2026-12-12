@@ -53,6 +53,7 @@ check bash skills/framework-update/tests/verify-managed-runtime-test.sh
 check bash skills/framework-update/tests/runtime-replacement-test.sh
 check bash skills/framework-update/tests/render-update-commit-test.sh
 check bash framework/scripts/tests/check-version-consistency-test.sh
+check bash framework/scripts/check-version-consistency.sh --candidate
 check bash framework/scripts/tests/verify-release-source-test.sh
 check bash framework/scripts/tests/check-context-budgets-test.sh
 check bash framework/scripts/check-context-budgets.sh

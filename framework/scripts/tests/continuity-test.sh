@@ -92,7 +92,7 @@ cp templates/plan.md skills/plan-driven-build/plan-template.md
 git add .
 git commit -qm suite
 bash framework/scripts/verify-local.sh --evidence "$lab/pass.json" > "$lab/suite.log"
-jq -e --arg rev "$(git rev-parse HEAD)" '.revision==$rev and .failed==0 and .source_state=="unchanged" and (.checks|length)==25' "$lab/pass.json" >/dev/null
+jq -e --arg rev "$(git rev-parse HEAD)" '.revision==$rev and .failed==0 and .source_state=="unchanged" and (.checks|length)==26' "$lab/pass.json" >/dev/null
 run --evidence "$lab/pass.json"
 has verification_evidence=matching-revision-reported
 has acceptance=not-established

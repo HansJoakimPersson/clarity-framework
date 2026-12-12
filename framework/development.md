@@ -58,10 +58,11 @@ bash framework/scripts/verify-local.sh
 
 The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 25 commands (including offline benchmark and continuity fixtures). ShellCheck and GnuPG are
+success/failure. The current suite has 26 commands (including offline benchmark, continuity and candidate version checks). ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
-Release consistency remains separate and expects an undated candidate heading to fail before
-release. For actual model behavior run the applicable [proportional workflow acceptance
+Candidate version consistency runs in the suite; the default strict release mode still rejects
+an undated heading. Before release, fetch historical tags and run the strict check with the
+owner-approved dated changelog; no-tag history skips are not release evidence. For actual model behavior run the applicable [proportional workflow acceptance
 suite](acceptance/proportional-workflow/README.md) and follow the synchronization matrix in the
 [workflow execution guide](workflow-execution-guide.md). Model-service access, real client
 authentication, native isolation and independent review cannot be inferred from shell tests.
@@ -220,6 +221,10 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
 - **Scope guard:** malformed duplicate placement markers and Git status errors must not be interpreted
   as a clean Embedded update. Check failed filesystem enumeration and ignore probes too.
   New managed names may not overwrite occupied runtime paths; preserve partial copies.
+- **Candidate version check:** run the existing checker with `--candidate` on every deterministic
+  verification. This permits exactly one versioned top-level Unreleased heading, checks structural
+  markers, unique template footers and explicit version fields, and retains strict release mode.
+  Narrative references to historical releases are not version markers.
 - **Skill quality review:** reconcile full-diff verification with bounded orchestrator context,
   independent review with publication scope, closeout with unique-work preservation, and
   debugging with honest intermittent-failure containment. Keep the ten skills optional and

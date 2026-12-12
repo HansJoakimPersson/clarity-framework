@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Run version consistency in candidate mode before release; check structural markers and unique
+  template footers without treating historical narrative as a version stamp. Strict release mode
+  still rejects the undated candidate heading.
+
 - Align skill closeout, review, verification and debugging with proportional execution, exact evidence,
   existing authority, and preservation of unique work. Treat malformed classification as a blocker;
   never delete conflict-looking files by name or infer approval from a gate record.
