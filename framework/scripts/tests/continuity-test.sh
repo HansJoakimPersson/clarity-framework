@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+cli="$here/clarity.sh"
+lab=$(mktemp -d)
+trap 'rm -rf -- "$lab"' EXIT
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+git init -q --bare "$lab/remote"
+git init -q -b task "$lab/owner"
+git -C "$lab/owner" config user.name Fixture
+git -C "$lab/owner" config user.email fixture@example.invalid
+mkdir -p "$lab/owner/docs"
+printf '**Development synchronization (owner-maintained; default not authorized):**\n\140status: authorized\140; owner decision: synthetic\n' > "$lab/owner/docs/00-ai-context.md"
+printf 'base\n' > "$lab/owner/product"
+git -C "$lab/owner" add .
+git -C "$lab/owner" commit -qm base
+git -C "$lab/owner" remote add origin "$lab/remote"
+git -C "$lab/owner" push -q origin task
+git clone -q -b task "$lab/remote" "$lab/local"
+git -C "$lab/local" config user.name Fixture
+git -C "$lab/local" config user.email fixture@example.invalid
+cd "$lab/local"
+run() { bash "$cli" resume "$@" > "$lab/out"; }
+has() { grep -Fx "$1" "$lab/out" >/dev/null; }
+target() { run --remote origin --ref refs/heads/task "$@"; }
+target
+has remote_state=not-observed
+has cached_relation=equal
+has mandate_record=recorded-authorized-review-required
+has publication_authority=not-established
+has ownership=not-established
+target --observe-remote
+has observed_relation=equal
+old=$(git rev-parse HEAD)
+printf 'remote\n' >> "$lab/owner/product"
+git -C "$lab/owner" commit -qam remote
+git -C "$lab/owner" push -q origin task
+target --observe-remote
+has cached_relation=equal
+has observed_relation=unknown
+test "$(git rev-parse refs/remotes/origin/task)" = "$old"
+git fetch -q origin
+target
+has cached_relation=local-behind
+printf 'local\n' >> product
+git commit -qam local
+target --observe-remote
+has observed_relation=diverged
+git remote set-url origin "$lab/missing"
+target --observe-remote
+has remote_state=unavailable
+printf '**Development synchronization (owner-maintained; default not authorized):**\n\140status: revoked\140; owner decision: synthetic\n' > docs/00-ai-context.md
+mkdir -p docs/plans/.runs/fixture/runner.lock
+run
+has mandate_record=revoked
+has mandate_record_state=uncommitted-or-untracked
+has owner_markers=1
+has publication_authority=not-established
+has ownership=not-established
+git add docs/00-ai-context.md
+git commit -qm revoke
+run
+has mandate_record=revoked
+has mandate_record_state=matches-head
+git remote remove origin
+run
+has remote_state=none
+# Verify actual report generation with inert synthetic commands; not framework test evidence.
+mkdir "$lab/suite"
+cd "$lab/suite"
+git init -q
+git config user.name Fixture
+git config user.email fixture@example.invalid
+mkdir -p framework/scripts
+cp "$here/verify-local.sh" framework/scripts/
+while read -r path; do
+  mkdir -p "$(dirname "$path")"
+  printf '#!/bin/sh\nexit 0\n' > "$path"
+done < <(awk '$1=="check" && ($2=="bash" || $2=="sh") {print $3}' framework/scripts/verify-local.sh)
+mkdir -p templates skills/plan-driven-build
+printf 'plan\n' > templates/plan.md
+cp templates/plan.md skills/plan-driven-build/plan-template.md
+git add .
+git commit -qm suite
+bash framework/scripts/verify-local.sh --evidence "$lab/pass.json" > "$lab/suite.log"
+jq -e --arg rev "$(git rev-parse HEAD)" '.revision==$rev and .failed==0 and .source_state=="unchanged" and (.checks|length)==25' "$lab/pass.json" >/dev/null
+run --evidence "$lab/pass.json"
+has verification_evidence=matching-revision-reported
+has acceptance=not-established
+printf 'dirty\n' > untracked
+run --evidence "$lab/pass.json"
+has verification_evidence=dirty-source-not-covered
+if bash framework/scripts/verify-local.sh --evidence "$lab/dirty.json" >/dev/null 2>&1; then echo 'dirty evidence accepted' >&2; exit 1; fi
+test ! -e "$lab/dirty.json"
+rm untracked
+printf '#!/bin/sh\nexit 1\n' > skills/plan-driven-build/tests/dispatch-test.sh
+git add .
+git commit -qm failing
+run --evidence "$lab/pass.json"
+has verification_evidence=other-revision
+if bash framework/scripts/verify-local.sh --evidence "$lab/fail.json" > "$lab/fail.log"; then echo 'failing suite passed' >&2; exit 1; fi
+jq -e '.failed==1 and .outcome=="fail"' "$lab/fail.json" >/dev/null
+run --evidence "$lab/fail.json"
+has evidence_reported_outcome=fail
+has verification_evidence=matching-revision-reported
+if bash framework/scripts/verify-local.sh --evidence "$lab/pass.json" >/dev/null 2>&1; then echo 'existing evidence overwritten' >&2; exit 1; fi
+jq '.passed=999' "$lab/fail.json" > "$lab/invalid.json"
+if bash "$cli" resume --evidence "$lab/invalid.json" >/dev/null 2>&1; then echo 'invalid evidence accepted' >&2; exit 1; fi
+printf 'continuity-test: ok (synthetic Git and evidence only)\n'

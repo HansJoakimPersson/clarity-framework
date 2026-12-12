@@ -297,13 +297,14 @@ that trusted entry point as `clarity` in your own shell. The CLI does not instal
 | Command | Effect |
 | --- | --- |
 | status | Recorded version/profile, inventory and worktree state; not authenticated |
+| resume | Local/remote-cache continuity and optional explicit remote observation; advisory |
 | doctor | Same status plus existing advisory project-health checks |
 | verify --source REPO | Authenticate exact recorded source and verify skill copies, no installation |
 | restore --source REPO | Authenticate and materialize missing local copies only |
 | placement --source REPO --local-only-skills LIST | Preview; add --apply to stage |
 | update --base-source REPO --target-source REPO --destination DIR | Prepare isolated compatible candidate |
 | source NEW_REPO_DIR TAG | Prepare authenticated source with optional bundle cache |
-| sync / verify --framework | Existing maintainer-only synchronization / verification |
+| sync / verify --framework | Existing maintainer-only synchronization / verification; optional private evidence |
 
 Consumer verification requires committed canonical metadata, the enrolled release pins and the
 trusted verifier path. It checks managed skill payload and recorded Git placement (embedded committed inventory,

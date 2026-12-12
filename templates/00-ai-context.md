@@ -141,6 +141,8 @@ Delete on integration after preserving durable decisions/evidence.
 
 **Run journal:** `docs/plans/YYYY-MM-DD-short-name.run.md`; record completed step, next action
 and evidence locations. Commit with the plan. Raw output in `docs/plans/.runs/` stays local/ignored.
+On resume, reconcile local/observed remote revisions, exact evidence, mandate and live ownership;
+optional `clarity resume` is advisory, never an authorization.
 
 **Orchestrator budget:** [Bounded plan, review and verification report limits; dispatch only.]
 

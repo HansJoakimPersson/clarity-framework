@@ -11,6 +11,8 @@ usage() {
 Clarity Framework CLI (experimental)
   clarity status                         Recorded project state; no trust inference
   clarity doctor                         Advisory local health report
+  clarity resume [--remote NAME --ref refs/heads/BRANCH [--observe-remote]] [--evidence FILE]
+                                         Read-only continuity observations
   clarity verify --source REPO           Authenticate and verify recorded skill payload
   clarity restore --source REPO          Restore missing local skill copies
   clarity placement --source REPO --local-only-skills LIST [--apply]
@@ -19,7 +21,8 @@ Clarity Framework CLI (experimental)
                                          Prepare isolated cross-release candidate
   clarity source NEW_REPO_DIR TAG        Prepare authenticated release source/cache
   clarity sync                           Framework maintainer checkout only
-  clarity verify --framework             Framework maintainer deterministic suite
+  clarity verify --framework [--evidence NEW_FILE]
+                                         Framework maintainer deterministic suite
 
 Consumer init and general structural update: use the authenticated skills.
 No automatic commit, push, release, approval, trust enrollment or live-client acceptance.
@@ -33,7 +36,7 @@ case "$cmd" in
   help|-h|--help) no_args "$@"; usage; exit 0 ;;
   source) exec sh "$here/prepare-release-source.sh" "$@" ;;
   init) die 'use authenticated clarity-bootstrap; CLI does not automate project initialization' ;;
-  status|doctor|verify|restore|placement|update|sync) ;;
+  status|doctor|verify|restore|placement|update|sync|resume) ;;
   *) die "unknown command: $cmd (use help)" ;;
 esac
 root=$(git rev-parse --show-toplevel 2>/dev/null) || die 'run inside a Git repository'
@@ -42,15 +45,16 @@ cd -- "$root"
 maintainer=no
 [ "$root" != "$tool_root" ] || maintainer=yes
 case "$cmd" in
+  resume) exec bash "$here/continuity.sh" "$@" ;;
   sync)
     no_args "$@"
     [ "$maintainer" = yes ] || die 'sync is maintainer-only; use the consumer project synchronization contract'
     exec bash "$here/sync-local.sh" ;;
   verify)
     if [ "${1:-}" = --framework ]; then
-      shift; no_args "$@"
+      shift
       [ "$maintainer" = yes ] || die '--framework requires the trusted maintainer checkout'
-      exec bash "$here/verify-local.sh"
+      exec bash "$here/verify-local.sh" "$@"
     fi
     [ "$maintainer" = no ] || die 'use verify --framework in the maintainer checkout'
     [ "$#" -eq 2 ] && [ "$1" = --source ] || die 'verify requires --source REPO'

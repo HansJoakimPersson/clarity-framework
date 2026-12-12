@@ -15,6 +15,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
+  observed remote revisions, mandate records, ownership markers and revision-bound reported
+  verification. Optional private deterministic evidence with individual pass/fail/skip outcomes.
 - Revision-selectable acceptance runner, monotonic timing, task/harness fingerprints and offline
   benchmark collection/comparison. Keep unreviewed and incomplete metrics distinct from measured
   outcomes; no model invocation in the deterministic benchmark fixture. Bind reviews to retained

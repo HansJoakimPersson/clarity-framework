@@ -150,6 +150,24 @@ application data, raw diagnostics/environment dumps, unnecessary local paths and
 artifacts. Private repositories do not waive this review. Previously collected evidence may be
 published after sanitization without repeating its test.
 
+### Read-only continuity checkpoint
+
+For Git projects the optional common CLI `clarity resume` inventories the local commit, dirty
+state, stashes, worktrees, owner markers and canonical mandate-record status. Specify the exact
+owner-selected target with `--remote NAME --ref refs/heads/BRANCH`; this only examines the
+local remote-tracking cache. Add `--observe-remote` only when authorized to contact that
+remote, to observe the ref without fetching or updating it. Use trusted Git configuration.
+Cached equality is not remote publication. A remote SHA not available locally has unknown ancestry.
+
+`--evidence FILE` can inspect a sanitized deterministic framework report without running
+tests. A matching revision is only a reported result, not independent review, approval,
+current remote publication or acceptance. A dirty checkout is not covered by a clean revision
+report. Other revisions remain historical. The helper is deliberately advisory: missing
+runner markers do not exclude remote/custom owners; a recorded authorized mandate does not
+establish provenance or grant a push. Review the existing objective, current mandate and any
+supersession/revocation, evidence and blockers before overlapping edits or publication.
+No persistent checkpoint database, automatic sync or new mandate format is required.
+
 ### Synchronization acceptance matrix
 
 Shell fixtures and Git simulations verify deterministic rules; they do not prove client behavior.

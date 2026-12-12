@@ -58,7 +58,7 @@ bash framework/scripts/verify-local.sh
 
 The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 24 commands (including the offline benchmark fixture). ShellCheck and GnuPG are
+success/failure. The current suite has 25 commands (including offline benchmark and continuity fixtures). ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
 Release consistency remains separate and expects an undated candidate heading to fail before
 release. For actual model behavior run the applicable [proportional workflow acceptance
@@ -70,6 +70,26 @@ The fixture-only acceptance harness can also be exercised with
 It does not start a model.
 
 ## Handover and publication
+
+Use the read-only continuity checkpoint before resuming the existing development branch:
+
+```bash
+bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/feature/proportional-workflow-execution
+bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/feature/proportional-workflow-execution --observe-remote
+bash framework/scripts/clarity.sh verify --framework --evidence "$PRIVATE_EVIDENCE_FILE"
+bash framework/scripts/clarity.sh resume --evidence "$PRIVATE_EVIDENCE_FILE"
+```
+
+The second command contacts the explicitly selected remote without fetching; it is optional.
+The evidence path must be a new absolute file outside the repository. The verification command
+requires a clean baseline when recording evidence, distinguishes skipped lint from a pass,
+and retains failures. The record contains fixed command names, outcomes, platform and exact
+source SHA, not raw logs. It is self-reported, not a signature, and checks only pre/post tracked
+and unignored state. Review its limitations and sanitize before any publication. A nonzero
+verification exit still requires inspection; a skip is not full verification. The resume helper
+never establishes ownership or publication authority. For this maintainer checkout read the
+owner mandate in this guide rather than inferring it from a consumer AI Context.
+
 
 Before editing, inspect current branch/revision, unmerged work, verification evidence and any
 active owner. Read the changelog and relevant existing acceptance records. Use the existing
@@ -156,7 +176,9 @@ nonempty local-only markers.
 [413](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48980178564) passed the
 other 23 commands but found a reserved jq function name in the new parser; the follow-up fixes
 that compile error. Check the latest CI rather than treating this correction as a verified pass.
-Real comparative model measurements remain open.
+[Run 415](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48980552198)
+passed all 24 commands on both platforms after the parser correction. Real comparative model
+measurements remain open.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path

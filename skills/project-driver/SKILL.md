@@ -236,7 +236,8 @@ At a resumed session or handover, also inspect the current synchronization manda
 provenance, local branch/status and unpublished commits, configured remote and target ref, latest
 verification/evidence, open blockers and any live owner of overlapping work. Reconcile or document
 source/evidence differences before editing shared files. The conversation is not the continuity
-record.
+record. If the separately trusted common CLI is available, `clarity resume` can collect advisory
+Git observations; it cannot establish ownership, authority, acceptance or evidence publication.
 
 ## Step 1 — Derive the delivery backlog
 
