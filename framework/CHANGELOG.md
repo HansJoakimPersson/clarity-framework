@@ -27,6 +27,9 @@ tag, so an untagged heading is not an installable stable release.
   index, scoped metadata rollback, and fresh-checkout restoration; no runtime deletion or commit.
 - Stage and verify missing local copies before exposing them to a client. Check all managed
   payloads for non-regular files and executable-mode drift; test failed-copy recovery.
+- Experimental signed cross-release candidate preparation for unchanged skill names and
+  version-compatible active templates, retaining all three placement profiles and the original
+  checkout as rollback point. Reject structural migration, wrong pins and non-forward releases.
 - Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
   before runtime setup; documentation and governance do not depend on multi-agent automation.
 - Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,

@@ -141,12 +141,15 @@ test "$(sh "$prepare" "$lab/recovered" v1.0.0)" = "$commit"
 printf 'PASS cache: authenticated fill and offline reuse, failed closed on invalid entries\n'
 # Same-release profile migration and fresh clone restoration using signed synthetic skill objects.
 unset CLARITY_RELEASE_CACHE CLARITY_RELEASE_OFFLINE GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-mkdir -p "$repo/skills/alpha/nested" "$repo/skills/beta"
+mkdir -p "$repo/skills/alpha/nested" "$repo/skills/beta" "$repo/agents" "$repo/templates"
+printf '# AGENTS.md - Generic Application v1.0\n' > "$repo/agents/generic.md"
+printf '# Context template\n\n*Clarity Framework v1.1.0 – AI Context*\n' > "$repo/templates/00-ai-context.md"
+printf '# Requirements template\n\n*Clarity Framework v1.1.0 – Requirements*\n' > "$repo/templates/02-requirements.md"
 printf 'alpha\n' > "$repo/skills/alpha/SKILL.md"
 printf '#!/bin/sh\nexit 0\n' > "$repo/skills/alpha/nested/run.sh"
 chmod +x "$repo/skills/alpha/nested/run.sh"
 printf 'beta\n' > "$repo/skills/beta/SKILL.md"
-git -C "$repo" add skills
+git -C "$repo" add skills agents templates
 git -C "$repo" commit -qm 'synthetic runtime release'
 git -C "$repo" -c gpg.format=openpgp -c "user.signingkey=$owner" tag -s v1.1.0 -m 'Runtime fixture'
 export CLARITY_RELEASE_TAG=v1.1.0
@@ -168,6 +171,9 @@ skills: alpha,beta
 skill-paths: .agents/skills, .claude/skills
 local-only-skills: none
 CTX
+cp "$repo/agents/generic.md" "$project/AGENTS.md"
+printf '@AGENTS.md\n' > "$project/CLAUDE.md"
+printf '# Requirements\n\nProject-specific requirement.\n\n*Clarity Framework v1.1.0 – Requirements*\n' > "$project/docs/02-requirements.md"
 for runtime in .agents/skills .claude/skills; do
   mkdir -p "$project/$runtime/third-party"
   cp -pR "$repo/skills/alpha" "$project/$runtime/"
@@ -240,4 +246,74 @@ test "$(cat "$project/.claude/skills/third-party/SKILL.md")" = project-owned
 grep -Fx '/local-config' "$project/.gitignore" >/dev/null
 test -z "$(git -C "$project" status --porcelain)"
 printf 'PASS placement: signed embedded/hybrid/external round trip, clone restore, conflict rollback and drift preservation\n'
+# Cross-release candidate preparation with both authenticated pins, same names and
+# version-only template changes. Verify all three placement profiles without modifying originals.
+printf 'alpha v2\n' > "$repo/skills/alpha/SKILL.md"
+printf 'beta v2\n' > "$repo/skills/beta/SKILL.md"
+printf 'new payload\n' > "$repo/skills/beta/new.txt"
+printf '# AGENTS.md - Generic Application v1.1\n' > "$repo/agents/generic.md"
+for template in "$repo/templates/"*.md; do
+  sed 's/v1\.1\.0/v1.2.0/' "$template" > "$lab/template"
+  cat "$lab/template" > "$template"
+done
+git -C "$repo" add skills agents templates
+git -C "$repo" commit -qm 'synthetic upgrade'
+git -C "$repo" -c gpg.format=openpgp -c "user.signingkey=$owner" tag -s v1.2.0 -m 'Upgrade fixture'
+export CLARITY_TARGET_TAG=v1.2.0 CLARITY_TARGET_SIGNER="$owner"
+export CLARITY_TARGET_OBJECT
+CLARITY_TARGET_OBJECT=$(git -C "$repo" rev-parse refs/tags/v1.2.0)
+upgrade="$root/skills/framework-update/scripts/runtime-upgrade.sh"
+prepare_upgrade() { (cd "$project" && bash "$upgrade" --base-source "$repo" --target-source "$repo" --destination "$1"); }
+for profile in none beta alpha,beta; do
+  place --local-only-skills "$profile" --apply >/dev/null
+  if ! git -C "$project" diff --cached --quiet; then git -C "$project" commit -qm "profile $profile"; fi
+  original_head=$(git -C "$project" rev-parse HEAD)
+  candidate="$lab/upgrade-$profile"
+  prepare_upgrade "$candidate"
+  test "$(git -C "$candidate" rev-parse HEAD)" = "$original_head"
+  test -z "$(git -C "$candidate" remote)"
+  test "$(git -C "$project" rev-parse HEAD)" = "$original_head"
+  test -z "$(git -C "$project" status --porcelain)"
+  test "$(cat "$project/.agents/skills/alpha/SKILL.md")" = alpha
+  test "$(cat "$candidate/.agents/skills/alpha/SKILL.md")" = 'alpha v2'
+  test "$(cat "$candidate/.claude/skills/beta/new.txt")" = 'new payload'
+  grep -Fx 'Project-specific requirement.' "$candidate/docs/02-requirements.md" >/dev/null
+  grep -F 'Clarity Framework v1.2.0' "$candidate/docs/02-requirements.md" >/dev/null
+  grep -F "tag-object=$CLARITY_TARGET_OBJECT;" "$candidate/docs/00-ai-context.md" >/dev/null
+  test "$(cat "$candidate/.agents/skills/third-party/SKILL.md")" = project-owned
+  case "$profile" in beta|alpha,beta)
+    test -z "$(git -C "$candidate" ls-files -- .agents/skills/beta .claude/skills/beta)" ;;
+  esac
+  case "$profile" in alpha,beta)
+    test -z "$(git -C "$candidate" ls-files -- .agents/skills/alpha .claude/skills/alpha)" ;;
+  esac
+  git -C "$candidate" -c user.name=Fixture -c user.email=fixture@example.invalid commit -qm upgrade
+  (cd "$candidate" && CLARITY_RELEASE_TAG="$CLARITY_TARGET_TAG" \
+    CLARITY_RELEASE_OBJECT="$CLARITY_TARGET_OBJECT" CLARITY_RELEASE_SIGNER="$CLARITY_TARGET_SIGNER" \
+    bash "$placement" --source "$repo" --restore)
+  test -z "$(git -C "$candidate" status --porcelain)"
+done
+# Wrong signer, downgrade and changed templates fail before a candidate is created.
+if CLARITY_TARGET_SIGNER="$other" prepare_upgrade "$lab/bad-upgrade" > "$lab/bad-upgrade.out" 2>&1; then
+  printf 'FAIL upgrade: wrong signer accepted\n' >&2; exit 1
+fi
+test ! -e "$lab/bad-upgrade"
+if CLARITY_TARGET_TAG="$CLARITY_RELEASE_TAG" CLARITY_TARGET_OBJECT="$CLARITY_RELEASE_OBJECT" \
+  prepare_upgrade "$lab/same-upgrade" > "$lab/same-upgrade.out" 2>&1; then
+  printf 'FAIL upgrade: non-forward release accepted\n' >&2; exit 1
+fi
+test ! -e "$lab/same-upgrade"
+printf '\n## New structural section\n' >> "$repo/templates/02-requirements.md"
+git -C "$repo" add templates
+git -C "$repo" commit -qm 'synthetic structural change'
+git -C "$repo" -c gpg.format=openpgp -c "user.signingkey=$owner" tag -s v1.3.0 -m 'Structural fixture'
+structural_object=$(git -C "$repo" rev-parse refs/tags/v1.3.0)
+if CLARITY_TARGET_TAG=v1.3.0 CLARITY_TARGET_OBJECT="$structural_object" \
+  prepare_upgrade "$lab/structural-upgrade" > "$lab/structural-upgrade.out" 2>&1; then
+  printf 'FAIL upgrade: structural migration silently accepted\n' >&2; exit 1
+fi
+grep -F 'DOCS_REVIEW_REQUIRED:' "$lab/structural-upgrade.out" >/dev/null
+test ! -e "$lab/structural-upgrade"
+test -z "$(git -C "$project" status --porcelain)"
+printf 'PASS upgrade: signed two-release candidates for all profiles, original unchanged, structural and trust guards\n'
 printf 'verify-release-source-test: ok\n'

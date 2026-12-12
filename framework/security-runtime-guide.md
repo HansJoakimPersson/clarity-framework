@@ -249,9 +249,41 @@ bash "$TRUSTED_TOOLS/runtime-placement.sh" --source "$SOURCE_TMP/cf" --restore
 
 This authenticates the recorded source, extracts the signed payload from Git objects, and
 materializes missing local copies only. No commit is needed. Verify any required client
-discovery separately. The helper is an experimental same-release operation; full cross-release
-upgrade/rollback and live-client discovery remain required before ordinary bootstrap/update
-supports these profiles.
+discovery separately. The helper is an experimental same-release operation; live-client discovery and ordinary
+bootstrap/update integration remain open.
+
+### Experimental cross-release candidate preparation
+
+`runtime-upgrade.sh` prepares a disposable detached candidate checkout outside the consumer and
+both release repositories. It does not write to the original project, create a branch there, commit
+or publish. Use private local storage, not a synced folder, and an exclusive writer. The current
+release uses the existing independently enrolled `CLARITY_RELEASE_*` pins; the strictly newer
+target uses separately enrolled `CLARITY_TARGET_TAG`, `CLARITY_TARGET_OBJECT` and
+`CLARITY_TARGET_SIGNER`. Both are re-authenticated by the trusted verifier. For example:
+
+```bash
+bash "$TRUSTED_TOOLS/runtime-upgrade.sh" \
+  --base-source "$BASE_SOURCE/cf" --target-source "$TARGET_SOURCE/cf" \
+  --destination "$PRIVATE_CANDIDATE"
+```
+
+The destination must be a new absolute path. The current recorded profile and complete installed
+base are checked via placement preview. The target must retain every managed name and starter.
+For active canonical documents the helper accepts only identical templates after framework-version
+normalization. A changed template or unknown mapping stops with `DOCS_REVIEW_REQUIRED` before
+creating the candidate: use the ordinary content-preserving migration procedure in a separate
+reviewed upgrade. Do not treat this narrow fast path as a general document migrator.
+
+The candidate contains the staged target embedded payload, updated starter and exact provenance
+and version markers, with local-only copies reconstructed from authenticated objects and excluded
+from Git. Project-specific document prose is not reinterpreted. No remote is configured.
+Review the staged diff and run relevant project verification and required client acceptance before
+an authorized commit. Failed candidates remain for inspection; never delete unique work. The
+original checkout remains the rollback point. A committed, reviewed candidate can be adopted
+through an explicitly authorized Git integration; verify the destination branch and baseline,
+and restore its recorded local-only runtime. Existing older local copies must be reconciled or
+moved aside intact before restoration; do not overwrite or publish them. Full automatic promotion,
+cross-release template migration, renames/retirements and live-client acceptance remain open.
 
 The new installed bootstrap and updater contain the same verification logic as the standalone
 helper. A synthetic GPG regression checks all three copies. This authenticates the release source,

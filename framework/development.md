@@ -135,8 +135,12 @@ local-only and hybrid runtime placement have an experimental same-release verifi
 missing-copy materialization path. A reviewed same-release placement helper now previews and
 stages explicit profile changes, and restores from a fresh checkout. Missing copies are staged
 and compared before placement, with regression cases for copy failures, mode drift and links.
-Cross-release upgrade and
-live-client discovery remain open; the embedded updater refuses nonempty local-only markers.
+[Run 407](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48975595469)
+passed on Ubuntu and macOS. Run 408 passed on Ubuntu; inspect current macOS status separately.
+Experimental cross-release preparation now supports a narrow version-compatible candidate path
+with both release pins and an unchanged original checkout. Structural migration, promotion,
+renames/retirements and live-client discovery remain open; the embedded updater still refuses
+nonempty local-only markers.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path
