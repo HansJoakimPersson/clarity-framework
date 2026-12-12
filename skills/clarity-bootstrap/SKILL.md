@@ -22,6 +22,9 @@ generate application code.
 - Fetch only an owner-pinned, authenticated stable release. Never bootstrap from untagged `main`,
   a prerelease or an unverified checkout.
 - Treat templates as starting structures, not permission to invent product decisions.
+- In the AI Context synchronization section, retain the default `not-authorized` unless the owner
+  explicitly supplies a scoped mandate. A remote, credentials or inferred workflow need never grants
+  publication authority.
 - Install every selected Clarity skill identically in both `.agents/skills/<name>/` and
   `.claude/skills/<name>/`. A same-named non-Clarity skill is an ownership conflict: treat it as
   Escalation rather than overwriting it.

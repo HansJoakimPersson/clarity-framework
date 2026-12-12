@@ -166,8 +166,9 @@ runtime/toolchain versions and the project-owned verification that fails on the 
 Enforcer, package-manager `engines`, `go.mod`, or CI image. State any workspace-local dependency
 cache path used by sandboxed builds, e.g. `.m2/repository`.]
 
-**Plans:** `docs/plans/YYYY-MM-DD-short-name.md` (template: framework `templates/plan.md`). The plan
-must be committed and pushed for a cloud agent to read it. Delete it when the change is merged.
+**Plans:** `docs/plans/YYYY-MM-DD-short-name.md` (template: framework `templates/plan.md`). Publish
+only under the synchronization mandate below; a cloud agent that cannot read the authorized shared
+state cannot be assumed to have the plan. Delete it when the change is merged.
 
 **Run journal:** `docs/plans/YYYY-MM-DD-short-name.run.md` – workflow state outside the orchestrator's
 context: completed step, next action, and report locations. Commit it with the plan. It enables
@@ -203,12 +204,25 @@ takes precedence: Delegated work continues and only Reserved actions may create 
 tests, dependency-neutral refactors, commits, temporary branches/worktrees, merge worktrees back to
 the task branch, push to a named task branch]
 
+These are action classifications, not a standing publication mandate. See the owner-maintained
+synchronization scope below before publishing source, evidence, or issue updates.
+
 **Escalate when:** [e.g. project scope materially changes; a new paid/external dependency is needed;
 architecture, security/privacy, cost, or externally visible behavior has materially different
 reasonable alternatives]
 
 **Reserved for a human:** [e.g. production release/deployment, destructive data migration, credential
 or permission changes, deletion of production data, push/merge to protected main]
+
+**Development synchronization (owner-maintained; default not authorized):**
+`status: not-authorized | authorized | revoked`; `VCS/repository/destination: [exact target or none]`;
+`commit scope: [coherent local increments or none]`; `source refs: [exact refs]`;
+`evidence: [location or none]`; `issue updates: [none or exact tracker,
+objective and allowed updates]`; `publish checks: [required checks and whether incomplete results are allowed]`;
+`identity/signing: [project policy]`; `owner decision: [provenance and date]`. Only an explicit
+owner decision may authorize or amend this record. State scope and any superseded decision; later
+decisions replace only overlapping scope. Revocation is effective immediately within its scope.
+`git.push.task-branch` being Delegated does not itself grant publication authority.
 
 The block below is the machine-readable approval policy consumed by
 `project-driver/scripts/authority.sh`. Keep one action per line. Project entries can override

@@ -144,7 +144,9 @@ git grep -lE 'Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+|Current version:|\*\*Ver
 | Release | CHANGELOG, version markers, and annotated Git tag |
 
 At the end of a session, summarize changed files, group them logically, and propose commit messages.
-Wait for approval before committing.
+Wait for approval before committing unless a persistent, explicit owner mandate covers this
+repository, target branch, and commit scope. A publication mandate does not authorize protected
+main integration or release; existing signing and identity rules remain in force.
 
 ## Release strategy
 

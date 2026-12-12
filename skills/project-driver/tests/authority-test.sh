@@ -8,6 +8,7 @@ TEST_ROOT=$(mktemp -d)
 trap 'rm -rf -- "$TEST_ROOT"' EXIT HUP INT TERM
 
 POLICY="$TEST_ROOT/00-ai-context.md"
+FLOOR_POLICY="$TEST_ROOT/protected-main-context.md"
 cat > "$POLICY" <<'EOF'
 # AI Context
 
@@ -24,6 +25,28 @@ EOF
 
 out=$(bash "$AUTHORITY" --action git.commit --impact reversible-local --policy "$POLICY")
 printf '%s\n' "$out" | grep -F 'decision=DELEGATED' >/dev/null
+
+# Task-branch push is a non-Reserved classification; the owner synchronization mandate is a
+# separate project contract and is not inferred by authority.sh from this classification.
+out=$(bash "$AUTHORITY" --action git.push.task-branch --impact external-reversible --policy "$POLICY")
+printf '%s\n' "$out" | grep -F 'decision=DELEGATED' >/dev/null
+
+# A project override cannot lower the built-in protected-main floor.
+cat > "$FLOOR_POLICY" <<'EOF'
+# AI Context
+<!-- clarity-authority:start -->
+mode=autonomous
+delegate=git.push.protected-main
+unknown_reversible=delegated
+unknown_external=escalation
+<!-- clarity-authority:end -->
+EOF
+set +e
+out=$(bash "$AUTHORITY" --action git.push.protected-main --impact external-reversible --policy "$FLOOR_POLICY")
+rc=$?
+set -e
+[ "$rc" -eq 20 ]
+printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
 
 set +e
 out=$(bash "$AUTHORITY" --action architecture.material-change --impact architecture --policy "$POLICY")

@@ -211,6 +211,8 @@ Answer before deleting the plan. “Nothing” is valid; no answer is not.
 - [ ] For a `research` plan: is the result recorded, and is anything worth keeping proposed as a
       change to vision and scope rather than left in place as product code?
 - [ ] What was wrong with the plan? One sentence makes the next plan better.
+- [ ] Record local commit(s), source/evidence publication refs (or `not authorized` / `blocked`),
+      exact verification status, and any unpublished work. Do not equate local commit with publication.
 
 > Delete the plan here. Without these answers, the lesson is deleted with it. The story status and
 > the traceability table are the record that outlives this plan; write them back before deleting it.

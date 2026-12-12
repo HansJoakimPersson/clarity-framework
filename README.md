@@ -19,8 +19,8 @@ clarity-framework/
 │
 ├── framework/
 │   ├── documentation-guide.md       # Main guide for all document types and lifecycle rules
-│   ├── ai-usage-guide.md            # Governed AI-agent workflow, runtime contract, and safeguards
-│   ├── workflow-execution-guide.md  # Proportional execution and routing
+│   ├── ai-usage-guide.md            # Governed agent workflow, synchronization, continuity, safeguards
+│   ├── workflow-execution-guide.md  # Proportional execution and synchronization acceptance
 │   ├── security-runtime-guide.md    # Native Claude Code / Codex security boundaries
 │   ├── PROJECT-INSTRUCTIONS.md      # Custom-instruction template for chat-based projects
 │   └── CHANGELOG.md                 # Framework version history and release notes

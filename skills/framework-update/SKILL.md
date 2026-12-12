@@ -280,6 +280,9 @@ For each existing `docs/NN-*.md` with a corresponding target template:
 5. Put content that still has no matching home under that exact parked-content heading.
 6. Preserve project metadata such as owner/status/date except the framework version fields stamped
    later.
+7. Preserve the existing Development synchronization mandate, restrictions and provenance. If
+   adopting the new section, add it as `not-authorized` unless the project owner explicitly
+   authorizes a scope; a framework update cannot create publication authority.
 
 If a target structure splits one existing passage in a way that has materially different reasonable
 mappings, stop on that document as Escalation. Straightforward heading/semantic mappings are

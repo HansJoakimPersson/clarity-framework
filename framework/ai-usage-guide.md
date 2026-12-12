@@ -204,6 +204,72 @@ issues a `HUMAN_GATE` token for a Reserved action.
 A plan derived from the documented project-intent baseline does not require a separate scope approval merely
 because the orchestrator decomposed the project into another increment.
 
+### Development synchronization and continuity
+
+Authorization, work, verification, publication, integration and release are separate decisions.
+Clarity's Delegated / Escalation / Reserved classes still classify each operation. The project
+contract separately records its development, execution, publication, integration and release
+mandates; authority in one domain never grants another. In particular, `git.push.task-branch`
+being Delegated means a push is eligible for delegated handling, not that publication is authorized
+or required.
+
+Use the owner-maintained **Development synchronization** record in `docs/00-ai-context.md` when a
+project needs standing authorization. Default is `not-authorized`. It identifies the exact
+repository/remote, allowed source refs, evidence destination, optional issue/objective, required
+pre-publication checks, treatment of incomplete results, Git identity/signing policy, and owner
+decision provenance. An agent may draft a proposed record but cannot make it authorized. A current
+explicit owner instruction authorizes only its stated operation; record it before relying on it
+across sessions. A later explicit owner decision supersedes only the overlapping scope it names;
+unrelated restrictions (including protected branches, release, credentials and evidence disclosure)
+remain. Record
+amendment or revocation in the same canonical record. Revocation takes effect immediately for future
+publication in scope. A remote's presence, credentials, prior pushes, skill, plan or chat history is
+not a mandate. Projects with no remote or no mandate continue local work normally.
+
+At a coherent implementation increment, material refactor or documentation migration, material
+verification result, substantive blocker, handover, or planned session end:
+
+1. Run checks required for the proposed publication by project policy. Record blocked, failed,
+   partial and unrun checks accurately; a failed optional or unrelated check does not revoke a
+   separate publication mandate. Never publish affected sensitive or prohibited content.
+2. Update the canonical project status and durable run record. Commit coherent changes using the
+   configured owner identity and signing/provenance rules. Inspect the staged paths and diff.
+3. If a valid owner mandate covers the exact repository and ref, safely fast-forward/push source
+   and sanitized evidence to the authorized destination, then verify the remote revision. Update
+   the configured objective record only when its identity and update authority are explicit.
+4. Report local implementation, local commit, source publication, evidence publication and each
+   verification/acceptance state separately. Continue remaining authorized work after the checkpoint.
+
+No fixed file count or timer defines an increment. Do not publish every edit. Ordinary Git is a
+valid implementation; adapters remain optional. No periodic polling, background publication or
+mandatory hooks are required. A refused, failed or unavailable push preserves local commits and
+evidence, reports the exact blocker, and does not imply publication. On divergence, preserve both
+histories and report both revisions; do not reset, discard or force-push. A blocked runner, test or
+native operation does not block unrelated authorized Git/evidence work. Required verification
+still blocks the claim it governs and any project policy that explicitly conditions publication.
+
+For resumed work, inspect the active objective and mandate, local branch/status and unpublished
+commits, configured remote branch/revision, latest evidence, blockers and live overlapping owners
+before changing shared files. Reconcile differences first. A committed run journal is a handover
+record; raw logs and agent state remain local unless deliberately sanitized. During handover,
+workers retain their assigned write surfaces and do not publish shared overlapping changes.
+
+Evidence may be kept with a plan/run journal or in a project-chosen evidence location/branch. Each
+published record should include what is known: project/objective, tested commit or dirty-source
+digest, framework version/provenance, run ID/time, platform/runtime/dependency, scope/configuration,
+individual outcomes and counts, artifact hashes, blockers/limitations, and provenance (`observed`,
+`owner-supplied`, or `reconstructed`). Preserve original historical results; correct metadata as a
+separate annotation. Never invent a revision mapping or execution. Exclude credentials, keys,
+tokens, personal/research data, private application data, raw diagnostics/environment dumps,
+unnecessary local paths, and unsanitized visual artifacts. A private repository is not an exemption.
+
+An initial adoption inventories tracked and relevant untracked changes, local and remote refs,
+commits, evidence and restrictions; inspects before staging; separates coherent commits; records
+incomplete verification; and establishes a shared baseline only for explicitly authorized targets.
+This is a migration of the existing AI Context and run-record practice, not a second governance
+document. A Clarity update must not confer publication authority on an existing project. Direct,
+Planned, Orchestrated and Persistent execution all use this contract; none requires Mission Runner.
+
 ### Mission Mandate and continuation
 
 For Persistent project-driven work, continuation state is explicit runtime data under

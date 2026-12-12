@@ -18,10 +18,15 @@ the branch being finished.
   Done — before calling it ready. See the `verification-before-completion` skill.
 - Confirm the diff matches what is being claimed: no debug code, no unrelated changes, no file left
   half-migrated. Scan the whole diff, not only the files you remember touching.
+- Report local commits, source/evidence publication refs, verification, integration and release
+  states independently. Publish a development branch or evidence only when the owner-maintained
+  synchronization mandate authorizes that exact repository/ref; verify the remote revision after
+  pushing. If no mandate exists, leave the branch local and report it as unpublished.
 - Classify the integration boundary before asking. Merging an orchestrator-created temporary branch
   or `.worktree` back into the task's owning branch is Delegated after verification. A merge or push
-  to a shared branch requires human approval only when the project's authority contract marks that
-  transition Escalation or Reserved.
+  to a shared branch follows the explicit publication mandate and authority contract. A delegated
+  task-branch push classification alone is not publication authorization; protected branches retain
+  their built-in Reserved status.
 - After the merge lands, verify it actually contains the work — the merge commit exists, it is on
   the target branch, and it is not a fast-forward that silently skipped a commit.
 - Close out what the branch was for: delete the branch once merged (unless the project's convention

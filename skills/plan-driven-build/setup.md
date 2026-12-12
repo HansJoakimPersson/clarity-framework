@@ -408,8 +408,9 @@ docs/plans/.runs/
 ```
 
 `docs/plans/.runs/` is raw dispatch output — reviews, build logs, verification reports — and is local
-working material. The run journal (`docs/plans/*.run.md`) is committed: it is the handover surface,
-and a cloud agent sees only what has been pushed.
+working material. The run journal (`docs/plans/*.run.md`) is the durable handover surface and may be
+committed locally. A cloud agent sees shared state only after it is published to an authorized
+destination; follow the owner's Development synchronization mandate rather than assuming a push.
 
 `.agents/build-env.local.sh` is the machine-specific override from § 2. Its committed sibling
 `.agents/build-env.sh` is versioned; the `.local` one is not, which is the entire distinction between

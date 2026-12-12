@@ -187,4 +187,50 @@ out=$(cd "$SYNC" && sh "$SCRIPT_DIR/project-health.sh")
 printf '%s\n' "$out" | grep -F 'cloud-synced directory; 1 conflict-copy file(s)' >/dev/null || { printf '%s\n' "$out" >&2; fail 'synced location not reported'; }
 printf '%s\n' "$out" | grep -F 'path contains a space' >/dev/null || fail 'space in path not reported'
 
+# 17. a project without a remote retains its locally committed work and evidence
+LOCAL="$TEST_ROOT/no-remote"
+mkdir -p "$LOCAL"
+git -C "$LOCAL" init -q
+git -C "$LOCAL" config user.name 'Clarity test'
+git -C "$LOCAL" config user.email 'clarity-test@example.invalid'
+printf 'implementation\n' > "$LOCAL/source.txt"
+printf 'test failed: expected fixture result\n' > "$LOCAL/evidence.md"
+git -C "$LOCAL" add source.txt evidence.md
+git -C "$LOCAL" commit -qm 'local increment'
+test -z "$(git -C "$LOCAL" remote)" || fail 'no-remote fixture unexpectedly has a remote'
+git -C "$LOCAL" show HEAD:source.txt | grep -F implementation >/dev/null || fail 'local commit was lost'
+git -C "$LOCAL" show HEAD:evidence.md | grep -F 'test failed' >/dev/null || fail 'local evidence was lost'
+
+# 18. a non-fast-forward publication failure preserves both local and remote commits
+REMOTE="$TEST_ROOT/shared.git"
+git init --bare -q "$REMOTE"
+git -C "$LOCAL" remote add origin "$REMOTE"
+git -C "$LOCAL" push -q -u origin HEAD:refs/heads/task-sync
+git --git-dir="$REMOTE" symbolic-ref HEAD refs/heads/task-sync
+printf 'fast-forward increment\n' > "$LOCAL/published.txt"
+git -C "$LOCAL" add published.txt
+git -C "$LOCAL" commit -qm 'authorized fixture publication'
+git -C "$LOCAL" push -q origin HEAD:refs/heads/task-sync
+git --git-dir="$REMOTE" show refs/heads/task-sync:published.txt | grep -F 'fast-forward increment' >/dev/null ||
+  fail 'fast-forward publication did not update the remote ref'
+git clone -q "$REMOTE" "$TEST_ROOT/remote-writer"
+REMOTE_WRITER="$TEST_ROOT/remote-writer"
+git -C "$REMOTE_WRITER" config user.name 'Clarity test'
+git -C "$REMOTE_WRITER" config user.email 'clarity-test@example.invalid'
+printf 'remote-only\n' > "$REMOTE_WRITER/remote.txt"
+git -C "$REMOTE_WRITER" add remote.txt
+git -C "$REMOTE_WRITER" commit -qm 'remote increment'
+git -C "$REMOTE_WRITER" push -q origin HEAD:refs/heads/task-sync
+printf 'local-only\n' > "$LOCAL/local.txt"
+git -C "$LOCAL" add local.txt
+git -C "$LOCAL" commit -qm 'local increment after divergence'
+if git -C "$LOCAL" push origin HEAD:refs/heads/task-sync >"$TEST_ROOT/divergent-push.out" 2>&1; then
+  fail 'non-fast-forward push unexpectedly succeeded'
+fi
+grep -F 'rejected' "$TEST_ROOT/divergent-push.out" >/dev/null || fail 'push failure not reported'
+git -C "$LOCAL" show HEAD:local.txt | grep -F local-only >/dev/null || fail 'local history was lost'
+git -C "$LOCAL" show HEAD:evidence.md | grep -F 'test failed' >/dev/null || fail 'evidence was lost after failed push'
+git --git-dir="$REMOTE" show refs/heads/task-sync:remote.txt | grep -F remote-only >/dev/null ||
+  fail 'remote history was lost after failed push'
+
 printf 'tools-test: ok\n'

@@ -23,6 +23,9 @@ tag, so an untagged heading here is a version no project can reach.
   separately from shell fixture results.
 - Isolated Codex acceptance suite with artifact and command-trace review for thirteen proportional
   workflow scenarios, plus deterministic harness regressions and reviewed evidence reporting.
+- Optional Development Synchronization & Continuity contract: persistent owner-scoped publication
+  mandates, meaningful increment checkpoints, evidence exchange/privacy, recovery and handover
+  guidance across all four execution forms; no mandatory adapter or remote is introduced.
 
 ### Changed
 
@@ -35,6 +38,9 @@ tag, so an untagged heading here is a version no project can reach.
   and guides defer dispatch configuration until that execution form is selected.
 - Runtime verification covers standalone project-driver installation without a live client.
   Operation-specific project resource controls remain binding.
+- AI Context and run-plan templates distinguish local implementation/commits, remote publication,
+  verification and acceptance. Bootstrap/update do not infer publication authority; failed checks,
+  remote outages and divergent history retain their existing security boundaries.
 
 ## [4.7.0] – 2026-12-06
 

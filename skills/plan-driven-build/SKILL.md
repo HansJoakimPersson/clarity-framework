@@ -506,6 +506,16 @@ Never leave the build as an ambiguous dirty tree. Commit verified Delegated work
 Use the authorized human Git identity and `AI-assisted: Tool (Model)` trailers for all AI-assisted
 commits, including plan, integration and cleanup commits. Record actual clients and known models;
 never invent attribution. Follow project signing rules and verify remote attribution after push.
+At increment, significant refactor/migration, material verification or blocker, handover, and planned
+session-end checkpoints, report local commit, source publication, evidence publication and technical,
+native, visual, integration and release acceptance separately. Push source or evidence only when the
+owner-maintained Development synchronization mandate in `docs/00-ai-context.md` names the exact
+repository/ref. Delegated `git.push.task-branch` is a classification, not publication authorization.
+Publish failed/blocked results as work in progress only when that mandate and project policy permit;
+sanitize evidence first. A blocked test or optional supervisor does not stop independent authorized
+publication. On push failure retain local work and report it unpublished; on divergence preserve
+both histories and report the revisions. Never reset, discard or force-push. Check the actual remote
+target before pushing and verify its resulting revision afterward.
 First look at `git status --short`: a file whose name ends in a space and a number
 (`dispatch 2.sh`, `SKILL 3.md`) is a sync-conflict copy — remove it rather than commit it. If the
 work ran in an orchestrator-created temporary branch or worktree, integrate it into the owning
@@ -543,8 +553,11 @@ mission, closeout returns control to project-driver; it does not end the mission
 If you are picking up a run you did not start — a new session, or another CLI taking over at a
 usage limit — read `docs/plans/*.run.md` and nothing else. It tells you the path, the last
 completed step, whether a build is still running, and where the reports are. If it records a
-running build, ask `dispatch-health.sh` before anything else. Continue from the next step. Do not
-re-dispatch a step the journal records as done, and do not reconstruct context by reading code.
+running build, ask `dispatch-health.sh` before anything else. Then re-read the current AI Context
+mandate and inspect local branch/status, unpublished commits, target remote revision, latest
+evidence, blockers and live overlapping owners before modifying shared files. Reconcile differences
+before continuing. Do not re-dispatch a step the journal records as done, or infer current source
+state from the journal or conversation alone.
 
 Claude Code discovers this skill under `.claude/skills/` and invokes `/plan-driven-build`; Codex
 discovers it under `.agents/skills/` and invokes `$plan-driven-build`. The rationale for the

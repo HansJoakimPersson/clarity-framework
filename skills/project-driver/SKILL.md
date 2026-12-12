@@ -232,6 +232,12 @@ Treat the user's mission plus these documents as the project-intent baseline. Fi
 documentation gaps from evidence. Missing implementation detail is Delegated. A material ambiguity
 first becomes an orchestrator Escalation; only a Reserved consequence may produce a human gate.
 
+At a resumed session or handover, also inspect the current synchronization mandate and its
+provenance, local branch/status and unpublished commits, configured remote and target ref, latest
+verification/evidence, open blockers and any live owner of overlapping work. Reconcile or document
+source/evidence differences before editing shared files. The conversation is not the continuity
+record.
+
 ## Step 1 — Derive the delivery backlog
 
 Translate the mission into coherent deliverable increments.
@@ -307,13 +313,28 @@ question.
 
 ## Step 3 — Close the increment
 
-After verification and integration:
+At each coherent increment closeout, significant refactor or documentation migration, material
+verification outcome or blocker, planned handover, and planned session end:
 
 - collect bounded documentation deltas;
 - apply shared-document deltas centrally;
 - archive terminal detail when it no longer informs current work;
-- commit coherent Delegated results;
+- record implementation, local commit, source publication, evidence publication, and technical,
+  native, visual, integration and release acceptance as separate states;
+- inspect and commit coherent Delegated results under the project's configured identity, signing,
+  staging and provenance rules;
+- publish source/evidence only when the owner-maintained Development synchronization mandate names
+  this exact repository and target; `git.push.task-branch` being Delegated is not that mandate;
+- publish sanitized failed/blocked/partial results when allowed, without treating unrelated failed
+  verification or optional runner failure as a publication blocker;
+- verify the remote ref/revision after publication. If the remote fails, keep local work and report
+  it as unpublished. If history diverged, preserve both sides; never reset or force-push;
+- update a configured development issue only after verifying its identity and update authority;
 - remove transient plans, context packs, leases, and worktrees when safe.
+
+Continue with remaining ready work after the checkpoint. Do not publish every edit. Workers retain
+single-writer ownership and do not publish shared overlapping changes independently. A required
+project publication check, sensitive content, missing mandate or native restriction remains binding.
 
 Workers may update code-adjacent documentation inside their exclusive write surface but do not race
 on shared coordination documents.
@@ -416,6 +437,7 @@ When the mission reaches `COMPLETE`, report:
 - the outcome that now exists;
 - increments completed;
 - verification status;
+- local commit and remote source/evidence publication status separately, with refs where available;
 - durable decisions/assumptions recorded;
 - remaining technical debt or intentionally deferred scope;
 - any separate Reserved transition not required for the requested completion state.
