@@ -81,7 +81,7 @@ assigned macOS defect.
 | Assignment published | This record and the development guide; exact assignment SHA is the introducing commit |
 | Local download and environment baseline | Assignment SHA `fd9da9e1db932a158baba8ae0115db9c0cc4b845` retrieved into the existing checkout; branch/upstream and observed remote-tracking ref agreed at start. Initial worktree clean; 0 stashes; no local-only or divergent commits. Eleven ignored entries retained. Four old detached release-test worktrees are prunable because their gitdir targets are gone; none were removed. No Git operation markers found. A pre-existing long-lived Codex/aimux process had this checkout as cwd, but held no checkout files beyond cwd; no overlapping Git operation was observed. |
 | Bounded task and local verification | Signed source commit `320165314d1785b20e1aa2792f73f2ad3910695e`; full deterministic verification below is revision-bound to this SHA. Targeted results all pass. Full verifier: 25 pass, 1 fail, 0 skipped; OpenPGP regression could not start gpg-agent due sandbox IPC restriction. |
-| Local source and evidence publication | Pending. Source is locally committed and signed; remote publication and independent observation remain to be completed. |
+| Local source and evidence publication | Source commit `320165314d1785b20e1aa2792f73f2ad3910695e` and evidence commit `440724df565725a3baf8475ac4770cff3799132b` were pushed to the authorized feature branch. Separate fetch and `ls-remote` observations agreed at `440724df565725a3baf8475ac4770cff3799132b`; both commits are reachable and signature-verified. |
 | ChatGPT review and published feedback | Pending; record reviewed source/evidence SHAs, findings and explicit disposition |
 | Local retrieval of feedback and final acknowledgment | Pending; record downloaded review SHA, any corrective verification and acknowledgment commit |
 | Round-trip acceptance | HOLD until the full chain is observed |
@@ -121,17 +121,25 @@ assigned macOS defect.
   authority unestablished. The sanitized evidence outcome is `fail` because the OpenPGP source
   regression failed to generate its synthetic key: GnuPG could not connect to its agent over IPC
   (`No agent running`). An isolated retry failed identically. No sandbox or signing permissions
-  were changed. Evidence remained in a mode-700 temporary directory and is not published raw.
-- **Hygiene and publication:** the source commit uses configured owner author/committer identity,
+  were changed. The evidence JSON SHA-256 is
+  `154d771b3cbbdfa0c066023e3a6d4bf04419c46b083e4e268401fa6dca1470a2`; its raw file remains in a
+  mode-700 temporary directory and is not published. Verification took 2m35s; token consumption
+  was unavailable.
+- **Hygiene and publication:** source commit `320165314d1785b20e1aa2792f73f2ad3910695e` and
+  evidence commit `440724df565725a3baf8475ac4770cff3799132b` were pushed only to the authorized
+  feature branch. A fresh fetch, tracking ref and separate `ls-remote` observation all agreed at
+  `440724df565725a3baf8475ac4770cff3799132b`; both commits are reachable from it and both signatures
+  verified against the configured key. The source commit uses configured owner author/committer identity,
   verifies cryptographically with the configured key, and includes `AI-assisted: Codex`. No source
   changes occurred after evidence generation. No untracked non-ignored changes were present; ignored
   entries were preserved. GitHub PR enumeration was unavailable because the existing CLI
-  authentication/network lookup could not resolve the host; PR state is unverified. No new CI was
-  initiated by this task.
-- **Outstanding:** publish the signed source and evidence commits to the authorized feature branch,
-  verify the resulting GitHub ref, then stop for independent ChatGPT review. The suite limitation,
-  stale worktrees, unverified PR state and exact model identity remain documented. This is not an
-  independent review and does not accept CF-HANDOFF-01.
+  authentication/network lookup could not resolve the host; PR state is unverified. No workflow was
+  manually dispatched. Push automatically triggered Verify framework run `49028100621` for evidence
+  commit `440724df565725a3baf8475ac4770cff3799132b`; it was in progress on Ubuntu and macOS when
+  checked, with release-consistency skipped.
+- **Outstanding:** wait for independent ChatGPT review of the published source, this evidence and
+  relevant CI results. The suite limitation, stale worktrees, unverified PR state and exact model
+  identity remain documented. This is not an independent review and does not accept CF-HANDOFF-01.
 
 Append actual follow-up evidence in this section, preserving these original states and prior
 negative results. Keep evidence source SHA distinct from the report commit. Do not publish raw
