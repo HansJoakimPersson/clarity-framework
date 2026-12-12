@@ -7,6 +7,8 @@ trap 'rm -rf -- "$lab"' EXIT
 trap 'exit 130' HUP INT TERM
 bash "$cli" help > "$lab/help"
 grep -F 'clarity update' "$lab/help" >/dev/null
+grep -F 'New project? Use authenticated clarity-bootstrap.' "$lab/help" >/dev/null
+grep -F 'CLI update only prepares a candidate' "$lab/help" >/dev/null
 mkdir -p "$lab/project/docs"
 git -C "$lab/project" init -q
 git -C "$lab/project" config user.name Fixture
@@ -38,6 +40,11 @@ for pair in none:embedded beta:hybrid beta,alpha:external; do
   grep -Fx "profile=${pair##*:}" "$lab/status" >/dev/null
   grep -Fx 'provenance=recorded-not-authenticated' "$lab/status" >/dev/null
 done
+sed 's/^skills:.*/skills: alpha , beta /' "$lab/context" > docs/00-ai-context.md
+run status > "$lab/spaced"
+grep -Fx 'managed=alpha,beta' "$lab/spaced" >/dev/null
+sed 's/^skills:.*/skills: al pha,beta/' "$lab/context" > docs/00-ai-context.md
+reject 'invalid inventory' status
 cp "$lab/context" docs/00-ai-context.md
 run doctor > "$lab/doctor"
 grep -F 'advisory only' "$lab/doctor" >/dev/null

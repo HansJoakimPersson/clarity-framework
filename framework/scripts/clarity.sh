@@ -8,23 +8,31 @@ tool_root=$(CDPATH='' cd -- "$here/../.." && pwd -P)
 runtime="$tool_root/skills/framework-update/scripts"
 usage() {
   cat <<'HELP'
-Clarity Framework CLI (experimental)
+Clarity Framework CLI (experimental; optional)
+
+Inspect a project (from its Git root):
   clarity status                         Recorded project state; no trust inference
   clarity doctor                         Advisory local health report
   clarity resume [--remote NAME --ref refs/heads/BRANCH [--observe-remote]] [--evidence FILE]
                                          Read-only continuity observations
   clarity verify --source REPO           Authenticate and verify recorded skill payload
+
+Explicit recovery and experimental placement:
   clarity restore --source REPO          Restore missing local skill copies
   clarity placement --source REPO --local-only-skills LIST [--apply]
                                          Preview or stage same-release placement
   clarity update --base-source REPO --target-source REPO --destination ABSENT_DIR
                                          Prepare isolated cross-release candidate
   clarity source NEW_REPO_DIR TAG        Prepare authenticated release source/cache
+
+Framework maintainers only:
   clarity sync                           Framework maintainer checkout only
   clarity verify --framework [--evidence NEW_FILE]
                                          Framework maintainer deterministic suite
 
-Consumer init and general structural update: use the authenticated skills.
+New project? Use authenticated clarity-bootstrap.
+Existing project upgrade? Use authenticated framework-update; CLI update only prepares a candidate.
+Source and evidence paths are absolute or relative to the project root (source command: current directory).
 No automatic commit, push, release, approval, trust enrollment or live-client acceptance.
 Use trusted owner release pins and CLARITY_VERIFY_RELEASE for consumer verification.
 HELP
@@ -95,7 +103,7 @@ else
     count=$(awk -v prefix="$name:" 'index($0,prefix)==1 {n++} END {print n+0}' "$ctx")
     [ "$count" -le 1 ] || die "ambiguous $name"
     [ "$required" = no ] || [ "$count" -eq 1 ] || die "missing $name"
-    sed -n "s/^$name:[[:space:]]*//p" "$ctx" | tr -d '[:blank:]'
+    sed -n "s/^$name:[[:blank:]]*//p" "$ctx" | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//'
   }
   csv() {
     case "$1" in ''|none) printf ''; return ;; esac

@@ -155,7 +155,9 @@ git -C "$SOURCE_TMP/cf" -c core.hooksPath=/dev/null checkout --detach "$VERIFIED
 Use only the verified checkout for instructions and copied files. For an existing managed project,
 follow its verified `skills/framework-update/SKILL.md` in the current session, not the older
 unverified updater; preserve the updater's scope checks and existing ownership rules. For a new
-project, copy the verified bootstrap directory to both runtime roots. Supply the same trusted pins
+project, copy the verified bootstrap directory to both runtime roots only after checking both
+exact destinations and their parents. Do not overwrite pre-existing or symbolic paths; reconcile
+ownership before adoption. Supply the same trusted pins
 to the new skills. Clean up the staging clone after use. Never run downloaded code to discover
 whether the download is trustworthy. Old unsigned tags are not silently accepted; a separate
 owner-reviewed legacy recovery decision is required. Upgrades continue to refuse downgrades.

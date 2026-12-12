@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Make the README outcome-first, reduce setup choices, remove unsafe standalone skill copy examples,
+  and clarify optional CLI operations versus authenticated initialization and structural upgrade.
+  Reject malformed whitespace within inventory names instead of silently joining them.
+
 - Publish gate decisions using a no-replacement hard link and check the retained decision as
   well as the gate record; preserve collisions for reconciliation. Correct mission staging names.
 

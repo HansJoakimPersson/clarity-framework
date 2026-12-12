@@ -220,6 +220,10 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
 - **Scope guard:** malformed duplicate placement markers and Git status errors must not be interpreted
   as a clean Embedded update. Check failed filesystem enumeration and ignore probes too.
   New managed names may not overwrite occupied runtime paths; preserve partial copies.
+- **Consumer onboarding:** the README now starts with a minimal decision path, separates
+  ordinary use from experimental CLI and runtime setup, and points to canonical procedures.
+  The skill catalog no longer recommends unverified copying into occupied destinations.
+  CLI help groups inspection, recovery and maintainer commands; no new runtime was added.
 - **Embedded lifecycle fixture:** the existing replacement test now joins scope/inspection,
   unknown-base and ignored-content blockers, documented exact replacement, installed smoke tests,
   version stamping, rendered literal-pathspec commit, staged/unstaged source preservation and

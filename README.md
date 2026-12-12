@@ -4,7 +4,7 @@
 > personal side project to a team of 20. AI agents are a first-class execution layer governed by
 > documented decisions, verification gates, and human accountability.
 
-**Version:** 4.8.0 · [CHANGELOG](./framework/CHANGELOG.md)
+**Version:** 4.8.0 · Unreleased development candidate · [CHANGELOG](./framework/CHANGELOG.md)
 
 Release status is authoritative in the changelog and signed tags; a version marker alone is not
 a published release. [Maintainer quick start and local handover](framework/development.md).
@@ -15,82 +15,65 @@ a published release. [Maintainer quick start and local handover](framework/devel
 - **Documentation as code** – version documents in Git, review them with changes, and keep them near implementation.
 - **Clarity over completeness** – a clear partial document is better than an unclear complete one.
 
-## Repository structure
+## Getting started
 
-```text
-clarity-framework/
-│
-├── framework/
-│   ├── documentation-guide.md       # Main guide for all document types and lifecycle rules
-│   ├── ai-usage-guide.md            # Governed agent workflow, synchronization, continuity, safeguards
-│   ├── workflow-execution-guide.md  # Proportional execution and synchronization acceptance
-│   ├── security-runtime-guide.md    # Native Claude Code / Codex security boundaries
-│   ├── PROJECT-INSTRUCTIONS.md      # Custom-instruction template for chat-based projects
-│   └── CHANGELOG.md                 # Framework version history and release notes
-│
-├── templates/
-│   ├── 00-ai-context.md             # Compact project context for new AI sessions
-│   ├── 01-vision-scope.md           # Product vision, users, goals, boundaries, and risks
-│   ├── 02-requirements.md           # NFRs, roles, story map, use cases, and traceability
-│   ├── 02-user-stories.md           # Story backlog, split out when it outgrows 02-requirements
-│   ├── 03-sad.md                    # System architecture, components, boundaries, and ADRs
-│   ├── 04-data-model-api.md         # Domain model, schema, API, security, and compatibility
-│   ├── 05-deployment-view.md        # Environments, infrastructure, CI/CD, monitoring, and rollback
-│   ├── 06-test-documentation.md     # Test strategy, acceptance evidence, and visual UX verification
-│   ├── 07-runbook.md                # Deployment, operations, recovery, and incident response
-│   ├── 08-change-management.md      # Releases, superseded decisions, incidents, and technical debt
-│   ├── 09-visual-profile.md         # Brand, design tokens, accessibility, and visual verification
-│   └── plan.md                      # Transient work order for plan-driven implementation
-│
-├── agents/                         # Stack-specific AGENTS.md starters
-│   ├── README.md                   # Starter selection and integration guidance
-│   ├── generic.md                  # Neutral fallback when no stack starter matches
-│   ├── java-application.md         # Java and Spring Boot projects
-│   ├── ios-springboot.md           # Spring Boot backend with native Swift iOS/iPadOS app
-│   ├── electron-desktop.md         # Electron desktop applications
-│   ├── zotero-plugin.md            # Zotero desktop plugins
-│   ├── macos-swift.md              # Native Swift macOS applications
-│   ├── r-shiny.md                  # R/Shiny applications and Plumber APIs
-│   ├── vanilla-web-spa.md          # Build-step-free HTML/CSS/JavaScript web applications
-│   ├── hugo-static-site.md         # Static websites built with Hugo
-│   └── shell-dotfiles.md           # Shell scripts, aliases, and dotfiles
-│
-├── skills/
-│   ├── README.md                   # Skill catalog, ownership, installation, and precedence
-│   ├── RENAMES                     # Old skill name → new name, read by framework-update
-│   ├── clarity-bootstrap/           # Need-driven setup of a new or unmanaged project
-│   │   └── SKILL.md
-│   ├── project-driver/               # Outer loop: project intent → successive verified increments
-│   │   ├── SKILL.md                 # Mission Mandate and continuation contract
-│   │   ├── prompts/                 # One-cycle prompt for disposable Codex orchestrator tasks
-│   │   ├── scripts/                 # Authority, persistent mission state, and external Mission Runner
-│   │   └── tests/                   # Approval, continuation, and multi-cycle regression tests
-│   ├── framework-update/            # Upgrade framework-owned files without losing project content
-│   │   ├── SKILL.md
-│   │   ├── scripts/                 # Project inspection, update-scope, runtime-verification, and commit-rendering helpers
-│   │   └── tests/                   # Regression tests for update safety
-│   └── plan-driven-build/           # Governed planning, review, build, verification, and impact gates
-│       ├── SKILL.md                 # Orchestrator procedure
-│       ├── prompts/                 # Instructions for dispatched agents
-│       ├── dispatch.sh              # Bounded supervised dispatch with pinned execution policy
-│       ├── background-supervisor.sh # Heartbeat, stall/wall watchdog, process-tree teardown, and completion sentinel
-│       ├── dispatch-health.sh        # Mechanical finished/healthy/stale/lost liveness probe
-│       ├── context-pack.sh           # Builds the frozen bounded project-document context for a run
-│       ├── dispatch-tail.sh          # Bounded, readable tail of a dispatch event stream
-│       ├── evidence.sh               # Records orchestrator-run verification and baselines for the verifier
-│       ├── project-health.sh         # Non-blocking report on the rules nothing else enforces
-│       ├── usage.awk                 # Token usage from a Codex event stream
-│       ├── tests/                   # Dispatch, context-pack, and tool regression tests
-│       ├── plan-template.md         # Copy of templates/plan.md
-│       ├── journal-template.md      # Cross-session workflow state
-│       ├── reference.md             # Situational reference: failures, recovery, shell rules
-│       ├── setup.md                 # One-time profile, sandbox, and permissions setup
-│       └── settings.example.json    # Claude Code permissions example
-│
-├── AGENTS.md                       # How an agent works in this repository
-├── CLAUDE.md                       # Exactly one line: @AGENTS.md
-└── README.md                       # This file
-```
+You do not need agent orchestration to use Clarity. Start with your project and the outcome you want.
+
+| Your situation | Start here |
+| --- | --- |
+| Documentation without AI | Use the relevant [templates](templates/) and the [documentation guide](framework/documentation-guide.md). No agent setup or runtime. |
+| New or unmanaged project using AI | Authenticate a stable release, then invoke [clarity-bootstrap](skills/clarity-bootstrap/SKILL.md) with your product objective. |
+| Existing Clarity project | Follow [framework-update](skills/framework-update/SKILL.md) from the authenticated target release; preserve existing work. |
+| Existing documents that need consolidation | Use [documentation-migration](skills/documentation-migration/SKILL.md) when installed; no worker dispatch required. |
+| Ordinary development | Ask your agent to implement the outcome. Use Direct or Planned execution in the current session. |
+
+### Install once, then work normally
+
+1. Choose an owner-approved **signed stable release**, not this unreleased branch. Establish the
+   trust root and exact release pins using the [authenticated distribution instructions](framework/security-runtime-guide.md#authenticated-distribution).
+2. In a new or unmanaged Git project, copy the verified bootstrap skill to both client-specific
+   locations, after checking ownership and destination paths. In Codex invoke `$clarity-bootstrap`;
+   in Claude Code invoke `/clarity-bootstrap`. The skill selects the documents, starter and
+   workflows from project needs; it does not generate application code.
+3. Review the resulting project documents and the proposed scope of work. Keep Embedded placement
+   (tracked skill copies) as the default. Do not configure worker pools or grant new permissions
+   merely to install the framework.
+
+An existing managed project uses the target release's authenticated update procedure instead of
+bootstrap. Authenticate the previous release separately when needed to distinguish local edits
+from framework changes. See the [security guide](framework/security-runtime-guide.md#authenticated-distribution).
+
+### Work on an outcome, not a workflow
+
+| Need | Execution form | Extra setup |
+| --- | --- | --- |
+| Review or a bounded change | Direct | None |
+| Multiple related changes in one session | Planned | None |
+| Separate workers or independent reviewers add value | Orchestrated | Supported dispatcher, client and applicable controls |
+| Work must continue across sessions/processes | Persistent | Supported dispatcher and Mission Runner |
+
+Choose the lightest sufficient form. A plan or a request to continue does not imply Persistent
+execution. Required independence, security controls and acceptance checks still apply.
+
+For example, after installation ask your agent: "Read the project context and implement the
+next agreed increment. Verify the affected behavior, preserve existing work and record the
+remaining blockers." For multi-session work, keep the objective, progress and evidence in the
+repository. Publication needs a separate scoped owner mandate; protected integration and release
+are separate decisions.
+
+### Everyday operations
+
+| Need | Where to go |
+| --- | --- |
+| Update project requirements or technical decisions | The owning document in `docs/` |
+| Resume development | Existing project objective, plan, Git history and evidence |
+| Add a workflow | [Skill catalog](skills/README.md); install only what is needed from the authenticated recorded release |
+| Diagnose installed skills | Optional trusted CLI `status`, `doctor`, `verify --source REPO` |
+| Upgrade the framework | Authenticated `framework-update` procedure; no general automatic CLI upgrade |
+| Develop Clarity itself | [Maintainer development and handover](framework/development.md) |
+
+The experimental CLI is optional. It is not required for bootstrap, ordinary tasks or documentation.
+No new services, worker accounts or local-only deployment are prerequisites for normal use.
 
 ## Project structure
 
@@ -109,19 +92,19 @@ my-project/
 └── …
 ```
 
-Framework-owned files are replaced wholesale during updates. Project-owned documents preserve their
-content while their structure is lifted to the current template.
+Framework-owned files may be replaced during authorized updates after ownership and content checks.
+Project-owned documents preserve their content while their structure is lifted to the current template.
 
 ## Ownership
 
-Every path has exactly one owner, and nothing crosses between them. This table is normative:
+The following ownership rules are normative for a configured project; reconcile pre-existing content before adopting a path:
 `framework-update` reads it to decide what it may replace.
 
 | Path | Owner | Contains |
 | --- | --- | --- |
 | `CLAUDE.md` | Framework | The single line `@AGENTS.md`, and nothing else — ever |
 | `AGENTS.md` | Framework | How an agent works in this stack; replaced wholesale on update |
-| `.agents/skills/<name>/`, `.claude/skills/<name>/` | Framework, **per name** | Copies of Clarity skills, replaced wholesale. Ownership is name-scoped: only the names on the `skills:` line of `docs/00-ai-context.md` are Clarity's. A skill with any other name is project- or third-party-owned and is never touched |
+| `.agents/skills/<name>/`, `.claude/skills/<name>/` | Framework, **per name** | Copies of Clarity skills, replaced after content-preservation checks. Ownership is name-scoped: only the names on the `skills:` line of `docs/00-ai-context.md` are Clarity's. A skill with any other name is project- or third-party-owned and is never touched |
 | `docs/` | Project | Everything about this project: decisions, conventions, and deviations |
 
 **Skill ownership is name-scoped, never wildcard-scoped.** An update replaces the two directories
@@ -176,77 +159,31 @@ There is no required `docs/.clarity-version` file. The update skill reads versio
 present in project documents, especially `docs/00-ai-context.md`, and compares them with the stable
 release tag.
 
-## Getting started
+## Further reading
 
-### New project
+| Topic | Guide |
+| --- | --- |
+| Which project documents to use | [Documentation guide](framework/documentation-guide.md) |
+| Agent setup and governed execution | [AI usage guide](framework/ai-usage-guide.md) |
+| Execution selection, recovery and continuity | [Workflow execution guide](framework/workflow-execution-guide.md) |
+| Trust, native controls and distribution | [Security runtime guide](framework/security-runtime-guide.md) |
+| Stack-specific instructions | [Agent starters](agents/README.md) |
+| Optional workflows and installation | [Skill catalog](skills/README.md) |
+| Dispatch-specific setup and recovery | [Setup](skills/plan-driven-build/setup.md), [reference](skills/plan-driven-build/reference.md) |
+| Framework maintenance and verification | [Development guide](framework/development.md) |
 
-First establish trust in the release owner and the exact stable release. Follow the initial
-installation procedure in the [native agent security guide](framework/security-runtime-guide.md#authenticated-distribution).
-Do not execute bootstrap instructions downloaded from unverified `main`. From an authenticated
-release checkout, copy the bootstrap skill into both runtime roots. Then invoke `$clarity-bootstrap`
-in Codex or `/clarity-bootstrap` in Claude Code with the owner-supplied release pins available to
-the trusted launcher. The skill infers the smallest coherent setup and applies Delegated choices
-without inventing product decisions.
+## Repository structure
 
-Manual setup:
-
-1. Create `/docs` in the project repository.
-2. Copy the relevant templates from `/templates/` into `/docs/`.
-3. Start with `01-vision-scope.md`.
-4. Add `09-visual-profile.md` before visual UI implementation.
-5. Add `00-ai-context.md` when an AI agent will work on the project.
-
-### Existing project
-
-Use the authenticated release source and the owner-supplied pins described in the native security
-guide. For older installed updaters, authenticate the target and use its verified update procedure
-before allowing it to execute any scripts. The updater preserves project-owned content, replaces
-framework-owned files, performs unambiguous structural migrations autonomously, stamps active
-version markers and creates a dedicated update commit when Delegated. It stops on failed release
-verification, ambiguous mapping or another Escalation/Reserved condition.
-
-### Project-driven work
-
-Use `skills/project-driver/` for outcome-driven work. Direct and Planned execution work in the
-current session without aimux, dispatch or Mission Runner. Add `plan-driven-build` only when
-separate agents add value or Persistent execution is selected. A continuation mandate sets the
-outcome, not a mandatory runtime. See [Proportional execution](framework/workflow-execution-guide.md).
-
-For Persistent execution only, establish the supported launcher and hand off to
-`mission-runner.sh --ensure-running`. The existing exclusive ownership, bounded cycles, provisional
-completion and separate completion-audit cycle remain mandatory in this mode. If an optional
-mechanism fails, continue via an authorized simpler form only after checking ownership, preserving
-gates and recording the change. Required controls and independent verification cannot be waived.
-
-Use isolated worktrees for dispatched writing increments, concurrent writers and changes requiring
-isolation for safe recovery. Sequential Planned execution can use the authorized owning branch.
-
-### Existing documentation migration
-
-Use `skills/documentation-migration/` to inventory sources, map every unique fact/ID/evidence item
-to the owning document, reconcile duplicates and conflicts, verify coverage, then retire replaced
-active sources or archive historical evidence. No second agent or application test runtime is
-required for content-only migration.
-
-### Plan-driven work
-
-For a selected Orchestrated increment, install `skills/plan-driven-build/` in both runtime roots. It uses the
-four-level runtime contract, separate aimux profiles where available, bounded reports, a committed run
-journal, and impact gates only for Escalation/Reserved decisions. Planning compiles exact document
-references into one frozen context pack (64 KiB default) reused by review/build/verification, while
-Codex dispatch ledgers capture native token usage. Background implementations are supervised with a
-health heartbeat, a no-progress stall ceiling, and a hard wall-clock ceiling; timeout recovery uses
-at most one clean-worktree restart by default. Routine commits, temporary branches/worktrees, and
-internal integration are Delegated by default.
-
-It requires a supported worker invocation, not necessarily a separate account or CLI installation.
-`codex` is the implemented adapter; use explicit `cli:codex` pools or aimux profiles according to
-the project's resource policy. Do not edit the managed skill to change profiles.
+- `framework/`: normative guides, maintainer scripts and acceptance evidence.
+- `templates/`: project documents and plan template.
+- `agents/`: standalone stack-specific AGENTS starters.
+- `skills/`: optional workflows, scripts, prompts and tests.
+- `AGENTS.md` and `CLAUDE.md`: instructions for developing Clarity itself.
 
 ## Documentation flow
 
 ```text
-00-ai-context          ← Updated continuously; pasted into a new AI session.
+00-ai-context          ← Compact project orientation; read at session start.
       ↕
 01-vision-scope        ← Start here; establish the project intent baseline.
         ↓
