@@ -33,6 +33,8 @@ tag, so an untagged heading is not an installable stable release.
   synchronization and a regression fixture for clean, dirty, ahead and divergent histories.
 - Clarify release-candidate status, owner-selected release pins, operation authority and the
   framework repository's single development branch and local handover.
+- Record revision-specific consolidation evidence and the long-term maintainer objective in the
+  existing development guide for resumable local work.
 - Reduce redundant explanatory prose in the AI Context template while preserving its project
   fields, managed-skill inventory, runtime contract and authority block.
 - Separate worker role, invocation and subscription allocation; use direct Codex pools without

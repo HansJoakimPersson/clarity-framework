@@ -94,11 +94,88 @@ Starting revision for the 2026-12-12 consolidation: `2864ecb2a7b224889dd53826617
 on the existing 4.8 branch. The current source revision is always the Git commit, not a copied
 version label. Existing reports predate this consolidation: the 17/17 regression result is historical;
 AT-10–13 and the real-client synchronization matrix remain unverified. Run the deterministic suite
-again on the actual integrated revision. The first consolidation commit (9956fb9c8a6a) passed all 21 deterministic commands on Ubuntu CI;
-that result is revision-specific and does not cover subsequent changes. The local checkout,
-stashes, worktrees, ignored artifacts
-and installed clients were inaccessible from ChatGPT; inspect them with the commands above.
+again on the actual integrated revision. The first consolidation commit (`9956fb9c8a6a6943c38b9610b084d1f3849091a0`)
+passed all 21 deterministic commands on both Ubuntu and macOS CI
+([run 398](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48966751516)).
+Both logs report ShellCheck clean across 44 scripts and 14,707/16,384 bytes for the AI Context
+template. The release-only consistency job was skipped, as intended.
+The subsequent implementation revision (`476b718b940a68125d41feda2fd0fdbdae08758e`) adds
+path-safe health checks and proportional worker-pool prerequisites. Its separate
+[run 399](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48967120580)
+was in progress at handover preparation; inspect the actual conclusion rather than reusing the
+earlier pass. Targeted Linux synthetic tests for skill ownership, paths with spaces/newlines and
+fast-forward synchronization were observed in the chat environment; these do not substitute for
+the full revision-specific regression suite.
+
+The local checkout, stashes, worktrees, ignored artifacts and installed clients were inaccessible
+from ChatGPT; inspect them with the commands above.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not
 bootstrap from its own unreleased code. Do not weaken the authenticated stable installation path
 to consume this branch in other projects.
+
+## Long-term development objective
+
+Consolidate Clarity into a lightweight, trustworthy framework for governed software development.
+The desired end state is less mandatory agent context, fewer administrative operations, a simpler
+maintainer and consumer experience, one authoritative rule for each concern, and demonstrated
+continuity and verification in supported real environments. Prefer fewer components to more.
+
+### Priorities and acceptance
+
+1. **Stabilize 4.8.0 before proposing a release.** Reconcile local and remote state; reproduce the
+   canonical deterministic suite on the current revision; complete the missing proportional
+   workflow and synchronization acceptance scenarios in applicable authenticated Codex and
+   Claude Code sessions. Record exact revisions, clients, effective permissions, individual
+   outcomes and evidence; required unavailable controls are blockers, not passes. Assess the
+   outstanding dependency branch independently. Prepare signed integration for the owner only
+   when release criteria are met.
+2. **Reduce context and instruction drift.** Inventory duplicated rules, select their canonical
+   owners, derive concise client-facing instructions, and remove redundant prose. Target at most
+   12 KiB for the unfilled AI Context template without increasing its existing 16 KiB limit.
+   Address starters closest to their existing size limit. Preserve ownership and authority
+   markers, project fields, backward-compatible upgrade paths, stack-specific safety rules and
+   offline access to required instructions. Add mechanical parity/consistency checks where useful.
+3. **Measure and improve efficiency.** Compare representative direct, planned, documentation
+   migration and orchestrated tasks with a controlled baseline. Record model/client, task and
+   acceptance criteria, token input/cache/output, elapsed time, calls, retries, human interventions
+   and successful outcomes. Demonstrate reduced overhead on comparable tasks without sacrificing
+   correct completion or required independence; report inconclusive comparisons honestly.
+4. **Simplify integration and distribution.** Reuse the existing sync and verification tools;
+   introduce a thin common CLI only when it replaces repeated mechanics. Evaluate embedded,
+   externally installed and hybrid distribution using small reference repositories. Maintain exact
+   version/provenance pins, authenticated release verification, name-scoped ownership, safe updates,
+   offline and cloud-client usability. Demonstrate installation, upgrade, missing-copy recovery,
+   third-party preservation and public-repository disclosure controls before offering new modes
+   as supported. Do not silently relax stable release authentication for a candidate.
+5. **Make continuity reliable.** Keep implementation, local commit, publication, verification and
+   acceptance states distinct. Prefer the existing project-owned mandate and evidence records;
+   introduce structured machine-readable state only where it removes repeated manual work.
+   Demonstrate clean synchronization, local-ahead and divergence handling, failed/unrun checks,
+   sanitized evidence, revocation and resumption after a fresh agent session without relying on
+   conversation history. Preserve historical negative results and unique work.
+
+### Operating boundaries and definition of done
+
+Use Direct or Planned execution unless separate workers or persistence provide measurable value.
+Do not add a dependency, service, workflow or permanent document merely to organize work that
+existing mechanisms can handle. Preserve native security boundaries, release provenance and
+project-owned content. Scope verification to the operation, keeping required independent review
+and effective-permission checks. Make test fixtures disposable and reuse the canonical regression
+command. No live-client scenario passes on the strength of a shell fixture alone.
+
+Within the explicit development and publication scope, independently choose reversible changes,
+tests, documentation consolidation and meaningful commit boundaries. Keep the existing branch and
+checkout as the ordinary collaboration surface. Synchronize before starting and after coherent
+increments; verify remote revisions. Review unmerged work, stashes, worktrees, ignored/generated
+artifacts and open PRs at closeout; retain anything with unique work until accounted for. Update
+the changelog, affected guides/templates, relevant acceptance records and this handover state
+rather than creating competing status documents. Report completed, unverified, blocked and
+remaining outcomes separately.
+
+Owner approval is required for protected-main integration, official release, destructive cleanup,
+history rewriting, credential or permission changes, external cost commitments, material product
+or security-boundary changes, and exceptions to authenticated distribution. Preserve these
+boundaries even if optional tooling is unavailable. The objective is reached when the above
+acceptance criteria are demonstrated and repository state is reproducible and ready for the
+owner's release decision; do not make a release part of autonomous completion.
