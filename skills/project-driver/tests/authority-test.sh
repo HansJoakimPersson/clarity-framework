@@ -110,4 +110,38 @@ set -e
 [ "$rc" -eq 20 ]
 printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
 
+# Malformed blocks must not silently delegate otherwise routine actions.
+reject_policy() {
+  local rc=0
+  bash "$AUTHORITY" --action git.commit --impact reversible-local --policy "$TEST_ROOT/invalid.md" > "$TEST_ROOT/invalid.out" 2>&1 || rc=$?
+  [ "$rc" -eq 2 ]
+}
+printf '%s\n' '<!-- clarity-authority:start -->' 'delegate=git.commit' > "$TEST_ROOT/invalid.md"
+reject_policy
+cat "$POLICY" "$POLICY" > "$TEST_ROOT/invalid.md"
+reject_policy
+for entry in 'unknown_external=typo' 'unknown_reversible=delegated' 'delegate=code*' 'unknown_field=delegated' 'mode=interactive'; do
+  sed '/<!-- clarity-authority:end -->/d' "$POLICY" > "$TEST_ROOT/invalid.md"
+  printf '%s\n' "$entry" '<!-- clarity-authority:end -->' >> "$TEST_ROOT/invalid.md"
+  reject_policy
+done
+printf '%s\n' '<!-- clarity-authority:end -->' > "$TEST_ROOT/invalid.md"
+reject_policy
+# Mandatory Reserved floor applies even with malformed policy.
+rc=0
+out=$(bash "$AUTHORITY" --action production.release --policy "$TEST_ROOT/invalid.md") || rc=$?
+[ "$rc" -eq 20 ]
+printf '%s\n' "$out" | grep -F 'class=reserved' >/dev/null
+# A valid overlapping project rule resolves to the most restrictive class.
+cat > "$TEST_ROOT/overlap.md" <<'EOF'
+<!-- clarity-authority:start -->
+delegate=custom.*
+escalate=custom.change
+reserve=custom.change
+<!-- clarity-authority:end -->
+EOF
+rc=0
+out=$(bash "$AUTHORITY" --action custom.change --policy "$TEST_ROOT/overlap.md") || rc=$?
+[ "$rc" -eq 20 ]
+printf '%s\n' "$out" | grep -F 'source=policy' >/dev/null
 printf '%s\n' 'authority-test: ok'

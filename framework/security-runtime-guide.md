@@ -69,6 +69,10 @@ scoped. Do not treat inability to sandbox a GUI workload as permission to grant 
   Ordinary named actions retain project-policy flexibility. Existing projects that delegated
   a Reserved action must review and remove that override; a separate owner action is required.
   The action and impact labels are still caller inputs, so this is not complete authorization.
+- Authority blocks are validated before non-Reserved classification; malformed or duplicate blocks
+  fail closed rather than defaulting to delegation. The mandatory Reserved floor remains first.
+- Runner ownership is acquired before mission/runner-state initialization. Existing incomplete or
+  stale locks are retained for explicit recovery; no PID-based automatic takeover.
 - Gate IDs are validated; sequential re-resolution of a closed gate is rejected. This does not
   authenticate the owner, prevent direct edits to the gate file or serialize concurrent resolutions.
 - Context references reject symbolic links in any path component and non-regular files. This is a

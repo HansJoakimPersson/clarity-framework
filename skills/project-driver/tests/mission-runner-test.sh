@@ -365,6 +365,24 @@ kill "$fake_runner_pid" 2>/dev/null || true
 wait "$fake_runner_pid" 2>/dev/null || true
 rm -rf "$CLARITY_MISSION_DIR"
 
+# 5a. An incomplete or stale lock is not permission to start or replace a mission.
+scenario=5a
+export CLARITY_MISSION_DIR="$TEST_ROOT/state5a"
+mkdir -p "$CLARITY_MISSION_DIR/runner.lock"
+printf 'unresolved owner data\n' > "$CLARITY_MISSION_DIR/runner.lock/marker"
+rc=0
+out=$(bash "$RUNNER" --goal 'Must not create mission' --max-cycles 1 2>&1) || rc=$?
+test "$rc" -eq 36
+printf '%s\n' "$out" | grep -F 'OWNER_UNRESOLVED' >/dev/null
+test ! -e "$CLARITY_MISSION_DIR/active.tsv"
+test ! -e "$CLARITY_MISSION_DIR/runner.tsv"
+test -f "$CLARITY_MISSION_DIR/runner.lock/marker"
+rc=0
+out=$(bash "$RUNNER" --goal 'Must not create mission' --ensure-running 2>&1) || rc=$?
+test "$rc" -eq 36
+test -f "$CLARITY_MISSION_DIR/runner.lock/marker"
+test ! -e "$CLARITY_MISSION_DIR/active.tsv"
+
 # 6. A premature completion claim is rejected by an independent completion audit.
 scenario=6
 out=''

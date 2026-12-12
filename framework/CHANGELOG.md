@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Reject malformed authority policy blocks, invalid patterns and duplicate scalar fields before
+  non-Reserved classification. Acquire Mission Runner ownership before state initialization;
+  retain unresolved locks rather than automatically deleting them.
+
 - Require an explicit independently authenticated comparison snapshot for ordinary upgrade drift
   inspection; never trust an older tag just because it is present in the target clone. Preserve
   conflict-looking, retired, non-regular and mode-modified payloads pending reconciliation.

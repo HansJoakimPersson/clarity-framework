@@ -188,7 +188,7 @@ ledger_value() {
 live_lock_pid_any() {
   [ -r "$LOCK_DIR/pid" ] || return 1
   pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
-  case "$pid" in ''|*[!0-9]*) return 1 ;; esac
+  case "$pid" in ''|0|*[!0-9]*) return 1 ;; esac
   kill -0 "$pid" 2>/dev/null || return 1
   printf '%s\n' "$pid"
 }
@@ -197,7 +197,9 @@ live_runner_pid() {
   [ -r "$LOCK_DIR/ready.tsv" ] || return 1
   pid=$(state_get pid "$LOCK_DIR/ready.tsv" 2>/dev/null || true)
   lock_mission=$(state_get mission_id "$LOCK_DIR/ready.tsv" 2>/dev/null || true)
-  case "$pid" in ''|*[!0-9]*) return 1 ;; esac
+  [ "$pid" = "$(cat "$LOCK_DIR/pid" 2>/dev/null || true)" ] || return 1
+  [ "$lock_mission" = "$(state_get mission_id "$LOCK_DIR/owner.tsv" 2>/dev/null || true)" ] || return 1
+  case "$pid" in ''|0|*[!0-9]*) return 1 ;; esac
   kill -0 "$pid" 2>/dev/null || return 1
   current_mission=$(mission_id)
   [ "$current_mission" != none ] || return 1
@@ -236,6 +238,11 @@ if [ "$ENSURE_RUNNING" -eq 1 ]; then
   fi
 fi
 
+if [ "$BACKGROUND" -eq 1 ] && { [ -e "$LOCK_DIR" ] || [ -L "$LOCK_DIR" ]; }; then
+  printf '%s\n' 'MISSION_RUNNER decision=OWNER_UNRESOLVED; existing lock retained' >&2
+  exit 36
+fi
+
 if [ "$BACKGROUND" -eq 1 ]; then
   mkdir -p -- "$STATE_ROOT"
   bg_log="$STATE_ROOT/mission-runner.log"
@@ -246,7 +253,7 @@ if [ "$BACKGROUND" -eq 1 ]; then
     esac
     filtered+=("$arg")
   done
-  nohup bash "$0" ${filtered[@]+"${filtered[@]}"} > "$bg_log" 2>&1 < /dev/null &
+  nohup bash "$0" ${filtered[@]+"${filtered[@]}"} >> "$bg_log" 2>&1 < /dev/null &
   bg_pid=$!
 
   if [ "$ENSURE_RUNNING" -eq 1 ]; then
@@ -268,8 +275,25 @@ if [ "$BACKGROUND" -eq 1 ]; then
 fi
 
 find_plan_skill
-mkdir -p -- "$STATE_ROOT" "$RUNNER_DIR"
-
+mkdir -p -- "$STATE_ROOT"
+# Acquire before creating/replacing any mission or runner state. A directory without
+# a PID may belong to a contender between mkdir and writing its owner record.
+# Never delete an existing lock as automatic recovery.
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+  printf '%s\n' 'MISSION_RUNNER decision=OWNER_UNRESOLVED; existing lock retained; inspect owner and worker state before explicit recovery' >&2
+  exit 36
+fi
+cleanup() {
+  # Only remove files created by this invocation, never recursively delete unknown contents.
+  if [ "$(cat "$LOCK_DIR/pid" 2>/dev/null || true)" = "$RUNNER_PID" ]; then
+    rm -f -- "$LOCK_DIR/ready.tsv" "$LOCK_DIR/ready.tsv.tmp.$RUNNER_PID" "$LOCK_DIR/owner.tsv" "$LOCK_DIR/pid"
+    rmdir "$LOCK_DIR" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' HUP INT TERM
+printf '%s\n' "$RUNNER_PID" > "$LOCK_DIR/pid"
+mkdir -p -- "$RUNNER_DIR"
 if [ -n "$GOAL" ]; then
   start_args=(start --goal "$GOAL" --mode "$MODE")
   [ -z "$DEADLINE" ] || start_args+=(--deadline-epoch "$DEADLINE")
@@ -304,18 +328,6 @@ if [ "$saved_id" != "$current_id" ]; then
   } > "$RUNNER_STATE"
 fi
 
-if mkdir "$LOCK_DIR" 2>/dev/null; then
-  :
-else
-  lock_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
-  lock_mission=$(state_get mission_id "$LOCK_DIR/owner.tsv" 2>/dev/null || printf unknown)
-  if [ -n "$lock_pid" ] && kill -0 "$lock_pid" 2>/dev/null; then
-    die "mission-runner.sh: another runner is active (pid=$lock_pid mission=$lock_mission)"
-  fi
-  rm -rf -- "$LOCK_DIR"
-  mkdir "$LOCK_DIR"
-fi
-printf '%s\n' "$RUNNER_PID" > "$LOCK_DIR/pid"
 {
   printf 'mission_id\t%s\n' "$current_id"
   printf 'started_epoch\t%s\n' "$(date +%s)"
@@ -328,13 +340,6 @@ ready_tmp="$LOCK_DIR/ready.tsv.tmp.$RUNNER_PID"
 } > "$ready_tmp"
 mv -- "$ready_tmp" "$LOCK_DIR/ready.tsv"
 
-cleanup() {
-  owner_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
-  owner_mission=$(state_get mission_id "$LOCK_DIR/owner.tsv" 2>/dev/null || true)
-  if [ "$owner_pid" = "$RUNNER_PID" ] && [ "$owner_mission" = "$current_id" ]; then
-    rm -rf -- "$LOCK_DIR"
-  fi
-}
 
 STOP_SIGNAL=''
 STOP_CODE=''

@@ -299,14 +299,18 @@ the Clarity mission may span many tasks and many hours.
 
 Runner state also lives under the mission runtime directory. It persists cycle count, consecutive
 no-progress count, retry budget, last exit, and lifecycle status so a restarted runner cannot forget
-its safety limits. Only one runner may own a mission at a time.
+its safety limits. Only one cooperating runner may own a mission at a time. An existing incomplete,
+stale or otherwise unresolved lock blocks startup; inspect the prior runner and worker state before
+owner-authorized recovery. Never infer safe takeover from a missing PID.
 
 `authority.sh` consumes the machine-readable `clarity-authority` block in `00-ai-context.md`.
 Unknown reversible local actions default to Delegated; unknown externally consequential actions
 default to Orchestrator Escalation. Production, irreversible, credential/permission, and economic
 impacts are Reserved. Project policy may override non-Reserved named action classifications,
 but cannot lower the built-in Reserved action or impact floor. This is workflow classification,
-not authentication or an OS security boundary; native platform controls still apply. See the
+not authentication or an OS security boundary; native platform controls still apply. A malformed
+or repeated authority block returns configuration error (2) for non-Reserved actions rather than
+falling back to delegation; mandatory Reserved floors still take precedence. See the
 [Native agent security guide](security-runtime-guide.md) for platform responsibilities.
 
 For governed execution, use a bounded preflight before dispatch, classify failures by cause, and
