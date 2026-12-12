@@ -122,10 +122,11 @@ Planned or runner-owned increments executed in the current session:
 | **Review** *(optional)* | Reviews the plan cold against the code before implementation | Write the plan it reviews |
 | **Implementation** | Builds the approved plan in full and reports verification | Change Goal/Included/Excluded, requirements, or architectural boundaries; may resolve local reversible plan gaps |
 
-A single agent may fill multiple levels, but the contracts and decision boundaries still apply.
-Review does not need a different profile from the level that authored the plan: what keeps a review
-from repeating the author's blind spots is a different prompt and a stateless invocation, not a
-different subscription. Profiles distribute cost; prompts distribute judgment.
+The same model or account may serve multiple roles through separate bounded invocations, but
+role contracts and decision boundaries still apply. Independent review needs a fresh invocation
+and a distinct review contract; it does not require another subscription. A direct worker pool is
+sufficient unless the project requires subscription separation. Profiles distribute cost; they
+are not evidence of independence or security isolation.
 
 ## 6. Context and budget boundaries
 
@@ -352,8 +353,8 @@ to create extra parallel work.
 ## 9. Plan-driven build
 
 `skills/plan-driven-build/` implements the bounded inner execution model for Claude Code and Codex.
-It dispatches planning, review, implementation, and verification through separate aimux profiles and
-preserves state in a run journal. During an active project-driver mission, Escalations return to the
+It dispatches planning, review, implementation, and verification via the supported Codex adapter,
+directly or through optional aimux profiles, and preserves state in a run journal. During an active project-driver mission, Escalations return to the
 outer orchestrator and only Reserved actions may become human gates. The plan is a transient work
 order, not an archive of project documentation. Decisions worth keeping move into the SAD, requirements, change-management,
 or other permanent project documents before the plan is deleted.

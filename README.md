@@ -221,9 +221,9 @@ health heartbeat, a no-progress stall ceiling, and a hard wall-clock ceiling; ti
 at most one clean-worktree restart by default. Routine commits, temporary branches/worktrees, and
 internal integration are Delegated by default.
 
-It requires a second AI CLI, because the orchestrator dispatches the work instead of doing it.
-`codex` is the dispatch adapter implemented today; which CLI runs each level comes from its aimux
-profile, so a project never edits the skill to change tools.
+It requires a supported worker invocation, not necessarily a separate account or CLI installation.
+`codex` is the implemented adapter; use explicit `cli:codex` pools or aimux profiles according to
+the project's resource policy. Do not edit the managed skill to change profiles.
 
 ## Documentation flow
 

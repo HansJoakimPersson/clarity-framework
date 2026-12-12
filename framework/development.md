@@ -57,6 +57,9 @@ release. For actual model behavior run the applicable [proportional workflow acc
 suite](acceptance/proportional-workflow/README.md) and follow the synchronization matrix in the
 [workflow execution guide](workflow-execution-guide.md). Model-service access, real client
 authentication, native isolation and independent review cannot be inferred from shell tests.
+The fixture-only acceptance harness can also be exercised with
+`bash framework/acceptance/proportional-workflow/self-test.sh` (Python 3 and Perl required).
+It does not start a model.
 
 ## Handover and publication
 
@@ -91,7 +94,9 @@ Starting revision for the 2026-12-12 consolidation: `2864ecb2a7b224889dd53826617
 on the existing 4.8 branch. The current source revision is always the Git commit, not a copied
 version label. Existing reports predate this consolidation: the 17/17 regression result is historical;
 AT-10–13 and the real-client synchronization matrix remain unverified. Run the deterministic suite
-again on the actual integrated revision. The local checkout, stashes, worktrees, ignored artifacts
+again on the actual integrated revision. The first consolidation commit (9956fb9c8a6a) passed all 21 deterministic commands on Ubuntu CI;
+that result is revision-specific and does not cover subsequent changes. The local checkout,
+stashes, worktrees, ignored artifacts
 and installed clients were inaccessible from ChatGPT; inspect them with the commands above.
 
 The 4.8 candidate is not a signed stable distribution. The framework repository itself does not

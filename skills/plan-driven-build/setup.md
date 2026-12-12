@@ -32,13 +32,13 @@ they are not custom prompts for either client.
 
 ---
 
-## 1. aimux profiles that separate subscriptions
+## 1. Worker pools and optional subscription separation
 
-The purpose of the level split is to move token usage away from the interactive session. This
-requires **separate subscriptions or accounts**, not merely separate processes. aimux is a
-multiplexer for accounts within the same LLM provider, and it unifies each one into a **profile**:
-a single object carrying the CLI, the model, the credentials and the token allowance. A profile is
-not an agent persona; it selects who pays and what runs.
+The level split separates responsibilities and bounded invocations. A direct `cli:codex` pool
+is sufficient when separate subscription capacity is not required. It does not isolate billing.
+If the project requires moving token usage away from the interactive subscription, use separate
+subscriptions/accounts and optional aimux profiles. A profile selects CLI, credentials, model
+default and capacity; it is not an agent persona. Keep required separation in the project contract.
 
 **Name each aimux profile after the subscription it is, not after the level it will fill.** aimux
 manages the profiles; the framework binds levels to them. Naming one `implementation` collapses the
@@ -49,9 +49,8 @@ aimux profile add <your-subscription-name> --cli codex && aimux auth login <your
 aimux profile list
 ```
 
-The `--cli` you pass here is what `dispatch.sh` reads back at dispatch time from
-`~/.aimux/config.yaml` — switching a level from codex to gemini later is
-`aimux profile update <name> --cli gemini` and nothing else.
+The `--cli` value is read from the aimux configuration at dispatch time. Only the Codex worker
+adapter is implemented; selecting another CLI does not implement its adapter.
 
 Then record which profile fills which level in the project's runtime contract,
 `docs/00-ai-context.md`. That table is the mapping — step 0 of `SKILL.md` reads it and verifies the
@@ -91,7 +90,7 @@ build cannot be safely resumed on a different subscription without knowing what 
 Put the profiles you want tried first at the front; changing the order is an edit to
 `docs/00-ai-context.md`, not a runtime rotation the skill manages.
 
-`dispatch.sh` runs each dispatch as `aimux run <profile> -- <cli invocation>`. This was verified to
+For an aimux-backed target, `dispatch.sh` uses `aimux run <profile> -- <cli invocation>`. This was verified to
 compose with background execution under `nohup` on aimux 0.25.0 — the profile's authentication and
 subscription apply to the child process, and the `.exit` sentinel is still written.
 

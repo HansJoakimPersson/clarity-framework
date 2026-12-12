@@ -27,7 +27,7 @@ answers a different question from the other Clarity documents:
 | --- | --- |
 | `clarity-bootstrap/` | A new or unmanaged project needs the smallest relevant document set, stack starter, and skills for both clients |
 | `project-driver/` | Outcome-driven increments with Direct, Planned, Orchestrated or Persistent execution |
-| `plan-driven-build/` | A selected Orchestrated increment benefits from separate workers/reviewers; requires a supported second CLI (`codex` today) |
+| `plan-driven-build/` | A selected Orchestrated increment benefits from separate workers/reviewers; requires a supported worker invocation (`codex` today; direct or aimux) |
 | `documentation-migration/` | Consolidate existing documentation with complete content/evidence mapping, retirement and verification; no agent runtime required |
 | `framework-update/` | A project on an older framework version must be upgraded without losing completed work |
 | `verification-before-completion/` | Any task, story, build, or checklist item is about to be reported done |
@@ -37,7 +37,7 @@ answers a different question from the other Clarity documents:
 | `finishing-a-development-branch/` | A branch is believed done, or its work has landed and needs closing out |
 
 These workflow skills are invoked by name. `project-driver/` manages successive outcomes and can
-run without a second CLI. Only Orchestrated/Persistent execution requires `plan-driven-build/`;
+run without worker dispatch. Only Orchestrated/Persistent execution requires `plan-driven-build/`;
 only Persistent execution uses the external Mission Runner. `documentation-migration/` is a
 self-contained content workflow. Select execution before configuring optional runtime. Existing
 authority and operation-specific verification remain applicable in every form.

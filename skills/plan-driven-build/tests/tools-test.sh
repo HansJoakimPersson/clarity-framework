@@ -194,6 +194,20 @@ touch -t 202001010000 "$REPO/a.txt"
 out=$(health)
 printf '%s\n' "$out" | grep -F 'NOTE  worktree: 1 of 1 modified tracked files' >/dev/null || fail 'old uncommitted work not reported'
 
+# 14a. Paths containing spaces or newlines are counted without shell word splitting.
+git -C "$REPO" checkout -q -- a.txt
+newline_path=$(printf 'new\nline')
+printf 'base\n' > "$REPO/space file"
+printf 'base\n' > "$REPO/$newline_path"
+git -C "$REPO" add -- 'space file' "$newline_path"
+git -C "$REPO" commit -qm 'path fixtures'
+printf 'changed\n' >> "$REPO/space file"
+printf 'changed\n' >> "$REPO/$newline_path"
+touch -t 202001010000 "$REPO/space file" "$REPO/$newline_path"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'NOTE  worktree: 2 of 2 modified tracked files' >/dev/null || fail 'whitespace paths not counted'
+git -C "$REPO" checkout -q -- 'space file' "$newline_path"
+
 # 15. a build env file without a preflight, and documented CI that does not exist, are reported
 mkdir -p "$REPO/.agents"
 : > "$REPO/.agents/build-env.sh"
@@ -201,6 +215,15 @@ printf 'CI runs on GitHub Actions.\n' > "$REPO/docs/06-test-documentation.md"
 out=$(health)
 printf '%s\n' "$out" | grep -F 'without .agents/preflight.sh' >/dev/null || fail 'missing preflight not reported'
 printf '%s\n' "$out" | grep -F 'describe GitHub Actions' >/dev/null || fail 'missing CI workflow not reported'
+
+# 15a. Either workflow extension alone is sufficient.
+mkdir -p "$REPO/.github/workflows"
+printf 'name: Fixture\n' > "$REPO/.github/workflows/verify.yml"
+out=$(health)
+if printf '%s\n' "$out" | grep -F 'describe GitHub Actions' >/dev/null; then fail 'yml-only workflow falsely missing'; fi
+mv "$REPO/.github/workflows/verify.yml" "$REPO/.github/workflows/verify.yaml"
+out=$(health)
+if printf '%s\n' "$out" | grep -F 'describe GitHub Actions' >/dev/null; then fail 'yaml-only workflow falsely missing'; fi
 
 # 16. a repository in a synced directory with a conflict copy is reported
 SYNC="$TEST_ROOT/Mobile Documents/proj"

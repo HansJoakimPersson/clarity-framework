@@ -35,14 +35,8 @@ tag, so an untagged heading is not an installable stable release.
   framework repository's single development branch and local handover.
 - Reduce redundant explanatory prose in the AI Context template while preserving its project
   fields, managed-skill inventory, runtime contract and authority block.
-
-### Fixed
-
-- Project health checks declared Clarity-managed skill names, missing copies and ambiguous
-  inventory rather than assuming matching directory intersections prove runtime health.
-  Third-party skills are excluded; pair comparison does not authenticate a release.
-
-### Changed workflow behavior
+- Separate worker role, invocation and subscription allocation; use direct Codex pools without
+  aimux when no separate capacity is required. Preserve explicit project resource and security policy.
 
 - Project Driver operates without plan-driven-build for Direct/Planned execution. Mission Runner
   is conditional on Persistent execution; existing ownership and independent audit controls remain.
@@ -56,6 +50,15 @@ tag, so an untagged heading is not an installable stable release.
 - AI Context and run-plan templates distinguish local implementation/commits, remote publication,
   verification and acceptance. Bootstrap/update do not infer publication authority; failed checks,
   remote outages and divergent history retain their existing security boundaries.
+
+### Fixed
+
+- Project health checks declared Clarity-managed skill names, missing copies and ambiguous
+  inventory rather than assuming matching directory intersections prove runtime health.
+  Third-party skills are excluded; pair comparison does not authenticate a release.
+
+- Project health counts tracked/untracked paths without whitespace splitting, and recognizes a
+  GitHub Actions workflow with either YAML extension alone.
 
 ## [4.7.0] – 2026-12-06
 

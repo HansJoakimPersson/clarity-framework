@@ -114,17 +114,27 @@ fi
 
 # --- Work that exists only in the working tree -------------------------------------------------
 old_dirty=0; dirty=0
-for path in $(git diff --name-only HEAD 2>/dev/null | tr ' ' '?'); do
-  dirty=$((dirty + 1))
-  [ -e "$path" ] || continue
-  [ -z "$(find "$path" -mtime +0 2>/dev/null)" ] || old_dirty=$((old_dirty + 1))
-done
-untracked=$(git ls-files --others --exclude-standard 2>/dev/null | wc -l | tr -d ' ')
-if [ "$old_dirty" -gt 0 ]; then
-  note worktree "$old_dirty of $dirty modified tracked files were last changed more than a day ago and are still uncommitted; commit or discard before building on them"
-elif [ "$dirty" -gt 0 ] || [ "$untracked" -gt 0 ]; then
-  ok worktree "$dirty modified, $untracked untracked, none older than a day"
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+  counts=$(git diff --name-only -z HEAD -- | xargs -0 sh -c '
+    for path do
+      if [ -e "./$path" ] && [ -n "$(find "./$path" -mtime +0 2>/dev/null)" ]; then
+        printf "old\n"
+      else
+        printf "other\n"
+      fi
+    done
+  ' sh | awk '{ n++ } $0 == "old" { old++ } END { print n+0, old+0 }')
+  dirty=${counts% *}
+  old_dirty=${counts#* }
 else
+  note worktree 'no HEAD commit; tracked change age cannot be assessed'
+fi
+untracked=$(git ls-files -z --others --exclude-standard | tr -cd '\000' | wc -c | tr -d '[:space:]')
+if [ "$old_dirty" -gt 0 ]; then
+  note worktree "$old_dirty of $dirty modified tracked files were last changed more than a day ago and are still uncommitted; preserve or commit before building on them"
+elif [ "$dirty" -gt 0 ] || [ "$untracked" -gt 0 ]; then
+  ok worktree "$dirty modified, $untracked untracked, no tracked modification older than a day detected"
+elif git rev-parse --verify HEAD >/dev/null 2>&1; then
   ok worktree clean
 fi
 
@@ -179,7 +189,11 @@ fi
 
 # --- Tooling the documents claim -------------------------------------------------------------------
 if [ -d "$DOCS" ] && grep -rlqi 'github actions' "$DOCS"/[0-9][0-9]-*.md 2>/dev/null; then
-  if ! ls .github/workflows/*.yml .github/workflows/*.yaml >/dev/null 2>&1; then
+  has_workflow=no
+  for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+    if [ -f "$workflow" ]; then has_workflow=yes; break; fi
+  done
+  if [ "$has_workflow" = no ]; then
     note tooling 'the documents describe GitHub Actions but .github/workflows/ has no workflow'
   fi
 fi

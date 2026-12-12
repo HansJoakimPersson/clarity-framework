@@ -1,6 +1,6 @@
 ---
 name: plan-driven-build
-description: Use when a task is large enough to benefit from bounded multi-agent planning, critique, implementation, and verification, and a second AI CLI is available via aimux for dispatch.
+description: Use when a task is large enough to benefit from bounded multi-agent planning, critique, implementation, and verification, and a supported worker CLI can be dispatched directly or via aimux.
 ---
 
 # Plan-Driven Build (plan-driven-build)
@@ -19,11 +19,13 @@ produced by agents that did that reading for you.
 | **Reasoning** | Drafts and revises the plan (steps 1 and 3), verifies the diff against it (step 5) | Change documented project intent or cross an authority boundary |
 | **Implementation** | Builds an approved plan (step 4) | Change Goal/Included/Excluded, requirements, or architectural boundaries; write the plan, the journal, or run state; may resolve local reversible plan gaps |
 
-Reasoning and Implementation must run under **a different aimux profile than you**. That is the
-point of the workflow: not context isolation, but moving token spend off the metered interactive
-session. A Claude subagent shares your account and does not achieve this. Review does not need a
-different profile from Reasoning; a different prompt file is what keeps it from repeating
-Reasoning's blind spots.
+Roles, independent invocations and resource allocation are separate concerns. Use fresh,
+bounded worker invocations through the dispatcher. When the project requires separate
+subscription capacity, bind Reasoning and Implementation to profiles distinct from the
+orchestrator and do not silently fall back to its subscription. Otherwise an explicitly configured
+`cli:codex` pool or shared profile is sufficient; it isolates invocation context, not billing.
+Independent review requires a fresh invocation and review contract, not another subscription.
+Native sandbox, approval, model and rollout controls are unchanged.
 
 This file is the procedure. Two companions are read **only when their situation arises**:
 
@@ -116,8 +118,9 @@ Check only for the selected Orchestrated workflow. If a prerequisite is missing,
 not necessarily the task: record it and choose an authorized simpler route if no required control
 or independent review is lost. Never weaken permissions or silently replace a required mode.
 
-- `command -v codex`, `command -v aimux`, and `AGENTS.md` in the project root. **This workflow
-  needs a second CLI**; `codex` is the only dispatch adapter implemented.
+- `command -v codex` and `AGENTS.md` in the project root. Codex is the only worker adapter
+  implemented. Require aimux only for selected aimux-backed pools; a direct `cli:codex` pool
+  requires no aimux. A distinct worker invocation is required, not a second CLI installation.
 - This skill exists at `.agents/skills/plan-driven-build/` or `.claude/skills/plan-driven-build/`.
   When both exist, the copies must be identical.
 - A clean owning branch. In a standalone run a dirty tree is a repository-safety condition: report
@@ -125,8 +128,9 @@ or independent review is lost. Never weaken permissions or silently replace a re
   leave it untouched and build in an orchestrator-created clean worktree; if the work depends on
   uncommitted content that cannot be isolated, return a repository-safety blocker to
   project-driver. Never stash, reset, or overwrite.
-- `docs/00-ai-context.md` names an aimux profile pool for each level: one profile or several,
-  comma-separated, tried in priority order.
+- `docs/00-ai-context.md` names a worker pool for each level: aimux profile names or explicit
+  `cli:codex` entries, comma-separated in priority order. Preserve any project-required resource
+  separation.
 
 Templates are `plan-template.md` and `journal-template.md` in this skill's directory. Copy them,
 never edit them in place; a project has no `templates/` directory.
@@ -162,9 +166,9 @@ sh "$SKILLDIR/project-health.sh"
 Copy the `NOTE` lines into the journal and act on the ones that bear on this run before step 1;
 `reference.md` § Project health notes says what each one calls for.
 
-Then bind each level to a profile pool. **The profile names are the project's own aimux
-profiles** — read them from the runtime contract in `docs/00-ai-context.md`. The skill has no
-defaults to fall back on:
+Then bind each level to its project-owned worker pool in `docs/00-ai-context.md`.
+A direct pool may be `cli:codex`; an aimux pool names real profiles. The skill has no
+implicit fallback:
 
 ```bash
 PROFILE_REASONING=<profile pool from docs/00-ai-context.md, e.g. codework1,codework2>
@@ -180,8 +184,14 @@ aimux_config="${AIMUX_CONFIG:-$HOME/.aimux/config.yaml}"
 for pool in "$PROFILE_REASONING" "$PROFILE_IMPLEMENTATION" "$PROFILE_REVIEW"; do
   found=0
   for p in $(printf '%s' "$pool" | tr ',' ' '); do
-    case "$p" in cli:*) found=1; continue ;; esac
-    grep -qE "^  ${p}:[[:space:]]*\$" "$aimux_config" && { printf 'ok       %s\n' "$p"; found=1; }
+    case "$p" in
+      cli:codex) command -v codex >/dev/null 2>&1 && found=1; continue ;;
+      cli:*) continue ;;
+    esac
+    if command -v aimux >/dev/null 2>&1 && [ -r "$aimux_config" ] &&
+      grep -qE "^  ${p}:[[:space:]]*\$" "$aimux_config"; then
+      printf 'ok       %s\n' "$p"; found=1
+    fi
   done
   [ "$found" -eq 1 ] || printf 'MISSING  %s\n' "$pool"
 done

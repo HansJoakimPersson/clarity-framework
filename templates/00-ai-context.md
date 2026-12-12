@@ -119,15 +119,15 @@ Never bypass actual operation controls or required independent verification.
 The profile table and dispatch budgets apply only to selected dispatch execution. Omit or mark
 not configured when unused; do not fabricate values or block ordinary work on missing runtime.
 
-The profile pool binds roles to real aimux profiles (comma-separated in priority order).
+The worker pool binds roles to `cli:codex` or aimux profiles (comma-separated in priority order).
 Profiles select CLI/authentication/subscription; they are not roles. Implementation model and
 rollout budget remain fixed across profile fallback. Configure only when dispatch is selected.
 
 | Level | Agent / profile pool | Model | Rollout budget | Sandbox + approval | Responsibility |
 | --- | --- | --- | --- | --- | --- |
 | Orchestrator | [e.g. Claude Code or Codex] | — | — | [e.g. allowlist in `.claude/settings.json` or a Codex orchestrator profile] | Sequences the workflow, exercises Delegated authority, resolves Escalations internally, and presents only Reserved human gates. An active project-driver mission persists continuation across increments and resumed sessions. Does not read the codebase or diff itself in Orchestrated execution. |
-| Reasoning | [e.g. pool `codework1,codework2` — aimux profile names] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Writes the plan to `docs/plans/` and verifies the diff against it. Does not build or approve its own work. Uses a different profile pool from the Orchestrator. |
-| Review *(optional)* | [e.g. reuse Reasoning's pool, or its own] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Reviews the plan cold against the code, from a different prompt file than Reasoning's. Does not need a different profile — the prompt is what separates it. |
+| Reasoning | [e.g. pool `codework1,codework2` — aimux profile names] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Writes the plan to `docs/plans/` and verifies the diff against it. Does not build or approve its own work. Use a distinct subscription only when required by project policy. |
+| Review *(optional)* | [e.g. reuse Reasoning's pool, or its own] | [optional; empty uses profile default] | [optional] | `read-only` + approval `never` | Reviews the plan cold against the code, from a different prompt file than Reasoning's. Requires a fresh invocation; subscription separation is optional. |
 | Implementation | [e.g. pool `codework3,codework4` — aimux profile names] | [required exact model, e.g. `gpt-5.6-luna`] | [required positive token ceiling sized to the plan, e.g. `300000`; see `plan-driven-build` `setup.md`, "Sizing the rollout budget"] | `workspace-write` + approval `never` | Builds the approved plan. Model and budget remain fixed when another profile pays. May resolve local reversible implementation gaps but must escalate boundary changes. |
 
 > Sandbox and approval are independent settings. If only the sandbox is set, approval remains at its
