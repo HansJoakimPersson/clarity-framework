@@ -203,8 +203,12 @@ When the resolved setup has no outstanding Escalation/Reserved decision:
 6. Write `CLAUDE.md` containing exactly `@AGENTS.md` and nothing else. Never reduce an existing
    `CLAUDE.md` to the import until its content has been migrated under step 5; losing a project's
    own rules is worse than leaving the file inconsistent for one more round.
-7. For each selected skill, replace only its exact Clarity-managed target directory under both
-   runtime roots with the release copy. Verify every pair using `diff -qr`.
+7. For each selected skill, preflight both exact runtime paths before writing either. Do not follow
+   symbolic paths or overwrite existing unmanaged content, including ignored files. If a selected
+   name already exists, establish ownership and reconcile unique content; use the authenticated
+   update procedure for an already managed skill. For a new name, create absent directories
+   exclusively and copy the complete release payload with modes preserved. Verify every pair
+   using `diff -qr`; a partial copy is not an installation. Preserve it for reconciliation.
 8. Ensure `.gitignore` does not exclude the selected `.agents/skills/` or `.claude/skills/` files.
    Narrow broad runtime-directory ignores while preserving ignores for local settings and caches.
 9. Ignore `docs/plans/.runs/` for runtime skills; add local build-env and cache ignores only for
@@ -252,8 +256,12 @@ Verify:
 - every selected document exists exactly once at its standard `docs/NN-*.md` path, or at the
   project's own name with the canonical name recorded in the AI Context table;
 - `.agents/preflight.sh`, when written, exits 0 on this machine;
-- both runtime copies of each managed skill are identical;
-- `git check-ignore` confirms that neither managed skill copy is excluded;
+- both runtime copies match the authenticated source, including nested payload and executable modes;
+- when skills are selected, use the authenticated target's `skills/framework-update/scripts/verify-managed-runtime.sh`
+  with `--target-root "$TMP/cf" --managed-skills "$FINAL_MANAGED_SKILLS" --smoke no` (derive the final list from the
+  setup block, not the current filesystem). Use it before any selected runtime execution. If the
+  authenticated release lacks this helper, perform equivalent complete checks and record the limitation;
+- Git ignore checks cover tracked and untracked paths (use `--no-index`); errors are blockers, not proof;
 - existing Framework version markers match the fetched tag;
 - no source file or documentation outside the resolved setup changed.
 

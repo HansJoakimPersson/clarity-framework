@@ -78,6 +78,27 @@ for skill in ${LOCAL_ONLY[@]+"${LOCAL_ONLY[@]}"}; do
   case "$seen" in *",$skill,"*) die "RUNTIME-VERIFY: duplicate local-only skill $skill" ;; esac
   seen="$seen$skill,"
 done
+# Check NUL-delimited traversal results before using them on all supported Bash versions.
+umask 077
+scratch=$(mktemp -d)
+manifest="$scratch/files"
+staging=''
+cleanup() {
+  [ -z "$staging" ] || rm -rf -- "$staging"
+  rm -rf -- "$scratch"
+}
+trap cleanup EXIT
+trap 'exit 130' HUP INT TERM
+list_payload() {
+  find "$1" -type f -print0 > "$manifest" || die "RUNTIME-VERIFY: cannot enumerate payload: $1"
+}
+ignored() {
+  local rc=0
+  git check-ignore -q --no-index -- "$1" || rc=$?
+  case "$rc" in 0) return 0 ;; 1) return 1 ;;
+    *) die "RUNTIME-VERIFY: cannot determine Git ignore status: $1" ;;
+  esac
+}
 check_regular_tree() {
   local dir=$1 special
   special=$(find "$dir" ! -type f ! -type d -print) || die "RUNTIME-VERIFY: cannot inspect $dir"
@@ -85,6 +106,7 @@ check_regular_tree() {
 }
 check_payload_modes() {
   local source=$1 installed=$2 target_file rel installed_file
+  list_payload "$source"
   while IFS= read -r -d '' target_file; do
     rel=${target_file#"$source/"}
     installed_file="$installed/$rel"
@@ -93,7 +115,7 @@ check_payload_modes() {
     else
       [ ! -x "$installed_file" ] || die "RUNTIME-VERIFY: unexpected executable bit: $installed_file"
     fi
-  done < <(find "$source" -type f -print0)
+  done < "$manifest"
 }
 # Experimental local-only materialization: preflight every declared path before copying anything.
 # The caller must supply a separately authenticated source checkout. Never infer ownership from
@@ -104,6 +126,7 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
     die "RUNTIME-VERIFY: managed skill '$skill' is missing or not a regular directory"
   check_regular_tree "$source"
   [ -f "$source/SKILL.md" ] || die "RUNTIME-VERIFY: target skill missing SKILL.md: $skill"
+  list_payload "$source"
 
   for runtime_root in .agents/skills .claude/skills; do
     installed="$runtime_root/$skill"
@@ -119,12 +142,12 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
         committed=$(git ls-tree -r --name-only HEAD -- "$installed") || die 'RUNTIME-VERIFY: cannot inspect HEAD'
         [ -z "$committed" ] || die "RUNTIME-VERIFY: local-only skill tracked in HEAD: $installed"
       fi
-      git check-ignore -q --no-index -- "$installed/" || die "RUNTIME-VERIFY: local-only directory not ignored: $installed"
+      ignored "$installed/" || die "RUNTIME-VERIFY: local-only directory not ignored: $installed"
       while IFS= read -r -d '' target_file; do
         rel=${target_file#"$TARGET_ROOT/skills/$skill/"}
-        git check-ignore -q --no-index -- "$installed/$rel" ||
+        ignored "$installed/$rel" ||
           die "RUNTIME-VERIFY: local-only file not ignored: $installed/$rel"
-      done < <(find "$TARGET_ROOT/skills/$skill" -type f -print0)
+      done < "$manifest"
       if [ ! -d "$installed" ] && [ "$MATERIALIZE" = yes ]; then
         MISSING+=("$installed")
         continue
@@ -136,7 +159,7 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
       printf 'RUNTIME-VERIFY: installed %s differs from target release at %s\n' "$skill" "$installed" >&2
       diff -qr -x .DS_Store "$TARGET_ROOT/skills/$skill" "$installed" >&2 || true
       if find "$installed" -type f -name '* [0-9]*' 2>/dev/null | grep -E ' [0-9]+(\.[^/ ]+)*$' >/dev/null; then
-        printf '%s\n' 'RUNTIME-VERIFY: hint: a file name ending in a space and a number is a sync-conflict copy (iCloud, Dropbox, OneDrive). Delete it and verify again.' >&2
+        printf '%s\n' 'RUNTIME-VERIFY: hint: a file name ending in a space and a number may be a sync-conflict copy. Compare and preserve unique content before owner-authorized cleanup.' >&2
       fi
       exit 2
     fi
@@ -145,18 +168,14 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
     while IFS= read -r -d '' target_file; do
       rel=${target_file#"$TARGET_ROOT/skills/$skill/"}
       installed_file="$installed/$rel"
-      if ! is_local_only "$skill" && git check-ignore -q -- "$installed_file"; then
+      if ! is_local_only "$skill" && ignored "$installed_file"; then
         die "RUNTIME-VERIFY: managed runtime file is ignored by Git: $installed_file"
       fi
-    done < <(find "$TARGET_ROOT/skills/$skill" -type f -print0)
+    done < "$manifest"
   done
 done
 
 if [ "${MISSING[0]+set}" = set ]; then
-  staging=''
-  cleanup_staging() { [ -z "$staging" ] || rm -rf -- "$staging"; }
-  trap cleanup_staging EXIT
-  trap 'exit 130' HUP INT TERM
   for installed in "${MISSING[@]}"; do
     skill=${installed##*/}
     parent=${installed%/*}
@@ -175,6 +194,7 @@ if [ "${MISSING[0]+set}" = set ]; then
     staging=''
     printf 'RUNTIME-MATERIALIZE: created %s\n' "$installed"
   done
+  cleanup
   trap - EXIT HUP INT TERM
   # Repeat the complete read-only verification against the installed copies.
   exec bash "$SELF" --target-root "$TARGET_ROOT" --managed-skills "$MANAGED_SKILLS" \

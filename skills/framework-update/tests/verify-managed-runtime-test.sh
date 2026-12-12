@@ -101,6 +101,7 @@ if verify_plan_only > "$TEST_ROOT/copy.out" 2>&1; then
   exit 1
 fi
 grep -F 'sync-conflict copy' "$TEST_ROOT/copy.out" >/dev/null
+grep -F 'preserve unique content' "$TEST_ROOT/copy.out" >/dev/null
 rm "$PROJECT/.agents/skills/plan-driven-build/SKILL 2.md" "$PROJECT/.agents/skills/plan-driven-build/SKILL 3.md"
 
 # A release whose payload lacks a required file fails even when both copies match it exactly.
@@ -215,6 +216,34 @@ if hybrid > "$TEST_ROOT/embedded-link.out" 2>&1; then echo 'embedded payload sym
 grep -F 'non-regular payload' "$TEST_ROOT/embedded-link.out" >/dev/null
 rm "$HYBRID/.agents/skills/embedded-demo/SKILL.md"
 mv "$TEST_ROOT/embedded-saved" "$HYBRID/.agents/skills/embedded-demo/SKILL.md"
+hybrid >/dev/null
+# Check ignore rules even for already tracked Embedded payload.
+printf '/.agents/skills/embedded-demo/SKILL.md\n' >> "$HYBRID/.gitignore"
+if hybrid > "$TEST_ROOT/tracked-ignore.out" 2>&1; then echo 'tracked but ignored runtime passed' >&2; exit 1; fi
+grep -F 'managed runtime file is ignored by Git' "$TEST_ROOT/tracked-ignore.out" >/dev/null
+git -C "$HYBRID" restore -- .gitignore
+# Force producer failures independently of platform permissions.
+real_find=$(command -v find)
+real_git=$(command -v git)
+export real_find real_git
+mkdir -p "$TEST_ROOT/failing-producer"
+cat > "$TEST_ROOT/failing-producer/find" <<'FINDFAIL'
+#!/bin/sh
+for arg do [ "$arg" != -print0 ] || exit 7; done
+exec "$real_find" "$@"
+FINDFAIL
+chmod +x "$TEST_ROOT/failing-producer/find"
+if PATH="$TEST_ROOT/failing-producer:$PATH" hybrid > "$TEST_ROOT/find-failed.out" 2>&1; then echo 'failed traversal passed' >&2; exit 1; fi
+grep -F 'cannot enumerate payload' "$TEST_ROOT/find-failed.out" >/dev/null
+rm "$TEST_ROOT/failing-producer/find"
+cat > "$TEST_ROOT/failing-producer/git" <<'GITFAIL'
+#!/bin/sh
+[ "$1" != check-ignore ] || exit 128
+exec "$real_git" "$@"
+GITFAIL
+chmod +x "$TEST_ROOT/failing-producer/git"
+if PATH="$TEST_ROOT/failing-producer:$PATH" hybrid > "$TEST_ROOT/git-failed.out" 2>&1; then echo 'failed ignore check passed' >&2; exit 1; fi
+grep -F 'cannot determine Git ignore status' "$TEST_ROOT/git-failed.out" >/dev/null
 hybrid >/dev/null
 printf '%s\n' 'PASS local-only materialization: hybrid, local-only, ignored, untracked, no overwrite, name scope, failed-copy recovery, modes and links'
 printf '%s\n' 'verify-managed-runtime-test: ok'

@@ -340,17 +340,41 @@ operation whether it happens during an update or on its own; on its own, resolve
 release the project already records (step 1 with the corresponding owner-supplied pins).
 
 1. Copy the complete directory from the pinned checkout into both runtime roots — never `SKILL.md`
-   alone, and never from `main`:
+   alone, and never from `main`. A new managed name must have no existing payload in either
+   runtime root. Check both destinations (including ignored paths) before writing either.
+   An occupied path requires ownership/content reconciliation; do not adopt, delete or overwrite
+   a third-party skill merely because its name matches. Run this from the project root using an
+   exclusive writer and the authenticated source:
 
    ```bash
    SKILL_NAME=plan-driven-build
-   for root in .agents/skills .claude/skills; do
-     mkdir -p "$root"
-     rm -rf "${root:?}/${SKILL_NAME}"
-     cp -R "$TMP/cf/skills/${SKILL_NAME}" "$root/${SKILL_NAME}"
-   done
+   (
+     set -e
+     case "$SKILL_NAME" in ''|*[!a-z0-9-]*|-*) exit 2 ;; esac
+     for root in .agents/skills .claude/skills; do
+       for path in "${root%/*}" "$root" "$root/$SKILL_NAME"; do
+         if [ -L "$path" ]; then
+           printf 'Symbolic runtime path: %s\n' "$path" >&2; exit 2
+         fi
+       done
+       if [ -e "$root/$SKILL_NAME" ]; then
+         printf 'Occupied runtime path: %s\n' "$root/$SKILL_NAME" >&2; exit 2
+       fi
+       [ ! -e "$root" ] || [ -d "$root" ] || exit 2
+       [ ! -e "${root%/*}" ] || [ -d "${root%/*}" ] || exit 2
+     done
+     test -f "$TMP/cf/skills/$SKILL_NAME/SKILL.md"
+     for root in .agents/skills .claude/skills; do
+       mkdir -p "$root"
+       mkdir "$root/$SKILL_NAME"
+       cp -pR "$TMP/cf/skills/$SKILL_NAME/." "$root/$SKILL_NAME/"
+     done
+   ) || exit 2
    diff -qr ".agents/skills/${SKILL_NAME}" ".claude/skills/${SKILL_NAME}"
    ```
+
+If copying fails, preserve the partial directory for inspection and reconcile before retrying.
+   Do not record the name as managed or commit until the full payload verifies.
 
 2. Install dependencies only for selected execution forms; `project-driver` needs
    `plan-driven-build` for Orchestrated/Persistent execution, not Direct/Planned.

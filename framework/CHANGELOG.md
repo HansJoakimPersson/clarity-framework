@@ -90,6 +90,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Reject failed payload enumeration and Git ignore probes instead of accepting incomplete
+  verification; inspect ignore rules even for tracked managed files. Preserve conflict-looking
+  files and refuse occupied unmanaged destinations when adding or bootstrapping skills.
+
 - Correct default authority namespace patterns: an extra literal dot prevented matching credential,
   permission and routine delegated action prefixes. Test default provenance so fallback classification
   cannot conceal a broken wildcard. Keep independent mandatory floor expectations unchanged.

@@ -79,6 +79,11 @@ case "$STARTER" in none|'['*) STARTER='' ;; esac
 [ -z "$STARTER" ] || [[ "$STARTER" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die 'inspect-project.sh: invalid starter name'
 case "$MANAGED" in '['*) MANAGED='' ;; esac
 
+# Temporary manifests are outside the project. Check producers before consuming NUL paths.
+umask 077
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+trap 'exit 130' HUP INT TERM
 decisions=0
 notes=0
 decision() { decisions=$((decisions + 1)); printf 'DECISION %s\n' "$1"; }
@@ -185,6 +190,7 @@ report_local_edits() {
   if [ ! -d "$installed" ]; then decision "non-regular $installed is not a directory"; return; fi
   special=$(find "$installed" ! -type f ! -type d -print) || die 'cannot inspect managed payload'
   if [ -n "$special" ]; then decision "non-regular $installed contains special files or symlinks; reconcile before replacement"; return; fi
+  find "$installed" -type f -print0 > "$scratch/installed" || die 'cannot enumerate managed payload'
   # Inspect every regular file, even if directory diff says the contents match.
   # A sync-conflict-looking name is not proof of duplication.
   while IFS= read -r -d '' file; do
@@ -198,7 +204,7 @@ report_local_edits() {
       [ "$listed" -ge 5 ] || note "differs $installed/$rel is not what v$TARGET_VERSION ships"
       listed=$((listed + 1))
     fi
-  done < <(find "$installed" -type f -print0)
+  done < "$scratch/installed"
   [ "$differs" -le 5 ] || note "differs $installed has $differs files that differ from v$TARGET_VERSION in total"
   if [ "$differs" -gt 0 ]; then
     decision "unknown-base $installed has $differs differing files and no known installed-release counterpart; authenticate the recorded base or reconcile project content before replacement"
@@ -255,6 +261,7 @@ elif [ -n "$STARTER" ] && [ -f AGENTS.md ]; then
 fi
 
 # --- Clutter the update would otherwise carry along -----------------------------------------------
+git ls-files --others --cached --exclude-standard -z > "$scratch/paths" || die 'cannot inspect Git inventory'
 while IFS= read -r -d '' path; do
   [ -n "$path" ] || continue
   case "$path" in
@@ -263,7 +270,7 @@ while IFS= read -r -d '' path; do
   esac
   is_conflict_copy "$path" || continue
   note "conflict-copy '$path' may be a sync-conflict copy; compare and preserve unique content before any removal"
-done < <(git ls-files --others --cached --exclude-standard -z 2>/dev/null)
+done < "$scratch/paths"
 
 if [ -d "$DOCS" ]; then
   for file in "$DOCS"/*.md; do
