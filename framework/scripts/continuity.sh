@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only Git observations. Never authorize publication or ownership from these observations.
 set -euo pipefail
-export GIT_OPTIONAL_LOCKS=0 GIT_NO_REPLACE_OBJECTS=1
+export GIT_OPTIONAL_LOCKS=0 GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1
 die() { printf 'CONTINUITY BLOCKED: %s\n' "$*" >&2; exit 2; }
 remote='' ref='' evidence='' observe=no
 while [ "$#" -gt 0 ]; do
@@ -44,6 +44,7 @@ if [ -z "$remote" ]; then
   if [ -z "$remotes" ]; then printf 'remote_state=none\n'; else printf 'remote_state=target-not-selected\n'; fi
 else
   printf 'remote=%s\nremote_ref=%s\n' "$remote" "$ref"
+  # Only the conventional tracking ref is examined, not an arbitrary custom fetch refspec.
   cached=$(git rev-parse --verify "refs/remotes/$remote/${ref#refs/heads/}^{commit}" 2>/dev/null || printf unknown)
   printf 'cached_revision=%s\n' "$cached"
   if [ "$cached" != unknown ]; then
@@ -76,7 +77,9 @@ if [ -f "$context" ] && [ ! -L "$context" ] && [ ! -L docs ]; then
     /^\*\*Development synchronization \(/ {n++; inside=1; next}
     inside && (/^$/ || /^<!--/ || /^\*\*/) {inside=0}
     inside && /\140status: / {
-      count++
+      # Count every marker, including two contradictory values on one line.
+      line=$0
+      count+=gsub(/\140status: /,"",line)
       if ($0 ~ /\140status: revoked\140/) state="revoked"
       else if ($0 ~ /\140status: not-authorized\140/) state="not-authorized"
       else if ($0 ~ /\140status: authorized\140/) state="recorded-authorized-review-required"
@@ -93,7 +96,7 @@ printf 'mandate_record=%s\nmandate_record_state=%s\npublication_authority=not-es
 if [ -L docs/plans ] || [ -L docs/plans/.runs ] || [ -L docs ]; then
   printf 'owner_markers=unknown\n'
 elif [ -d docs/plans/.runs ]; then
-  locks=$(find docs/plans/.runs -name runner.lock -prune -print | wc -l | tr -d '[:space:]') || die 'cannot inspect runner markers'
+  locks=$(find docs/plans/.runs -name runner.lock -prune -print0 | tr -cd '\000' | wc -c | tr -d '[:space:]') || die 'cannot inspect runner markers'
   printf 'owner_markers=%s\n' "$locks"
 else printf 'owner_markers=0\n'; fi
 printf 'ownership=not-established\n'
@@ -115,7 +118,8 @@ else
   revision=$(jq -er '.revision' "$evidence")
   outcome=$(jq -er '.outcome' "$evidence")
   printf 'evidence_revision=%s\nevidence_reported_outcome=%s\n' "$revision" "$outcome"
-  if [ "$revision" = "$head" ] && [ "$dirty" = clean ]; then printf 'verification_evidence=matching-revision-reported\n'
+  if [ "$outcome" = source-changed ]; then printf 'verification_evidence=changed-source-not-covered\n'
+  elif [ "$revision" = "$head" ] && [ "$dirty" = clean ]; then printf 'verification_evidence=matching-revision-reported\n'
   elif [ "$revision" = "$head" ]; then printf 'verification_evidence=dirty-source-not-covered\n'
   else printf 'verification_evidence=other-revision\n'; fi
 fi

@@ -81,9 +81,10 @@ bash framework/scripts/clarity.sh resume --evidence "$PRIVATE_EVIDENCE_FILE"
 ```
 
 The second command contacts the explicitly selected remote without fetching; it is optional.
-The evidence path must be a new absolute file outside the repository. The verification command
+The evidence path must be a new absolute file in a private owner-controlled directory outside the repository. The verification command
 requires a clean baseline when recording evidence, distinguishes skipped lint from a pass,
-and retains failures. The record contains fixed command names, outcomes, platform and exact
+and retains failures. Source changes detected at completion invalidate revision coverage.
+The record contains fixed command names, outcomes, platform and exact
 source SHA, not raw logs. It is self-reported, not a signature, and checks only pre/post tracked
 and unignored state. Review its limitations and sanitize before any publication. A nonzero
 verification exit still requires inspection; a skip is not full verification. The resume helper

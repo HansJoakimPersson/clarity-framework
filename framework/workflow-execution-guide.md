@@ -157,12 +157,15 @@ state, stashes, worktrees, owner markers and canonical mandate-record status. Sp
 owner-selected target with `--remote NAME --ref refs/heads/BRANCH`; this only examines the
 local remote-tracking cache. Add `--observe-remote` only when authorized to contact that
 remote, to observe the ref without fetching or updating it. Use trusted Git configuration.
+The cache observation uses the conventional remote-tracking ref, not custom fetch mappings.
 Cached equality is not remote publication. A remote SHA not available locally has unknown ancestry.
+The helper disables Git lazy fetching where supported; run with trusted local Git/configuration.
 
 `--evidence FILE` can inspect a sanitized deterministic framework report without running
 tests. A matching revision is only a reported result, not independent review, approval,
 current remote publication or acceptance. A dirty checkout is not covered by a clean revision
-report. Other revisions remain historical. The helper is deliberately advisory: missing
+report. A report that detected source changes is not revision-bound verification, even if its
+starting SHA matches. Other revisions remain historical. The helper is deliberately advisory: missing
 runner markers do not exclude remote/custom owners; a recorded authorized mandate does not
 establish provenance or grant a push. Review the existing objective, current mandate and any
 supersession/revocation, evidence and blockers before overlapping edits or publication.

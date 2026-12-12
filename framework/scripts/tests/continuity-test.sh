@@ -42,6 +42,9 @@ test "$(git rev-parse refs/remotes/origin/task)" = "$old"
 git fetch -q origin
 target
 has cached_relation=local-behind
+# Explicitly absent ref is not the same as an unavailable server.
+run --remote origin --ref refs/heads/not-present --observe-remote
+has remote_state=ref-not-found
 printf 'local\n' >> product
 git commit -qam local
 target --observe-remote
@@ -62,6 +65,12 @@ git commit -qm revoke
 run
 has mandate_record=revoked
 has mandate_record_state=matches-head
+# Contradictory status values must not turn into a selected mandate.
+printf '**Development synchronization (owner-maintained; default not authorized):**\n\140status: authorized\140; \140status: revoked\140\n' > docs/00-ai-context.md
+run
+has mandate_record=ambiguous
+has publication_authority=not-established
+git restore -- docs/00-ai-context.md
 git remote remove origin
 run
 has remote_state=none
@@ -103,6 +112,15 @@ jq -e '.failed==1 and .outcome=="fail"' "$lab/fail.json" >/dev/null
 run --evidence "$lab/fail.json"
 has evidence_reported_outcome=fail
 has verification_evidence=matching-revision-reported
+# Even a report with a matching SHA cannot cover source that changed during checks.
+printf '#!/bin/sh\nprintf changed > unexpected-output\n' > skills/plan-driven-build/tests/dispatch-test.sh
+git add .
+git commit -qm changing
+if bash framework/scripts/verify-local.sh --evidence "$lab/changed.json" > "$lab/changed.log"; then echo 'changed source passed' >&2; exit 1; fi
+jq -e '.source_state=="changed" and .outcome=="source-changed"' "$lab/changed.json" >/dev/null
+rm unexpected-output
+run --evidence "$lab/changed.json"
+has verification_evidence=changed-source-not-covered
 if bash framework/scripts/verify-local.sh --evidence "$lab/pass.json" >/dev/null 2>&1; then echo 'existing evidence overwritten' >&2; exit 1; fi
 jq '.passed=999' "$lab/fail.json" > "$lab/invalid.json"
 if bash "$cli" resume --evidence "$lab/invalid.json" >/dev/null 2>&1; then echo 'invalid evidence accepted' >&2; exit 1; fi
