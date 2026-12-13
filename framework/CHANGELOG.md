@@ -58,6 +58,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Changed
 
+- Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
+  invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
+  decision staging files; retain the historical Ubuntu diagnostic as unresolved pending a root cause.
 - Use a here-string for candidate changelog-heading validation, avoiding ShellCheck SC2337 under
   `pipefail`; cover both supported dash forms, malformed and repeated candidate headings, and strict
   release-mode rejection.

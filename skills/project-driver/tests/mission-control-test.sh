@@ -85,44 +85,96 @@ set -e
 [ "$rc" -eq 2 ]
 printf '%s\n' "$out" | grep -F 'invalid gate ID' >/dev/null
 
-# Concurrent decisions on the same open gate must never both succeed.
-rc=0
-out=$(bash "$MISSION" authorize --action production.deploy --impact production --policy "$POLICY") || rc=$?
-test "$rc" -eq 20
-race_gate=$(printf '%s\n' "$out" | sed -n 's/.*gate_id=\([^[:space:]]*\).*/\1/p' | tail -1)
-# Record status in each subprocess before it exits, independently of wait bookkeeping.
+# Release two resolvers from a barrier for 50 attempts. For each attempt exactly one may
+# publish; the gate, retained decision, and all prior evidence must agree afterward. Keep
+# the rejection assertion strict: an invalid/partial decision is never an acceptable outcome.
+race_attempts=50
+race_successes=0
+race_rejections=0
 race_resolve() {
   local name=$1 decision=$2 result=0
-  bash "$MISSION" resolve-gate --gate "$race_gate" --resolution "$decision" > "$TEST_ROOT/race-$name.out" 2>&1 || result=$?
+  : > "$TEST_ROOT/race-$name.waiting"
+  while [ ! -e "$race_barrier" ]; do sleep 0.01; done
+  bash "$MISSION" resolve-gate --gate "$race_gate" --resolution "$decision" \
+    > "$TEST_ROOT/race-$name.out" 2>&1 || result=$?
   printf '%s\n' "$result" > "$TEST_ROOT/race-$name.rc"
 }
-race_resolve a approved &
-pa=$!
-race_resolve b declined &
-pb=$!
-wait "$pa"
-wait "$pb"
-ra=$(cat "$TEST_ROOT/race-a.rc")
-rb=$(cat "$TEST_ROOT/race-b.rc")
-case "$ra:$rb" in
-  0:2) success=a; rejected=b ;;
-  2:0) success=b; rejected=a ;;
-  *) cat "$TEST_ROOT/race-a.out" "$TEST_ROOT/race-b.out" >&2
-     echo "concurrent resolution unexpected: $ra/$rb" >&2; exit 1 ;;
-esac
-grep -F 'decision=GATE_RESOLVED' "$TEST_ROOT/race-$success.out" >/dev/null
-if ! grep -E 'controller busy or unresolved lock|is not open|resolution already claimed|resolution already published' "$TEST_ROOT/race-$rejected.out" >/dev/null; then
-  printf '%s\n' 'mission-control-test: contender rejected with unexpected diagnostic:' >&2
-  cat "$TEST_ROOT/race-$rejected.out" >&2
-  exit 1
-fi
-if grep -F 'decision=GATE_RESOLVED' "$TEST_ROOT/race-$rejected.out" >/dev/null; then
-  echo 'rejected contender reported resolution' >&2; exit 1
-fi
-test ! -d "$CLARITY_MISSION_DIR/controller.lock"
-if [ "$ra" -eq 0 ]; then winner=approved; else winner=declined; fi
-grep -Fx "$(printf 'resolution\t%s' "$winner")" "$CLARITY_MISSION_DIR/gates/$race_gate.tsv" >/dev/null
-grep -Fx "$(printf 'resolution\t%s' "$winner")" "$CLARITY_MISSION_DIR/gates/$race_gate.tsv.resolution/decision.tsv" >/dev/null
+
+for ((race_attempt = 1; race_attempt <= race_attempts; race_attempt++)); do
+  rc=0
+  out=$(bash "$MISSION" authorize --action production.deploy --impact production --policy "$POLICY") || rc=$?
+  test "$rc" -eq 20
+  race_gate=$(printf '%s\n' "$out" | sed -n 's/.*gate_id=\([^[:space:]]*\).*/\1/p' | tail -1)
+  race_barrier="$TEST_ROOT/race-$race_attempt.ready"
+  race_resolve "$race_attempt-a" approved &
+  pa=$!
+  race_resolve "$race_attempt-b" declined &
+  pb=$!
+  for contender in a b; do
+    ready_file="$TEST_ROOT/race-$race_attempt-$contender.waiting"
+    ready_wait=0
+    while [ ! -e "$ready_file" ] && [ "$ready_wait" -lt 500 ]; do
+      sleep 0.01
+      ready_wait=$((ready_wait + 1))
+    done
+    if [ ! -e "$ready_file" ]; then
+      printf 'mission-control-test: resolver did not reach start barrier attempt=%s contender=%s\n' \
+        "$race_attempt" "$contender" >&2
+      exit 1
+    fi
+  done
+  : > "$race_barrier"
+  wait "$pa"
+  wait "$pb"
+  ra=$(cat "$TEST_ROOT/race-$race_attempt-a.rc")
+  rb=$(cat "$TEST_ROOT/race-$race_attempt-b.rc")
+  case "$ra:$rb" in
+    0:2) success=a; rejected=b; winner=approved ;;
+    2:0) success=b; rejected=a; winner=declined ;;
+    *)
+      printf 'mission-control-test: concurrent resolution unexpected attempt=%s rc=%s/%s\n' \
+        "$race_attempt" "$ra" "$rb" >&2
+      cat "$TEST_ROOT/race-$race_attempt-a.out" "$TEST_ROOT/race-$race_attempt-b.out" >&2
+      exit 1
+      ;;
+  esac
+  success_out="$TEST_ROOT/race-$race_attempt-$success.out"
+  rejected_out="$TEST_ROOT/race-$race_attempt-$rejected.out"
+  if ! grep -F 'decision=GATE_RESOLVED' "$success_out" >/dev/null; then
+    printf 'mission-control-test: successful resolver omitted disposition attempt=%s\n' "$race_attempt" >&2
+    cat "$success_out" >&2
+    exit 1
+  fi
+  if ! grep -E 'controller busy or unresolved lock|is not open|resolution already claimed|resolution already published' \
+    "$rejected_out" >/dev/null; then
+    printf 'mission-control-test: contender rejected with unexpected diagnostic attempt=%s gate=%s\n' \
+      "$race_attempt" "$race_gate" >&2
+    cat "$rejected_out" >&2
+    cat "$CLARITY_MISSION_DIR/gates/$race_gate.tsv" \
+      "$CLARITY_MISSION_DIR/gates/$race_gate.tsv.resolution/decision.tsv" >&2 2>/dev/null || true
+    exit 1
+  fi
+  if grep -F 'decision=GATE_RESOLVED' "$rejected_out" >/dev/null; then
+    printf 'mission-control-test: rejected contender reported resolution attempt=%s\n' "$race_attempt" >&2
+    exit 1
+  fi
+  test ! -d "$CLARITY_MISSION_DIR/controller.lock"
+  race_file="$CLARITY_MISSION_DIR/gates/$race_gate.tsv"
+  test "$(awk -F '\t' '$1=="status"{print $2}' "$race_file")" = closed
+  grep -Fx "$(printf 'resolution\t%s' "$winner")" "$race_file" >/dev/null
+  expected_decision="$TEST_ROOT/race-$race_attempt.expected"
+  printf 'gate_id\t%s\nmission_id\t%s\nresolution\t%s\n' \
+    "$race_gate" "$(awk -F '\t' '$1=="id"{print $2}' "$CLARITY_MISSION_DIR/active.tsv")" \
+    "$winner" > "$expected_decision"
+  cmp "$expected_decision" "$race_file.resolution/decision.tsv"
+  test -z "$(find "$CLARITY_MISSION_DIR/gates" -type f -name '.decision.*' -print -quit)"
+  race_successes=$((race_successes + 1))
+  race_rejections=$((race_rejections + 1))
+done
+test "$race_successes" -eq "$race_attempts"
+test "$race_rejections" -eq "$race_attempts"
+printf 'mission-control-test: contention attempts=%s success=%s rejected=%s\n' \
+  "$race_attempts" "$race_successes" "$race_rejections"
 
 # A stale open record must not let a second resolver replace the original claim.
 race_file="$CLARITY_MISSION_DIR/gates/$race_gate.tsv"

@@ -271,6 +271,17 @@ policy are reviewed; do not merge or delete it as a side effect of release prepa
   runtime test failed on the unexpected diagnostic. Distinguish a valid existing decision
   from an unresolved I/O failure; test both cases. Continue to require exactly one successful
   resolver and matching retained and final decision bytes. No root cause has been established.
+  In run 434, the direct Ubuntu mission-control test passed, but the same test, invoked again as
+  an installed-runtime smoke check, failed at its contender diagnostic with `ln: ... Already
+  exists` and `decision already exists or could not be published`; this is the prior attempt's
+  CI output, not proof of a product defect or a resolved root cause. Fifty separate targeted
+  runs of the pre-stress test passed locally on Darwin. The test now releases two resolvers from a
+  barrier for 50 attempts per invocation and checks the winner, rejection, closed gate, exact
+  retained decision bytes and absence of temporary decision files. The updated test passed 50/50
+  locally; installed-runtime verification, runtime replacement and Mission Runner tests also
+  passed. The next Ubuntu/macOS CI run is required to establish cross-platform stress results.
+  Treat this as stronger containment/reproduction coverage only; the original timing cause remains
+  unknown.
   Existing unresolved locks and claims are intentionally retained. The failure's underlying
   timing cause has not been independently reproduced outside CI.
 - **Remaining security debt:** native enforcement, runtime integrity races, gate authentication,
@@ -413,6 +424,13 @@ poll in the background or start a new feature while waiting for the review. This
 round trip does not imply a pass of the entire synthetic real-client SYNC-AT matrix or a release.
 
 ## Long-term development objective
+
+### Owner-authorized start — 2026-12-13
+
+The owner approved the synchronization assignment and instructed long-term development to begin
+while CF-HANDOFF-01 still had an outstanding independent ChatGPT review and final acknowledgment.
+This authorization permits development to proceed but does not mark the handoff accepted or erase
+its remaining acceptance steps. Keep the report status and missing review evidence explicit.
 
 Consolidate Clarity into a lightweight, trustworthy framework for governed software development.
 The desired end state is less mandatory agent context, fewer administrative operations, a simpler
