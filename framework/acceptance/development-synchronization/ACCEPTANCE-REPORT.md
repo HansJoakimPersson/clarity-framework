@@ -141,6 +141,19 @@ assigned macOS defect.
   relevant CI results. The suite limitation, stale worktrees, unverified PR state and exact model
   identity remain documented. This is not an independent review and does not accept CF-HANDOFF-01.
 
+### Follow-up observation — 2026-12-13
+
+The fast-forward-only sync completed with local HEAD, `origin/feature/proportional-workflow-execution`
+and the separately observed GitHub branch ref all at
+`c25f8ba7aae42dac77279100050ba6cde81af0aa`. Verification workflows `49028100621` for
+`440724df565725a3baf8475ac4770cff3799132b` and `49028313960` for
+`c25f8ba7aae42dac77279100050ba6cde81af0aa` completed successfully. Run 49028313960 reports 26/26
+commands passing on both Ubuntu and macOS; release-consistency was skipped. The current open pull
+request listing contains Dependabot PR #11 (`Bump actions/checkout from 4.4.0 to 7.0.1`); its
+separate provenance, compatibility and CI review remains outstanding. The ChatGPT review and
+published feedback required for CF-HANDOFF-01 have not been observed. Status remains
+**AWAITING REVIEW / NOT ACCEPTED**.
+
 Append actual follow-up evidence in this section, preserving these original states and prior
 negative results. Keep evidence source SHA distinct from the report commit. Do not publish raw
 logs, credentials or personal configuration. This maintainer pilot does not pass SYNC-AT01–16
