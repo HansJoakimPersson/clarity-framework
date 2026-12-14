@@ -1146,3 +1146,21 @@ result. The verifier test and helper blobs at `152cd70` are identical to the ext
 `c25f8ba` blobs (`1414e69b93dd` and `9cbb9029dea5`, respectively). This evidence is reusable for
 those unchanged files and avoids repeating successful signature scenarios. It does not change the
 exact-revision full verifier's recorded `fail` outcome or substitute for Linux verification.
+
+### Isolated AT-13 Codex CLI attempt — 2026-12-14
+
+Ran the proportional acceptance harness for AT-13 against source revision
+`152cd70b7be524313bd207a4c78c6231dcd056a3`, with a 120-second limit. It prepared a synthetic
+project containing only the managed `project-driver` skill. Codex CLI 0.174.0 ran from an isolated
+`CODEX_HOME` with requested workspace-write sandbox, approval `never`, shell network disabled and
+the existing authorized authentication handle symlinked rather than copied. MCP inventory listed
+only disabled `codex_apps` and `exedra`; effective sandbox, approval, model and network boundary
+were unverified because no turn completed.
+
+The client exited 1 after 21.698 seconds. JSONL recorded repeated reconnect cycles ending in
+`workspace routing discovery failed` and `turn.failed`; no `turn.completed` event or task output
+was produced. The harness correctly recorded `INCONCLUSIVE`; the fixture stayed clean, no Mission
+Runner state was created, and cleanup removed the auth symlink. This is a concrete client-service
+environment blocker, not evidence of AT-13 agent behavior. AT-13 remains unverified; AT-10–12 and
+Claude Code acceptance remain unverified. The sanitized inventory remains in local private
+temporary storage; no raw trace or authentication data was committed.

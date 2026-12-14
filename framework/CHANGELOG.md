@@ -130,6 +130,8 @@ tag, so an untagged heading is not an installable stable release.
   sandbox-blocked OpenPGP case as failed and retain its detailed evidence privately.
 - Reconcile the current OpenPGP blocker with the owner's recorded 9/9 external result by verifying
   the current signature-test and helper blobs are unchanged; preserve both evidence provenances.
+- Record an isolated AT-13 Codex CLI attempt as inconclusive after workspace-routing retries; keep
+  client behavior unverified and preserve the existing no-permission-widening boundary.
 - Clarify owner-authorized continuation while handoff review remains pending, and record the
   revision-bound macOS contention and full-suite checkpoint with its local GnuPG IPC limitation.
 - Reduce redundant explanatory prose in the AI Context template while preserving its project

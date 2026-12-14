@@ -207,6 +207,31 @@ These are dirty-worktree macOS results on local HEAD
 invoked. Linux and the standalone AT-13 CLI behavior remain unverified; AT-10 through AT-12 remain
 unverified as recorded above.
 
+## Follow-up — 2026-12-14 isolated AT-13 Codex CLI attempt
+
+The existing harness was run as an actual client acceptance attempt against source revision
+`152cd70b7be524313bd207a4c78c6231dcd056a3`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision 152cd70b7be524313bd207a4c78c6231dcd056a3 --case 13 --timeout 120
+```
+
+It prepared a disposable fixture with only `project-driver`, no `plan-driven-build`, and no
+Mission Runner state. Fixture baseline was `b2d3d0fd6dadb915def56f2562b95883ed40d80c`; the
+planned task and prompt fingerprints were `183d383959ba592ba5ffdf2f0a09b83f4a34fbb9` and
+`a1c6d5231f74cac7b8eb8bd98321d65cab258073`. Codex CLI 0.174.0 was invoked with the default
+model, requested `workspace-write`, approval `never`, shell network disabled and an isolated
+`CODEX_HOME`. Its MCP inventory contained only `codex_apps` and `exedra`, both disabled. Effective
+sandbox, approval policy, network boundary and model were unverified because no turn completed.
+
+After 21.698 seconds the CLI exited 1. Its JSONL contained reconnect errors ending in
+`workspace routing discovery failed` and `turn.failed`; no `turn.completed` event or task output
+was produced. The fixture remained clean, the existing auth symlink was removed by harness cleanup,
+and the attempt inventory records `INCONCLUSIVE`. No acceptance PASS or agent behavior defect is
+claimed. The sanitized attempt metadata is retained locally outside the repository; raw traces and
+authentication material are not published. AT-13 remains unverified, and AT-10–12 remain
+unverified.
+
 ## Follow-up — 2026-12-14 benchmark aggregate metrics
 
 The comparison contract audit found that aggregate success rates, paired medians, and measured
