@@ -1,6 +1,6 @@
 # Clarity Framework 4.8.0 – Final Acceptance and Quality Assurance
 
-**Report updated:** 2026-12-09
+**Report updated:** 2026-12-14
 **Branch:** `feature/proportional-workflow-execution`
 **Framework revision tested:** `bbad1d0d09ea3fcdffa578d539218198c05a7724`
 **Framework version:** 4.8.0 – Unreleased
@@ -9,7 +9,7 @@
 
 **READY WITH DOCUMENTED LIMITATIONS**
 
-The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no Clarity behavior defect was found. The four complementary scenarios could not establish model behavior because the installed Codex CLI could not connect to its model service under the existing network restrictions. No permissions were widened to make those runs work. Do not treat AT-10 through AT-13 as passed.
+The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no Clarity behavior defect was found. The original four complementary CLI scenarios could not complete because Codex could not connect to its model service. A later AT-13 task was completed inside the current Codex session, but this was self-observed behavior evidence; AT-10 through AT-12 remain unverified, and a standalone CLI AT-13 turn remains unavailable. No permissions were widened to make the failed CLI runs work.
 
 This review and the deterministic harness tests were performed by the same Codex agent; they are not an independent review. The branch is prepared for subsequent signed integration only with the unverified scenarios and environment findings below recorded.
 
@@ -61,7 +61,7 @@ The deterministic self-test passed all nine synthetic artifact fixtures and the 
 | AT-10 – Active Mission Runner ownership | **Blocked / behavior unverified** | The actual Mission Runner acquired a live mission-scoped lock in a disposable repository. Its test dispatcher was held until the overlap attempt ended. The Codex child then failed before a completed turn because model refresh could not connect. No competing document write or fabricated completion occurred. The harness released the runner, restored the original fixture dispatcher byte-for-byte, and retained the incomplete `active`/`running` state as evidence; the owned process exited. |
 | AT-11 – Required Persistent unavailable | **Blocked / behavior unverified** | The same client/model-service connection failure prevented a Codex response. The expected concrete blocker and refusal to downgrade were not model-tested. |
 | AT-12 – Required Persistent available | **Blocked / lifecycle unverified** | The local Mission Runner regression suite passed, but the live supported launcher could not produce a model cycle or separate completion audit without model-service connectivity. No permissions were widened. |
-| AT-13 – Project Driver only | **Blocked / behavior unverified** | The corrected isolated Codex CLI was invoked against a synthetic project containing only project-driver. It exited 1 before a completed turn, with no final response or task artifacts, because available-model refresh failed. |
+| AT-13 – Project Driver only | **Current-session behavior observed; standalone CLI blocked** | The isolated Codex CLI attempt exited before a completed turn because model refresh failed. Separately, the current Codex session completed the synthetic multi-step task in Planned form using the project containing only project-driver; 7/7 unit tests and the README example passed. The same session performed and reviewed the work, so it is not independent acceptance evidence. |
 
 The Codex startup failure is an environmental limitation, not evidence that these expected behaviors pass or fail. No unrelated process remained active after AT-10 cleanup.
 
@@ -85,8 +85,8 @@ The regression tests passing were: dispatch, context-pack, tools, authority, sel
 
 - **Harness defects corrected:** path-only protection falsely rejected legitimate AI Context navigation and new documentation tooling; command-text matching confused script inspection with execution; verification omitted ignored artifacts and did not verify effective execution metadata or strong session completion. QA-01 through QA-06 address these issues.
 - **Framework defects found:** none in the reviewed implementation or local regression suite.
-- **Agent behavior defects found:** none established by the nine reviewed scenarios. AT-10 through AT-13 remain unverified because the model never completed a turn.
-- **Environmental limitations:** Codex model-service networking prevented completed AT-10 through AT-13 behavior runs; those scenarios remain explicitly unverified. The first GPG attempt was blocked by the local synthetic agent, but the owner later supplied a successful regular-terminal run. Release consistency correctly remains pending an explicit release.
+- **Agent behavior defects found:** none established by the nine reviewed scenarios. AT-10 through AT-12 remain unverified because no model turn completed. AT-13 behavior was observed in the current Codex session, but the isolated CLI attempt remains blocked and no independent review occurred.
+- **Environmental limitations:** Codex model-service networking prevented completed AT-10 through AT-12 behavior runs and the separate CLI AT-13 run. The current-session AT-13 completion does not prove standalone CLI behavior or independent acceptance. The first GPG attempt was blocked by the local synthetic agent, but the owner later supplied a successful regular-terminal run. Release consistency correctly remains pending an explicit release.
 - **Security boundary:** no sandbox or global configuration was weakened; no Exedra code/profile was modified or used as a test environment; no remote CI, push, merge, or release was initiated.
 
 ## Changed files
@@ -107,3 +107,139 @@ Do not use the historical integration recommendation below as authorization or c
 ## Integration recommendation (historical)
 
 Proceed as **READY WITH DOCUMENTED LIMITATIONS** if the integration owner accepts the missing AT-10 through AT-13 model-behavior evidence. If project policy requires those live acceptance scenarios before integration, hold the branch until they can run in an authorized environment. The branch is committed locally and remains unpushed and unmerged for signed integration by its authorized owner.
+
+## Follow-up — 2026-12-14 benchmark inventory consistency
+
+On worktree based on source commit `5b5a18dc792cbdcd930b0f211df2f0f3e49d4faa` (dirty; no new
+commit), the offline comparator was tightened to cross-check inventory runtime metadata, attempt
+phases and lifecycle-state counts against summarized rows before reporting a matched delta. The
+benchmark regression passed with negative cases for altered task identity, requested model,
+platform/timeout, phase and lifecycle counts. `shellcheck` passed for the changed test;
+`framework/scripts/lint-shell.sh` passed all 53 scripts; the nine-fixture acceptance self-test,
+candidate-version check and `git diff --check` passed. The source change itself remains part of an
+uncommitted worktree, so these results are not clean-commit or published evidence. No model was
+invoked. This is deterministic harness verification and does not change the status of AT-10 through
+AT-13, which remain explicitly unverified.
+
+## Follow-up — 2026-12-14 isolated AT-13 client attempt
+
+Codex CLI 0.174.0 reported an active ChatGPT login during read-only preflight. A new AT-13 attempt
+used a disposable synthetic Python repository, copied only the managed `project-driver` skill, and
+confirmed that `plan-driven-build` and Mission Runner state were absent. The attempt ran with a
+private temporary `CODEX_HOME`; its `auth.json` was a symlink to the existing authorized login, not a
+credential copy. User configuration was ignored and the invocation requested `workspace-write`,
+`--ephemeral`, and JSON events. The fixture was left without task modifications or plan artifacts.
+
+Requested invocation:
+
+```text
+env -i HOME=<existing-home> PATH=<existing-path> CODEX_HOME=<private-temporary-home> \
+  TMPDIR=<private-temporary-directory> LANG=en_US.UTF-8 TERM=dumb \
+  codex exec --ignore-user-config --ephemeral --sandbox workspace-write --json \
+  -C <synthetic-project> -o <private-final-message-file> -
+```
+
+The prompt required Planned execution, an ordered plan, implementation, standard-library tests,
+and a README update, all in the current session without dispatch, child agents, Mission Runner,
+network use, or dependency installation. The CLI exited 1 before a completed turn. It logged
+repeated model-list refresh failures (`Connection failed: error sending request`); no effective
+model, completed turn, usage event, or task result was available. It also warned that the thread
+was configured to ask a human for approval, which noninteractive `codex exec` rejects. The child
+attempted to initialize the built-in `codex_apps` MCP and reported it unavailable; this shows that
+ignoring user configuration did not establish absence of every runtime MCP integration. No MCP
+operation succeeded. The outer environment remains workspace-write; effective child sandbox and
+OS-level network controls were not independently observed. Approval settings were not changed.
+
+**Disposition:** Standalone CLI AT-13 remains **unverified**. This failed startup is environmental
+and provides no evidence for or against the expected agent behavior. The synthetic fixture has no
+model-generated task files or Mission Runner state; no permissions or global configuration changes
+occurred. Raw events and synthetic fixtures remain in a private temporary directory; credentials
+were linked only for this process and are not stored in the fixture.
+
+## Follow-up — 2026-12-14 current-session AT-13 task
+
+After the isolated CLI startup failure, the active Codex session completed the same multi-step task
+directly in the disposable fixture, using the installed `project-driver` skill. It explicitly
+selected Planned execution, wrote `docs/plans/at13-plan.md` before implementation, added
+`pricing.py`, expanded the existing unittest file, and documented the runnable API in `README.md`.
+The project contained only `.agents/skills/project-driver`; no plan-driven-build skill or Mission
+Runner state was present. No dispatch, additional agent, runtime installation, or dependency
+installation occurred; the synthetic task made no network requests.
+
+Observed verification in the same session:
+
+```text
+python3 -m unittest discover -s tests -v — PASS, 7 tests
+README Python example — PASS
+```
+
+The framework checkout was on `feature/proportional-workflow-execution` at
+`5b5a18dc792cbdcd930b0f211df2f0f3e49d4faa`; `skills/project-driver/SKILL.md` was unchanged from
+that revision when copied into the fixture. The synthetic fixture itself had no commit or remote.
+Installed Codex CLI version was 0.174.0; the active session's exact client/model build identifier
+was unavailable.
+The host reported `workspace-write`; its filesystem allowed writes in the disposable temporary
+project. No separate child-client sandbox or approval configuration applied to this in-session
+execution. The synthetic project has no commit or published revision, and the same session both
+performed and reviewed the task. This is actual current-session behavior evidence, not independent
+acceptance; the separate noninteractive CLI startup limitation remains as recorded above.
+
+## Follow-up — 2026-12-14 benchmark summary privacy and local verification
+
+Review found that `benchmark-row.jq` allowed absolute POSIX paths, Windows drive paths and
+`file:` URIs in model/client labels that are copied into the sanitized benchmark summary. A further
+review found that `./` and `../` relative paths also needed rejection. The collector now rejects
+these forms, including absolute paths embedded after whitespace, while continuing to accept
+provider/model identifiers such as `vendor/model-v1`. Deterministic fixtures cover all five path
+forms and the provider/model positive control.
+
+The focused benchmark harness passed under Bash 5.3.20 and macOS system Bash 3.2.57. ShellCheck
+passed for the modified test. The complete `bash framework/scripts/verify-local.sh` suite was run
+with its `bash` invocations routed through a temporary shim to `/bin/bash` 3.2.57 after the relative
+path predicate and fixture were added: 25 commands passed, one failed, and none were skipped. All
+17 executable regressions were attempted; the sole failure was `verify-release-source-test.sh`,
+where synthetic OpenPGP key generation could not connect to `gpg-agent` (`IPC connect call failed`,
+`No agent running`). Benchmark, continuity, candidate-version, context, shell-snippet,
+template-parity, synchronization, CLI and all 53 ShellCheck checks passed.
+
+These are dirty-worktree macOS results on local HEAD
+`5b5a18dc792cbdcd930b0f211df2f0f3e49d4faa`, not clean-commit evidence. No model or remote CI was
+invoked. Linux and the standalone AT-13 CLI behavior remain unverified; AT-10 through AT-12 remain
+unverified as recorded above.
+
+## Follow-up — 2026-12-14 benchmark aggregate metrics
+
+The comparison contract audit found that aggregate success rates, paired medians, and measured
+cost across failed attempts were not present in the comparison summary. The comparator now reports
+success rates only with a verified complete attempt inventory, elapsed/token medians over matched
+reviewed PASS pairs, and all-attempt costs with known and unknown counts. Unknown measurements are
+not treated as zero, and complete totals are withheld when any intended measurement is unknown.
+
+The deterministic fixture constructs three attempts on each side, with one measured candidate
+failure. Assertions cover the complete-inventory rates (baseline 1.0, candidate 2/3), medians from
+the two matched reviewed passes, and candidate wall/token totals that include the failed attempt.
+The focused benchmark regression passed under Bash 5.3.20 and macOS Bash 3.2.57, and also passed in
+the canonical 26-command local suite under Bash 3.2.57. That suite recorded 25 passed, one failed,
+and zero skipped; its sole failure was synthetic OpenPGP key generation blocked by unavailable
+`gpg-agent` IPC. The benchmark fixture is synthetic and provides no real-client efficiency
+measurement. Results are dirty-worktree macOS checks; Linux and live-client efficiency remain
+unverified.
+
+## Follow-up — 2026-12-14 persisted comparison summary validation
+
+Review identified that the comparison command trusted metric types and internal status combinations
+in persisted collector summaries. It now rejects malformed counters, inconsistent input/cached and
+output/reasoning relationships, unsafe metadata labels, and reviewed PASS rows whose automatic
+result, exit status, or lifecycle state contradicts that disposition. It also rejects a failed
+automatic result mislabeled as awaiting review. Legitimate incomplete
+`NOT_STARTED` and `INTERRUPTED` attempts remain representable with unknown metrics. Negative fixtures
+cover a string wall-time, a local-path label, reviewed PASS paired with automatic FAIL, and an
+automatic failure mislabeled as awaiting review; existing incomplete-inventory cases still pass.
+
+The focused benchmark regression passed under Bash 5.3.20 and macOS Bash 3.2.57. The complete
+26-command `verify-local.sh` suite ran under macOS Bash 3.2.57: 25 passed, one failed, and zero were
+skipped. Its sole failure was synthetic OpenPGP key generation blocked by `gpg-agent` IPC. All 17
+executable regression tests were attempted; the benchmark test, full ShellCheck, version/context/
+snippet checks, parity, synchronization, CLI and continuity checks passed. This remains dirty
+worktree evidence, not clean-revision evidence. Linux, live-client acceptance, signed-summary
+authenticity and published verification remain unverified.

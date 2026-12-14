@@ -31,7 +31,16 @@ agents-starter: generic
 skills: project-driver,plan-driven-build
 skill-paths: .agents/skills, .claude/skills
 ```
+
+**Development synchronization (owner-maintained; default not authorized):**
+`status: authorized`; `VCS/repository/destination: git/https://example.invalid/synthetic/project`;
+`commit scope: coherent increments`; `source refs: refs/heads/task-sync`;
+`evidence: docs/evidence/summary.md`; `issue updates: none`;
+`publish checks: candidate suite; incomplete results allowed`;
+`identity/signing: configured human identity`; `owner decision: synthetic fixture, 2026-01-01`.
 EOF
+awk '/^\*\*Development synchronization/{copy=1} copy{print} copy && /owner decision:/{exit}' \
+  "$PROJECT/docs/00-ai-context.md" > "$TEST_ROOT/mandate.before"
 
 printf '# AGENTS.md - Generic Application v1.0\n' > "$BASE/agents/generic.md"
 cp "$REPO_ROOT/agents/generic.md" "$TARGET/agents/generic.md"
@@ -140,6 +149,24 @@ done
 grep -Fx 'Project-specific requirement.' "$PROJECT/docs/02-requirements.md" >/dev/null
 grep -Fx '*Clarity Framework v4.8.0*' "$PROJECT/docs/02-requirements.md" >/dev/null
 grep -Fx '*Clarity Framework v4.3.0*' "$PROJECT/docs/archive/old.md" >/dev/null
+awk '/^\*\*Development synchronization/{copy=1} copy{print} copy && /owner decision:/{exit}' \
+  "$PROJECT/docs/00-ai-context.md" > "$TEST_ROOT/mandate.after"
+cmp "$TEST_ROOT/mandate.before" "$TEST_ROOT/mandate.after"
+for mandate_field in \
+  'status: authorized' \
+  'VCS/repository/destination: git/https://example.invalid/synthetic/project' \
+  'commit scope: coherent increments' \
+  'source refs: refs/heads/task-sync' \
+  'evidence: docs/evidence/summary.md' \
+  'issue updates: none' \
+  'publish checks: candidate suite; incomplete results allowed' \
+  'identity/signing: configured human identity' \
+  'owner decision: synthetic fixture, 2026-01-01'; do
+  grep -F "$mandate_field" "$PROJECT/docs/00-ai-context.md" >/dev/null || {
+    printf 'runtime fixture: update lost mandate field: %s\n' "$mandate_field" >&2
+    exit 1
+  }
+done
 for runtime_root in .agents/skills .claude/skills; do
   test "$(cat "$PROJECT/$runtime_root/third-party/SKILL.md")" = 'project-owned third-party skill'
 done

@@ -167,10 +167,13 @@ Read the project's Clarity-managed setup block when present:
 
 ```text
 agents-starter: <name or none>
-skills: <comma-separated managed names>
+skills: <comma-separated managed names, or leave empty for none>
 skill-paths: .agents/skills, .claude/skills
 local-only-skills: none
 ```
+
+Leave `skills:` empty when the project manages no Clarity skills. Do not write `none`; it would be
+interpreted as a skill name. Documentation-only projects can remain without a managed agent runtime.
 
 If the project already reports `$NEW_VERSION`, still verify that the selected starter and every
 managed skill exist, match the target release, exist identically in both runtime roots, and are not

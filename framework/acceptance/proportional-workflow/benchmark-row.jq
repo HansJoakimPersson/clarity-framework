@@ -1,14 +1,24 @@
 # Summarize only allowlisted metadata; no raw messages, commands or paths are exported.
 def sha: type=="string" and test("^[0-9a-f]{40}$");
 def integer: type=="number" and .>=0 and floor==.;
-def safe_label: type=="string" and test("^[A-Za-z0-9._:+ /-]{1,120}$");
+def safe_label:
+  type=="string" and test("^[A-Za-z0-9._:+ /-]{1,120}$") and
+  (test("(^|[[:space:]])/")|not) and (test("^[A-Za-z]:/")|not) and
+  (test("(^|[[:space:]])[.]{1,2}/")|not) and
+  (test("^file:";"i")|not);
 def sum_known($turns; $key):
   if ($turns|length)>0 and all($turns[]; (.usage[$key]|integer))
   then [$turns[].usage[$key]]|add else null end;
+def valid_usage:
+  (.usage // {}) as $usage
+  | ($usage|type)=="object" and
+    all(["input_tokens","cached_input_tokens","output_tokens","reasoning_output_tokens"][];
+      . as $key | ($usage[$key]==null or ($usage[$key]|integer)));
 if ($meta|length)!=1 or ($events|length)!=1 or ($review|length)!=1 then error("non-singleton input") else . end
 | $meta[0] as $m | $events[0] as $e | $review[0] as $r
 | if ($m.schema!=1 or $m.case!=$case or $m.repeat!=$repeat or
       ([$m.revision,$m.harness,$m.task,$m.prompt,$m.baseline]|all(.[];sha)|not) or
+      ($m.plan_id!=null and (($m.plan_id|sha|not) or ($m.prepared_id|sha|not))) or
       ($m.platform|safe_label|not) or ($m.requested_model|safe_label|not) or
       ($m.timeout_seconds|integer|not) or
       ($m.client!=null and ($m.client|safe_label|not)) or
@@ -34,10 +44,14 @@ if ($meta|length)!=1 or ($events|length)!=1 or ($review|length)!=1 then error("n
      ($automatic!="PASS-CANDIDATE" or $r.controls_verified!=true)
   then error("pass requires candidate and verified controls") else . end
 | (if $e==null then [] else [$e[]|select(.type=="turn.completed")] end) as $turns
+| if any($turns[]; valid_usage|not) then error("invalid token usage counter") else . end
 | (if $e==null then false else
     ($e|length)>0 and $e[-1].type=="turn.completed" and
     all($e[]; .type!="turn.failed" and .type!="turn.interrupted")
    end) as $complete
+| if $automatic=="PASS-CANDIDATE" and
+     ($m.exit_code!=0 or $m.wall_ms==null or $complete!=true)
+  then error("completed candidate requires successful complete execution evidence") else . end
 | if $r!=null and $r.outcome=="PASS" and ($complete!=true or $m.exit_code!=0 or $m.wall_ms==null)
   then error("reviewed pass requires complete successful execution evidence") else . end
 | (if $m.trace_scope=="foreground" then
@@ -47,11 +61,22 @@ if ($meta|length)!=1 or ($events|length)!=1 or ($review|length)!=1 then error("n
 | if ($usage.input!=null and $usage.cached_input!=null and $usage.cached_input>$usage.input) or
      ($usage.output!=null and $usage.reasoning_output!=null and $usage.reasoning_output>$usage.output)
   then error("inconsistent usage counters") else . end
-| {case:$case,repeat:$repeat,revision:$m.revision,harness:$m.harness,task:$m.task,prompt:$m.prompt,
+| {case:$case,repeat:$repeat,revision:$m.revision,plan_id:$m.plan_id,prepared_id:$m.prepared_id,
+   harness:$m.harness,task:$m.task,prompt:$m.prompt,
    platform:$m.platform,baseline:$m.baseline,requested_model:$m.requested_model,
    client:$m.client,timeout_seconds:$m.timeout_seconds,wall_ms:$m.wall_ms,trace_scope:$m.trace_scope,
    starter_bytes:$m.starter_bytes,context_bytes:$m.context_bytes,exit_code:$m.exit_code,evidence_id:$evidence_id,
-   automatic:$automatic,reviewed:($r.outcome//"UNREVIEWED"),controls_verified:($r.controls_verified//false),
+   automatic:$automatic,
+   state:(if $automatic=="NOT-STARTED" then "NOT_STARTED"
+     elif $automatic=="PREPARING" then "INTERRUPTED"
+     elif $automatic=="INTERRUPTED" then "INTERRUPTED"
+     elif $automatic=="PREPARED" then "PREPARED"
+     elif $r!=null then "INDEPENDENTLY_REVIEWED"
+     elif $automatic=="PASS-CANDIDATE" then "COMPLETED_AWAITING_REVIEW"
+     elif $automatic=="FAIL" then "FAILED"
+     elif $automatic=="INCONCLUSIVE" then "INCONCLUSIVE"
+     else "UNKNOWN" end),phase:$phase,
+   reviewed:($r.outcome//"UNREVIEWED"),controls_verified:($r.controls_verified//false),
    effective_model:$r.effective_model,environment_id:$r.environment_id,
    trace_complete:$complete,all_agent_usage_observed:($r.all_agent_usage_observed//false),
    turns:(if $e==null then null else $turns|length end),

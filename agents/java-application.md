@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.9
+# AGENTS.md - Java Application v1.10
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -36,8 +36,8 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
    frozen context pack instead of scanning docs.
 2. Docs/analysis/admin: Direct or Planned; skip implementation-only gates. For code, inspect
    source, tests, build and config; identify the affected boundary.
-3. For non-trivial logic, write/update a failing test first when supported; implement the smallest
-   coherent change and run targeted then broader checks.
+3. Implement the smallest coherent change; follow **Testing** for test-first decisions and
+   verification scope.
 4. Update only affected canonical document sections; new ADRs use the next ID. Report outcome,
    evidence and unresolved decisions.
 

@@ -126,7 +126,7 @@ Skill `prompts/` are internal resources.
 
 ```text
 agents-starter: [starter name without .md, or none]
-skills: [comma-separated Clarity-managed skill names]
+skills: [comma-separated Clarity-managed skill names, or leave empty for none]
 skill-paths: .agents/skills, .claude/skills
 local-only-skills: none
 ```

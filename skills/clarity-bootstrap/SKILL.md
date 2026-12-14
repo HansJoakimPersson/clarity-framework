@@ -236,10 +236,14 @@ unable to tell a Clarity skill from a third-party one. There is no separate vers
 
 ```text
 agents-starter: <starter name without .md, or none>
-skills: <comma-separated Clarity-managed names>
+skills: <comma-separated Clarity-managed names, or leave empty for none>
 skill-paths: .agents/skills, .claude/skills
 local-only-skills: none
 ```
+
+Leave `skills:` empty when the project manages no Clarity skills. Do not write `none`; it would be
+interpreted as a skill name. Documentation-only projects can therefore bootstrap without installing
+an agent starter or runtime skill.
 
 Set the framework version and date in the document's header table (**Framework version** and
 **Last updated**), not in the block. Fill **Framework source** with the authenticated stable tag,

@@ -24,6 +24,29 @@ get_state() {
   awk -F '\t' -v k="$key" '$1 == k { print substr($0, index($0, "\t") + 1); exit }' "$STATE"
 }
 
+active_goal_file() {
+  local goal_name mission_id goal_path goal_fields
+  goal_fields=$(awk -F '\t' '$1 == "goal_file" { count++; if (NF != 2) malformed=1 }
+    END { if (malformed) print "malformed"; else print count+0 }' "$STATE")
+  if [ "$goal_fields" = 0 ]; then
+    printf '%s\n' "$GOAL"
+    return 0
+  fi
+  [ "$goal_fields" = 1 ] || die 'mission-control.sh: active mission has an invalid goal_file field'
+  goal_name=$(get_state goal_file)
+  [ -n "$goal_name" ] || die 'mission-control.sh: active mission has an empty goal_file'
+  mission_id=$(get_state id)
+  case "$goal_name" in
+    "goal.$mission_id."????????) ;;
+    *) die 'mission-control.sh: active mission has an invalid goal_file' ;;
+  esac
+  case "$goal_name" in */*) die 'mission-control.sh: active mission goal_file must be a basename' ;; esac
+  goal_path="$STATE_ROOT/$goal_name"
+  [ -f "$goal_path" ] && [ ! -L "$goal_path" ] ||
+    die 'mission-control.sh: active mission goal record is missing or unsafe'
+  printf '%s\n' "$goal_path"
+}
+
 put_state() {
   local key=$1 value=$2 tmp
   tmp=$(mktemp "$STATE.tmp.XXXXXXXX") || die 'mission-control.sh: cannot create state staging file'
@@ -140,7 +163,8 @@ case "$command" in
     fi
 
     if [ -r "$STATE" ] && running_status "$(get_state status || true)" && [ "$replace" != yes ]; then
-      stored_goal=$(cat "$GOAL" 2>/dev/null || true)
+      stored_goal_path=$(active_goal_file)
+      stored_goal=$(cat "$stored_goal_path" 2>/dev/null || true)
       if [ -n "$stored_goal" ] && [ "$stored_goal" != "$goal" ]; then
         printf 'MISSION\tdecision=GOAL_CONFLICT\tid=%s\tstatus=%s\n' "$(get_state id)" "$(get_state status)" >&2
         exit 40
@@ -158,17 +182,26 @@ case "$command" in
     fi
     mkdir -p -- "$GATES"
     id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+    goal_path=$(mktemp "$STATE_ROOT/goal.$id.XXXXXXXX") || die 'mission-control.sh: cannot create goal record'
+    goal_file=${goal_path##*/}
+    state_tmp=$(mktemp "$STATE.tmp.XXXXXXXX") || {
+      rm -f -- "$goal_path"
+      die 'mission-control.sh: cannot create state staging file'
+    }
     {
       printf 'id\t%s\n' "$id"
+      printf 'goal_file\t%s\n' "$goal_file"
       printf 'status\tactive\n'
       printf 'mode\t%s\n' "$mode"
       printf 'started_epoch\t%s\n' "$(date +%s)"
       printf 'deadline_epoch\t%s\n' "$deadline"
       printf 'human_gate_policy\t%s\n' "$gate_policy"
-    } > "$STATE.new.$$"
-    printf '%s\n' "$goal" > "$GOAL.new.$$"
-    mv -- "$GOAL.new.$$" "$GOAL"
-    mv -- "$STATE.new.$$" "$STATE"
+    } > "$state_tmp"
+    printf '%s\n' "$goal" > "$goal_path"
+    if ! mv -- "$state_tmp" "$STATE"; then
+      rm -f -- "$state_tmp" "$goal_path"
+      die 'mission-control.sh: cannot publish active mission state; prior mission remains active'
+    fi
     printf 'MISSION\tdecision=STARTED\tid=%s\tmode=%s\n' "$id" "$mode"
     ;;
 
@@ -286,11 +319,17 @@ case "$command" in
     tmp=$(mktemp "$gate_file.tmp.XXXXXXXX") || die 'mission-control.sh: cannot stage gate resolution'
     awk -F '\t' '$1 != "status" && $1 != "resolution" { print }' "$gate_file" > "$tmp"
     printf 'status\tclosed\nresolution\t%s\n' "$resolution" >> "$tmp"
-    mv -- "$tmp" "$gate_file"
+    if ! mv -- "$tmp" "$gate_file"; then
+      if ! rm -f -- "$tmp"; then
+        die "mission-control.sh resolve-gate: cannot publish gate record; claim retained and staging file remains at $tmp"
+      fi
+      die 'mission-control.sh resolve-gate: cannot publish gate record; decision claim retained'
+    fi
     # A successful report must agree with the committed gate record and the retained claim.
-    grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$claim/decision.tsv" &&
-      grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$gate_file" ||
+    if ! grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$claim/decision.tsv" ||
+       ! grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$gate_file"; then
       die 'mission-control.sh resolve-gate: inconsistent gate record; claim retained'
+    fi
     printf 'MISSION\tdecision=GATE_RESOLVED\tgate_id=%s\tresolution=%s\n' "$gate" "$resolution"
     ;;
 

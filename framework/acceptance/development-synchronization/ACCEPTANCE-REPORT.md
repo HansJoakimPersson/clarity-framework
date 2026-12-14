@@ -161,10 +161,29 @@ by itself; those client scenarios still need independent scenario-level evidence
 
 ## Limitations
 
-- Codex model-service/workspace routing was unavailable; the inherited `codex_apps` server warning
-  also means Codex's effective MCP isolation could not be proven.
+- Codex model-service/workspace routing was unavailable, so no authenticated model turn completed.
+- A later configuration-only Codex CLI probe is recorded below. It verified that the isolated
+  `CODEX_HOME` listed only the explicitly disabled fixture MCP entries under both inherited and
+  minimal environments. This does not prove effective process sandboxing or real-turn MCP behavior.
 - Claude CLI had no usable authenticated session in this environment.
 - The acceptance matrix still needs supported, authenticated Codex and Claude Code sessions to
   validate owner-mandate scope/precedence, checkpoint compliance, evidence privacy, resumption and
   remote synchronization behavior.
 - Review and test execution were performed by this Codex session; this is not an independent review.
+
+### Follow-up — Codex MCP configuration isolation probe (2026-12-14)
+
+Using Codex CLI 0.174.0, `codex mcp list` with a temporary `CODEX_HOME` containing the complete
+acceptance-runner configuration listed only `codex_apps` and `exedra`, both explicitly disabled
+with the inert `/usr/bin/false` command. The same result was observed with the normal inherited
+process environment and with `env -i` retaining only `PATH`, a temporary `HOME`, and the temporary
+`CODEX_HOME`. No unrelated MCP server was listed in either probe. The temporary configuration was
+mode 600 and deleted after inspection; no credentials were copied, no model was invoked, and global
+settings were untouched.
+
+An initial probe using incomplete disabled-server tables (without `command`) failed with `invalid
+transport`; the runner's complete table form succeeded. This explains why the earlier warning about
+`codex_apps` alone did not establish a leak: the intended disabled entry is visible in the MCP list.
+Configuration isolation now has direct CLI-list evidence, but an authenticated Codex turn and its
+effective environment/MCP behavior remain unverified. SYNC-AT01 remains unverified; SYNC-AT02–16
+remain unrun. This probe is not a real-client scenario pass or an independent review.

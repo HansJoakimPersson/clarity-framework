@@ -16,6 +16,13 @@ cat > "$POLICY" <<'EOF'
 mode=autonomous
 human_gate=reserved-only
 delegate=production.release
+delegate=production-data.delete
+delegate=credential.rotate
+delegate=permission.change
+delegate=economic.commitment
+delegate=git.push.protected-main
+delegate=git.merge.protected-main
+delegate=mission.material-intent-change
 delegate=custom.local
 reserve=custom.danger
 unknown_reversible=delegated
@@ -68,13 +75,25 @@ for impact in production reversible-local; do
   printf '%s\n' "$out" | grep -F 'source=default' >/dev/null
   printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
 done
+# Independently enumerate the built-in Reserved action floor and attempt to delegate every entry.
+for action in production.deploy production.release production-data.delete credential.rotate \
+  permission.change economic.commitment git.push.protected-main git.merge.protected-main \
+  mission.material-intent-change; do
+  rc=0
+  out=$(bash "$AUTHORITY" --action "$action" --impact reversible-local --policy "$POLICY") || rc=$?
+  [ "$rc" -eq 20 ]
+  printf '%s\n' "$out" | grep -F 'class=reserved' >/dev/null
+  printf '%s\n' "$out" | grep -F 'source=default' >/dev/null
+done
+
 # A high-consequence impact may not be hidden behind a normally Delegated name.
-set +e
-out=$(bash "$AUTHORITY" --action code.edit --impact credential --policy "$POLICY")
-rc=$?
-set -e
-[ "$rc" -eq 20 ]
-printf '%s\n' "$out" | grep -F 'source=impact' >/dev/null
+for impact in production irreversible credential permission economic; do
+  rc=0
+  out=$(bash "$AUTHORITY" --action code.edit --impact "$impact" --policy "$POLICY") || rc=$?
+  [ "$rc" -eq 20 ]
+  printf '%s\n' "$out" | grep -F 'class=reserved' >/dev/null
+  printf '%s\n' "$out" | grep -F 'source=impact' >/dev/null
+done
 
 set +e
 out=$(bash "$AUTHORITY" --action production.deploy --impact production --policy "$POLICY")

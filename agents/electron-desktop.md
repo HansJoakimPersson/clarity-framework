@@ -1,4 +1,4 @@
-# AGENTS.md - Electron Desktop v1.5
+# AGENTS.md - Electron Desktop v1.6
 
 Guidance for agents working in Electron desktop applications that should feel native on macOS, Windows, and Linux.
 Apply the Core Rules to every Electron project, then apply only the optional profiles that match the project in
@@ -42,7 +42,8 @@ like a website in a window" as a defect, not a starting point.
 - Never weaken a security setting to make a feature work. Find another way or raise the constraint.
 - Do not introduce new dependencies unless the task explicitly requires them; every dependency ships to the user's
   machine with full Node privileges in the main process.
-- Never commit secrets, tokens, credentials, or signing certificates.
+- Never commit or package secrets, tokens, credentials, private keys, certificates, or notarisation
+  credentials.
 - Keep the build green on every target platform the project supports.
 
 ### Workflow
@@ -112,7 +113,8 @@ These rules are non-negotiable. They are the defaults in modern Electron; the fa
   `webContents`. Never disable any of them, including "temporarily" during development.
 - Never set `webSecurity: false` or `allowRunningInsecureContent: true`.
 - Expose functionality to the renderer only through `contextBridge.exposeInMainWorld`, as a set of narrow,
-  purpose-named functions. Never expose `ipcRenderer`, `require`, `process`, `fs`, or any Electron module itself.
+  purpose-named functions. Never expose `ipcRenderer`, `require`, `process`, `fs`, `child_process`, or any
+  generic process-launch API.
 - Load only application-local content. Never load remote URLs into a window that has any privileged bridge attached.
   Remote content belongs in a `<webview>` or an external browser.
 - Set a Content Security Policy for all application windows. Do not rely on the renderer being local as a substitute.
@@ -120,9 +122,11 @@ These rules are non-negotiable. They are the defaults in modern Electron; the fa
   external links through `shell.openExternal` after validating the URL scheme against an allowlist (`https:` and
   `mailto:` unless the project needs more).
 - Block or explicitly allow in-app navigation with the `will-navigate` event.
-- Validate every IPC payload in the main process as untrusted input, including types, ranges, and file paths. Resolve
-  and confine paths — never pass a renderer-supplied path to `fs` unchecked.
+- Validate every IPC payload in the main process as untrusted input, including types, ranges, file paths, and shell
+  arguments. Resolve and confine paths — never pass renderer-supplied paths or arguments to filesystem or process
+  operations unchecked.
 - Deny `setPermissionRequestHandler` requests by default; allow only the permissions the app actually uses.
+- Do not ship a production build with Electron Developer Tools open.
 - Store secrets with `safeStorage`, never in plain files, `localStorage`, or config JSON.
 - Keep Electron itself current. Security fixes only reach users through an Electron upgrade plus a release.
 
@@ -273,16 +277,6 @@ This section is what separates a native-feeling app from a website in a frame. A
 - Tests pass, and new behaviour is covered or the verification gap is explained.
 - Relevant Clarity Framework docs are updated when their content is affected.
 
-### Explicitly Forbidden
-
-- Disabling `contextIsolation` or `sandbox`, or enabling `nodeIntegration`.
-- Exposing `ipcRenderer`, `require`, `fs`, `child_process`, or `process` to the renderer.
-- Loading remote content into a privileged window.
-- Passing renderer-supplied paths or shell arguments to the filesystem or a child process without validation.
-- Writing to the installation directory or hardcoding platform paths.
-- Shipping the default application menu or the developer tools open in a production build.
-- Bundling private keys, certificates, or notarisation credentials in the repository or the packaged app.
-
 ## Optional Profile: Renderer Framework
 
 - Keep the framework confined to the renderer. The main process stays plain Node.
@@ -325,6 +319,7 @@ This section is what separates a native-feeling app from a website in a frame. A
   Windows it means a trusted code-signing certificate. Unsigned builds trigger Gatekeeper and SmartScreen warnings
   that users are right to heed.
 - Keep signing credentials in CI secrets, never in the repository or in local configuration files.
+- Never include private signing keys, certificates, or notarisation credentials in packaged artifacts.
 - Build each platform's artifacts on that platform, or on a runner that supports the required signing toolchain.
 - Set application identifiers, product name, icons, and file associations in packaging configuration, and keep them
   stable across releases — changing the identifier orphans installed applications and their user data.

@@ -776,6 +776,61 @@ fi
 grep -F 'no regular terminal sentinel' "$TEST_ROOT/out/pending-legacy.err" >/dev/null
 test "$(cat "$TEST_ROOT/out/pending.log")" = 'unresolved original evidence'
 test ! -d "$TEST_ROOT/out/pending.launch.lock"
+# 46b. An interrupted supervisor handoff leaves ownership unresolved and preserves its artifacts.
+# Hold the actual nohup boundary after dispatch transfers the lock but before a supervisor starts.
+REAL_NOHUP=$(command -v nohup)
+ORIGINAL_PATH=$PATH
+mkdir -p "$TEST_ROOT/handoff-bin"
+cat > "$TEST_ROOT/handoff-bin/nohup" <<'PAUSE_NOHUP'
+#!/usr/bin/env sh
+printf '%s\n' "$$" > "$CF_TEST_HANDOFF_PID"
+: > "$CF_TEST_HANDOFF_READY"
+waited=0
+while [ ! -e "$CF_TEST_HANDOFF_RELEASE" ] && [ "$waited" -lt 200 ]; do
+  waited=$((waited + 1))
+  sleep 0.05
+done
+[ -e "$CF_TEST_HANDOFF_RELEASE" ] || exit 99
+exec "$CF_TEST_REAL_NOHUP" "$@"
+PAUSE_NOHUP
+chmod +x "$TEST_ROOT/handoff-bin/nohup"
+CF_TEST_HANDOFF_PID="$TEST_ROOT/out/handoff.nohup-pid"
+CF_TEST_HANDOFF_READY="$TEST_ROOT/out/handoff.nohup-ready"
+CF_TEST_HANDOFF_RELEASE="$TEST_ROOT/out/handoff.nohup-release"
+CF_TEST_REAL_NOHUP=$REAL_NOHUP
+export CF_TEST_HANDOFF_PID CF_TEST_HANDOFF_READY CF_TEST_HANDOFF_RELEASE CF_TEST_REAL_NOHUP
+PATH="$TEST_ROOT/handoff-bin:$PATH"
+export PATH
+"$D" --profile reg --mode workspace-write --background --prompt test \
+  --log "$TEST_ROOT/out/handoff.log" > "$TEST_ROOT/out/handoff.summary"
+attempt=0
+while [ ! -f "$CF_TEST_HANDOFF_READY" ] && [ "$attempt" -lt 100 ]; do
+  attempt=$((attempt + 1)); sleep 0.02
+done
+test -f "$CF_TEST_HANDOFF_READY"
+handoff_pid=$(cat "$CF_TEST_HANDOFF_PID")
+test -d "$TEST_ROOT/out/handoff.launch.lock"
+test ! -e "$TEST_ROOT/out/handoff.exit"
+test ! -e "$TEST_ROOT/out/handoff.health"
+kill -TERM "$handoff_pid" 2>/dev/null || true
+attempt=0
+while kill -0 "$handoff_pid" 2>/dev/null && [ "$attempt" -lt 100 ]; do
+  attempt=$((attempt + 1)); sleep 0.02
+done
+test ! -e "$TEST_ROOT/out/handoff.exit"
+cp "$TEST_ROOT/out/handoff.log" "$TEST_ROOT/out/handoff.log.before-retry"
+if "$D" --profile reg --mode workspace-write --background --prompt test \
+  --log "$TEST_ROOT/out/handoff.log" 2>"$TEST_ROOT/out/handoff.retry.err"; then
+  fail 'interrupted supervisor handoff was treated as safe to retry'
+fi
+grep -F 'ownership is unresolved' "$TEST_ROOT/out/handoff.retry.err" >/dev/null
+test -d "$TEST_ROOT/out/handoff.launch.lock"
+cmp "$TEST_ROOT/out/handoff.log.before-retry" "$TEST_ROOT/out/handoff.log"
+# Only this fixture's unresolved lock is removed; no prior evidence or product state is touched.
+rm -rf "$TEST_ROOT/out/handoff.launch.lock"
+PATH=$ORIGINAL_PATH
+export PATH
+unset CF_TEST_HANDOFF_PID CF_TEST_HANDOFF_READY CF_TEST_HANDOFF_RELEASE CF_TEST_REAL_NOHUP
 # 47. a launch is refused while a supervisor for the same log is still alive
 CF_TEST_HANG=1
 export CF_TEST_HANG

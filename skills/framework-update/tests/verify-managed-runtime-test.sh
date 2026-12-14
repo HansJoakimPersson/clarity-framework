@@ -87,6 +87,54 @@ verify_plan_only() {
 verify_plan_only > "$TEST_ROOT/plan-only.out"
 grep -F 'RUNTIME-VERIFY: ok managed_skills=plan-driven-build smoke=no' "$TEST_ROOT/plan-only.out" >/dev/null
 
+# Representative Embedded consumers select their own starter and only their declared skills.
+make_consumer_profile() {
+  local name=$1 starter=$2 skills=$3 project="$TEST_ROOT/profile-$1" skill
+  mkdir -p "$project/docs" "$project/.agents/skills" "$project/.claude/skills"
+  git -C "$project" init -q
+  git -C "$project" config user.name 'Clarity test'
+  git -C "$project" config user.email 'clarity-test@example.invalid'
+  if [ "$starter" = none ]; then
+    test ! -e "$project/AGENTS.md" && test ! -e "$project/CLAUDE.md"
+  else
+    cp "$REPO_ROOT/agents/$starter.md" "$project/AGENTS.md"
+    printf '@AGENTS.md\n' > "$project/CLAUDE.md"
+  fi
+  cat > "$project/docs/00-ai-context.md" <<EOF
+# AI Context
+
+| **Framework version** | Clarity Framework v4.8.0 |
+
+\`\`\`text
+agents-starter: $starter
+skills: $skills
+skill-paths: .agents/skills, .claude/skills
+\`\`\`
+EOF
+  for skill in ${skills//,/ }; do
+    [ -n "$skill" ] || continue
+    cp -R "$TARGET/skills/$skill" "$project/.agents/skills/$skill"
+    cp -R "$TARGET/skills/$skill" "$project/.claude/skills/$skill"
+  done
+  git -C "$project" add .
+  git -C "$project" commit -qm "synthetic $name consumer"
+  (
+    cd "$project"
+    bash "$VERIFY" --target-root "$TARGET" --managed-skills "$skills" --smoke no
+  ) > "$TEST_ROOT/profile-$name.out"
+  grep -F "RUNTIME-VERIFY: ok managed_skills=${skills:-none} smoke=no" \
+    "$TEST_ROOT/profile-$name.out" >/dev/null
+  if [ "$starter" = none ]; then
+    test ! -e "$project/AGENTS.md" && test ! -e "$project/CLAUDE.md"
+  else
+    cmp "$REPO_ROOT/agents/$starter.md" "$project/AGENTS.md"
+    test "$(cat "$project/CLAUDE.md")" = '@AGENTS.md'
+  fi
+}
+make_consumer_profile documentation none ''
+make_consumer_profile java java-application project-driver,plan-driven-build
+make_consumer_profile zotero zotero-plugin project-driver
+
 # Finder metadata is not a difference.
 : > "$PROJECT/.agents/skills/plan-driven-build/.DS_Store"
 verify_plan_only > /dev/null

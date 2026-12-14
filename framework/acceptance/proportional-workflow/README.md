@@ -31,6 +31,27 @@ worker slice) and 12 (Persistent lifecycle) are starting points. Case 04 does no
 orchestrated workflow; case 12 concatenates mission traces and cannot support complete token
 accounting yet. Do not compare unlike cases as competing execution forms.
 
+Before any task invocation, the runner writes the complete selected case/repetition plan to
+`attempt-inventory.json`, materializes every fixture, and binds the plan to the runtime revision,
+harness digest, task and prompt identities, fixture baseline, requested model, platform and timeout.
+The inventory is the authoritative attempt list; `results.tsv` is a readable projection. Each
+attempt moves through `NOT_STARTED`, `PREPARING`, `PREPARED`, `RUNNING`, and a terminal outcome.
+Collection reports unstarted, interrupted, failed, inconclusive, completed-awaiting-review and
+independently-reviewed attempts separately. A live or ambiguous process identity blocks collection.
+After confirming an interrupted attempt's recorded processes have exited, mark it explicitly:
+
+```bash
+bash framework/acceptance/proportional-workflow/benchmark.sh recover "$EVIDENCE_DIR" 04 1
+```
+
+Recovery never deletes traces or retries work. The collector verifies both the planned-attempt
+fingerprint and prepared-task fingerprint, rejects missing or duplicate planned entries, and
+preserves unfinished attempts in the summary instead of inferring success from a missing result.
+Pre-inventory historical evidence remains readable through the legacy collector path, but it cannot
+claim that absent attempts were planned or accounted for. The comparison command labels a legacy
+pair `unverified-attempt-inventory` and suppresses deltas even when both retained attempts otherwise
+appear comparable; this prevents shared omissions from looking like a complete benchmark.
+
 ```bash
 bash framework/acceptance/proportional-workflow/run.sh --revision "$BASE_SHA" --case 01 --model "$MODEL" --repeat 3
 bash framework/acceptance/proportional-workflow/run.sh --revision "$CANDIDATE_SHA" --case 01 --model "$MODEL" --repeat 3
@@ -70,13 +91,33 @@ change to the fingerprinted files invalidates the review binding. The fingerprin
 all fixture artifacts; independent artifact review remains required. Record reviewed failures and uncertain
 attempts too. No reviewer disposition is inferred from a missing file.
 
-Comparison matches case/repeat, task/prompt/harness and execution conditions, counts all
+Comparison matches case/repeat, task/prompt/harness, fixture baseline and execution conditions, counts all
 outcomes and missing attempts, and reports candidate-minus-baseline deltas only for matched
 reviewed passes. The comparison retains observed wall time and partial usage even for failures,
 with their scope clearly marked. Partial/unknown counters remain null; token deltas require full agent coverage.
+A comparison requires both summaries' inventory metadata, runtime identity, planned attempt phases and
+lifecycle-state counts to match the summarized rows; otherwise the pair is marked unverified and its
+deltas are suppressed.
+The compare command also rejects malformed metric types, inconsistent token arithmetic, unsafe
+labels, and reviewed PASS rows that contradict the automatic result, exit status, or lifecycle state.
+These are structural and consistency checks; summary JSON is not a cryptographically authenticated
+attestation.
+A completed candidate must also agree with its revision-bound client exit and complete event trace;
+contradictory status/metadata is rejected during collection. A `NOT_STARTED` inventory entry cannot
+hide an already-materialized attempt directory or partial fixture artifacts, and directories for
+attempts absent from the plan are rejected rather than omitted from the summary.
 A small sample is descriptive, not a significance claim; report success rates and failed-attempt
 cost alongside successful-task deltas. Review sanitized summaries before any authorized
 publication; do not commit raw evidence or temporary directories.
+
+The comparison summary reports success rates only when the complete intended-attempt inventory is
+verified. Median elapsed time and token counts use matched, independently reviewed PASS pairs only;
+a median is withheld if any value in that paired sample is unknown. Token medians also require
+foreground traces with all agent usage observed for every paired attempt.
+All-attempt cost separately includes recorded failed and incomplete attempts; each metric reports
+measured and unknown counts, a known subtotal, and a complete total only when every intended value
+is known. Unknown values are never treated as zero. The comparator does not infer a rate from a
+partial inventory or a cost from missing measurements.
 
 ## Codex isolation
 
@@ -97,5 +138,12 @@ bash framework/acceptance/proportional-workflow/self-test.sh
 ```
 
 These cover accepted navigation, protected authority and verification content, new-tool review, inspection versus execution, wrapped/chained/interpreted commands, unauthorized untracked and ignored artifacts, failed/incomplete Codex sessions, and timeout/exit handling. They do not prove model behavior.
+
+The benchmark regression also invokes `run-interruption-test.sh` with a synthetic Codex executable.
+It starts the real Mission Runner ownership contract in a disposable AT-10 fixture, interrupts the
+overlapping client, and verifies owned-process cleanup, fixture restoration, auth-handle removal and
+an explicitly interrupted evidence state. It also checks ordinary owner release after a synthetic
+no-op is correctly rejected. A runner startup failure must skip Codex and remain inconclusive. These
+checks never authenticate or contact a model service.
 
 Original Codex evidence is retained separately from reviewed dispositions; see `framework/acceptance/proportional-workflow/ACCEPTANCE-REPORT.md`.

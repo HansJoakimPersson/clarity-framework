@@ -116,4 +116,16 @@ for starter in "$agents"/*.md; do
     exit 1
   fi
 done
+
+# Keep Electron's high-risk stack boundaries present in their owning sections after compaction.
+electron="$agents/electron-desktop.md"
+for anchor in 'contextIsolation: true' 'nodeIntegration: false' 'sandbox: true' \
+  'child_process' 'generic process-launch API' 'file paths, and shell' \
+  'Do not ship a production build with Electron Developer Tools open.' \
+  'Never include private signing keys, certificates, or notarisation credentials in packaged artifacts.'; do
+  grep -F -- "$anchor" "$electron" >/dev/null || {
+    printf 'context-budget-test: missing Electron security anchor: %s\n' "$anchor" >&2
+    exit 1
+  }
+done
 printf 'context-budget-test: ok\n'
