@@ -208,3 +208,15 @@ For evidence reuse, `git rev-parse` confirms that the current revision's
 (`9cbb9029dea5`) match the externally tested `c25f8ba` files. The owner-supplied 9/9 signature
 scenario result remains applicable to those unchanged files. It does not convert this full
 revision-bound run from 25/26 to a pass or independently verify that external execution.
+
+### GitHub connectivity clarification and run 440 — 2026-12-14
+
+The earlier API/DNS failure was specific to the restricted execution path at that time; it did not
+show that `github.com` was generally unavailable. A later read-only GitHub API query through the
+authorized host network path succeeded. GitHub Actions run 440 (ID `49388560005`) targets the exact
+published branch revision `09c178820394f40892a1514a512f97dce64573e8`. At the time of this query,
+`shell-regressions (ubuntu-latest)` had completed successfully, `shell-regressions (macos-latest)`
+was still queued, and `release-consistency` was skipped because this is not a tag event. The overall
+workflow therefore remained queued/in progress; no macOS pass is claimed. This session did not
+dispatch the workflow. The earlier failed request remains a valid observation about that restricted
+invocation, while current host-side GitHub access is available.

@@ -1438,3 +1438,15 @@ executable regressions, synthetic OpenPGP, 54-script ShellCheck, benchmark and c
 reported `evidence_revision` equal to the tested commit. The raw evidence remains private; only
 these sanitized results are recorded. This is local revision-bound evidence, not Linux verification,
 actual-client acceptance or integration/release approval.
+
+### GitHub connectivity and current workflow — 2026-12-14
+
+The earlier `gh` API request from the restricted execution path returned a connection/DNS error;
+that result described that invocation and did not establish that `github.com` was generally
+unresolvable. A subsequent read-only request through the authorized host network path succeeded.
+For the already queued GitHub Actions run 440 (ID `49388560005`) on exact branch revision
+`09c178820394f40892a1514a512f97dce64573e8`, the Ubuntu shell-regression job completed successfully,
+the macOS job was still queued, and release consistency was skipped as expected for a branch push.
+No workflow was started by this session. The branch and checkout were unchanged. This corrects the
+scope of the earlier connectivity observation; it does not change the result of the historical
+Codex model-service/workspace-routing attempt, which remains inconclusive.

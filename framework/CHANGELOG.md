@@ -127,6 +127,9 @@ tag, so an untagged heading is not an installable stable release.
   Document the initial fast-forward needed before the sync script exists in an older checkout.
 - Record the observed remote-tip ancestry and distinguish owner-reported CI from independently
   retrieved results; retain the pending handoff-review state.
+- Clarify that a DNS/API failure from a restricted invocation is not evidence of global GitHub
+  unavailability, and record independently retrieved per-platform status for run 440 without
+  claiming the still-queued macOS job passed.
 - Record the read-only hygiene inventory, preserving ignored local files and stale worktree metadata
   when the repository metadata cannot be safely changed in this environment.
 - Bind a clean-revision macOS Bash 3.2 verification result to commit `152cd70`; report the
