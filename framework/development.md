@@ -1125,3 +1125,17 @@ ref; local `main` is two commits behind its tracking ref and was not modified. `
 whose gitdir files point to absent temporary directories. The ignored `.DS_Store` files and local
 `.markdownlint.json` were preserved. No pruning was performed because repository metadata is
 read-only in this environment and the cleanup is not needed to continue the source review.
+
+### Revision-bound local verification — 2026-12-14
+
+Commit `152cd70b7be524313bd207a4c78c6231dcd056a3` was verified from a clean checkout using
+`bash framework/scripts/verify-local.sh --evidence <private-file>`, with all invoked Bash processes
+shimmed to the system Bash 3.2.57. The evidence records `Darwin-arm64`, `source_state=unchanged`,
+25 passed, 1 failed, 0 skipped, outcome `fail`, from 16:50:49Z to 16:54:11Z. The sole failed check
+was `framework/scripts/tests/verify-release-source-test.sh`: synthetic OpenPGP key generation
+could not connect to `gpg-agent` (`IPC connect call failed`, `No agent running`). The private JSON
+evidence was inspected and retained outside the repository. The matching `clarity.sh resume`
+invocation with `--evidence` pointing to that same private file exited 0 and reported the exact
+revision and failed verification; it did not establish publication authority or acceptance. No source
+changed during or after the check. This is macOS Bash 3.2 evidence only; Linux, successful OpenPGP
+verification, remote CI for this commit and independent client acceptance remain outstanding.

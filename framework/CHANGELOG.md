@@ -126,6 +126,8 @@ tag, so an untagged heading is not an installable stable release.
   retrieved results; retain the pending handoff-review state.
 - Record the read-only hygiene inventory, preserving ignored local files and stale worktree metadata
   when the repository metadata cannot be safely changed in this environment.
+- Bind a clean-revision macOS Bash 3.2 verification result to commit `152cd70`; report the
+  sandbox-blocked OpenPGP case as failed and retain its detailed evidence privately.
 - Clarify owner-authorized continuation while handoff review remains pending, and record the
   revision-bound macOS contention and full-suite checkpoint with its local GnuPG IPC limitation.
 - Reduce redundant explanatory prose in the AI Context template while preserving its project

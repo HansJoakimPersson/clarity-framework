@@ -187,3 +187,18 @@ transport`; the runner's complete table form succeeded. This explains why the ea
 Configuration isolation now has direct CLI-list evidence, but an authenticated Codex turn and its
 effective environment/MCP behavior remain unverified. SYNC-AT01 remains unverified; SYNC-AT02–16
 remain unrun. This probe is not a real-client scenario pass or an independent review.
+
+### Follow-up — revision-bound local verification (2026-12-14)
+
+The exact clean source revision `152cd70b7be524313bd207a4c78c6231dcd056a3` was checked on
+macOS arm64 with the system Bash 3.2.57. The command
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed in 3m22s with 25
+passed, 1 failed, 0 skipped. The sole failure was
+`framework/scripts/tests/verify-release-source-test.sh`: synthetic OpenPGP key generation could
+not connect to `gpg-agent` (`IPC connect call failed`, `No agent running`). Revision-bound evidence
+records `source_state=unchanged`, `outcome=fail`, and that exact source SHA. The corresponding
+`clarity.sh resume --evidence` invocation exited 0 and reported the matching revision without
+establishing publication authority or acceptance. The evidence JSON remains private outside the
+repository and is not included here. This was self-executed verification; it is not an independent
+review, Linux result, remote CI result or real-client acceptance. CF-HANDOFF-01 remains
+**AWAITING REVIEW / NOT ACCEPTED**.
