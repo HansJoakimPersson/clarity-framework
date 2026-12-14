@@ -200,7 +200,7 @@ release decision-maker. Freeze expansion; prioritize correction, verification an
 | Embedded bootstrap and update | Default supported route; joined lifecycle fixture passed both platforms at 429 | Signed release-to-release synthetic consumer, explicit authenticated base, content preservation, scope, recovery and client discovery |
 | Experimental CLI, External/Hybrid | Synthetic regressions; limited lifecycle | Keep explicitly experimental; do not promote before structural migration, candidate adoption, actual client discovery and recovery are verified |
 | Efficiency | Static byte budgets and deterministic benchmark fixture pass | Controlled real-client comparison; no measured performance claim yet |
-| Repository and integration | Single existing development branch; main untouched | Reconcile local/remote work, account for dependency proposal, clean relevant checkout, review exact diff and signing policy |
+| Repository and integration | Single existing development branch; main untouched | Reconcile local/remote work, retain the separate dependency proposal until the owner decides integration, and preserve signed provenance |
 | Stable distribution | Unreleased, no release tag | Owner-approved dated changelog, protected integration and signed annotated stable tag; exact enrolled signer and tag-object ID, release consistency on tagged revision |
 
 The historical acceptance reports retain the original findings. Passing current deterministic
@@ -208,8 +208,25 @@ regressions does not supersede real-client gaps. See the [security guide](securi
 [proportional acceptance](acceptance/proportional-workflow/ACCEPTANCE-REPORT.md) and
 [synchronization acceptance](acceptance/development-synchronization/ACCEPTANCE-REPORT.md).
 The separate dependency proposal changes only two checkout action pins in the CI workflow
-(one unique commit relative to main). Keep it separate until runner compatibility, provenance and
-policy are reviewed; do not merge or delete it as a side effect of release preparation.
+(one unique commit relative to main). Its provenance, runner compatibility and current workflow
+implications were reviewed on 2026-12-14; see the dated review below. It remains open and separate
+pending the owner's integration decision. Do not merge or delete it as a side effect of release
+preparation.
+
+### Current candidate verification update — 2026-12-14
+
+GitHub Actions run 441 (ID `49390541941`) verified source revision
+`0b1dc193a7d91dba30ab0cfab308f98fc720b8f0`: all 26 commands passed with zero skips on Ubuntu and
+macOS. This included the executable suite, the 50-pair Mission Controller contention regression,
+ShellCheck and release-source synthetic GPG cases. The later commit `689afbf68490e6fce9974bd69dc7f61e73abb3a9`
+only records verification and PR-review evidence; its exact-revision run 442 (ID `49392489262`) was
+in progress at the last observation. Do not report 0b1dc19's result as an exact-SHA result for
+689afbf until run 442 completes.
+
+The complementary live-client matrix remains incomplete: AT-10–13 and the real SYNC scenarios are
+unverified; the prior Codex CLI attempt ended before a completed model turn, and Claude Code was
+logged out. CF-HANDOFF-01 remains **AWAITING REVIEW / NOT ACCEPTED** until its independent review
+round trip is observed. No protected-main integration or release has occurred.
 
 ### Consolidation findings and next local work
 

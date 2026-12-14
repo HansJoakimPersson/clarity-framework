@@ -131,6 +131,8 @@ tag, so an untagged heading is not an installable stable release.
   unavailability, and record per-platform status observations and their later completion.
 - Record completed 26/26 Ubuntu and macOS verification for the exact published source revision,
   and document the separate Dependabot checkout-action review without treating it as merge approval.
+- Distinguish the verified runtime source SHA from its later documentation-only descendant while
+  exact-revision CI is pending; retain the explicit unverified live-client and handoff status.
 - Record the read-only hygiene inventory, preserving ignored local files and stale worktree metadata
   when the repository metadata cannot be safely changed in this environment.
 - Bind a clean-revision macOS Bash 3.2 verification result to commit `152cd70`; report the
