@@ -220,3 +220,10 @@ was still queued, and `release-consistency` was skipped because this is not a ta
 workflow therefore remained queued/in progress; no macOS pass is claimed. This session did not
 dispatch the workflow. The earlier failed request remains a valid observation about that restricted
 invocation, while current host-side GitHub access is available.
+
+The exact current branch revision `0b1dc193a7d91dba30ab0cfab308f98fc720b8f0` was then verified by
+GitHub Actions run 441 (ID `49390541941`). Ubuntu and macOS each reported 26 passed, 0 failed, and
+0 skipped; the release-consistency job was skipped for the non-tag branch push. The prior run 440
+(ID `49388560005`) also completed with both platforms successful on its exact head
+`09c178820394f40892a1514a512f97dce64573e8`. No workflow was manually dispatched. These CI results
+do not establish the outstanding real-client acceptance or independent review.

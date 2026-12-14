@@ -1450,3 +1450,24 @@ the macOS job was still queued, and release consistency was skipped as expected 
 No workflow was started by this session. The branch and checkout were unchanged. This corrects the
 scope of the earlier connectivity observation; it does not change the result of the historical
 Codex model-service/workspace-routing attempt, which remains inconclusive.
+
+Run 440 (ID `49388560005`) subsequently completed successfully for both platforms on
+`09c178820394f40892a1514a512f97dce64573e8`. Run 441 (ID `49390541941`) completed successfully
+for both Ubuntu and macOS on the current source revision `0b1dc193a7d91dba30ab0cfab308f98fc720b8f0`;
+each platform reported **26 passed, 0 failed, 0 skipped**. Release consistency was skipped on both
+branch runs, as intended. These are GitHub-hosted CI results, not independent review or release
+acceptance.
+
+### Dependabot PR #11 compatibility review — 2026-12-14
+
+PR #11 is still open, targets `main` at `d2e00c68444f7f5113a775f46776aa51fa205f4d`, and changes
+only the two `actions/checkout` references in `.github/workflows/verify.yml`, from v4.4.0 to the
+immutable v7.0.1 commit `3d3c42e5aac5ba805825da76410c181273ba90b1`. GitHub identifies its author as
+`dependabot[bot]` and reports the commit signature as valid. The PR's Ubuntu and macOS regression
+checks passed. The upstream checkout v7 documentation specifies Node.js 24 and a minimum Actions
+Runner version of v2.327.1; the PR's passing hosted-runner checks demonstrate compatibility with
+this repository's current GitHub-hosted workflow. See the upstream
+[checkout documentation](https://github.com/actions/checkout/blob/main/README.md). CI for the
+current branch also succeeds while GitHub reports that its existing checkout v4 pin is forced to
+Node.js 24, though it emits a deprecation warning. The PR is a scoped, technically compatible
+dependency update; this review records no merge or integration authorization.
