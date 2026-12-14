@@ -100,6 +100,8 @@ tag, so an untagged heading is not an installable stable release.
   metadata, attempt phases and lifecycle-state counts against collected rows before reporting a
   matched delta. Reject execution counters, usage and completion metadata on `NOT_STARTED` attempts
   so unexecuted work cannot inflate all-attempt cost summaries.
+- Record clean, revision-bound 26/26 local verification for the signed stabilization source commit,
+  while keeping Linux and actual-client acceptance limitations explicit.
 - Extend managed-runtime regression coverage across synthetic documentation-only, Java and Zotero
   consumer profiles, verifying each selected starter and declared skill set. Keep these profile
   checks read-only and reuse the shared smoke regression instead of replaying it per profile.

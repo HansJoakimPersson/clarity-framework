@@ -1372,15 +1372,19 @@ passes. `bash framework/acceptance/proportional-workflow/benchmark-test.sh` pass
 This is a deterministic synthetic harness result; it is not model acceptance or revision-bound
 evidence. The full canonical suite remains to be rerun.
 
+At this point in the log, the complete canonical suite had not yet been rerun after the new
+`NOT_STARTED` lifecycle guard; the subsequent result is recorded below.
+
 
 ### GitHub connectivity, CI and PR state — 2026-12-14
 
 The sandboxed `git ls-remote` attempt returned `Could not resolve host: github.com`; the owner was
 right that GitHub resolves in the normal environment. A read-only ref query outside the restricted
-sandbox succeeded, and a fetch updated only the existing remote-tracking ref. Local HEAD remains
-`e0e190659f3f68e46e1ef2edb538b76e49da864e`, five commits ahead of remote
-`870836cbe3ea482bf191b4d1945fbed898633128`; the remote is an ancestor and there are no divergent
-remote commits. The worktree remains dirty. No sandbox setting was changed.
+sandbox succeeded, and a fetch updated only the existing remote-tracking ref. At that initial
+observation, HEAD was `e0e190659f3f68e46e1ef2edb538b76e49da864e`, five commits ahead of remote
+`870836cbe3ea482bf191b4d1945fbed898633128`; the remote was an ancestor with no divergence, and the
+worktree was dirty. The later signed source commit and clean verification are recorded below. No
+sandbox setting was changed.
 
 GitHub Actions run number 442 (run ID `49091345698`) for remote SHA
 `870836cbe3ea482bf191b4d1945fbed898633128` completed successfully on macOS and Ubuntu;
@@ -1410,8 +1414,8 @@ placement operations. The traced failure was reproduced before the change; the i
 `bash framework/scripts/tests/verify-release-source-test.sh` passed afterward, including the nine
 signature scenarios, cache guards, placement/upgrade profiles and CLI checks. The unprivileged
 sandbox invocation still cannot start `gpg-agent`; the authorized local IPC execution succeeds
-without using the owner's keyring or changing GnuPG configuration. The complete suite is being
-rerun after this fixture correction.
+without using the owner's keyring or changing GnuPG configuration. The full-suite result after this
+fixture correction is recorded below.
 
 After the fixture correction, `bash framework/scripts/verify-local.sh` completed with **26 passed,
 0 failed, 0 skipped** on Darwin arm64. This included all 17 executable regressions, managed-runtime
@@ -1420,3 +1424,17 @@ continuity fixtures. The GnuPG-dependent check ran in the approved local IPC exe
 its disposable keyring. The newly added benchmark `NOT_STARTED` counter rejection passed within
 the same run. This remains local worktree verification, not a clean-commit or Linux result; no
 remote CI was initiated.
+
+
+### Revision-bound stabilization verification — 2026-12-14
+
+Signed source commit `5ecf5aeaa5e63e6c07da6ff02ed3a9c87d2388ed` was verified with the configured
+owner identity and signing key. From a clean checkout, the command
+`bash framework/scripts/verify-local.sh --evidence <private-temp>/verification.json` completed on
+Darwin-arm64 with **26 passed, 0 failed, 0 skipped** and `source_state=unchanged`. The report records
+the exact same source SHA and all 26 individual command outcomes as pass, including the 17
+executable regressions, synthetic OpenPGP, 54-script ShellCheck, benchmark and continuity checks.
+`bash framework/scripts/clarity.sh resume --evidence <private-temp>/verification.json` exited 0 and
+reported `evidence_revision` equal to the tested commit. The raw evidence remains private; only
+these sanitized results are recorded. This is local revision-bound evidence, not Linux verification,
+actual-client acceptance or integration/release approval.
