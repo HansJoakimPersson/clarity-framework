@@ -202,3 +202,9 @@ establishing publication authority or acceptance. The evidence JSON remains priv
 repository and is not included here. This was self-executed verification; it is not an independent
 review, Linux result, remote CI result or real-client acceptance. CF-HANDOFF-01 remains
 **AWAITING REVIEW / NOT ACCEPTED**.
+
+For evidence reuse, `git rev-parse` confirms that the current revision's
+`verify-release-source-test.sh` blob (`1414e69b93dd`) and `verify-release-source.sh` helper blob
+(`9cbb9029dea5`) match the externally tested `c25f8ba` files. The owner-supplied 9/9 signature
+scenario result remains applicable to those unchanged files. It does not convert this full
+revision-bound run from 25/26 to a pass or independently verify that external execution.

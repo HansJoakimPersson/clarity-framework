@@ -1137,5 +1137,12 @@ could not connect to `gpg-agent` (`IPC connect call failed`, `No agent running`)
 evidence was inspected and retained outside the repository. The matching `clarity.sh resume`
 invocation with `--evidence` pointing to that same private file exited 0 and reported the exact
 revision and failed verification; it did not establish publication authority or acceptance. No source
-changed during or after the check. This is macOS Bash 3.2 evidence only; Linux, successful OpenPGP
-verification, remote CI for this commit and independent client acceptance remain outstanding.
+changed during or after the check. This is macOS Bash 3.2 evidence only; Linux verification,
+independent reproduction of the externally reported OpenPGP pass, remote CI for this commit and
+independent client acceptance remain outstanding.
+
+The existing acceptance report also contains the owner's externally supplied 9/9 OpenPGP scenario
+result. The verifier test and helper blobs at `152cd70` are identical to the externally tested
+`c25f8ba` blobs (`1414e69b93dd` and `9cbb9029dea5`, respectively). This evidence is reusable for
+those unchanged files and avoids repeating successful signature scenarios. It does not change the
+exact-revision full verifier's recorded `fail` outcome or substitute for Linux verification.
