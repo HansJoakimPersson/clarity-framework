@@ -98,7 +98,8 @@ tag, so an untagged heading is not an installable stable release.
   an external file. Keep legacy benchmark evidence readable, but label comparisons without a
   complete attempt inventory unverified and suppress their deltas. Validate inventory runtime
   metadata, attempt phases and lifecycle-state counts against collected rows before reporting a
-  matched delta.
+  matched delta. Reject execution counters, usage and completion metadata on `NOT_STARTED` attempts
+  so unexecuted work cannot inflate all-attempt cost summaries.
 - Extend managed-runtime regression coverage across synthetic documentation-only, Java and Zotero
   consumer profiles, verifying each selected starter and declared skill set. Keep these profile
   checks read-only and reuse the shared smoke regression instead of replaying it per profile.
@@ -165,6 +166,27 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Fixed
 
+- Publish new Mission Controller human-gate records from private staging files, making the gate
+  record the atomic visibility point after its reason is safely published. Failed publication
+  removes only this attempt's staging files and orphan reason, preserving existing gate records.
+  Add a deterministic failed-publication regression.
+- Treat a live Mission Runner lock with incomplete owner metadata as an initialization window,
+  not an immediate owner mismatch. Continue bounded readiness checks, while still rejecting an
+  observed different mission. Add a deterministic concurrent-startup regression.
+- Stage Mission Runner owner metadata and atomically publish it after lock acquisition. Clean
+  only the owned staging file on handled failure; test failed publication and successful retry.
+- Atomically publish the Mission Runner PID and clean a newly acquired empty lock when PID
+  publication fails; do not create mission state or launch a worker without a complete owner.
+- Ignore macOS Finder's root `.DS_Store` in the synthetic signed-source consumer fixture and verify
+  the project rule remains preserved, preventing unrelated Finder metadata from failing the test.
+- Make Java and iOS/Spring Boot starter documentation proportionate to public contracts and
+  non-obvious behavior rather than requiring comments on every private method. Make Java closeout
+  conditional on configured CI, and keep PMD optional unless a project adopts it. Bump the starters
+  to v1.12 and v1.6.
+- Launch supervised background workers in a dedicated Bash process group and terminate that group
+  on timeout. A deterministic regression reproduced a child surviving when it appeared after a
+  process-tree snapshot; group signaling now covers descendants that inherit the worker group.
+  This remains cleanup behavior, not a native security boundary.
 - Establish the local maintainer handover pilot CF-HANDOFF-01 in the existing development guide
   and synchronization acceptance record. Assign the actual macOS ShellCheck regression as the
   bounded round-trip task; keep long-term implementation gated on reviewed synchronization.
@@ -502,8 +524,9 @@ could not carry a project across a rename or notice that it was moving it backwa
   transition.
 - A background dispatcher can no longer leave the orchestrator believing a hung worker is healthy
   for hours simply because no task notification or completion sentinel arrived. The supervisor
-  bounds both silence and total runtime, tears down the worker process tree parent-first to prevent
-  child-respawn races, and writes exit 124 with `timeout.stalled` or `timeout.wall`.
+  bounds both silence and total runtime, tears down the observable worker process tree parent-first
+  to reduce child-respawn races, and writes exit 124 with `timeout.stalled` or `timeout.wall`. A
+  later 4.8.0 follow-up closes a reproduced process-tree snapshot race with worker process groups.
 - A normal Codex final answer after one mergeable increment no longer terminates a long Mission
   Mandate. `mission-runner.sh` deliberately ignores model prose for lifecycle control and reads
   persistent Mission state instead.

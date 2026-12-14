@@ -162,7 +162,7 @@ mkdir -p "$project/docs"
 git -C "$project" init -q
 git -C "$project" config user.name Fixture
 git -C "$project" config user.email fixture@example.invalid
-printf '# keep this rule\n/local-config\n' > "$project/.gitignore"
+printf '# keep this rule\n/.DS_Store\n/local-config\n' > "$project/.gitignore"
 cat > "$project/docs/00-ai-context.md" <<CTX
 | **Framework version** | Clarity Framework v1.1.0 |
 | **Framework source** | tag=$CLARITY_RELEASE_TAG; tag-object=$CLARITY_RELEASE_OBJECT; commit=$runtime_commit; signer=$owner |
@@ -244,6 +244,7 @@ place --restore
 test -x "$project/.agents/skills/alpha/nested/run.sh"
 test "$(cat "$project/.claude/skills/third-party/SKILL.md")" = project-owned
 grep -Fx '/local-config' "$project/.gitignore" >/dev/null
+grep -Fx '/.DS_Store' "$project/.gitignore" >/dev/null
 test -z "$(git -C "$project" status --porcelain)"
 printf 'PASS placement: signed embedded/hybrid/external round trip, clone restore, conflict rollback and drift preservation\n'
 # Cross-release candidate preparation with both authenticated pins, same names and

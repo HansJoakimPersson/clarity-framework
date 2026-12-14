@@ -790,6 +790,7 @@ elif [ -n "$missing_log" ]; then
 fi
 
 if [ "$BACKGROUND" -eq 1 ]; then
+  bash_bin=$(command -v bash) || die 'dispatch.sh: background mode requires Bash for worker process-group cleanup'
   # No blind retry here even on a pool: a failed workspace-write may have changed the tree.
   # background-supervisor.sh guarantees that a live-but-stalled worker eventually terminates and
   # writes a classified sentinel instead of blocking the orchestrator indefinitely.
@@ -889,7 +890,7 @@ PROTECT_LIST
   # Transfer ownership before launch. If the launcher dies during handoff, the
   # retained lock requires inspection, never automatic takeover.
   launch_lock_owned=''
-  nohup sh "$SKILLDIR/background-supervisor.sh" > "$LOG" 2>&1 < /dev/null &
+  nohup "$bash_bin" "$SKILLDIR/background-supervisor.sh" > "$LOG" 2>&1 < /dev/null &
   supervisor_pid=$!
   printf 'DISPATCH started  profile=%s  cli=%s  model=%s  reasoning_effort=%s  rollout_budget=%s  mode=%s  supervisor_pid=%s  log=%s  sentinel=%s  health=%s  report=%s  stall_timeout=%ss  wall_timeout=%ss  heartbeat=%ss\n' \
     "$LAST_LABEL" "$RESOLVED_CLI" "$CFD_EFFECTIVE_MODEL" "${REASONING_EFFORT:-profile-default}" \

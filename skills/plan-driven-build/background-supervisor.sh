@@ -1,4 +1,4 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
 # Background worker supervisor for dispatch.sh. Runs one CLI process, emits a heartbeat/health file,
 # and converts stalled or overlong workers into classified exit 124 instead of waiting forever.
@@ -6,6 +6,9 @@
 # summary to the log so that the log, not the raw event stream, is what a human or agent reads.
 
 set -eu
+# Monitor mode gives the CLI its own process group. Timeout cleanup can then signal
+# the complete inherited worker group without racing process-tree enumeration.
+set -m
 
 die() { printf '%s\n' "$1" >&2; exit 2; }
 
@@ -113,6 +116,13 @@ terminate_tree() {
   done
 }
 
+terminate_worker_group() {
+  pid=$1
+  if ! kill -TERM -- "-$pid" 2>/dev/null; then
+    terminate_tree "$pid"
+  fi
+}
+
 force_kill_tree() {
   pid=$1
   children=''
@@ -123,6 +133,13 @@ force_kill_tree() {
   for child in $children; do
     force_kill_tree "$child"
   done
+}
+
+force_kill_worker_group() {
+  pid=$1
+  if ! kill -KILL -- "-$pid" 2>/dev/null; then
+    force_kill_tree "$pid"
+  fi
 }
 
 printf '%s\n' 'DISPATCH supervisor started'
@@ -186,11 +203,11 @@ while kill -0 "$worker_pid" 2>/dev/null; do
   if [ -n "$timeout_class" ]; then
     write_health terminating "$timeout_class" "$now" "$bytes"
     printf 'DISPATCH watchdog terminating worker pid=%s reason=%s\n' "$worker_pid" "$timeout_class" >> "$CFD_LOG"
-    terminate_tree "$worker_pid"
+    terminate_worker_group "$worker_pid"
     sleep 1
     # Do not wait for kill -0 to become false: an exited-but-unreaped child may still satisfy it.
     # Bound teardown mechanically and then reap the direct worker.
-    force_kill_tree "$worker_pid"
+    force_kill_worker_group "$worker_pid"
     wait "$worker_pid" 2>/dev/null || true
     status=124
     break

@@ -4,7 +4,32 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 TEST_ROOT=$(mktemp -d)
-trap 'rm -rf "$TEST_ROOT"' EXIT HUP INT TERM
+cleanup_test() {
+  if [ -r "$TEST_ROOT/out/tree-child.pid" ]; then
+    child_pid=$(cat "$TEST_ROOT/out/tree-child.pid" 2>/dev/null || true)
+    case "$child_pid" in
+      ''|*[!0-9]*) ;;
+      *)
+        if kill -0 "$child_pid" 2>/dev/null; then
+          : > "$TEST_ROOT/out/tree-child.stop"
+          cleanup_attempt=0
+          while [ -e "$TEST_ROOT/out/tree-child.pid" ] && [ "$cleanup_attempt" -lt 100 ]; do
+            cleanup_attempt=$((cleanup_attempt + 1))
+            sleep 0.05
+          done
+          if [ -e "$TEST_ROOT/out/tree-child.pid" ]; then
+            printf '%s\n' 'dispatch-test: timed out requesting test child cleanup' >&2
+          fi
+        fi
+        ;;
+    esac
+  fi
+  rm -rf "$TEST_ROOT"
+}
+trap cleanup_test EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 mkdir -p "$TEST_ROOT/bin" "$TEST_ROOT/out" "$TEST_ROOT/home/.aimux"
 
@@ -120,6 +145,17 @@ fi
 if [ "${CF_TEST_HANG:-0}" -eq 1 ]; then
   sleep 30
   exit 0
+fi
+
+if [ "${CF_TEST_CHILD_HANG:-0}" -eq 1 ]; then
+  (
+    trap '' TERM
+    while [ ! -e "$CF_TEST_CHILD_STOP_FILE" ]; do sleep 0.05; done
+    rm -f -- "$CF_TEST_CHILD_PID_FILE"
+  ) &
+  child_pid=$!
+  printf '%s\n' "$child_pid" > "$CF_TEST_CHILD_PID_FILE"
+  wait "$child_pid"
 fi
 
 if [ "${CF_TEST_PROGRESS:-0}" -eq 1 ]; then
@@ -848,5 +884,39 @@ wait_for "$TEST_ROOT/out/live.exit"
 test "$(cat "$TEST_ROOT/out/live.exit")" = '124'
 test ! -d "$TEST_ROOT/out/live.launch.lock"
 
-printf 'dispatch-test: ok
-'
+# 48. A stalled CLI's whole process group is killed even when process-tree inspection misses a child.
+real_path=$PATH
+mkdir -p "$TEST_ROOT/out/tree-bin"
+cat > "$TEST_ROOT/out/tree-bin/pgrep" <<'HIDE_CHILDREN'
+#!/usr/bin/env sh
+exit 1
+HIDE_CHILDREN
+chmod +x "$TEST_ROOT/out/tree-bin/pgrep"
+CF_TEST_CHILD_HANG=1
+CF_TEST_CHILD_PID_FILE="$TEST_ROOT/out/tree-child.pid"
+CF_TEST_CHILD_STOP_FILE="$TEST_ROOT/out/tree-child.stop"
+export CF_TEST_CHILD_HANG CF_TEST_CHILD_PID_FILE CF_TEST_CHILD_STOP_FILE
+PATH="$TEST_ROOT/out/tree-bin:$PATH"
+export PATH
+"$D" --profile reg --mode workspace-write --background --prompt test \
+  --heartbeat-seconds 1 --stall-timeout-seconds 3 --wall-timeout-seconds 20 \
+  --log "$TEST_ROOT/out/tree.log" >/dev/null
+wait_for "$TEST_ROOT/out/tree.exit"
+PATH=$real_path
+export PATH
+unset CF_TEST_CHILD_HANG CF_TEST_CHILD_PID_FILE CF_TEST_CHILD_STOP_FILE
+test "$(cat "$TEST_ROOT/out/tree.exit")" = '124'
+test -s "$TEST_ROOT/out/tree-child.pid"
+tree_child=$(cat "$TEST_ROOT/out/tree-child.pid")
+attempt=0
+while kill -0 "$tree_child" 2>/dev/null && [ "$attempt" -lt 50 ]; do
+  attempt=$((attempt + 1)); sleep 0.05
+done
+if kill -0 "$tree_child" 2>/dev/null; then
+  printf '%s\n' 'dispatch-test: timeout left a child process alive after worker-group termination' >&2
+  exit 1
+fi
+rm -f -- "$TEST_ROOT/out/tree-child.pid"
+test ! -d "$TEST_ROOT/out/tree.launch.lock"
+
+printf '%s\n' 'dispatch-test: ok'

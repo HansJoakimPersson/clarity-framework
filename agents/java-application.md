@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.10
+# AGENTS.md - Java Application v1.12
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -120,10 +120,9 @@ Only an explicit worker assignment makes you dispatched; a plan alone does not. 
 
 ### Documentation and Definition of Done
 
-- Add Javadoc for all newly added or materially changed types and methods — public, protected, and
-  private — documenting behavior, invariants, edge cases, and failure modes; use `{@link TypeName}`
-  for existing types, and do not restate the method/class name or add comments that merely restate
-  syntax.
+- Document public/protected APIs and changed types when their contracts need explanation. Use
+  Javadoc for non-obvious invariants, edge cases, and failure modes; private comments should explain
+  decisions rather than restate code.
 - Update README, usage docs, API docs, or release notes when user-visible behavior changes.
 
 A change is done when:
@@ -137,7 +136,8 @@ A change is done when:
 
 Completion notes state whether the task is done, commands executed, and test results
 (run/failure/error/skipped counts when reported). Do not list changed files — the diff shows them.
-If checks could not run locally, explain why and name the CI job that should run instead.
+If a check cannot run locally, state why and what remains; name a CI job only if the repository
+defines one.
 
 ## Profile: Maven
 
@@ -158,10 +158,11 @@ Apply when `pom.xml` exists.
 - Add dependencies in the owning module only; use managed versions rather than overriding a platform,
   and use correct scopes (`test`, `provided`, `runtime`, or compile).
 - Do not add repositories or plugin repositories without a task-driven reason.
-- Run static analysis with `maven-pmd-plugin` bound to `verify`: fail the build on PMD's
-  `bestpractices`, `errorprone`, `design`, `codestyle`, `documentation`, `multithreading`, and
-  `security` category rulesets; run `performance.xml` in a second execution with
-  `failOnViolation=false`, reporting without blocking.
+- If the project uses PMD, run its configured checks with the normal verification command and
+  preserve their failure policy. Do not add PMD or bind a new analysis plugin solely because this
+  starter mentions it; adopt static-analysis tooling when project requirements justify the cost.
+- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
+  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Gradle
 
@@ -180,9 +181,11 @@ Apply when `build.gradle[.kts]` exists.
 - Use the narrow task first, then the project's normal `check`/build gate.
 - Do not bypass dependency locking, verification metadata, or configured quality tasks, and do not
   make the build depend on IDE-only behavior.
-- Run static analysis with the `pmd` plugin: configure `pmdMain`/`pmdTest` with the same seven
-  blocking category rulesets as Maven, plus a separate PMD task for `performance.xml` with
-  `ignoreFailures = true`, reporting without blocking `check`.
+- If the project applies Gradle's `pmd` plugin, run its configured checks through the normal
+  verification lifecycle and preserve their failure policy. Do not apply PMD solely because this
+  starter mentions it; add analysis tooling when project requirements justify the cost.
+- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
+  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Lombok
 

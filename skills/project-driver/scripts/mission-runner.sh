@@ -215,25 +215,35 @@ if [ "$ENSURE_RUNNING" -eq 1 ]; then
   fi
 
   if pid=$(live_lock_pid_any); then
-    lock_mission=$(state_get mission_id "$LOCK_DIR/owner.tsv" 2>/dev/null || printf unknown)
+    lock_mission=$(state_get mission_id "$LOCK_DIR/owner.tsv" 2>/dev/null || true)
     active_mission=$(mission_id)
-    if [ "$lock_mission" != "$active_mission" ]; then
-      printf 'MISSION_RUNNER decision=OWNER_MISMATCH pid=%s lock_mission=%s active_mission=%s\n'         "$pid" "$lock_mission" "$active_mission" >&2
+    if [ -n "$lock_mission" ] && [ "$lock_mission" != "$active_mission" ]; then
+      printf 'MISSION_RUNNER decision=OWNER_MISMATCH pid=%s lock_mission=%s active_mission=%s\n' \
+        "$pid" "$lock_mission" "$active_mission" >&2
       exit 37
     fi
 
-    # A same-mission process may have acquired the lock just before atomically publishing ready.tsv.
+    # A live owner may still be publishing owner.tsv and ready.tsv after acquiring the lock.
+    # Incomplete metadata is unresolved startup state, not evidence of a mission mismatch.
     attempt=0
     while [ "$attempt" -lt 100 ]; do
       attempt=$((attempt + 1))
       if ready_pid=$(live_runner_pid); then
-        printf 'MISSION_RUNNER decision=ALREADY_RUNNING pid=%s mission_id=%s log=%s\n'           "$ready_pid" "$active_mission" "$STATE_ROOT/mission-runner.log"
+        printf 'MISSION_RUNNER decision=ALREADY_RUNNING pid=%s mission_id=%s log=%s\n' \
+          "$ready_pid" "$active_mission" "$STATE_ROOT/mission-runner.log"
         exit 0
+      fi
+      lock_mission=$(state_get mission_id "$LOCK_DIR/owner.tsv" 2>/dev/null || true)
+      if [ -n "$lock_mission" ] && [ "$lock_mission" != "$active_mission" ]; then
+        printf 'MISSION_RUNNER decision=OWNER_MISMATCH pid=%s lock_mission=%s active_mission=%s\n' \
+          "$pid" "$lock_mission" "$active_mission" >&2
+        exit 37
       fi
       kill -0 "$pid" 2>/dev/null || break
       sleep 0.1
     done
-    printf 'MISSION_RUNNER decision=OWNER_UNREADY pid=%s mission_id=%s\n'       "$pid" "$active_mission" >&2
+    printf 'MISSION_RUNNER decision=OWNER_UNREADY pid=%s mission_id=%s\n' \
+      "$pid" "$active_mission" >&2
     exit 36
   fi
 fi
@@ -277,12 +287,9 @@ fi
 find_plan_skill
 mkdir -p -- "$STATE_ROOT"
 # Acquire before creating/replacing any mission or runner state. A directory without
-# a PID may belong to a contender between mkdir and writing its owner record.
+# a complete PID may belong to a contender between mkdir and publishing its owner record.
 # Never delete an existing lock as automatic recovery.
-if ! mkdir "$LOCK_DIR" 2>/dev/null; then
-  printf '%s\n' 'MISSION_RUNNER decision=OWNER_UNRESOLVED; existing lock retained; inspect owner and worker state before explicit recovery' >&2
-  exit 36
-fi
+lock_acquired=no
 cycle_unresolved=no
 cleanup() {
   if [ "$cycle_unresolved" = yes ]; then
@@ -290,14 +297,28 @@ cleanup() {
     return
   fi
   # Only remove files created by this invocation, never recursively delete unknown contents.
-  if [ "$(cat "$LOCK_DIR/pid" 2>/dev/null || true)" = "$RUNNER_PID" ]; then
-    rm -f -- "$LOCK_DIR/ready.tsv" "$LOCK_DIR/ready.tsv.tmp.$RUNNER_PID" "$LOCK_DIR/owner.tsv" "$LOCK_DIR/pid"
-    rmdir "$LOCK_DIR" 2>/dev/null || true
+  if [ "$lock_acquired" = yes ]; then
+    lock_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
+    if [ -z "$lock_pid" ] || [ "$lock_pid" = "$RUNNER_PID" ]; then
+      rm -f -- "$LOCK_DIR/pid.tmp.$RUNNER_PID" "$LOCK_DIR/ready.tsv" \
+        "$LOCK_DIR/ready.tsv.tmp.$RUNNER_PID" "$LOCK_DIR/owner.tsv" \
+        "$LOCK_DIR/owner.tsv.tmp.$RUNNER_PID" "$LOCK_DIR/pid"
+      rmdir "$LOCK_DIR" 2>/dev/null || true
+    fi
   fi
 }
 trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
-printf '%s\n' "$RUNNER_PID" > "$LOCK_DIR/pid"
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+  printf '%s\n' 'MISSION_RUNNER decision=OWNER_UNRESOLVED; existing lock retained; inspect owner and worker state before explicit recovery' >&2
+  exit 36
+fi
+lock_acquired=yes
+pid_tmp="$LOCK_DIR/pid.tmp.$RUNNER_PID"
+printf '%s\n' "$RUNNER_PID" > "$pid_tmp"
+if ! mv -- "$pid_tmp" "$LOCK_DIR/pid"; then
+  die 'mission-runner.sh: cannot publish runner PID; owned lock cleanup attempted'
+fi
 mkdir -p -- "$RUNNER_DIR"
 if [ -n "$GOAL" ]; then
   start_args=(start --goal "$GOAL" --mode "$MODE")
@@ -333,10 +354,12 @@ if [ "$saved_id" != "$current_id" ]; then
   } > "$RUNNER_STATE"
 fi
 
+owner_tmp="$LOCK_DIR/owner.tsv.tmp.$RUNNER_PID"
 {
   printf 'mission_id\t%s\n' "$current_id"
   printf 'started_epoch\t%s\n' "$(date +%s)"
-} > "$LOCK_DIR/owner.tsv"
+} > "$owner_tmp"
+mv -- "$owner_tmp" "$LOCK_DIR/owner.tsv"
 ready_tmp="$LOCK_DIR/ready.tsv.tmp.$RUNNER_PID"
 {
   printf 'pid\t%s\n' "$RUNNER_PID"

@@ -466,6 +466,16 @@ bash "$here/benchmark.sh" compare "$lab/inventory-summary.json" \
 jq -e '.baseline_inventory_complete and .candidate_inventory_complete and
   any(.pairs[];.case=="07" and .state=="matched-reviewed-pass" and .delta!=null)' \
   "$lab/inventory-comparison.json" >/dev/null
+# A planned attempt that never started cannot carry measured execution cost. Reject forged
+# counters rather than letting them contaminate failed-attempt-inclusive totals.
+jq '(.attempts[]|select(.automatic=="NOT-STARTED")) |=
+  (.wall_ms=999999 | .starter_bytes=100 | .context_bytes=200 |
+   .usage.input=999999 | .usage.cached_input=0 | .uncached_input=999999)' \
+  "$lab/inventory-summary.json" > "$lab/not-started-with-cost.json"
+if bash "$here/benchmark.sh" compare "$lab/not-started-with-cost.json" \
+  "$lab/inventory-summary.json" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: NOT_STARTED attempt with execution cost accepted' >&2; exit 1
+fi
 
 # Interruption during fixture preparation can leave a partial metadata file before its hash is
 # recorded. The attempt remains explicitly interrupted; incomplete metadata cannot become a result.

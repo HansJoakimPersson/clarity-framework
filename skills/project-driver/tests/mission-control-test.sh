@@ -64,6 +64,39 @@ printf '%s\n' "$out" | grep -F 'decision=HUMAN_GATE' >/dev/null
 gate=$(printf '%s\n' "$out" | sed -n 's/.*gate_id=\([^[:space:]]*\).*/\1/p' | tail -1)
 [ -n "$gate" ]
 [ -r "$CLARITY_MISSION_DIR/gates/$gate.tsv" ]
+test "$(cat "$CLARITY_MISSION_DIR/gates/$gate.reason.txt")" = 'Deploy to production'
+
+# A gate becomes visible only after both artifacts are staged. If gate-record publication
+# fails after the reason is linked, cleanup removes the orphan reason and both staging files.
+real_ln=$(command -v ln)
+mkdir "$TEST_ROOT/failing-gate-ln"
+cat > "$TEST_ROOT/failing-gate-ln/ln" <<'FAILINGGATELN'
+#!/usr/bin/env bash
+for argument do destination=$argument; done
+case "$destination" in
+  *.tsv)
+    printf '%s\n' "$destination" > "$GATE_TARGET_FILE"
+    exit 1
+    ;;
+esac
+exec "$REAL_LN" "$@"
+FAILINGGATELN
+chmod 700 "$TEST_ROOT/failing-gate-ln/ln"
+set +e
+out=$(PATH="$TEST_ROOT/failing-gate-ln:$PATH" REAL_LN="$real_ln" \
+  GATE_TARGET_FILE="$TEST_ROOT/failed-gate-target" bash "$MISSION" authorize \
+  --action production.deploy --impact production --reason 'Injected gate publication failure' \
+  --policy "$POLICY" 2>&1)
+rc=$?
+set -e
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'cannot publish gate record' >/dev/null
+failed_gate_file=$(cat "$TEST_ROOT/failed-gate-target")
+test ! -e "$failed_gate_file"
+test ! -e "${failed_gate_file%.tsv}.reason.txt"
+test ! -d "$CLARITY_MISSION_DIR/controller.lock"
+test -z "$(find "$CLARITY_MISSION_DIR/gates" -maxdepth 1 \
+  \( -name '.gate.*' -o -name '.reason.*' \) -print -quit)"
 
 set +e
 out=$(bash "$MISSION" checkpoint --project-complete no --ready-work yes --recoverable no --gate "$gate")

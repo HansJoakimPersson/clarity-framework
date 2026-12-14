@@ -122,6 +122,8 @@ or independent review is lost. Never weaken permissions or silently replace a re
 - `command -v codex` and `AGENTS.md` in the project root. Codex is the only worker adapter
   implemented. Require aimux only for selected aimux-backed pools; a direct `cli:codex` pool
   requires no aimux. A distinct worker invocation is required, not a second CLI installation.
+- Background workspace-write dispatch also requires Bash 3.2 or newer for isolated worker
+  process-group cleanup. The dispatcher reports a missing Bash before it creates attempt state.
 - This skill exists at `.agents/skills/plan-driven-build/` or `.claude/skills/plan-driven-build/`.
   When both exist, the copies must be identical.
 - A clean owning branch. In a standalone run a dirty tree is a repository-safety condition: report

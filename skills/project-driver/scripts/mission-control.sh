@@ -18,6 +18,33 @@ LOCK_DIR="$STATE_ROOT/runner.lock"
 CONTROL_LOCK="$STATE_ROOT/controller.lock"
 umask 077
 
+pending_gate_record_tmp=''
+pending_gate_reason_tmp=''
+pending_gate_record_path=''
+pending_gate_reason_path=''
+pending_gate_record_published=0
+pending_gate_reason_published=0
+
+cleanup_controller_lock() {
+  local gate_published=$pending_gate_record_published reason_published=$pending_gate_reason_published
+  if [ -n "$pending_gate_record_tmp" ] && [ -e "$pending_gate_record_tmp" ] &&
+     [ -n "$pending_gate_record_path" ] && [ -e "$pending_gate_record_path" ] &&
+     [ "$pending_gate_record_tmp" -ef "$pending_gate_record_path" ]; then
+    gate_published=1
+  fi
+  if [ -n "$pending_gate_reason_tmp" ] && [ -e "$pending_gate_reason_tmp" ] &&
+     [ -n "$pending_gate_reason_path" ] && [ -e "$pending_gate_reason_path" ] &&
+     [ "$pending_gate_reason_tmp" -ef "$pending_gate_reason_path" ]; then
+    reason_published=1
+  fi
+  [ -z "$pending_gate_record_tmp" ] || rm -f -- "$pending_gate_record_tmp" 2>/dev/null || true
+  [ -z "$pending_gate_reason_tmp" ] || rm -f -- "$pending_gate_reason_tmp" 2>/dev/null || true
+  if [ "$reason_published" = 1 ] && [ "$gate_published" != 1 ]; then
+    rm -f -- "$pending_gate_reason_path" 2>/dev/null || true
+  fi
+  rmdir "$CONTROL_LOCK" 2>/dev/null || true
+}
+
 get_state() {
   local key=$1
   [ -r "$STATE" ] || return 1
@@ -126,7 +153,7 @@ case "$command" in
     if ! mkdir "$CONTROL_LOCK" 2>/dev/null; then
       die 'mission-control.sh: controller busy or unresolved lock; inspect before recovery'
     fi
-    trap 'rmdir "$CONTROL_LOCK" 2>/dev/null || true' EXIT
+    trap cleanup_controller_lock EXIT
     trap 'exit 130' HUP INT TERM
     ;;
   status) ;;
@@ -245,14 +272,32 @@ case "$command" in
       20)
         mkdir -p -- "$GATES"
         gate_id="HG-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+        pending_gate_record_path="$GATES/$gate_id.tsv"
+        pending_gate_reason_path="$GATES/$gate_id.reason.txt"
+        pending_gate_reason_tmp=$(mktemp "$GATES/.reason.$gate_id.XXXXXXXX") ||
+          die 'mission-control.sh authorize: cannot stage gate reason'
+        pending_gate_record_tmp=$(mktemp "$GATES/.gate.$gate_id.XXXXXXXX") ||
+          die 'mission-control.sh authorize: cannot stage gate record'
+        printf '%s\n' "$reason" > "$pending_gate_reason_tmp"
         {
           printf 'id\t%s\n' "$gate_id"
           printf 'status\topen\n'
           printf 'action\t%s\n' "$action"
           printf 'impact\t%s\n' "$impact"
           printf 'mission_id\t%s\n' "$(get_state id)"
-        } > "$GATES/$gate_id.tsv"
-        printf '%s\n' "$reason" > "$GATES/$gate_id.reason.txt"
+        } > "$pending_gate_record_tmp"
+        if ! ln "$pending_gate_reason_tmp" "$pending_gate_reason_path"; then
+          die 'mission-control.sh authorize: cannot publish gate reason'
+        fi
+        pending_gate_reason_published=1
+        rm -f -- "$pending_gate_reason_tmp"
+        pending_gate_reason_tmp=''
+        if ! ln "$pending_gate_record_tmp" "$pending_gate_record_path"; then
+          die 'mission-control.sh authorize: cannot publish gate record'
+        fi
+        pending_gate_record_published=1
+        rm -f -- "$pending_gate_record_tmp"
+        pending_gate_record_tmp=''
         printf '%s\n' "$auth"
         printf 'MISSION\tdecision=HUMAN_GATE\tgate_id=%s\taction=%s\n' "$gate_id" "$action"
         exit 20

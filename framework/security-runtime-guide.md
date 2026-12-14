@@ -125,6 +125,10 @@ values or real authorization tokens. An unavailable client or failed probe is no
 - Automatic timeout restart is limited to an unchanged clean Git state and mission state, with
   network not requested. Ignored files, external effects and the effective native permission
   boundary are not proven by a clean Git status. Recovery outside this case requires inspection.
+- Background worker execution requires Bash 3.2 or newer. The supervisor enables monitor mode so
+  the CLI starts in a dedicated process group; timeout sends TERM to that group and then KILL after
+  a bounded grace period. Descendants that deliberately leave the group are outside this cleanup
+  guarantee. Process-group cleanup is lifecycle management, not a security boundary.
 
 ## Authenticated distribution
 

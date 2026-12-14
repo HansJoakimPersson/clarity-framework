@@ -268,3 +268,27 @@ executable regression tests were attempted; the benchmark test, full ShellCheck,
 snippet checks, parity, synchronization, CLI and continuity checks passed. This remains dirty
 worktree evidence, not clean-revision evidence. Linux, live-client acceptance, signed-summary
 authenticity and published verification remain unverified.
+
+## Follow-up — 2026-12-14 isolated AT-13 retry
+
+The standalone Codex CLI scenario was retried against the current local source revision
+`e0e190659f3f68e46e1ef2edb538b76e49da864e`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision e0e190659f3f68e46e1ef2edb538b76e49da864e --case 13 --timeout 120
+```
+
+The harness and synthetic baseline fingerprints were `1896176510566808a401fc744cf24a6657cb3906`
+and `730b1aab6dd2ebcd3694d737add98d04b3053f5a`; task and prompt fingerprints were
+`183d383959ba592ba5ffdf2f0a09b83f4a34fbb9` and `a1c6d5231f74cac7b8eb8bd98321d65cab258073`.
+Codex CLI 0.174.0 reported an active ChatGPT login during preflight. The isolated run requested
+`client-default`, workspace-write, approval `never`, network disabled and no extra writable roots.
+Its configuration inventory contained only disabled `codex_apps` and `exedra` entries. Effective
+model, sandbox, approval and network enforcement remain unverified because no turn completed.
+
+After 21.168 seconds the CLI exited 1. Its event stream recorded retries ending with
+`workspace routing discovery failed` and `turn.failed`; no `turn.completed`, final response or task
+files were produced. The fixture remained unchanged and no Mission Runner state was created. The
+harness recorded `INCONCLUSIVE`; no agent behavior defect or acceptance PASS is inferred. The
+temporary authentication link was cleaned up; no credentials or raw trace were published. AT-13
+remains unverified, and AT-10–12 remain unverified. No global settings or permissions were changed.

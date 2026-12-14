@@ -1,4 +1,4 @@
-# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.5
+# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.6
 
 Guidance for agents working in a monorepo or closely coupled project with a Spring Boot backend and a native
 iOS/iPadOS frontend in Swift. Apply the Core Rules to every task, then apply the profiles that match the surface
@@ -215,8 +215,9 @@ authorizes it. Never add Lombok merely to satisfy this starter.
 - Use Flyway for schema migrations when the project has a relational database.
 - Keep `ddl-auto` out of production schema management; prefer `validate` when migrations own the schema.
 - Enable `spring-boot-devtools` during local development for fast class reloading without full JVM restarts.
-- Add Javadoc for all types and all methods — public, protected, and private — that are newly added or materially
-  changed. Explain behavior, invariants, edge cases, and failure modes; do not restate the method name.
+- Document public/protected APIs and changed types when their contracts need explanation. Use
+  Javadoc for non-obvious invariants, edge cases, and failure modes; private comments should explain
+  decisions rather than restate code.
 
 ### REST API Rules
 
@@ -271,8 +272,9 @@ Adjust the simulator name to match what the project uses. Run only commands that
 - Avoid force unwraps and `try!` unless failure is truly unrecoverable and documented.
 - Use access control deliberately; keep implementation details `private` or `fileprivate`.
 - Use early returns to keep nesting shallow.
-- Add documentation comments for all types and all methods — public, internal, and private — that are newly added
-  or materially changed. Explain behavior, invariants, and non-obvious contracts; do not restate the name.
+- Document public APIs and reused types when their contracts need explanation. Use documentation
+  comments for non-obvious invariants and behavior; private comments should explain decisions, not
+  restate code.
 
 ### Networking
 

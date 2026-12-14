@@ -745,6 +745,11 @@ macOS/Ubuntu runners, but current PR checks and actual runner versions were not 
 confirms upstream metadata and static compatibility only; it does not verify the Dependabot PR's
 current state, commit signature locally, or CI result.
 
+On 2026-12-14, a read-only GitHub page fetch confirmed the full upstream v7.0.1 commit
+`3d3c42e5aac5ba805825da76410c181273ba90b1` and displayed GitHub's verified signature status; this
+matches both pins in the cached PR diff. Direct access to this repository's PR page and GitHub API
+still failed in this session, so no claim is made about its current state or checks.
+
 ### P0 dispatch handoff interruption checkpoint — 2026-12-13
 
 Added a deterministic interruption fixture at the real nohup launch boundary in
@@ -1164,3 +1169,254 @@ Runner state was created, and cleanup removed the auth symlink. This is a concre
 environment blocker, not evidence of AT-13 agent behavior. AT-13 remains unverified; AT-10–12 and
 Claude Code acceptance remain unverified. The sanitized inventory remains in local private
 temporary storage; no raw trace or authentication data was committed.
+
+### Process-group timeout cleanup correction — 2026-12-14
+
+During the macOS Mission Runner/Dispatch audit, a disposable supervisor probe reproduced an orphan:
+a CLI child created after the supervisor's `pgrep` snapshot ignored TERM, survived the timeout, and
+remained alive after the supervisor wrote its terminal sentinel. The probe explicitly hid the child
+from process-tree enumeration. I killed only that test-owned child after observing the leak.
+
+The background supervisor now runs under Bash 3.2 or newer with monitor mode, so each CLI worker
+starts in a dedicated process group. Timeout sends TERM to the group, waits one second, then sends
+KILL to the group; recursive process-tree cleanup remains a fallback when group signaling fails.
+`dispatch.sh` checks for Bash before creating attempt state. Regression 48 starts a TERM-ignoring
+child and makes `pgrep` return an incomplete tree; it requires exit 124, child termination and
+launch-lock release. Its failure cleanup requests the test child to exit through a private stop
+file rather than signaling a recorded PID, avoiding accidental signals to a reused process ID. The
+test traps HUP, INT and TERM as explicit exit statuses and performs resource cleanup from EXIT; a
+controlled TERM probe returned 143 and removed its test root. The
+plan-driven-build prerequisite and security guide document the Bash requirement and the limitation
+that descendants which deliberately leave the group are not covered.
+
+`sh skills/plan-driven-build/tests/dispatch-test.sh` passed after this cleanup change. Earlier
+coverage also passed with Apple system Bash 3.2.57 selected for the supervisor. The full local
+`verify-local.sh` suite was rerun after the change on Darwin-arm64: 25 checks passed, one failed and
+none were skipped. The sole failure was `verify-release-source-test.sh`: synthetic OpenPGP key
+generation could not connect to `gpg-agent` over IPC. ShellCheck passed for 54 scripts; context
+budgets, shell snippets, template parity, sync fixtures, benchmark and continuity checks passed; the
+Mission Controller contention fixture recorded 50/50 successful resolutions. Linux process-group
+behavior remains unverified.
+
+The implementation patch is based on `e0e190659f3f68e46e1ef2edb538b76e49da864e`; its SHA-256 is
+`c1aaa6fdbc0f9a3cfd0200bf93c2be14a8fd530bee5430e6380b6b4d1932e4a5`, computed from the binary
+diff of `background-supervisor.sh`, `dispatch.sh` and `dispatch-test.sh`. The source and evidence
+remain local and uncommitted because this session cannot write Git metadata. No push, CI run or
+main-branch change occurred. Do not treat this dirty-worktree verification as a clean, commit-bound
+release result. CF-HANDOFF-01 remains unaccepted pending the independent review round trip.
+
+The current isolated AT-13 retry is recorded in
+[`ACCEPTANCE-REPORT.md`](acceptance/proportional-workflow/ACCEPTANCE-REPORT.md); it used revision
+`e0e190659f3f68e46e1ef2edb538b76e49da864e` and ended `INCONCLUSIVE` after
+`workspace routing discovery failed`. It created no task files and remains unverified.
+
+### Current synchronization observation — 2026-12-14
+
+The checkout is on `feature/proportional-workflow-execution` at
+`e0e190659f3f68e46e1ef2edb538b76e49da864e`, five local commits ahead of its tracking ref
+`870836cbe3ea482bf191b4d1945fbed898633128`. That tracking ref is stale and is not a fresh GitHub
+observation. `bash framework/scripts/sync-local.sh` stopped when Git could not write
+`.git/FETCH_HEAD` (`Operation not permitted`). Separate SSH and HTTPS `ls-remote` requests and local
+resolver probes could not resolve `github.com` in this execution environment. The owner reports
+that DNS resolves in their normal environment; this is therefore not evidence that GitHub is
+globally unavailable. No Git metadata or sandbox permissions were changed, and no push was made.
+
+On the current follow-up, the worktree remains dirty, so `sync-local.sh` correctly stopped before
+fetching with `SYNC BLOCKED: dirty worktree; preserve and commit local work first`. A direct SSH
+`git ls-remote` in this execution environment returned `Could not resolve hostname github.com`; the
+local `dscacheutil` query returned no address records. These observations describe this restricted
+process only and do not contradict the owner's report that GitHub resolves in the normal host
+environment. The first baseline-negative test attempt is inconclusive: it stopped in an existing
+dispatch fixture before reaching regression 48. A separate disposable A/B probe then invoked the
+committed baseline supervisor and the working-tree supervisor with the same fake CLI, TERM-ignoring
+child and `pgrep` stub that returned no children. The baseline wrote exit 124 while its child
+remained alive; the corrected supervisor wrote exit 124 after terminating its child. Both runs
+released only their test-owned launch lock, and the probe killed the baseline's leaked test child.
+Regression 48 also passed in the full dispatch test under the default Bash; prior recorded coverage
+passed under macOS Bash 3.2.57. No network, DNS, sandbox or repository metadata settings were
+changed.
+
+### Claude Code acceptance availability — 2026-12-14
+
+The installed Claude Code client is `2.1.332`. Its read-only `claude auth status --json` probe
+returned exit 1 with `loggedIn=false`; no login was started and no credential or global setting was
+changed. This makes actual Claude Code acceptance unavailable in this session. The version and
+authentication status are an environment observation, not an acceptance result; Claude scenarios
+remain unverified.
+
+### Proportionate starter documentation rules — 2026-12-14
+
+The Java and iOS/Spring Boot starters required Javadoc or documentation comments for every changed
+private method and assumed an unavailable local check should be handed to a CI job. Narrowed the
+rules to public contracts, changed types that need explanation, and non-obvious behavior; Java
+closeout now names a CI job only when the project defines one. Bumped the starter headings to v1.11
+and v1.6 respectively. `check-context-budgets.sh`, candidate version consistency and
+`git diff --check` passed. No implementation or client behavior changed.
+
+
+### Optional Java static-analysis tooling — 2026-12-14
+
+The Java starter's Maven and Gradle profiles prescribed PMD plugin configuration and blocking
+rule categories for every matching project, despite the Core Rule against adding dependencies
+without a task-driven reason. This made a specific static-analysis dependency effectively
+mandatory. The starter now says to run and preserve PMD checks when the project already uses PMD,
+but to adopt PMD only when the project's requirements justify its cost. Projects that choose PMD
+should select focused rules for their codebase; performance findings remain advisory unless a
+project explicitly makes them blocking. The Java starter heading is now v1.12.
+
+### OpenPGP regression sandbox limitation — 2026-12-14
+
+The canonical release-source regression was run directly with
+`bash framework/scripts/tests/verify-release-source-test.sh` and exited 1 during its first synthetic
+Ed25519 key generation. GnuPG 2.5.24 reported `IPC connect call failed` and `No agent running`.
+A separate private synthetic-keyring probe started `gpg-agent` with debug logging and showed the
+underlying error: binding the agent socket inside the temporary GNUPGHOME returned `Operation not
+permitted`. `gpg-connect-agent` then timed out and failed to connect. The fixture uses a fresh mode
+700 home under `/tmp`; it does not use the operator's keyring. No signing key, global GnuPG setting,
+sandbox permission or test behavior was changed. The regression remains unverified in this Codex
+sandbox and should be rerun in an authorized local terminal with the repository's normal GnuPG
+installation.
+
+
+### Atomic human-gate initialization — 2026-12-14
+
+Review of Mission Controller's authorization path found that it redirected the gate TSV directly
+to its public path and wrote the reason file afterward. Interruption during the first write could
+leave a partial gate record visible to readers. Authorization now stages both files in the gates
+directory, links the reason without replacement, and links the complete TSV last as the visibility
+point. The EXIT cleanup removes only this attempt's staging files and a reason it can identify as
+its own when no gate record was published; existing records are not overwritten. The regression
+injects failure at TSV publication after the reason link and verifies no gate, orphan reason,
+staging file, or controller lock remains. The ordinary gate path also verifies its reason text.
+`bash skills/project-driver/tests/mission-control-test.sh` passed under the default Bash and Apple
+Bash 3.2.57, each with 50/50 contention attempts. The source is based on revision
+`e0e190659f3f68e46e1ef2edb538b76e49da864e`; the binary diff of `mission-control.sh` and its test
+has SHA-256 `d4e91e33f13ac19c1ae702dd49fdb53b1cd139788f5d16a7f67b5b2a40f3976b`. The worktree was
+dirty, so this is not a commit-bound verification result. `bash framework/scripts/verify-local.sh`
+then reported 25 passed, one failed and zero skipped commands. The sole failure was `verify-release-source-test.sh`, where the sandbox again
+rejected binding the synthetic `gpg-agent` socket. ShellCheck passed for all 54 tracked scripts;
+version consistency, context budgets, snippets, sync fixtures, benchmark, continuity and all other
+suite checks passed. This remains worktree verification, not clean revision-bound evidence.
+
+
+### Mission Runner startup metadata race — 2026-12-14
+
+A deterministic `--ensure-running` probe created a live runner PID and lock directory, then
+paused before publishing `owner.tsv`. The previous code classified the absent mission ID as
+`OWNER_MISMATCH` immediately. It now treats missing or empty owner metadata as an initialization
+window, checks for a real mismatch on each bounded readiness poll, and returns `OWNER_UNREADY`
+without starting another runner if metadata never becomes valid. A different non-empty mission ID
+continues to fail immediately as `OWNER_MISMATCH`. The regression pauses a second ensure-running
+call at its poll, publishes matching owner and ready records, and verifies it reports
+`ALREADY_RUNNING`. The test failed against the previous code with `OWNER_MISMATCH` and passed after
+the correction. `bash skills/project-driver/tests/mission-runner-test.sh` passed after the fix with the default Bash
+and Apple Bash 3.2.57. The implementation
+is based on `e0e190659f3f68e46e1ef2edb538b76e49da864e`; the binary diff of `mission-runner.sh`
+and its test has SHA-256 `a39d558ee4077e1823deba025d09c2e9f29d4cf556a8144ea0d2f70c4e4c41d6`.
+The worktree was dirty, so this is not commit-bound evidence. The full
+`bash framework/scripts/verify-local.sh` run reported 25 passed, one failed and zero skipped; the
+only failure was the synthetic OpenPGP regression blocked by the denied `gpg-agent` socket bind.
+ShellCheck and all other canonical checks passed. This is Darwin-arm64 worktree evidence; the Linux
+run remains outstanding.
+
+
+### Atomic Mission Runner owner metadata — 2026-12-14
+
+The runner wrote `owner.tsv` directly into its visible lock directory after publishing the PID. An
+interruption could expose a partial owner record. It now writes `owner.tsv.tmp.$PID` and renames
+it into place atomically; handled cleanup removes only that invocation's temporary file. The
+regression injects failure at the owner rename, verifies no worker cycle starts and the owned lock
+is cleaned, then retries the same active mission and verifies completion through its separate
+audit. `bash skills/project-driver/tests/mission-runner-test.sh` passed after this change with the default
+Bash and Apple Bash 3.2.57. The combined owner-race and atomic-write change is based on
+`e0e190659f3f68e46e1ef2edb538b76e49da864e`; its binary diff SHA-256 is
+`80894b1788252ebda14ef5ce130b451830553f0c1d08fd579ef665bf36a3082a`. The worktree was dirty,
+so the result is not commit-bound. The full `bash framework/scripts/verify-local.sh` run reported
+25 passed, one failed and zero skipped. The sole identified failure was the synthetic OpenPGP test
+blocked by denied `gpg-agent` socket binding; ShellCheck passed for 54 scripts and all other checks
+passed. An immediately preceding run had reported 24 passed and two failed; the terminal output did
+not preserve the second failed check, so that discrepancy remains unresolved despite the subsequent
+logged 25/1 run. This was Darwin-arm64 verification; Linux remains outstanding.
+
+
+### Atomic Mission Runner PID publication — 2026-12-14
+
+The runner's PID file was another direct write inside the newly acquired lock. It now writes a
+PID-specific temporary file and renames it into place before creating mission state. The cleanup
+trap is installed before lock acquisition and removes only known files from a lock this invocation
+successfully created when the PID is absent or matches its own; unknown contents prevent directory
+removal. A failing-rename fixture verifies no mission, runner state, worker cycle, or owned lock is
+left, then retries and completes the mission. `bash skills/project-driver/tests/mission-runner-test.sh` passed after both runner ownership fixes
+with the default Bash and Apple Bash 3.2.57. The combined owner race, owner atomicity and PID atomicity change is based on
+`e0e190659f3f68e46e1ef2edb538b76e49da864e`; its binary diff SHA-256 is
+`2c637ddc7f8fbcde5a862930c43436e9cd3693d0fe83f3c7da1bb3d63a014b92`. The worktree was dirty,
+so the result is not commit-bound. The full `bash framework/scripts/verify-local.sh` run reported
+25 passed, one failed and zero skipped. The sole failure was synthetic OpenPGP key generation
+blocked by denied `gpg-agent` socket binding. ShellCheck passed for 54 scripts and all other checks
+passed. An earlier unlogged console summary reported 24 passed and two failed; a captured rerun and
+the latest complete run both returned 25/1, but the second earlier failure is not identifiable from
+retained output and remains an unresolved evidence discrepancy. This verification ran on
+Darwin-arm64; Linux remains outstanding.
+
+
+### P1 benchmark lifecycle cost validation — 2026-12-14
+
+The comparison validator accepted fabricated elapsed time and token usage on a `NOT_STARTED`
+attempt. Since all-attempt cost summaries intentionally include observed work regardless of outcome,
+those values could contaminate totals despite no execution having begun. A new deterministic
+negative fixture failed against the prior validator with `NOT_STARTED attempt with execution cost
+accepted`. Lifecycle validation now requires unstarted rows to have null task/result/evidence and
+execution and context-size metrics, null usage counters, and false control/trace observations. The same fixture
+passes by rejecting the malformed row, while the existing complete inventory comparison still
+passes. `bash framework/acceptance/proportional-workflow/benchmark-test.sh` passed after the fix.
+This is a deterministic synthetic harness result; it is not model acceptance or revision-bound
+evidence. The full canonical suite remains to be rerun.
+
+
+### GitHub connectivity, CI and PR state — 2026-12-14
+
+The sandboxed `git ls-remote` attempt returned `Could not resolve host: github.com`; the owner was
+right that GitHub resolves in the normal environment. A read-only ref query outside the restricted
+sandbox succeeded, and a fetch updated only the existing remote-tracking ref. Local HEAD remains
+`e0e190659f3f68e46e1ef2edb538b76e49da864e`, five commits ahead of remote
+`870836cbe3ea482bf191b4d1945fbed898633128`; the remote is an ancestor and there are no divergent
+remote commits. The worktree remains dirty. No sandbox setting was changed.
+
+GitHub Actions run number 442 (run ID `49091345698`) for remote SHA
+`870836cbe3ea482bf191b4d1945fbed898633128` completed successfully on macOS and Ubuntu;
+`release-consistency` was skipped because this was a branch push, not a release tag. No CI was
+started by this session. Historical run numbers 434–436 map to API run IDs `49007556894`,
+`49007829503` and `49008687007`; all failed on macOS, while Ubuntu failed on 434 and passed on 435
+and 436. Run annotations expose only the aggregate exit code, not the underlying ShellCheck text;
+the log endpoint returned HTTP 403 with the locally configured `gh` token invalid. The prior
+acceptance record's SC2337 finding remains the available diagnostic evidence, and the here-string
+correction is already present in the branch.
+
+Read-only GitHub API inspection found Dependabot PR #11 still open, head
+`79eb1e481020cb0268252085bf11f227282a3f8c` against `main` at
+`d2e00c68444f7f5113a775f46776aa51fa205f4d`; GitHub reported it mergeable. Two existing PR check
+sets both report macOS and Ubuntu shell regressions successful, with release-consistency skipped.
+The PR was neither modified nor merged. Its current state is a time-bound GitHub observation, not
+integration approval.
+
+
+### Synthetic release-test Finder artifact correction — 2026-12-14
+
+An elevated canonical run passed the synthetic-key OpenPGP cases but still returned 25/26. A traced
+isolated replay located the failure at the final clean-status assertion for the temporary consumer:
+macOS had created an untracked root `.DS_Store`, unrelated to the tested install/upgrade result. The
+fixture now ignores only that root metadata path and verifies the rule survives the runtime
+placement operations. The traced failure was reproduced before the change; the isolated
+`bash framework/scripts/tests/verify-release-source-test.sh` passed afterward, including the nine
+signature scenarios, cache guards, placement/upgrade profiles and CLI checks. The unprivileged
+sandbox invocation still cannot start `gpg-agent`; the authorized local IPC execution succeeds
+without using the owner's keyring or changing GnuPG configuration. The complete suite is being
+rerun after this fixture correction.
+
+After the fixture correction, `bash framework/scripts/verify-local.sh` completed with **26 passed,
+0 failed, 0 skipped** on Darwin arm64. This included all 17 executable regressions, managed-runtime
+verification, version and context checks, all 54 ShellCheck targets, template parity, benchmark and
+continuity fixtures. The GnuPG-dependent check ran in the approved local IPC execution path using
+its disposable keyring. The newly added benchmark `NOT_STARTED` counter rejection passed within
+the same run. This remains local worktree verification, not a clean-commit or Linux result; no
+remote CI was initiated.

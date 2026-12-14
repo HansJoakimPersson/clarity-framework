@@ -39,7 +39,18 @@ def attempt_cost($summary):
      output:measured_cost([$summary.attempts[]|if .trace_scope=="foreground" and .all_agent_usage_observed==true then .usage.output else null end]),
      reasoning_output:measured_cost([$summary.attempts[]|if .trace_scope=="foreground" and .all_agent_usage_observed==true then .usage.reasoning_output else null end])}};
 def valid_lifecycle:
-  if .automatic=="NOT-STARTED" then .state=="NOT_STARTED" and .reviewed=="NOT_STARTED"
+  . as $row
+  |
+  if .automatic=="NOT-STARTED" then
+    .state=="NOT_STARTED" and .reviewed=="NOT_STARTED" and
+    ([$row.task,$row.prompt,$row.baseline,$row.client,$row.effective_model,$row.environment_id,
+      $row.wall_ms,$row.trace_scope,$row.exit_code,$row.evidence_id,$row.turns,$row.command_items,
+      $row.starter_bytes,$row.context_bytes,$row.agent_calls,$row.retries,$row.interventions,
+      $row.rework,$row.uncached_input,
+      $row.usage.input,$row.usage.cached_input,$row.usage.output,$row.usage.reasoning_output]
+      | all(.[]; .==null)) and
+    $row.controls_verified==false and $row.trace_complete==false and
+    $row.all_agent_usage_observed==false
   elif .automatic=="PREPARED" then .state=="PREPARED" and .reviewed=="UNREVIEWED"
   elif .automatic=="INTERRUPTED" then
     (if .reviewed=="UNREVIEWED" then .state=="INTERRUPTED"

@@ -183,6 +183,8 @@ so the heartbeat cannot make a stalled job look productive. By default, 30 minut
 observable progress becomes `timeout.stalled`; two hours total becomes `timeout.wall`. Both exit
 with code 124 and a classified ledger record. `dispatch-health.sh` lets the orchestrator distinguish
 finished, healthy, stale-supervisor, and lost-supervisor states without tailing an unbounded log.
+Background timeout cleanup uses a dedicated process group; its limits are described in the
+[security runtime guide](security-runtime-guide.md#second-increment-runtime-envelope-and-recovery).
 
 When the harness provides task notifications it tracks the supervisor, not the raw worker. A hung
 worker therefore still yields a supervisor completion notification when the watchdog ceiling is
