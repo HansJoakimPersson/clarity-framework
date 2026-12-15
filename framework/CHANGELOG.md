@@ -13,6 +13,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
+  smoke-test failures print the captured verifier output for cross-platform investigation.
+
 ### Added
 
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly

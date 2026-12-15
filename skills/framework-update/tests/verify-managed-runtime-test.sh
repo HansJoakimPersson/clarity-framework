@@ -33,10 +33,17 @@ done
 grep -F 'RUNTIME-VERIFY: ok managed_skills=none smoke=no' "$TEST_ROOT/none.out" >/dev/null
 
 # Exact copied managed runtimes, including nested prompts/scripts, must verify and run their smoke tests.
-(
+if (
   cd "$PROJECT"
   bash "$VERIFY"     --target-root "$TARGET"     --managed-skills project-driver,plan-driven-build     --smoke yes
-) > "$TEST_ROOT/ok.out"
+) > "$TEST_ROOT/ok.out" 2> "$TEST_ROOT/ok.err"; then
+  :
+else
+  rc=$?
+  printf 'runtime fixture: full managed-runtime smoke verification failed (status %s)\n' "$rc" >&2
+  cat "$TEST_ROOT/ok.out" "$TEST_ROOT/ok.err" >&2
+  exit "$rc"
+fi
 grep -F 'RUNTIME-VERIFY: ok managed_skills=project-driver,plan-driven-build smoke=yes' "$TEST_ROOT/ok.out" >/dev/null
 
 # Omitting a newly shipped nested runtime file must fail even if SKILL.md itself exists.

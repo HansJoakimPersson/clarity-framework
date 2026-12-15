@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'rc=$?; case $- in *e*) printf "benchmark-test: unexpected failure at line %s (status %s)\n" "$LINENO" "$rc" >&2 ;; esac' ERR
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 lab=$(mktemp -d)
 prepared=''
