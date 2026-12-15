@@ -227,3 +227,43 @@ GitHub Actions run 441 (ID `49390541941`). Ubuntu and macOS each reported 26 pas
 (ID `49388560005`) also completed with both platforms successful on its exact head
 `09c178820394f40892a1514a512f97dce64573e8`. No workflow was manually dispatched. These CI results
 do not establish the outstanding real-client acceptance or independent review.
+
+### Owner-authorized repository consolidation — 2026-12-15
+
+This follow-up records repository consolidation after the owner explicitly authorized integration
+and cleanup. It does not start the next functional phase, accept CF-HANDOFF-01, or release 4.8.0.
+
+- **Source and integration revisions:** The feature branch source tip was
+  `9f412fbe9766d9d7345349ebe823d5488eda4bb9`. Signed commit
+  `f9296d69f6831417b451e4c44078c2c9ad559ec7` integrated the reviewed immutable Actions checkout
+  pin. Signed squash commit `c69587c5f1c9866681142fd55768fd929638cfe2` integrated the feature
+  source into `main` while avoiding unsigned development ancestors. Both commits use configured
+  owner identity, pass local signature verification, and preserve AI-assisted attribution. The
+  version remains `4.8.0 – Unreleased`.
+- **Revision-bound verification:** On clean commit `c69587c5f1c9866681142fd55768fd929638cfe2`,
+  `bash framework/scripts/verify-local.sh --evidence <private-file>` completed on Darwin arm64,
+  system Bash 3.2.57: **26 passed, 0 failed, 0 skipped**, elapsed 4m38s. Evidence states
+  `source_state=unchanged` and identifies the same revision. `bash framework/scripts/clarity.sh
+  resume --evidence <private-file>` exited 0 and matched the tested revision. Raw evidence remains
+  private. Targeted benchmark and managed-runtime checks also passed; the complete run includes all
+  17 executable regressions, shell lint, context and version checks, template parity, benchmark and
+  continuity fixtures.
+- **Remote CI:** Automatic run 444 (ID `49487201325`) for source revision `9f412fb` passed on
+  Ubuntu and macOS. For run 445 (ID `49489123341`) on `c69587c`, the Ubuntu regression job passed,
+  the macOS regression job remained in progress at the last query, and release consistency was
+  skipped as expected for a branch push. No final workflow conclusion is recorded. No workflow
+  was manually dispatched. Runs 442 and 443 had historical macOS failures in
+  the benchmark and managed-runtime test processes. Neither root cause was confirmed; diagnostic
+  output was improved and later local and run-444 checks passed. This does not prove a root-cause
+  fix for the earlier observations.
+- **Repository state and cleanup:** Local and remote `main` agreed at `c69587c` after integration,
+  confirmed by the tracking ref and separate GitHub ref observation. The final documentation
+  follow-up is a descendant and must be checked separately. The proportional-workflow branch is
+  retained for independent handoff review. A local release branch was removed after confirming its
+  tip was already an ancestor of main; four stale worktree records for missing directories were
+  pruned; no stashes existed. The Dependabot branch was removed after its change was integrated;
+  PR #11 is closed but not marked merged. Eleven ignored local artifacts were preserved. No unique
+  work was discarded.
+- **Status:** CF-HANDOFF-01 remains **AWAITING REVIEW / NOT ACCEPTED**. AT-10–13 and SYNC-AT01–16
+  have no new real-client acceptance evidence and remain unverified. No release readiness is
+  claimed. The next development phase awaits a separate owner decision.

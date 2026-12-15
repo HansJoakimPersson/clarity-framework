@@ -6,28 +6,32 @@ defines operation domains for downstream projects.
 
 ## Branches and authority
 
-- `main`: protected stable integration and signed release source. No direct AI writes.
-- `feature/proportional-workflow-execution`: authoritative pending 4.8.0 development branch,
-  reused by ChatGPT and local Codex until the owner completes signed integration.
-- `dependabot/github_actions/actions/checkout-7.0.1`: separate dependency proposal with a unique
-  commit. Assess compatibility before integration; retain until accounted for.
+- `main`: protected integration branch; the 2026-12-15 consolidation places the Clarity 4.8.0
+  development candidate here. The version remains Unreleased and is not an installable stable
+  release until the owner completes the existing signed release process.
+- `feature/proportional-workflow-execution`: source and handoff-history branch for the consolidated
+  candidate. Retain it while CF-HANDOFF-01 awaits its independent review; do not use it as the base
+  for the next functional phase.
+- Dependabot PR #11's reviewed immutable checkout pin was integrated in the 2026-12-15
+  consolidation. Its source branch was removed only after main was observed on GitHub; the PR is
+  closed but not marked merged, and its review record remains available.
 - Temporary isolation only for overlapping writers or safe recovery. No new branch per session.
   Inspect unmerged commits and open PRs before cleanup. No deletion, force push or history rewrite
   without explicit owner approval.
 
-Owner instruction on 2026-12-12 authorizes coherent development and publication to the existing
-4.8 development branch, including explicitly marked incomplete verification. It does not authorize
-protected-main integration, release, destructive cleanup, permission changes or publication of
-sensitive material. Use authorized Git identity and the AI-assisted trailer. This is a record of
-the instruction, not a credential or blanket standing authorization beyond the stated scope.
+The 2026-12-12 instruction authorized development and publication on the existing 4.8 branch. The
+owner explicitly authorized signed consolidation into `main` and cleanup on 2026-12-15; that scoped
+decision does not start the next functional phase, accept CF-HANDOFF-01, or authorize a release.
+Wait for the next development decision, then start its task branch from the synchronized consolidated
+`main`. Preserve authorized identity, signatures, AI attribution and branch protections.
 
 ## Local quick start
 
 Reuse the existing checkout. Check its branch, dirty paths, local commits, stashes and worktrees
 before switching. Ensure the configured origin is this repository without exposing credentials.
-If the branch is not checked out, preserve work first, fetch it and switch explicitly. Proceed
-only with a clean worktree. The initial fast-forward makes the new sync script available in an
-older checkout; stop if any command fails, especially on divergent history.
+For the next owner-authorized phase, start from synchronized `main` and create a new task branch;
+this consolidation does not create that branch or authorize its work. Proceed only with a clean
+worktree. Stop if fetch or fast-forward fails, especially on divergent history.
 
 ```bash
 git status --short --branch
@@ -35,16 +39,15 @@ git branch -vv
 git worktree list
 git stash list
 git fetch --no-tags origin
-git switch feature/proportional-workflow-execution
-git merge --ff-only origin/feature/proportional-workflow-execution
-bash framework/scripts/sync-local.sh
+git switch main
+git merge --ff-only origin/main
 ```
 
-For subsequent iterations run just `bash framework/scripts/sync-local.sh`. It performs no
-build, test, push, branch creation, reset or force operation. A local-ahead result means local
-commits are retained, not published. Divergence, a dirty tree, wrong branch or failed fetch is a
-stop for synchronization only: inspect both histories and reconcile without discarding changes.
-Do not start overlapping work while a live owner is active.
+`sync-local.sh` remains scoped to the historical proportional-workflow branch; it is not the sync
+command for `main`. For a future task branch, use ordinary fetch and fast-forward synchronization
+against that explicitly selected branch. A local-ahead result means commits are retained, not
+published. Divergence, a dirty tree, wrong branch or failed fetch is a stop for synchronization
+only: inspect both histories and reconcile without discarding changes.
 
 The optional common entry point is `bash framework/scripts/clarity.sh help`. From this exact
 trusted maintainer checkout, `sync` and `verify --framework` delegate to the existing commands;
@@ -72,11 +75,11 @@ It does not start a model.
 
 ## Handover and publication
 
-Use the read-only continuity checkpoint before resuming the existing development branch:
+Use the read-only continuity checkpoint to inspect consolidated `main` before a new owner decision:
 
 ```bash
-bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/feature/proportional-workflow-execution
-bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/feature/proportional-workflow-execution --observe-remote
+bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/main
+bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/main --observe-remote
 bash framework/scripts/clarity.sh verify --framework --evidence "$PRIVATE_EVIDENCE_FILE"
 bash framework/scripts/clarity.sh resume --evidence "$PRIVATE_EVIDENCE_FILE"
 ```
@@ -96,27 +99,25 @@ owner mandate in this guide rather than inferring it from a consumer AI Context.
 Before editing, inspect current branch/revision, unmerged work, verification evidence and any
 active owner. Read the changelog and relevant existing acceptance records. Use the existing
 working tree for sequential work. At each coherent increment, update implementation, tests and
-guides together; record limitations and source revision. Use the explicit publication scope.
-After reviewing the diff, stage intended paths and commit under configured owner identity with
-the required trailer. Publish only to the authorized development branch; verify remote revision.
+guides together; record limitations and source revision. Use only a newly recorded owner mandate.
+After reviewing the diff, stage intended paths and commit under configured owner identity with the
+required trailer. Publish only to the explicitly authorized task branch; this consolidation
+mandate does not grant ongoing publication authority.
 
 ```bash
 git status --short --branch
 git diff --check
-git log --oneline origin/feature/proportional-workflow-execution..HEAD
-git push origin HEAD:refs/heads/feature/proportional-workflow-execution
-git fetch --no-tags origin
-git rev-parse HEAD origin/feature/proportional-workflow-execution
+git log --oneline origin/main..HEAD
 ```
 
-The push is separate from sync and only for reviewed, authorized commits. Failed or unavailable
-tests must be identified, not promoted to acceptance. Keep raw logs, credentials, personal data,
-local configuration and generated artifacts out of Git. Put sanitized revision-bound evidence in
-the relevant existing `framework/acceptance/` report or a scoped follow-up record there. Include
-source revision, platform, client/version when relevant, command, status, counts and limitations.
-No separate permanent evidence branch is required. Preserve historical records and do not silently
-rewrite old test results. Close or explicitly retain plans, temporary worktrees, stashes and branches
-with unique work; never delete another contributor's work. Repository hygiene is part of closeout.
+Publish only to the explicitly authorized task branch, separately from synchronization. Failed or
+unavailable tests must be identified, not promoted to acceptance. Keep raw logs, credentials,
+personal data, local configuration and generated artifacts out of Git. Put sanitized revision-bound
+evidence in the relevant existing `framework/acceptance/` report. Include source revision, platform,
+client/version when relevant, command, status, counts and limitations. No separate permanent evidence
+branch is required. Preserve historical records and do not silently rewrite old test results. Close
+or explicitly retain plans, temporary worktrees, stashes and branches with unique work; never delete
+another contributor's work. Repository hygiene is part of closeout.
 
 ## Current development baseline and open verification
 
@@ -1488,3 +1489,38 @@ this repository's current GitHub-hosted workflow. See the upstream
 current branch also succeeds while GitHub reports that its existing checkout v4 pin is forced to
 Node.js 24, though it emits a deprecation warning. The PR is a scoped, technically compatible
 dependency update; this review records no merge or integration authorization.
+
+### Consolidation into main — 2026-12-15
+
+The owner authorized consolidation of existing work, not the next functional phase or a release.
+Signed commit `f9296d69f6831417b451e4c44078c2c9ad559ec7` records the reviewed immutable checkout
+v7.0.1 pins. Signed squash commit `c69587c5f1c9866681142fd55768fd929638cfe2` integrates
+`feature/proportional-workflow-execution` at `9f412fbe9766d9d7345349ebe823d5488eda4bb9`, keeping
+unsigned development ancestors off `main`. The 4.8.0 version remains Unreleased. Main was
+fast-forwarded and its GitHub ref independently observed at `c69587c`; no force push, protected
+branch bypass or release operation was used.
+
+The clean integration source commit `c69587c5f1c9866681142fd55768fd929638cfe2` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin arm64 with system Bash
+3.2.57: 26 passed, 0 failed, 0 skipped in 4m38s. Private evidence recorded `source_state=unchanged`
+and that exact revision; `clarity.sh resume --evidence` reported the same revision. The source
+verification includes the 17 executable regressions, managed-runtime checks, version/context checks,
+54-script ShellCheck, template parity, benchmark and continuity fixtures. Focused benchmark and
+managed-runtime checks also passed. Historical CI runs 442 and 443 had failures in those test
+processes with no confirmed root cause; cross-platform diagnostics were improved in the source
+branch. Run 444 passed on Ubuntu and macOS for `9f412fb`. Run 445 for `c69587c` was observed in
+progress on macOS at the last query; its Ubuntu regression job passed and release consistency was
+skipped for the non-tag branch push. No final workflow conclusion is recorded here. No workflow was
+manually dispatched.
+
+Repository cleanup removed only the local release branch whose tip was already an ancestor of
+main, four stale worktree metadata entries for missing directories, and the Dependabot source branch
+after its change was integrated and main observed remotely. PR #11 is closed but GitHub does not
+mark it merged. No stashes existed. The proportional-workflow branch is intentionally retained for
+the pending CF-HANDOFF-01 review. Eleven ignored local artifacts were left untouched. Following this
+documentation-only closeout, inspect the final remote main and working-tree state before starting
+any owner-authorized new task branch.
+
+CF-HANDOFF-01 remains **AWAITING REVIEW / NOT ACCEPTED**. AT-10–13 and actual-client SYNC-AT01–16
+remain unverified. The consolidation is not independent acceptance, and 4.8.0 is not declared
+release-ready.
