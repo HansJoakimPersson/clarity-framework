@@ -40,4 +40,92 @@ if (cd "$bad_context" && CLARITY_MAX_AGENT_BYTES=1000 CLARITY_MAX_AI_CONTEXT_BYT
 fi
 grep -F 'templates/00-ai-context.md' "$TEST_ROOT/bad-context.out" >/dev/null
 
+# The default is a stricter unfilled-template budget, not the installed project limit.
+default_context=$(make_repo default-context)
+awk 'BEGIN { for (i=0; i<13000; i++) printf "x" }' >> "$default_context/templates/00-ai-context.md"
+if (cd "$default_context" && unset CLARITY_MAX_AI_CONTEXT_BYTES && bash "$CHECKER" > "$TEST_ROOT/default.out" 2>&1); then
+  printf 'context-budget-test: template above 12 KiB should fail by default\n' >&2
+  exit 1
+fi
+grep -F '(max 12288)' "$TEST_ROOT/default.out" >/dev/null
+(cd "$default_context" && CLARITY_MAX_AI_CONTEXT_BYTES=16384 bash "$CHECKER" > "$TEST_ROOT/override.out")
+
+# Protect the real shipped template's consumer-facing anchors during compaction.
+template="$SCRIPT_DIR/../../templates/00-ai-context.md"
+for anchor in '## AI workflow' '## Where is more context?' 'agents-starter:' 'skills:' 'skill-paths:' \
+  '<!-- clarity-authority:start -->' '<!-- clarity-authority:end -->' \
+  'mode=autonomous' 'human_gate=reserved-only' 'unknown_reversible=delegated' \
+  'unknown_external=escalation' 'local-only-skills:' '| **Framework source** |' '**Development synchronization (owner-maintained; default not authorized):**' \
+  '**Build environment:**' '**Plans:**' '**Run journal:**' '**Orchestrator budget:**' \
+  '**Context-pack budget:**' '**Parallelism:**' '**Dispatch watchdog:**' '**Mission Runner:**' \
+  '**Default gate profile:**' '**Delegated authority:**' '**Escalate when:**' '**Reserved for a human:**' \
+  '| Level | Agent / profile pool | Model | Rollout budget | Sandbox + approval | Responsibility |' \
+  '| Question | Document | Canonical name |'; do
+  grep -F -- "$anchor" "$template" >/dev/null || {
+    printf 'context-budget-test: missing shipped template anchor: %s\n' "$anchor" >&2
+    exit 1
+  }
+done
+for field in 'status: not-authorized' 'VCS/repository/destination:' 'commit scope:' 'source refs:' \
+  'evidence:' 'issue updates:' 'publish checks:' 'identity/signing:' 'owner decision:'; do
+  grep -F -- "$field" "$template" >/dev/null || {
+    printf 'context-budget-test: missing publication mandate field: %s\n' "$field" >&2
+    exit 1
+  }
+done
+# Validate unique structural fields, not just string presence.
+for prefix in 'agents-starter:' 'skills:' 'skill-paths:' 'local-only-skills:' '<!-- clarity-authority:start -->' '<!-- clarity-authority:end -->'; do
+  count=$(awk -v prefix="$prefix" 'index($0,prefix)==1 {n++} END{print n+0}' "$template")
+  [ "$count" -eq 1 ] || { printf 'context-budget-test: ambiguous template field: %s\n' "$prefix" >&2; exit 1; }
+done
+# Exercise the shipped policy using the same parser that consumes it.
+authority="$SCRIPT_DIR/../../skills/project-driver/scripts/authority.sh"
+bash "$authority" --action git.commit --impact reversible-local --policy "$template" | grep -F 'class=delegated' >/dev/null
+expect_class() {
+  local expected=$1 class=$2 action=$3 impact=$4 rc=0 classification
+  classification=$(bash "$authority" --action "$action" --impact "$impact" --policy "$template") || rc=$?
+  [ "$rc" -eq "$expected" ] || {
+    printf 'context-budget-test: unexpected shipped-policy result for %s/%s: %s\n' "$action" "$impact" "$rc" >&2
+    exit 1
+  }
+  printf '%s\n' "$classification" | grep -F "class=$class" >/dev/null
+}
+# Independent expected floor contract; do not generate these cases from classifier implementation.
+for action in production.deploy production.release production-data.delete migration.destructive \
+  credential.rotate permission.change economic.commitment git.push.protected-main \
+  git.merge.protected-main mission.material-intent-change; do
+  expect_class 20 reserved "$action" reversible-local
+done
+for impact in production irreversible credential permission economic; do
+  expect_class 20 reserved code.edit "$impact"
+done
+expect_class 10 escalation custom.unknown unknown
+expect_class 0 delegated custom.unknown reversible-local
+# The concise common rule is canonical in agents/README.md and copied into each standalone starter.
+# Check the complete three-line excerpt and unique starts rather than a keyword match.
+agents="$SCRIPT_DIR/../../agents"
+rule=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; getline; print; exit }' "$agents/README.md")
+[ -n "$rule" ] || { printf 'context-budget-test: missing canonical starter rule\n' >&2; exit 1; }
+for starter in "$agents"/*.md; do
+  [ "$starter" != "$agents/README.md" ] || continue
+  count=$(grep -cF -- '- Resolve Delegated work; route Escalation to the orchestrator first.' "$starter" || true)
+  [ "$count" -eq 1 ] || { printf 'context-budget-test: duplicate/missing authority rule: %s\n' "$starter" >&2; exit 1; }
+  actual=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; getline; print; exit }' "$starter")
+  if [ "$actual" != "$rule" ]; then
+    printf 'context-budget-test: common authority rule drift: %s\n' "$starter" >&2
+    exit 1
+  fi
+done
+
+# Keep Electron's high-risk stack boundaries present in their owning sections after compaction.
+electron="$agents/electron-desktop.md"
+for anchor in 'contextIsolation: true' 'nodeIntegration: false' 'sandbox: true' \
+  'child_process' 'generic process-launch API' 'file paths, and shell' \
+  'Do not ship a production build with Electron Developer Tools open.' \
+  'Never include private signing keys, certificates, or notarisation credentials in packaged artifacts.'; do
+  grep -F -- "$anchor" "$electron" >/dev/null || {
+    printf 'context-budget-test: missing Electron security anchor: %s\n' "$anchor" >&2
+    exit 1
+  }
+done
 printf 'context-budget-test: ok\n'

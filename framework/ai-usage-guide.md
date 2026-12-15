@@ -77,7 +77,9 @@ report any unavailable verification rather than guessing.
 
 `templates/00-ai-context.md` is a compact project overview intended for the start of a new session.
 Keep the project overview — everything above its `## AI workflow` section — to one page; the
-workflow section is a runtime contract and is not counted, and the whole file stays under 16 KB.
+workflow section is a runtime contract and is not counted, and the filled file stays under 16 KiB.
+The unfilled framework template has a separate 12 KiB regression ceiling, leaving room for project
+content. Keep project fields and required policy locally available; omit unused dispatch configuration.
 `plan-driven-build/project-health.sh` reports when either limit is passed. Update it when Vision & Scope changes, an ADR is approved, an NFR changes, the
 project phase changes, or technical debt is added or removed.
 
@@ -93,12 +95,11 @@ Delegated work through verification. Human review is required when the authority
 it or when the result crosses a material impact boundary; it is not a mandatory checkpoint after
 every reversible step.
 
-For a project-level request, use `project-driver`: provide the product/project intent once and let
-the orchestrator persist it as a Mission Mandate. It derives the next coherent increment, executes it
-through `plan-driven-build`, integrates verified work, updates authoritative documents, and must
-continue after successful checkpoints until completion, an explicit deadline, or a real stop
-condition. Escalations are resolved by the orchestrator first; only Reserved actions may create a
-human gate.
+For a project-level request, `project-driver` can organize the outcome into verified increments
+without any additional client. Choose Direct, Planned, Orchestrated or Persistent before runtime
+configuration; see [Proportional execution](workflow-execution-guide.md). A continuation instruction
+sets the outcome, not the topology. Use a persistent Mission Mandate only for selected Persistent
+execution. Resolve Escalations internally; Reserved actions retain their authorization boundary.
 
 ### Team using agents
 
@@ -113,7 +114,8 @@ no agent will participate in the project.
 
 ## 5. The four-level runtime contract
 
-The following four levels are the only AI runtime model in Clarity Framework:
+The following four roles apply to Orchestrated execution; they are not prerequisites for Direct,
+Planned or runner-owned increments executed in the current session:
 
 | Level | Responsibility | Must not |
 | --- | --- | --- |
@@ -122,10 +124,11 @@ The following four levels are the only AI runtime model in Clarity Framework:
 | **Review** *(optional)* | Reviews the plan cold against the code before implementation | Write the plan it reviews |
 | **Implementation** | Builds the approved plan in full and reports verification | Change Goal/Included/Excluded, requirements, or architectural boundaries; may resolve local reversible plan gaps |
 
-A single agent may fill multiple levels, but the contracts and decision boundaries still apply.
-Review does not need a different profile from the level that authored the plan: what keeps a review
-from repeating the author's blind spots is a different prompt and a stateless invocation, not a
-different subscription. Profiles distribute cost; prompts distribute judgment.
+The same model or account may serve multiple roles through separate bounded invocations, but
+role contracts and decision boundaries still apply. Independent review needs a fresh invocation
+and a distinct review contract; it does not require another subscription. A direct worker pool is
+sufficient unless the project requires subscription separation. Profiles distribute cost; they
+are not evidence of independence or security isolation.
 
 ## 6. Context and budget boundaries
 
@@ -180,19 +183,22 @@ so the heartbeat cannot make a stalled job look productive. By default, 30 minut
 observable progress becomes `timeout.stalled`; two hours total becomes `timeout.wall`. Both exit
 with code 124 and a classified ledger record. `dispatch-health.sh` lets the orchestrator distinguish
 finished, healthy, stale-supervisor, and lost-supervisor states without tailing an unbounded log.
+Background timeout cleanup uses a dedicated process group; its limits are described in the
+[security runtime guide](security-runtime-guide.md#second-increment-runtime-envelope-and-recovery).
 
 When the harness provides task notifications it tracks the supervisor, not the raw worker. A hung
 worker therefore still yields a supervisor completion notification when the watchdog ceiling is
 reached. In a plain CLI environment the orchestrator uses a bounded health loop. Silence is never
 treated as proof that work is progressing.
 
-Project-driven writing increments use an orchestrator-owned worktree even when execution is
-sequential. That worktree is the recovery boundary: a timed-out implementation is tainted, removed,
-and may be restarted once by default from the same pre-dispatch baseline with the same committed
-plan, frozen context pack, pinned model, and rollout budget. The restart count is persisted under the
-run directory so a resumed orchestrator cannot forget that the recovery budget was consumed. A
-second timeout becomes a blocker; the outer mission may continue independent ready work instead of
-silently waiting on the wedged increment.
+Use an orchestrator-owned worktree for dispatched writing increments, concurrent writers, and other
+changes that need isolation for safe recovery. Sequential Direct or Planned edits may use the
+authorized owning branch. For a dispatched increment, the isolated worktree is the recovery
+boundary: a timed-out implementation is tainted, removed, and may be restarted once by default
+from the same pre-dispatch baseline with the same committed plan, frozen context pack, pinned model,
+and rollout budget. The restart count is persisted under the run directory so a resumed orchestrator
+cannot forget that the recovery budget was consumed. A second timeout becomes a blocker; the outer
+mission may continue independent ready work instead of silently waiting on the wedged increment.
 
 Human gates belong on **Reserved impact boundaries**, not implementation mechanics. Commits,
 temporary branches/worktrees, merges back from an orchestrator-created worktree, bounded replanning
@@ -204,20 +210,40 @@ issues a `HUMAN_GATE` token for a Reserved action.
 A plan derived from the documented project-intent baseline does not require a separate scope approval merely
 because the orchestrator decomposed the project into another increment.
 
+### Development synchronization and continuity
+
+Authorization, work, verification, publication, integration and release are separate. The
+Delegated / Escalation / Reserved firewall classifies operations; it does not grant authority across
+domains. In particular, `git.push.task-branch` being Delegated does not itself authorize or require
+a push. Without a project mandate or a current explicit owner instruction for the exact target,
+continue local work and do not publish.
+
+For standing authorization, use the owner-maintained **Development synchronization** record in
+`docs/00-ai-context.md`; agents may draft it but cannot authorize themselves. Scope later owner
+decisions and revocations to the operations they name, preserving unrelated limits such as protected
+branches, release, credentials and evidence disclosure. At coherent increment and handover
+checkpoints, follow the [canonical synchronization and continuity contract](workflow-execution-guide.md#development-synchronization-and-continuity)
+for required checks, safe commits/pushes, evidence handling, resumption and reporting. A failed
+optional check does not revoke separate publication authority; required gates and native controls
+remain binding. Preserve both sides of divergence, never force-push, and report local commit,
+publication, verification and acceptance states separately. Publish only sanitized evidence; keep
+credentials, private data, raw diagnostics and temporary agent state private. Direct, Planned,
+Orchestrated and Persistent work use the same contract; none requires Mission Runner.
+
 ### Mission Mandate and continuation
 
-For project-driven work, continuation state is explicit runtime data under
+For Persistent project-driven work, continuation state is explicit runtime data under
 `docs/plans/.runs/project-driver-mission/`. `mission-control.sh` persists the goal, continuation
 mode, optional deadline, and open human gates. Every completed increment, recovery step, or resumed
 session reaches a checkpoint: `CONTINUE` obligates the orchestrator to select the next ready work;
 `COMPLETE`, `STOP_DEADLINE`, `STOP_BLOCKED`, or an already-issued `HUMAN_GATE` are the only
 normal terminal decisions. There is no `ASK_TO_CONTINUE` transition.
 
-For any continuation mandate that spans multiple increments, `mission-runner.sh` is the mandatory
-outer executable lifecycle. The initial interactive project-driver invocation persists the mission
-and then calls `mission-runner.sh --ensure-running` before doing implementation work. If a live
-runner already owns the mission, the handoff is a no-op; otherwise the runner is detached and
-ownership is proven by its lock before the interactive invocation returns.
+For selected Persistent execution, `mission-runner.sh` owns the executable lifecycle. The initial
+interactive invocation persists the mission and calls `--ensure-running` after verifying that the
+launcher is supported. Existing live ownership is preserved. Direct and Planned work use the
+current session and durable plan/evidence instead. Optional runtime failure may change the route,
+not the authorization boundary or a required independent review.
 
 The runner repeatedly launches fresh Codex `exec` tasks and ignores their final wording when
 deciding what happens next. Persistent Mission Mandate state is authoritative: `active` launches another execution cycle. A work cycle's completion request is provisional until that process exits successfully; Mission Runner then promotes it to `completion-pending`, which launches a separate fresh
@@ -230,14 +256,23 @@ the Clarity mission may span many tasks and many hours.
 
 Runner state also lives under the mission runtime directory. It persists cycle count, consecutive
 no-progress count, retry budget, last exit, and lifecycle status so a restarted runner cannot forget
-its safety limits. Only one runner may own a mission at a time.
+its safety limits. Only one cooperating runner may own a mission at a time. An existing incomplete,
+stale or otherwise unresolved lock blocks startup; inspect the prior runner and worker state before
+owner-authorized recovery. Never infer safe takeover from a missing PID. An unresolved
+dispatch outcome retains the runner marker. The controller serializes cooperating writes,
+including gate decisions, and blocks mission replacement under existing runner ownership.
+A gate resolution additionally retains a permanent claim; interrupted claims require explicit
+reconciliation rather than a second resolution.
+Do not delete unresolved controller/runner locks without inspecting actual process state.
 
 `authority.sh` consumes the machine-readable `clarity-authority` block in `00-ai-context.md`.
 Unknown reversible local actions default to Delegated; unknown externally consequential actions
 default to Orchestrator Escalation. Production, irreversible, credential/permission, and economic
 impacts are Reserved. Project policy may override non-Reserved named action classifications,
 but cannot lower the built-in Reserved action or impact floor. This is workflow classification,
-not authentication or an OS security boundary; native platform controls still apply. See the
+not authentication or an OS security boundary; native platform controls still apply. A malformed
+or repeated authority block returns configuration error (2) for non-Reserved actions rather than
+falling back to delegation; mandatory Reserved floors still take precedence. See the
 [Native agent security guide](security-runtime-guide.md) for platform responsibilities.
 
 For governed execution, use a bounded preflight before dispatch, classify failures by cause, and
@@ -286,8 +321,8 @@ to create extra parallel work.
 ## 9. Plan-driven build
 
 `skills/plan-driven-build/` implements the bounded inner execution model for Claude Code and Codex.
-It dispatches planning, review, implementation, and verification through separate aimux profiles and
-preserves state in a run journal. During an active project-driver mission, Escalations return to the
+It dispatches planning, review, implementation, and verification via the supported Codex adapter,
+directly or through optional aimux profiles, and preserves state in a run journal. During an active project-driver mission, Escalations return to the
 outer orchestrator and only Reserved actions may become human gates. The plan is a transient work
 order, not an archive of project documentation. Decisions worth keeping move into the SAD, requirements, change-management,
 or other permanent project documents before the plan is deleted.
@@ -341,4 +376,4 @@ project documentation should contain only the resulting stable execution rules.
 
 ---
 
-*Clarity Framework v4.7.0 – AI Usage Guide*
+*Clarity Framework v4.8.0 – AI Usage Guide*

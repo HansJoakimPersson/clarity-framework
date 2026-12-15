@@ -1,11 +1,10 @@
-# AGENTS.md - Generic Application v1.2
+# AGENTS.md - Generic Application v1.5
 
 Baseline instructions for projects that do not match a more specific Clarity Framework starter.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -15,7 +14,6 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 
 - Follow these rules for every task.
 - Read build manifests and existing scripts before choosing commands or tools.
-- The project's documents in `docs/` take precedence over this file when they disagree.
 - Replace this starter with a stack-specific Clarity starter when one becomes available.
 
 ## Core Rules
@@ -29,9 +27,13 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 - Never commit secrets, credentials, tokens, personal data, private paths, or production-only configuration.
 - Do not add dependencies, services, background jobs, or external integrations without a task-driven reason.
 - Keep the project buildable. Stop and report when existing failures or missing prerequisites prevent verification.
-- Ask before destructive, irreversible, production-facing, or externally visible actions.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 
 ## Workflow
+
+For documentation, analysis and administration, work directly or from a plan. Skip implementation-only steps and Definition of Done conditions; verify the actual change. Do not start builds, host tests, agents or supervisors solely because a task is large.
 
 1. Read `AGENTS.md` before starting.
 2. In a Clarity project, read `docs/00-ai-context.md` first when it exists. If it is absent, use
@@ -52,8 +54,7 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 
 ## When You Are a Dispatched Agent
 
-You are dispatched when a plan under `docs/plans/` governs the task or the prompt says its scope is
-authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - Build only what is listed under `Included`; do not implement anything under `Excluded`.
 - Resolve local reversible plan gaps inside Goal, Included, requirements, and documented boundaries.

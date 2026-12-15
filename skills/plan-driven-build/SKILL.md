@@ -1,9 +1,13 @@
 ---
 name: plan-driven-build
-description: Use when a task is large enough to benefit from bounded multi-agent planning, critique, implementation, and verification, and a second AI CLI is available via aimux for dispatch.
+description: Use when a task is large enough to benefit from bounded multi-agent planning, critique, implementation, and verification, and a supported worker CLI can be dispatched directly or via aimux.
 ---
 
 # Plan-Driven Build (plan-driven-build)
+
+Use this skill for a selected Orchestrated increment, including within Persistent execution.
+Separate agents must add value or satisfy required independence. For Direct/Planned work,
+exit to the current session before runtime setup. A plan alone is not a dispatch.
 
 You are the **orchestrator**. You sequence the flow, exercise the project's delegated authority,
 hold only material impact gates, and dispatch the thinking and building elsewhere. You write no
@@ -16,11 +20,13 @@ produced by agents that did that reading for you.
 | **Reasoning** | Drafts and revises the plan (steps 1 and 3), verifies the diff against it (step 5) | Change documented project intent or cross an authority boundary |
 | **Implementation** | Builds an approved plan (step 4) | Change Goal/Included/Excluded, requirements, or architectural boundaries; write the plan, the journal, or run state; may resolve local reversible plan gaps |
 
-Reasoning and Implementation must run under **a different aimux profile than you**. That is the
-point of the workflow: not context isolation, but moving token spend off the metered interactive
-session. A Claude subagent shares your account and does not achieve this. Review does not need a
-different profile from Reasoning; a different prompt file is what keeps it from repeating
-Reasoning's blind spots.
+Roles, independent invocations and resource allocation are separate concerns. Use fresh,
+bounded worker invocations through the dispatcher. When the project requires separate
+subscription capacity, bind Reasoning and Implementation to profiles distinct from the
+orchestrator and do not silently fall back to its subscription. Otherwise an explicitly configured
+`cli:codex` pool or shared profile is sufficient; it isolates invocation context, not billing.
+Independent review requires a fresh invocation and review contract, not another subscription.
+Native sandbox, approval, model and rollout controls are unchanged.
 
 This file is the procedure. Two companions are read **only when their situation arises**:
 
@@ -62,8 +68,8 @@ out of your context with `evidence.sh`; read its summary line, not the log.
 
 ## Choose the path
 
-Not every change needs every step. Decide after step 1, when the plan shows the real size, and
-record the path and the reason in the journal.
+Choose Orchestrated execution before prerequisites. Within it, decide the path after step 1 and
+record the reason in the journal. If the plan shows no need for dispatch, return to Direct/Planned.
 
 | Path | When | Steps |
 | --- | --- | --- |
@@ -90,10 +96,11 @@ two rounds was not small.
 ## Authority and gates
 
 **Authority comes first.** Classify every decision as Delegated, Escalation, or Reserved from
-`docs/00-ai-context.md`. Execute Delegated work end-to-end; stop only for Escalation or Reserved
-decisions. Scope decomposition derived from documented intent is Delegated, and so are commits and
-merges from an orchestrator-created worktree back into the work branch. A push to a shared branch,
-a release, or a deployment is gated only when the project's authority contract reserves it.
+`docs/00-ai-context.md`. Execute Delegated work end-to-end; route Escalation to the orchestrator for resolution and
+stop the affected operation for Reserved decisions until authorized. Scope decomposition derived from documented intent is Delegated, and so are commits and
+merges from an orchestrator-created worktree back into the work branch. Publication additionally requires an explicit scoped owner mandate, regardless of the action
+classification. Integration and release remain separate authorized domains; native permissions
+and protected-branch controls are binding.
 
 The plan's `Gate profile` (`semi-automatic` by default, `interactive`, or `unattended`) only
 controls how much routine execution is surfaced. When
@@ -108,10 +115,15 @@ where the steps name them. `reference.md` § Gate profiles and discipline hooks 
 
 ## Prerequisites
 
-Check, and if anything is missing: report it and stop.
+Check only for the selected Orchestrated workflow. If a prerequisite is missing, stop that workflow,
+not necessarily the task: record it and choose an authorized simpler route if no required control
+or independent review is lost. Never weaken permissions or silently replace a required mode.
 
-- `command -v codex`, `command -v aimux`, and `AGENTS.md` in the project root. **This workflow
-  needs a second CLI**; `codex` is the only dispatch adapter implemented.
+- `command -v codex` and `AGENTS.md` in the project root. Codex is the only worker adapter
+  implemented. Require aimux only for selected aimux-backed pools; a direct `cli:codex` pool
+  requires no aimux. A distinct worker invocation is required, not a second CLI installation.
+- Background workspace-write dispatch also requires Bash 3.2 or newer for isolated worker
+  process-group cleanup. The dispatcher reports a missing Bash before it creates attempt state.
 - This skill exists at `.agents/skills/plan-driven-build/` or `.claude/skills/plan-driven-build/`.
   When both exist, the copies must be identical.
 - A clean owning branch. In a standalone run a dirty tree is a repository-safety condition: report
@@ -119,8 +131,9 @@ Check, and if anything is missing: report it and stop.
   leave it untouched and build in an orchestrator-created clean worktree; if the work depends on
   uncommitted content that cannot be isolated, return a repository-safety blocker to
   project-driver. Never stash, reset, or overwrite.
-- `docs/00-ai-context.md` names an aimux profile pool for each level: one profile or several,
-  comma-separated, tried in priority order.
+- `docs/00-ai-context.md` names a worker pool for each level: aimux profile names or explicit
+  `cli:codex` entries, comma-separated in priority order. Preserve any project-required resource
+  separation.
 
 Templates are `plan-template.md` and `journal-template.md` in this skill's directory. Copy them,
 never edit them in place; a project has no `templates/` directory.
@@ -156,9 +169,9 @@ sh "$SKILLDIR/project-health.sh"
 Copy the `NOTE` lines into the journal and act on the ones that bear on this run before step 1;
 `reference.md` § Project health notes says what each one calls for.
 
-Then bind each level to a profile pool. **The profile names are the project's own aimux
-profiles** — read them from the runtime contract in `docs/00-ai-context.md`. The skill has no
-defaults to fall back on:
+Then bind each level to its project-owned worker pool in `docs/00-ai-context.md`.
+A direct pool may be `cli:codex`; an aimux pool names real profiles. The skill has no
+implicit fallback:
 
 ```bash
 PROFILE_REASONING=<profile pool from docs/00-ai-context.md, e.g. codework1,codework2>
@@ -174,8 +187,14 @@ aimux_config="${AIMUX_CONFIG:-$HOME/.aimux/config.yaml}"
 for pool in "$PROFILE_REASONING" "$PROFILE_IMPLEMENTATION" "$PROFILE_REVIEW"; do
   found=0
   for p in $(printf '%s' "$pool" | tr ',' ' '); do
-    case "$p" in cli:*) found=1; continue ;; esac
-    grep -qE "^  ${p}:[[:space:]]*\$" "$aimux_config" && { printf 'ok       %s\n' "$p"; found=1; }
+    case "$p" in
+      cli:codex) command -v codex >/dev/null 2>&1 && found=1; continue ;;
+      cli:*) continue ;;
+    esac
+    if command -v aimux >/dev/null 2>&1 && [ -r "$aimux_config" ] &&
+      grep -qE "^  ${p}:[[:space:]]*\$" "$aimux_config"; then
+      printf 'ok       %s\n' "$p"; found=1
+    fi
   done
   [ "$found" -eq 1 ] || printf 'MISSING  %s\n' "$pool"
 done
@@ -501,8 +520,18 @@ Never leave the build as an ambiguous dirty tree. Commit verified Delegated work
 Use the authorized human Git identity and `AI-assisted: Tool (Model)` trailers for all AI-assisted
 commits, including plan, integration and cleanup commits. Record actual clients and known models;
 never invent attribution. Follow project signing rules and verify remote attribution after push.
-First look at `git status --short`: a file whose name ends in a space and a number
-(`dispatch 2.sh`, `SKILL 3.md`) is a sync-conflict copy — remove it rather than commit it. If the
+At increment, significant refactor/migration, material verification or blocker, handover, and planned
+session-end checkpoints, report local commit, source publication, evidence publication and technical,
+native, visual, integration and release acceptance separately. Push source or evidence only when the
+owner-maintained Development synchronization mandate in `docs/00-ai-context.md` names the exact
+repository/ref. Delegated `git.push.task-branch` is a classification, not publication authorization.
+Publish failed/blocked results as work in progress only when that mandate and project policy permit;
+sanitize evidence first. A blocked test or optional supervisor does not stop independent authorized
+publication. On push failure retain local work and report it unpublished; on divergence preserve
+both histories and report the revisions. Never reset, discard or force-push. Check the actual remote
+target before pushing and verify its resulting revision afterward.
+Check `git status --short`: names like `dispatch 2.sh` may indicate sync conflicts, not duplicates.
+Compare and preserve unique content; never remove a file solely because of its name. If the
 work ran in an orchestrator-created temporary branch or worktree, integrate it into the owning
 branch, verify the resulting commit contains the work, and remove the temporary worktree when
 safe. Do not merge unrelated concurrent work or overwrite a dirty target branch.
@@ -528,18 +557,21 @@ where the subject already lives, replacing what it supersedes; never append a da
 ("Update 2026-…") to the end of a document. Confirm `Current status` in `docs/00-ai-context.md`
 still describes the project, and run `sh "$SKILLDIR/project-health.sh"` once more.
 
-Use `finishing-a-development-branch` when it is installed. Then delete the plan and its journal in
-their own commit, and remove `$RUN` when that cleanup is Delegated; if plan deletion is Reserved,
-leave the artifacts and report that single pending transition. Under an active project-driver
+Use `finishing-a-development-branch` when installed. Preserve durable decisions, evidence and
+unresolved work before removing redundant plans, journals or `$RUN`. Verify integration and
+cleanup authority first. Retain anything whose ownership, evidence or necessity is unresolved. Under an active project-driver
 mission, closeout returns control to project-driver; it does not end the mission.
 
 ## Resuming an interrupted run
 
 If you are picking up a run you did not start — a new session, or another CLI taking over at a
-usage limit — read `docs/plans/*.run.md` and nothing else. It tells you the path, the last
+usage limit — identify and read the relevant `docs/plans/*.run.md` journal first. It tells you the path, the last
 completed step, whether a build is still running, and where the reports are. If it records a
-running build, ask `dispatch-health.sh` before anything else. Continue from the next step. Do not
-re-dispatch a step the journal records as done, and do not reconstruct context by reading code.
+running build, ask `dispatch-health.sh` before anything else. Then re-read the current AI Context
+mandate and inspect local branch/status, unpublished commits, target remote revision, latest
+evidence, blockers and live overlapping owners before modifying shared files. Reconcile differences
+before continuing. Do not re-dispatch a step the journal records as done, or infer current source
+state from the journal or conversation alone.
 
 Claude Code discovers this skill under `.claude/skills/` and invokes `/plan-driven-build`; Codex
 discovers it under `.agents/skills/` and invokes `$plan-driven-build`. The rationale for the

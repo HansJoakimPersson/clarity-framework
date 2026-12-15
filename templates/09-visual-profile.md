@@ -125,4 +125,4 @@ scans support but do not replace human inspection.
 
 ---
 
-*Clarity Framework v4.7.0 – Visual Profile & Design Tokens*
+*Clarity Framework v4.8.0 – Visual Profile & Design Tokens*

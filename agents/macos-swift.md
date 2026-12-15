@@ -1,4 +1,4 @@
-# AGENTS.md - macOS Swift App v1.3
+# AGENTS.md - macOS Swift App v1.6
 
 Guidance for agents working in macOS applications written in Swift. Apply the whole guide with judgment: some sections
 only matter when the project has that surface, but the standards are part of the main document rather than separate
@@ -6,8 +6,7 @@ profiles.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -21,7 +20,6 @@ profiles.
 - Apply SwiftUI/AppKit rules according to the UI technology already in use.
 - Apply persistence, permissions, distribution, packaging, and dependency rules whenever the change touches those
   surfaces.
-- The project's documents in `docs/` always take precedence over this file when they disagree.
 
 ## Core Rules
 
@@ -31,6 +29,9 @@ profiles.
   (omit unknown model; repeat for distinct contributors). Sign commits when available and official
   release tags always, unless explicitly exempted. Never spoof identities or rewrite published
   history without approval; verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.
@@ -44,6 +45,8 @@ profiles.
 - Call out App Store, privacy, permission, sandbox, signing, or packaging risk whenever a change touches those areas.
 
 ### Workflow
+
+For documentation, analysis and administration, work directly or from a plan. Skip implementation-only steps and Definition of Done conditions; verify the actual change. Do not start builds, host tests, agents or supervisors solely because a task is large.
 
 1. Read `AGENTS.md` and, when it exists, `docs/00-ai-context.md` before starting any task.
 2. In Clarity Framework projects, read `docs/00-ai-context.md` first when it exists — it is short,
@@ -73,9 +76,7 @@ profiles.
 
 ### When You Are a Dispatched Agent
 
-Some tasks reach you as a work order from an orchestrator rather than from a person typing at you.
-You are in that situation when a plan under `docs/plans/` governs the task, or when your instruction
-says the scope is authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - The plan's scope section decides what gets built. Do not re-plan, and build nothing that is not
   listed under `Included`.

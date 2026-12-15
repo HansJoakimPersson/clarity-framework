@@ -139,7 +139,7 @@ retryable only when the dispatch evidence says it is.
 | --- | --- | --- |
 | `environment.rate_limit` | The profile hit a rate or usage limit | Read-only levels move to the next profile in the pool automatically; otherwise see [Usage limit](#usage-limit) |
 | `environment.preflight` | The Git, index-lock, or project preflight failed before the agent ran | Fix the environment. Never retried on another profile |
-| `environment.sandbox-nested` | Possible nested sandbox initialization failure (`operation not permitted` before the first event) | Stop; the owner reviews effective parent/child permissions and selects a supported launcher path. Do not weaken the sandbox automatically. |
+| `environment.sandbox-nested` | Possible nested sandbox initialization failure (`operation not permitted` before the first event) | Stop this dispatch; use a simpler authorized route if dispatch is optional, otherwise report the launcher blocker. Do not weaken the sandbox or omit required controls. |
 | `environment` | Runtime, service, or repository state | Not automatically retryable; temporary service unavailability may be |
 | `configuration` | A flag, profile, or file the dispatch needs is wrong | Fix it; see `setup.md` |
 | `model-routing` | An observed model differs from the effective model | Stop. See [Model evidence](#model-evidence) |
@@ -430,3 +430,5 @@ Why the rules in `SKILL.md` are what they are. None of this is needed to run the
 - **Why cost separation.** The point is not fewer total tokens — it is keeping the orchestrator's
   session small and moving the expensive reading onto profiles it is not metered against. The full
   rationale is in the framework's `ai-usage-guide.md` § 5.
+
+Background attempt ownership uses a cooperative launch lock; unresolved locks or incomplete prior attempts require explicit recovery.

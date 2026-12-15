@@ -1,4 +1,4 @@
-# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.2
+# AGENTS.md - iOS/iPadOS App + Spring Boot Backend v1.6
 
 Guidance for agents working in a monorepo or closely coupled project with a Spring Boot backend and a native
 iOS/iPadOS frontend in Swift. Apply the Core Rules to every task, then apply the profiles that match the surface
@@ -7,8 +7,7 @@ boundary.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -24,7 +23,6 @@ boundary.
 - Add **Authentication** when the task involves login, token handling, session management, or protected endpoints.
 - Add **Persistence** when the task involves the server-side database (JPA, Flyway, DBI).
 - Add **Distribution** when the task involves TestFlight, App Store submission, or backend deployment.
-- The project's documents in `docs/` always take precedence over this file when they disagree.
 
 ---
 
@@ -36,6 +34,9 @@ boundary.
   (omit unknown model; repeat for distinct contributors). Sign commits when available and official
   release tags always, unless explicitly exempted. Never spoof identities or rewrite published
   history without approval; verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.
@@ -48,6 +49,8 @@ boundary.
   side without a clear task-driven reason.
 
 ### Workflow
+
+For documentation, analysis and administration, work directly or from a plan. Skip implementation-only steps and Definition of Done conditions; verify the actual change. Do not start builds, host tests, agents or supervisors solely because a task is large.
 
 1. Read `AGENTS.md` and, when it exists, `docs/00-ai-context.md` before starting any task.
 2. In Clarity Framework projects, read `docs/00-ai-context.md` first when it exists — it is short,
@@ -79,9 +82,7 @@ boundary.
 
 ### When You Are a Dispatched Agent
 
-Some tasks reach you as a work order from an orchestrator rather than from a person typing at you.
-You are in that situation when a plan under `docs/plans/` governs the task, or when your instruction
-says the scope is authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - The plan's scope section decides what gets built. Do not re-plan, and build nothing that is not
   listed under `Included`.
@@ -214,8 +215,9 @@ authorizes it. Never add Lombok merely to satisfy this starter.
 - Use Flyway for schema migrations when the project has a relational database.
 - Keep `ddl-auto` out of production schema management; prefer `validate` when migrations own the schema.
 - Enable `spring-boot-devtools` during local development for fast class reloading without full JVM restarts.
-- Add Javadoc for all types and all methods — public, protected, and private — that are newly added or materially
-  changed. Explain behavior, invariants, edge cases, and failure modes; do not restate the method name.
+- Document public/protected APIs and changed types when their contracts need explanation. Use
+  Javadoc for non-obvious invariants, edge cases, and failure modes; private comments should explain
+  decisions rather than restate code.
 
 ### REST API Rules
 
@@ -270,8 +272,9 @@ Adjust the simulator name to match what the project uses. Run only commands that
 - Avoid force unwraps and `try!` unless failure is truly unrecoverable and documented.
 - Use access control deliberately; keep implementation details `private` or `fileprivate`.
 - Use early returns to keep nesting shallow.
-- Add documentation comments for all types and all methods — public, internal, and private — that are newly added
-  or materially changed. Explain behavior, invariants, and non-obvious contracts; do not restate the name.
+- Document public APIs and reused types when their contracts need explanation. Use documentation
+  comments for non-obvious invariants and behavior; private comments should explain decisions, not
+  restate code.
 
 ### Networking
 

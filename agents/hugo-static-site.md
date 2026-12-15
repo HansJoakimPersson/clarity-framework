@@ -1,11 +1,10 @@
-# AGENTS.md - Hugo Static Site v1.2
+# AGENTS.md - Hugo Static Site v1.5
 
 Guidance for agents working in static websites built with Hugo.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently, the
   "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -17,6 +16,9 @@ Guidance for agents working in static websites built with Hugo.
   (omit unknown model; repeat for distinct contributors). Sign commits when available and official
   release tags always, unless explicitly exempted. Never spoof identities or rewrite published
   history without approval; verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no restructuring of `content/`, no theme swaps, and no redesigns beyond what the
@@ -31,6 +33,8 @@ Guidance for agents working in static websites built with Hugo.
 - Never commit secrets, tokens, or analytics keys to `hugo.toml`, front matter, or committed environment files.
 
 ## Workflow
+
+For documentation, analysis and administration, work directly or from a plan. Skip implementation-only steps and Definition of Done conditions; verify the actual change. Do not start builds, host tests, agents or supervisors solely because a task is large.
 
 1. Read `AGENTS.md` before starting any task.
 2. In Clarity Framework projects, read `docs/00-ai-context.md` first when it exists — it is short, and it routes you
@@ -58,9 +62,7 @@ Guidance for agents working in static websites built with Hugo.
 
 ## When You Are a Dispatched Agent
 
-Some tasks reach you as a work order from an orchestrator rather than from a person typing at you.
-You are in that situation when a plan under `docs/plans/` governs the task, or when your instruction
-says the scope is authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - The plan's scope section decides what gets built. Do not re-plan, and build nothing that is not
   listed under `Included`.

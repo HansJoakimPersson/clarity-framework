@@ -129,7 +129,7 @@ printf 'two\n' > "$REPO/.claude/skills/plan-driven-build/SKILL.md"
 {
   printf '# AI Context\n\n| **Last updated** | 2020-01-01 |\n\n'
   awk 'BEGIN { for (i = 0; i < 130; i++) print "- delivered FR-" i }'
-  printf '\n## AI workflow\n\ncontract\n'
+  printf '\n## AI workflow\n\ncontract\n\nskills: plan-driven-build\n'
 } > "$REPO/docs/00-ai-context.md"
 printf '# Plan\n\n| **Delivers** | None – tooling |\n' > "$REPO/docs/plans/2020-01-01-old.md"
 touch -t 202001010000 "$REPO/docs/plans/2020-01-01-old.md"
@@ -140,6 +140,35 @@ printf '%s\n' "$out" | grep -F 'NOTE  ai-context:' >/dev/null || fail 'long AI C
 printf '%s\n' "$out" | grep -F 'NOTE  plans: untouched for more than 14 days' >/dev/null || fail 'stale plan not reported'
 printf '%s\n' "$out" | grep -F 'no run journal beside: 2020-01-01-old.md' >/dev/null || fail 'missing journal not reported'
 printf '%s\n' "$out" | grep -F 'NOTE  skills:' >/dev/null || fail 'skill drift not reported'
+
+# 12a. Scope is the declared inventory; a missing copy or invalid inventory cannot pass.
+printf 'one\n' > "$REPO/.claude/skills/plan-driven-build/SKILL.md"
+mkdir -p "$REPO/.agents/skills/third-party" "$REPO/.claude/skills/third-party"
+printf 'one\n' > "$REPO/.agents/skills/third-party/SKILL.md"
+printf 'two\n' > "$REPO/.claude/skills/third-party/SKILL.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'managed runtime copies match' >/dev/null || fail 'matching managed skills not recognized'
+if printf '%s\n' "$out" | grep -F 'NOTE  skills:' >/dev/null; then fail 'third-party skill incorrectly included'; fi
+rm "$REPO/.claude/skills/plan-driven-build/SKILL.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'managed skill plan-driven-build missing SKILL.md' >/dev/null || fail 'missing managed copy not reported'
+if printf '%s\n' "$out" | grep -F 'managed runtime copies match' >/dev/null; then fail 'missing managed copy reported as matching'; fi
+mv "$REPO/.agents/skills" "$REPO/held-skills"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'managed skill plan-driven-build missing SKILL.md' >/dev/null || fail 'missing runtime root not reported'
+mv "$REPO/held-skills" "$REPO/.agents/skills"
+printf 'one\n' > "$REPO/.claude/skills/plan-driven-build/SKILL.md"
+printf 'skills: duplicate\n' >> "$REPO/docs/00-ai-context.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'missing or ambiguous managed skills inventory' >/dev/null || fail 'ambiguous inventory not reported'
+sed '$d' "$REPO/docs/00-ai-context.md" > "$REPO/context.tmp"
+mv "$REPO/context.tmp" "$REPO/docs/00-ai-context.md"
+printf 'skills: ../bad\n' > "$REPO/context.tmp"
+mv "$REPO/docs/00-ai-context.md" "$REPO/context.saved"
+mv "$REPO/context.tmp" "$REPO/docs/00-ai-context.md"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'invalid managed skills inventory' >/dev/null || fail 'invalid inventory not reported'
+mv "$REPO/context.saved" "$REPO/docs/00-ai-context.md"
 
 # 13. three plans in a row that deliver no requirement are reported; a delivering plan resets it
 git -C "$REPO" add -A
@@ -165,6 +194,20 @@ touch -t 202001010000 "$REPO/a.txt"
 out=$(health)
 printf '%s\n' "$out" | grep -F 'NOTE  worktree: 1 of 1 modified tracked files' >/dev/null || fail 'old uncommitted work not reported'
 
+# 14a. Paths containing spaces or newlines are counted without shell word splitting.
+git -C "$REPO" checkout -q -- a.txt
+newline_path=$(printf 'new\nline')
+printf 'base\n' > "$REPO/space file"
+printf 'base\n' > "$REPO/$newline_path"
+git -C "$REPO" add -- 'space file' "$newline_path"
+git -C "$REPO" commit -qm 'path fixtures'
+printf 'changed\n' >> "$REPO/space file"
+printf 'changed\n' >> "$REPO/$newline_path"
+touch -t 202001010000 "$REPO/space file" "$REPO/$newline_path"
+out=$(health)
+printf '%s\n' "$out" | grep -F 'NOTE  worktree: 2 of 2 modified tracked files' >/dev/null || fail 'whitespace paths not counted'
+git -C "$REPO" checkout -q -- 'space file' "$newline_path"
+
 # 15. a build env file without a preflight, and documented CI that does not exist, are reported
 mkdir -p "$REPO/.agents"
 : > "$REPO/.agents/build-env.sh"
@@ -172,6 +215,15 @@ printf 'CI runs on GitHub Actions.\n' > "$REPO/docs/06-test-documentation.md"
 out=$(health)
 printf '%s\n' "$out" | grep -F 'without .agents/preflight.sh' >/dev/null || fail 'missing preflight not reported'
 printf '%s\n' "$out" | grep -F 'describe GitHub Actions' >/dev/null || fail 'missing CI workflow not reported'
+
+# 15a. Either workflow extension alone is sufficient.
+mkdir -p "$REPO/.github/workflows"
+printf 'name: Fixture\n' > "$REPO/.github/workflows/verify.yml"
+out=$(health)
+if printf '%s\n' "$out" | grep -F 'describe GitHub Actions' >/dev/null; then fail 'yml-only workflow falsely missing'; fi
+mv "$REPO/.github/workflows/verify.yml" "$REPO/.github/workflows/verify.yaml"
+out=$(health)
+if printf '%s\n' "$out" | grep -F 'describe GitHub Actions' >/dev/null; then fail 'yaml-only workflow falsely missing'; fi
 
 # 16. a repository in a synced directory with a conflict copy is reported
 SYNC="$TEST_ROOT/Mobile Documents/proj"
@@ -186,5 +238,51 @@ git -C "$SYNC" commit -qm initial
 out=$(cd "$SYNC" && sh "$SCRIPT_DIR/project-health.sh")
 printf '%s\n' "$out" | grep -F 'cloud-synced directory; 1 conflict-copy file(s)' >/dev/null || { printf '%s\n' "$out" >&2; fail 'synced location not reported'; }
 printf '%s\n' "$out" | grep -F 'path contains a space' >/dev/null || fail 'space in path not reported'
+
+# 17. a project without a remote retains its locally committed work and evidence
+LOCAL="$TEST_ROOT/no-remote"
+mkdir -p "$LOCAL"
+git -C "$LOCAL" init -q
+git -C "$LOCAL" config user.name 'Clarity test'
+git -C "$LOCAL" config user.email 'clarity-test@example.invalid'
+printf 'implementation\n' > "$LOCAL/source.txt"
+printf 'test failed: expected fixture result\n' > "$LOCAL/evidence.md"
+git -C "$LOCAL" add source.txt evidence.md
+git -C "$LOCAL" commit -qm 'local increment'
+test -z "$(git -C "$LOCAL" remote)" || fail 'no-remote fixture unexpectedly has a remote'
+git -C "$LOCAL" show HEAD:source.txt | grep -F implementation >/dev/null || fail 'local commit was lost'
+git -C "$LOCAL" show HEAD:evidence.md | grep -F 'test failed' >/dev/null || fail 'local evidence was lost'
+
+# 18. a non-fast-forward publication failure preserves both local and remote commits
+REMOTE="$TEST_ROOT/shared.git"
+git init --bare -q "$REMOTE"
+git -C "$LOCAL" remote add origin "$REMOTE"
+git -C "$LOCAL" push -q -u origin HEAD:refs/heads/task-sync
+git --git-dir="$REMOTE" symbolic-ref HEAD refs/heads/task-sync
+printf 'fast-forward increment\n' > "$LOCAL/published.txt"
+git -C "$LOCAL" add published.txt
+git -C "$LOCAL" commit -qm 'authorized fixture publication'
+git -C "$LOCAL" push -q origin HEAD:refs/heads/task-sync
+git --git-dir="$REMOTE" show refs/heads/task-sync:published.txt | grep -F 'fast-forward increment' >/dev/null ||
+  fail 'fast-forward publication did not update the remote ref'
+git clone -q "$REMOTE" "$TEST_ROOT/remote-writer"
+REMOTE_WRITER="$TEST_ROOT/remote-writer"
+git -C "$REMOTE_WRITER" config user.name 'Clarity test'
+git -C "$REMOTE_WRITER" config user.email 'clarity-test@example.invalid'
+printf 'remote-only\n' > "$REMOTE_WRITER/remote.txt"
+git -C "$REMOTE_WRITER" add remote.txt
+git -C "$REMOTE_WRITER" commit -qm 'remote increment'
+git -C "$REMOTE_WRITER" push -q origin HEAD:refs/heads/task-sync
+printf 'local-only\n' > "$LOCAL/local.txt"
+git -C "$LOCAL" add local.txt
+git -C "$LOCAL" commit -qm 'local increment after divergence'
+if git -C "$LOCAL" push origin HEAD:refs/heads/task-sync >"$TEST_ROOT/divergent-push.out" 2>&1; then
+  fail 'non-fast-forward push unexpectedly succeeded'
+fi
+grep -F 'rejected' "$TEST_ROOT/divergent-push.out" >/dev/null || fail 'push failure not reported'
+git -C "$LOCAL" show HEAD:local.txt | grep -F local-only >/dev/null || fail 'local history was lost'
+git -C "$LOCAL" show HEAD:evidence.md | grep -F 'test failed' >/dev/null || fail 'evidence was lost after failed push'
+git --git-dir="$REMOTE" show refs/heads/task-sync:remote.txt | grep -F remote-only >/dev/null ||
+  fail 'remote history was lost after failed push'
 
 printf 'tools-test: ok\n'

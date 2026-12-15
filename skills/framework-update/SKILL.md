@@ -1,6 +1,6 @@
 ---
 name: framework-update
-description: Use when a project is on an older Clarity Framework version, a new release is out, or the user asks to update or sync the framework — upgrades documents and tooling without losing anything already written.
+description: Use when an existing Clarity project needs a framework version update or a managed skill installation.
 ---
 
 # Framework Update (framework-update)
@@ -48,7 +48,12 @@ record the resolved list before replacing any skill.
 ## Preconditions
 
 - Run from the project root of a Git repository.
-- `git` is available and github.com is reachable.
+- The ordinary updater supports Embedded runtime placement. If the project declares a nonempty
+  `local-only-skills:` list, stop before changes. The security guide describes separate experimental
+  placement, restoration and version-compatible cross-release candidate preparation. These are not
+  automatic upgrades or profile conversion; structural migration still requires reviewed content mapping.
+- Git and a trusted source route are available: upstream access or an explicitly configured
+  authenticated offline bundle cache.
 - Unrelated source/build/test/application changes may remain dirty and staged.
 - A dirty update-surface path is a blocker: `AGENTS.md`, `CLAUDE.md`, `.gitignore`,
   `docs/NN-*.md`, or either runtime copy of a skill shipped by the target release or already listed
@@ -58,7 +63,7 @@ record the resolved list before replacing any skill.
 When the scope check blocks, it has changed nothing and its hint says what clears it: an ordinary
 commit of the listed paths, made by whoever owns that work. Do not stash, reset, or commit them as
 part of the update. A blocked path whose name ends in a space and a number (`SKILL 2.md`) is a
-sync-client conflict copy, not project content; see "Conflict copies" below.
+possible sync-client conflict copy; its name proves nothing about its content. See "Conflict copies" below.
 
 The shell snippets below are written for `bash` and `zsh` alike. Keep `${NAME}` braced where a
 colon follows it: zsh reads `$NEW:skills` as a modifier on `$NEW`, not as `$NEW` followed by text.
@@ -68,7 +73,7 @@ colon follows it: zsh reads `$NEW:skills` as a modifier on `$NEW`, not as `$NEW`
 The owner supplies `CLARITY_RELEASE_TAG`, `CLARITY_RELEASE_OBJECT` and `CLARITY_RELEASE_SIGNER`
 from a trusted channel, with the enrolled OpenPGP public key in the local keyring. Do not fetch
 trust pins from an unverified checkout. Stop if a pin or key is unavailable; never fall back to
-an unsigned release or another tag. See the native security guide for initial migration.
+an unsigned release or another tag. See the native security guide for initial migration and optional trusted cache preparation.
 
 ```bash
 # clarity-verify-release:start
@@ -108,9 +113,16 @@ clarity_verified_commit() (
 
 export GIT_NO_REPLACE_OBJECTS=1
 TMP=$(mktemp -d) || exit 2
-git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
-  https://github.com/HansJoakimPersson/clarity-framework "$TMP/cf" || exit 2
 NEW=${CLARITY_RELEASE_TAG:-}
+if [ -n "${CLARITY_PREPARE_RELEASE:-}" ]; then
+  case "$CLARITY_PREPARE_RELEASE" in /*) ;; *) exit 2 ;; esac
+  sh "$CLARITY_PREPARE_RELEASE" "$TMP/cf" "$NEW" >/dev/null || exit 2
+else
+  # Cache/offline settings require the separately trusted helper; never silently use the network.
+  [ -z "${CLARITY_RELEASE_CACHE:-}" ] && [ "${CLARITY_RELEASE_OFFLINE:-0}" = 0 ] || exit 2
+  git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
+    https://github.com/HansJoakimPersson/clarity-framework "$TMP/cf" || exit 2
+fi
 NEW_COMMIT=$(clarity_verified_commit "$TMP/cf" "$NEW") || exit 2
 NEW_VERSION=${NEW#v}
 
@@ -155,9 +167,13 @@ Read the project's Clarity-managed setup block when present:
 
 ```text
 agents-starter: <name or none>
-skills: <comma-separated managed names>
+skills: <comma-separated managed names, or leave empty for none>
 skill-paths: .agents/skills, .claude/skills
+local-only-skills: none
 ```
+
+Leave `skills:` empty when the project manages no Clarity skills. Do not write `none`; it would be
+interpreted as a skill name. Documentation-only projects can remain without a managed agent runtime.
 
 If the project already reports `$NEW_VERSION`, still verify that the selected starter and every
 managed skill exist, match the target release, exist identically in both runtime roots, and are not
@@ -166,26 +182,37 @@ ignored by Git. A matching version marker alone is not proof of a complete updat
 Then let the target release inspect the project. The script writes nothing:
 
 ```bash
+INSPECT_RC=0
 bash "$TARGET_UPDATE_SKILLDIR/scripts/inspect-project.sh" \
-  --target-root "$TMP/cf" --target-version "$NEW_VERSION" > "$TMP/inspect.out" || true
+  --target-root "$TMP/cf" --target-version "$NEW_VERSION" > "$TMP/inspect.out" || INSPECT_RC=$?
 cat "$TMP/inspect.out"
+case "$INSPECT_RC" in 0|3) ;; *) exit 2 ;; esac
 ```
 
 It reads the starter, the managed skill list, and the current version from the AI Context; pass
 `--starter`, `--managed-skills`, `--current-version`, or `--docs` when the project records them
-elsewhere. Every line it prints is an instruction for the steps below:
+elsewhere. Independently authenticate the recorded installed release using its own owner-supplied
+tag/object/signer pins and the trusted verifier, even when its tag is present in the target clone.
+Extract the verified commit's bytes into a fresh private snapshot and supply it with `--base-root`
+on the inspection command. Verify that the authenticated identity matches the recorded release;
+legacy records without pins require independent owner confirmation. The inspector does not
+authenticate the supplied directory itself. Never use a mutable or project-controlled base.
+If the base cannot be authenticated, differing installed content requires reconciliation, not
+automatic replacement. Every line it prints is an instruction for the steps below:
 
 | Line | Meaning | Action |
 | --- | --- | --- |
 | `DECISION ahead` | The project records a newer version than the selected stable tag | **Stop.** Replacing would downgrade the project. Report both versions; never "update" backwards |
 | `DECISION starter-ahead` | `AGENTS.md` carries a newer starter version than the target ships | Stop as above for `AGENTS.md` only; the rest of the update may continue when the user says so |
+| `DECISION non-regular` / `ownership-collision` | Unsafe payload type or ambiguous managed ownership | Preserve and reconcile before replacement |
 | `DECISION starter-missing` | The recorded starter is not in the target release | Escalation: ask which starter replaces it |
 | `DECISION local-edit <file>` | A framework-owned file differs from the release the project records, so someone edited it | Show the diff. Move each project rule to its home under `docs/` when unambiguous, then replace; otherwise Escalation. Never replace it silently and never keep it silently |
 | `RENAMED old -> new` | A managed skill was renamed (`skills/RENAMES` in the target) | Step 3, "Renamed managed skills" |
 | `RETIRED name` | A managed skill is gone and has no successor | Step 3, "Retired managed skills" |
-| `NOTE unknown-base` | The recorded version has no release tag to compare against | Local edits cannot be detected: read the framework-owned files before replacing them |
-| `NOTE pair-drift` / `differs` / `missing` | A runtime copy is absent, or differs from its twin or from the target | Expected before an update; replaced in step 5 |
-| `NOTE conflict-copy` | Sync-client duplicates sit in the update surface | "Conflict copies" below |
+| `NOTE unknown-base` | No separately authenticated comparison base was supplied | Obtain its authenticated source or reconcile before replacing differences |
+| `DECISION unknown-base` | Installed content differs and the installed base is unavailable | Stop the affected replacement until the baseline or project content is reconciled |
+| `NOTE pair-drift` / `differs` / `missing` | A runtime copy is absent, or differs from its twin or from the target | Replace only after any associated decisions are resolved |
+| `NOTE conflict-copy` | Potential sync-conflict copies sit in the update surface | "Conflict copies" below |
 | `NOTE template-copy` | The project keeps its own copy of the templates | Report in step 7; see "New optional artifacts and orphans" |
 | `NOTE doc-name` | An active document has no canonical template name | Resolve through the AI Context table as described under Ownership |
 | `NOTE pool-syntax` | The AI Context uses a model-pool syntax the target release no longer reads | "Model pool syntax" below |
@@ -202,9 +229,9 @@ in the inspection needs a human.
 - For each managed skill still shipped by the target release, replace both exact runtime directories
   from `$TMP/cf/skills/<name>/`; remove stale files inside those two directories first.
 - Verify each runtime pair with `diff -qr`.
-- `project-driver` has a hard runtime dependency on `plan-driven-build`. If `project-driver` is
-  managed but `plan-driven-build` is not, stop as an ownership/runtime Escalation rather than
-  installing an undeclared dependency or leaving a runner that cannot dispatch.
+- `project-driver` works alone for Direct/Planned tasks. `plan-driven-build` is required only for
+  selected Orchestrated or Persistent execution. Do not install an undeclared dependency or
+  configure a runtime just to update framework-owned files.
 - A managed `project-driver` replacement includes its complete nested runtime payload — scripts,
   prompts, and tests. Never copy only `SKILL.md`; the Mission Runner, completion-audit prompt,
   authority resolver, and mission controller are part of the managed skill.
@@ -212,10 +239,10 @@ in the inspection needs a human.
 - Narrow `.gitignore` only when required to keep managed runtime copies versioned; preserve ignores
   for local settings, caches, credentials, and machine-only state.
 
-A framework-owned difference from the target release is expected. Do not merge or preserve edits
-inside framework-owned copies — with the one exception the inspection names: a `DECISION local-edit`
-is a difference from the release the project *records*, which means a person wrote it. That content
-is moved or escalated before the file is replaced.
+Framework-owned differences from the target release are expected only when their provenance
+is established. Resolve all affected DECISION findings before replacing any payload. Preserve
+unique content, including mode changes, retired names and conflict-looking files. An unknown
+base is not evidence that an installed difference is framework-owned.
 
 ### Renamed managed skills
 
@@ -235,15 +262,12 @@ A renamed skill is an update of the same skill, not an optional new one: do not 
 
 ### Conflict copies
 
-A file or directory whose name ends in a space and a number — `SKILL 2.md`, `dispatch 2.sh`,
-`prompts 2/` — inside `.agents/skills/`, `.claude/skills/`, or `docs/` is a duplicate written by a
-sync client (iCloud, Dropbox, OneDrive) when two machines changed the same path. It is not project
-content and not framework content. Untracked copies inside a managed skill directory disappear when
-step 5 replaces that directory. For the others: confirm with `git status --short` that each is
-untracked and that its numberless twin exists, list them, and delete them as part of the update
-only when the user has delegated deletion of untracked files; otherwise hand the list back.
-A *tracked* conflict copy is a decision for the user. Recommend moving the build to a Git worktree
-outside the synced directory (`setup.md` of `plan-driven-build`, "Where the repository lives").
+A name ending in a space and a number can indicate a sync conflict, but does not prove a duplicate.
+Compare each candidate with its intended counterpart, including nested files and executable modes.
+Preserve any unique content and block affected replacement until reconciled. A managed directory
+replacement must not implicitly remove such files. Even an identical untracked copy may only be
+removed under the user's applicable cleanup authority; never delete tracked or unique work based
+on a filename. Recommend a Git worktree outside the synced directory when appropriate.
 
 ### Model pool syntax
 
@@ -269,7 +293,10 @@ before removal.
 For each existing `docs/NN-*.md` with a corresponding target template:
 
 1. Use the target template as the structural destination.
-2. Move filled-in project passages to the matching section **unchanged**.
+2. Move filled-in project passages to the matching section **unchanged**. For compacted templates,
+   replace demonstrably unmodified framework explanatory text with the target guidance; never
+   remove a project-authored rule, value, mandate or restriction as if it were boilerplate. If
+   provenance is unclear, retain the passage and flag it for review.
 3. Keep new template sections with their placeholder text when the project has no content yet —
    unless the section cannot apply to this project (a deployment section in a library, a UI section
    in a CLI). Write `Not applicable – <reason in one line>` there instead of leaving placeholders
@@ -280,6 +307,9 @@ For each existing `docs/NN-*.md` with a corresponding target template:
 5. Put content that still has no matching home under that exact parked-content heading.
 6. Preserve project metadata such as owner/status/date except the framework version fields stamped
    later.
+7. Preserve the existing Development synchronization mandate, restrictions and provenance. If
+   adopting the new section, add it as `not-authorized` unless the project owner explicitly
+   authorizes a scope; a framework update cannot create publication authority.
 
 If a target structure splits one existing passage in a way that has materially different reasonable
 mappings, stop on that document as Escalation. Straightforward heading/semantic mappings are
@@ -313,26 +343,50 @@ operation whether it happens during an update or on its own; on its own, resolve
 release the project already records (step 1 with the corresponding owner-supplied pins).
 
 1. Copy the complete directory from the pinned checkout into both runtime roots — never `SKILL.md`
-   alone, and never from `main`:
+   alone, and never from `main`. A new managed name must have no existing payload in either
+   runtime root. Check both destinations (including ignored paths) before writing either.
+   An occupied path requires ownership/content reconciliation; do not adopt, delete or overwrite
+   a third-party skill merely because its name matches. Run this from the project root using an
+   exclusive writer and the authenticated source:
 
    ```bash
    SKILL_NAME=plan-driven-build
-   for root in .agents/skills .claude/skills; do
-     mkdir -p "$root"
-     rm -rf "${root:?}/${SKILL_NAME}"
-     cp -R "$TMP/cf/skills/${SKILL_NAME}" "$root/${SKILL_NAME}"
-   done
+   (
+     set -e
+     case "$SKILL_NAME" in ''|*[!a-z0-9-]*|-*) exit 2 ;; esac
+     for root in .agents/skills .claude/skills; do
+       for path in "${root%/*}" "$root" "$root/$SKILL_NAME"; do
+         if [ -L "$path" ]; then
+           printf 'Symbolic runtime path: %s\n' "$path" >&2; exit 2
+         fi
+       done
+       if [ -e "$root/$SKILL_NAME" ]; then
+         printf 'Occupied runtime path: %s\n' "$root/$SKILL_NAME" >&2; exit 2
+       fi
+       [ ! -e "$root" ] || [ -d "$root" ] || exit 2
+       [ ! -e "${root%/*}" ] || [ -d "${root%/*}" ] || exit 2
+     done
+     test -f "$TMP/cf/skills/$SKILL_NAME/SKILL.md" || exit 2
+     for root in .agents/skills .claude/skills; do
+       mkdir -p "$root" || exit 2
+       mkdir "$root/$SKILL_NAME" || exit 2
+       cp -pR "$TMP/cf/skills/$SKILL_NAME/." "$root/$SKILL_NAME/" || exit 2
+     done
+   ) || exit 2
    diff -qr ".agents/skills/${SKILL_NAME}" ".claude/skills/${SKILL_NAME}"
    ```
 
-2. Install its dependencies the same way: `project-driver` requires `plan-driven-build`.
+If copying fails, preserve the partial directory for inspection and reconcile before retrying.
+   Do not record the name as managed or commit until the full payload verifies.
+
+2. Install dependencies only for selected execution forms; `project-driver` needs
+   `plan-driven-build` for Orchestrated/Persistent execution, not Direct/Planned.
 3. Make sure neither copy is ignored (`git check-ignore -v .claude/skills/${SKILL_NAME}/SKILL.md`
    must print nothing); narrow `.gitignore` if it is.
 4. Add the name to the `skills:` line of the AI Context setup block.
-5. Read the skill's `setup.md` when it has one and collect **every** value its runtime contract
-   needs — model pools, build environment file, preflight, gate command, rollout budget — then ask
-   for the ones the project does not already document in a single question. A value asked for
-   three steps into the first run costs a run.
+5. Configure runtime only when that execution form is selected. For actual dispatch, read
+   `setup.md` and establish model pools, build environment, preflight, gate and rollout budget.
+   Missing optional runtime values do not block installation or documentation work.
 6. Suggest the client permission rules the skill ships (`settings.example.json` beside its
    `SKILL.md`). They are a convenience in the client's own settings, separate from the
    `clarity-authority` block, and the user adds them; the update does not write client settings.
@@ -376,6 +430,8 @@ source changes may remain staged; do not reset, unstage, or include them.
 Stamp the target version in **active standard project documents only** (`docs/NN-*.md`):
 
 - update the `Framework version` field in `docs/00-ai-context.md`;
+- fill or add the `Framework source` header row with the authenticated tag, full tag-object ID,
+  verified commit and enrolled signer fingerprint, using `| **Framework source** | tag=TAG; tag-object=OBJECT; commit=COMMIT; signer=FINGERPRINT |`. Never use a previous source record as trust enrollment;
 - update existing `*Clarity Framework vX.Y.Z*` footers;
 - refresh the Clarity-managed setup block when the starter or managed skill list changed.
 
@@ -411,11 +467,10 @@ This verification is release-critical, not optional. For a managed `plan-driven-
 that both runtime roots hold the complete payload — dispatcher, supervisor, health and evidence
 tools, every prompt — that `dispatch.sh` is executable, and that the installed copy passes its own
 regression tests on this machine. For a managed `project-driver` it proves that
-both runtime roots contain the target release's exact Mission Runner, mandatory handoff rules,
-completion-audit prompt, mission controller, authority resolver, and the supervised
-`plan-driven-build` dependency. It also runs the installed runtime's regression tests, including
-multi-cycle continuation, rejection of premature mission completion, mission-bound runner/gate
-ownership, and dispatch watchdog recovery. A successful version stamp without this runtime
+both runtime roots contain the target release's exact Mission Runner, conditional handoff rules,
+completion-audit prompt, mission controller, authority resolver and routing helper. The local
+fixture tests do not require live AI clients. Verify dispatch payload and watchdog tests only
+when that skill is managed. Required persistent completion controls remain unchanged. A successful version stamp without this runtime
 verification is an incomplete framework update.
 
 Generate the exact commit script **after stamping** with the target release renderer:
@@ -427,8 +482,11 @@ bash "$TARGET_UPDATE_SKILLDIR/scripts/render-update-commit.sh" --version "$NEW_V
 bash -n "$TMP/commit-update.sh"
 ```
 
-Always commit through the renderer; do not write the `git add`/`git commit` by hand. It commits
-exactly the listed paths, leaves staged work that is not part of the update staged and uncommitted,
+Always commit through the renderer; do not write the `git add`/`git commit` by hand. It accepts
+exact managed skill directories and project Markdown/agent/ignore paths, rejects broad roots,
+archive and source paths, and uses literal Git pathspecs from the project root.
+The caller still reviews actual ownership and the complete update diff, including explicit
+mapped documents. It leaves staged work outside those paths staged and uncommitted,
 and produces the same message for every project. The renderer also auto-includes tracked active
 `docs/NN-*.md` carrying a Clarity marker. That is a backward-compatibility safeguard for older
 updater procedures that rendered before stamping. A project commit hook that rejects the message

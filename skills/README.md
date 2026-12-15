@@ -2,7 +2,7 @@
 
 This directory contains ready-made skills to copy into a project when a workflow is needed.
 
-A copied skill **belongs to the framework and must not be edited in the project**. It is replaced
+A declared Clarity-managed skill **belongs to the framework and must not be edited in the project**. It is replaced
 wholesale when the project updates to a new framework release. Only Clarity skill names listed in
 `00-ai-context.md` are managed; local and third-party skills are never touched. Project-specific
 workflow differences belong in `docs/00-ai-context.md`. See the ownership table in the framework
@@ -26,8 +26,9 @@ answers a different question from the other Clarity documents:
 | Directory | Use when… |
 | --- | --- |
 | `clarity-bootstrap/` | A new or unmanaged project needs the smallest relevant document set, stack starter, and skills for both clients |
-| `project-driver/` | The user provides project/product intent and wants the orchestrator to drive successive increments with minimal routine interaction |
-| `plan-driven-build/` | A non-trivial increment needs bounded planning, cold review, implementation, and verification dispatched to other aimux profiles. Requires a second AI CLI — `codex` today — since the orchestrator dispatches rather than builds |
+| `project-driver/` | Outcome-driven increments with Direct, Planned, Orchestrated or Persistent execution |
+| `plan-driven-build/` | A selected Orchestrated increment benefits from separate workers/reviewers; requires a supported worker invocation (`codex` today; direct or aimux) |
+| `documentation-migration/` | Consolidate existing documentation with complete content/evidence mapping, retirement and verification; no agent runtime required |
 | `framework-update/` | A project on an older framework version must be upgraded without losing completed work |
 | `verification-before-completion/` | Any task, story, build, or checklist item is about to be reported done |
 | `systematic-debugging/` | A bug, test failure, crash, or unexpected behavior needs investigating before a fix is proposed |
@@ -35,14 +36,11 @@ answers a different question from the other Clarity documents:
 | `receiving-code-review/` | Review feedback has come back and needs a response |
 | `finishing-a-development-branch/` | A branch is believed done, or its work has landed and needs closing out |
 
-`clarity-bootstrap/`, `project-driver/`, `plan-driven-build/`, and `framework-update/` are
-multi-step workflows dispatched by name. `project-driver/` is the outer project loop: it turns
-documented intent into successive increments and invokes `plan-driven-build/` for each non-trivial
-one. `project-driver/` persists a Mission Mandate across increments and resumed sessions; its
-`scripts/mission-control.sh` continuation state machine and `scripts/authority.sh` approval
-firewall make "continue until complete" executable policy rather than conversational memory.
-`clarity-bootstrap/` sets up an unmanaged project, while `framework-update/` upgrades a managed
-one. `plan-driven-build/` is the execution engine that requires the second CLI noted above.
+These workflow skills are invoked by name. `project-driver/` manages successive outcomes and can
+run without worker dispatch. Only Orchestrated/Persistent execution requires `plan-driven-build/`;
+only Persistent execution uses the external Mission Runner. `documentation-migration/` is a
+self-contained content workflow. Select execution before configuring optional runtime. Existing
+authority and operation-specific verification remain applicable in every form.
 
 The five discipline skills (`verification-before-completion/` through
 `finishing-a-development-branch/`) are single-file, self-contained, and apply to any task an agent
@@ -56,12 +54,13 @@ workflow and do not make the skills depend on one another.
 `old-name new-name since-version` line each. `framework-update` reads it so that a project managing
 a skill under its old name is carried to the new one — both runtime directories, the `skills:` line
 in the AI Context, and references in active documents — instead of being left with a retired copy
-beside an uninstalled successor. Rename or retire a skill by adding a line there in the same commit.
+beside an uninstalled successor. Record a rename in that file in the same commit. A removed name without a successor is retired;
+apply the updater's content-preservation checks before removal.
 
 Adding a framework skill to a project that is already managed is a documented `framework-update`
 path ("Add a skill to a managed project"): copy the whole directory from the recorded release into
-both runtime roots, list it under `skills:`, collect the values its runtime contract needs in one
-question, and run `verify-managed-runtime.sh`.
+both runtime roots, list it under `skills:`, and run `verify-managed-runtime.sh`. Configure runtime
+values only for the selected execution form.
 
 Unrelated changes in project code, build files, tests, or application configuration do not need to
 be committed first. `framework-update` protects its own write surface and proposes a separate
@@ -69,24 +68,18 @@ commit using an explicit path list.
 
 ## How to use a skill
 
-1. Copy the same directory to both client-specific project locations:
+For a new project, use authenticated [clarity-bootstrap](clarity-bootstrap/SKILL.md) to choose
+the minimal setup. For an existing managed project, use the [add-a-skill procedure](framework-update/SKILL.md#add-a-skill-to-a-managed-project)
+against the independently authenticated recorded release. Check both runtime destinations before
+copying: an occupied name, including an ignored directory, is an ownership question, not permission
+to overwrite. Install the entire verified directory in both roots and record its name only after
+the payload verifies. See [authenticated distribution](../framework/security-runtime-guide.md#authenticated-distribution).
 
-   ```bash
-   mkdir -p /path/to/project/.agents/skills /path/to/project/.claude/skills
-   cp -R skills/plan-driven-build /path/to/project/.agents/skills/
-   cp -R skills/plan-driven-build /path/to/project/.claude/skills/
-   diff -qr /path/to/project/.agents/skills/plan-driven-build \
-     /path/to/project/.claude/skills/plan-driven-build
-   ```
-
-2. Review `setup.md` for profiles, sandbox, approval settings, and permissions. This is a
-   one-time setup per machine and determines whether the workflow can run unattended.
-3. Invoke it in Claude Code with `/plan-driven-build`, or in Codex with `$plan-driven-build` or through
-   `/skills`.
-
-Step 2 concerns the machine, not the copied files. Project deviations belong in
-`docs/00-ai-context.md`; leave the copied files unchanged so they can be replaced at the next
-framework update.
+Invoke an installed skill by name, e.g. `$documentation-migration` in Codex or
+`/documentation-migration` in Claude Code. For normal single-session tasks, no worker setup is needed.
+Read [setup.md](plan-driven-build/setup.md) only when dispatch is actually selected; a configured
+client and effective permissions are required for that runtime. Project deviations belong in
+`docs/00-ai-context.md`; leave managed copies unchanged.
 
 ### What the files in `project-driver/` do
 
@@ -99,6 +92,8 @@ framework update.
 | `prompts/mission-cycle.txt` | Bounded instruction for one disposable Codex project-driver work cycle; its final answer never controls mission completion |
 | `prompts/mission-completion-audit.txt` | Fresh independent audit that either confirms the whole Mission Mandate or reopens it for more work |
 | `tests/authority-test.sh` | Regression test for policy/default authority classification |
+| `scripts/select-workflow.sh` | Optional advisory routing from assessed task/availability/control facts; no client or runtime probes |
+| `tests/select-workflow-test.sh` | Scenario regression for routing, optional recovery and required controls |
 | `tests/mission-control-test.sh` | Regression test that successful increments continue and only Reserved actions create human gates |
 | `tests/mission-runner-test.sh` | Regression test for multi-cycle continuation, stagnation bounds, retryable cycle failures, and Reserved gate stops |
 
@@ -115,7 +110,7 @@ framework update.
 | `context-pack.sh` | Compiles exact plan references into the frozen bounded document context used by review/build/verification |
 | `dispatch-tail.sh` | Prints the last events of a dispatch's JSONL stream as one bounded line each, so reading progress does not cost the orchestrator its context |
 | `evidence.sh` | Runs one orchestrator-owned command (a baseline, a browser check, the project gate) and appends a bounded, commit-stamped entry to the evidence file the verifier reads |
-| `project-health.sh` | Reports, without blocking, the rules nothing else enforces: AI Context size, stale plans, old uncommitted work, a cloud-synced or space-containing path, runtime-copy drift, and a run of plans that deliver no requirement |
+| `project-health.sh` | Reports, without blocking: AI Context size, stale plans, old uncommitted work, a cloud-synced or space-containing path, missing or different copies of declared managed skills (not authenticated release verification), and plans that deliver no requirement |
 | `usage.awk` | Extracts token usage from a Codex event stream, including a run that died on its budget before reporting a completed turn |
 | `tests/dispatch-test.sh` | Regression test for profile resolution, CLI flag ordering, telemetry, sentinels, silent hangs, hard wall timeouts, and watchdog recovery |
 | `tests/context-pack-test.sh` | Regression test for heading extraction, byte ceilings, and cold-context rejection |
@@ -125,7 +120,7 @@ framework update.
 | `setup.md` | One-time setup for profiles, permissions, and gitignore |
 | `settings.example.json` | Claude Code permissions example |
 
-Skills are versioned in the project repository like all other documentation. Use `git check-ignore`
+Skills are versioned in the project repository like all other documentation. Use `git check-ignore --no-index`
 to ensure broad `.claude/` or `.agents/` rules do not exclude the managed copies while local
 settings, credentials, and caches remain ignored.
 
@@ -157,15 +152,17 @@ always better shown as a table (see `plan-driven-build/`'s Gate profiles) than a
 
 ## Precedence
 
-1. An explicit user instruction in the session
+Within mandatory Reserved floors, applicable required checks and native controls:
+
+1. An authorized explicit user instruction in the session
 2. The project's `docs/` — its decisions, conventions, and deviations
-3. The project's framework-owned `AGENTS.md` — how to work where `docs/` is silent
-4. The skill's `SKILL.md`
+3. The project's framework-owned `AGENTS.md` — stack defaults where `docs/` is silent
+4. The skill's `SKILL.md` — workflow procedure, not a grant of authority
 
 `CLAUDE.md` is absent from this order deliberately: it contains only `@AGENTS.md` and carries no
-rules of its own. A skill that conflicts with `docs/` or `AGENTS.md` must be adapted, not followed
-blindly.
+rules of its own. Resolve conflicts within the existing authority model; do not bypass required controls or edit
+managed copies. See [instruction ownership](../framework/workflow-execution-guide.md#instruction-ownership-and-precedence).
 
 ---
 
-*Clarity Framework v4.7.0*
+*Clarity Framework v4.8.0*

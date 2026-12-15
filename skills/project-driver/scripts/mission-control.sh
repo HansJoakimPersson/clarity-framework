@@ -15,6 +15,35 @@ STATE="$STATE_ROOT/active.tsv"
 GOAL="$STATE_ROOT/goal.txt"
 GATES="$STATE_ROOT/gates"
 LOCK_DIR="$STATE_ROOT/runner.lock"
+CONTROL_LOCK="$STATE_ROOT/controller.lock"
+umask 077
+
+pending_gate_record_tmp=''
+pending_gate_reason_tmp=''
+pending_gate_record_path=''
+pending_gate_reason_path=''
+pending_gate_record_published=0
+pending_gate_reason_published=0
+
+cleanup_controller_lock() {
+  local gate_published=$pending_gate_record_published reason_published=$pending_gate_reason_published
+  if [ -n "$pending_gate_record_tmp" ] && [ -e "$pending_gate_record_tmp" ] &&
+     [ -n "$pending_gate_record_path" ] && [ -e "$pending_gate_record_path" ] &&
+     [ "$pending_gate_record_tmp" -ef "$pending_gate_record_path" ]; then
+    gate_published=1
+  fi
+  if [ -n "$pending_gate_reason_tmp" ] && [ -e "$pending_gate_reason_tmp" ] &&
+     [ -n "$pending_gate_reason_path" ] && [ -e "$pending_gate_reason_path" ] &&
+     [ "$pending_gate_reason_tmp" -ef "$pending_gate_reason_path" ]; then
+    reason_published=1
+  fi
+  [ -z "$pending_gate_record_tmp" ] || rm -f -- "$pending_gate_record_tmp" 2>/dev/null || true
+  [ -z "$pending_gate_reason_tmp" ] || rm -f -- "$pending_gate_reason_tmp" 2>/dev/null || true
+  if [ "$reason_published" = 1 ] && [ "$gate_published" != 1 ]; then
+    rm -f -- "$pending_gate_reason_path" 2>/dev/null || true
+  fi
+  rmdir "$CONTROL_LOCK" 2>/dev/null || true
+}
 
 get_state() {
   local key=$1
@@ -22,9 +51,32 @@ get_state() {
   awk -F '\t' -v k="$key" '$1 == k { print substr($0, index($0, "\t") + 1); exit }' "$STATE"
 }
 
+active_goal_file() {
+  local goal_name mission_id goal_path goal_fields
+  goal_fields=$(awk -F '\t' '$1 == "goal_file" { count++; if (NF != 2) malformed=1 }
+    END { if (malformed) print "malformed"; else print count+0 }' "$STATE")
+  if [ "$goal_fields" = 0 ]; then
+    printf '%s\n' "$GOAL"
+    return 0
+  fi
+  [ "$goal_fields" = 1 ] || die 'mission-control.sh: active mission has an invalid goal_file field'
+  goal_name=$(get_state goal_file)
+  [ -n "$goal_name" ] || die 'mission-control.sh: active mission has an empty goal_file'
+  mission_id=$(get_state id)
+  case "$goal_name" in
+    "goal.$mission_id."????????) ;;
+    *) die 'mission-control.sh: active mission has an invalid goal_file' ;;
+  esac
+  case "$goal_name" in */*) die 'mission-control.sh: active mission goal_file must be a basename' ;; esac
+  goal_path="$STATE_ROOT/$goal_name"
+  [ -f "$goal_path" ] && [ ! -L "$goal_path" ] ||
+    die 'mission-control.sh: active mission goal record is missing or unsafe'
+  printf '%s\n' "$goal_path"
+}
+
 put_state() {
   local key=$1 value=$2 tmp
-  tmp="$STATE.tmp.$"
+  tmp=$(mktemp "$STATE.tmp.XXXXXXXX") || die 'mission-control.sh: cannot create state staging file'
   awk -F '\t' -v k="$key" '$1 != k { print }' "$STATE" > "$tmp"
   printf '%s\t%s\n' "$key" "$value" >> "$tmp"
   mv -- "$tmp" "$STATE"
@@ -32,7 +84,7 @@ put_state() {
 
 drop_state() {
   local key=$1 tmp
-  tmp="$STATE.tmp.$"
+  tmp=$(mktemp "$STATE.tmp.XXXXXXXX") || die 'mission-control.sh: cannot create state staging file'
   awk -F '\t' -v k="$key" '$1 != k { print }' "$STATE" > "$tmp"
   mv -- "$tmp" "$STATE"
 }
@@ -93,6 +145,21 @@ command=${1:-}
 [ -n "$command" ] || die 'mission-control.sh: command required'
 shift
 
+# Serialize cooperating controller writers, including gate resolutions. Do not recover
+# abandoned locks automatically. Read-only status remains available for diagnosis.
+case "$command" in
+  start|authorize|resolve-gate|checkpoint|finalize-completion-request|discard-completion-request|confirm-completion|finalize-completion-audit)
+    mkdir -p -- "$STATE_ROOT"
+    if ! mkdir "$CONTROL_LOCK" 2>/dev/null; then
+      die 'mission-control.sh: controller busy or unresolved lock; inspect before recovery'
+    fi
+    trap cleanup_controller_lock EXIT
+    trap 'exit 130' HUP INT TERM
+    ;;
+  status) ;;
+  *) die "mission-control.sh: unknown command '$command'" ;;
+esac
+
 case "$command" in
   start)
     goal=''
@@ -123,7 +190,8 @@ case "$command" in
     fi
 
     if [ -r "$STATE" ] && running_status "$(get_state status || true)" && [ "$replace" != yes ]; then
-      stored_goal=$(cat "$GOAL" 2>/dev/null || true)
+      stored_goal_path=$(active_goal_file)
+      stored_goal=$(cat "$stored_goal_path" 2>/dev/null || true)
       if [ -n "$stored_goal" ] && [ "$stored_goal" != "$goal" ]; then
         printf 'MISSION\tdecision=GOAL_CONFLICT\tid=%s\tstatus=%s\n' "$(get_state id)" "$(get_state status)" >&2
         exit 40
@@ -132,17 +200,35 @@ case "$command" in
       exit 0
     fi
 
+    # A runner may initialize its own mission after acquiring the runner lock.
+    # An external caller must not replace/create a mission under an unresolved owner.
+    if [ -e "$LOCK_DIR" ] || [ -L "$LOCK_DIR" ]; then
+      owner_pid=$(cat "$LOCK_DIR/pid" 2>/dev/null || true)
+      [ "$replace" != yes ] && [ "$owner_pid" = "$PPID" ] ||
+        die 'mission-control.sh: existing runner ownership blocks mission replacement or creation'
+    fi
     mkdir -p -- "$GATES"
     id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+    goal_path=$(mktemp "$STATE_ROOT/goal.$id.XXXXXXXX") || die 'mission-control.sh: cannot create goal record'
+    goal_file=${goal_path##*/}
+    state_tmp=$(mktemp "$STATE.tmp.XXXXXXXX") || {
+      rm -f -- "$goal_path"
+      die 'mission-control.sh: cannot create state staging file'
+    }
     {
       printf 'id\t%s\n' "$id"
+      printf 'goal_file\t%s\n' "$goal_file"
       printf 'status\tactive\n'
       printf 'mode\t%s\n' "$mode"
       printf 'started_epoch\t%s\n' "$(date +%s)"
       printf 'deadline_epoch\t%s\n' "$deadline"
       printf 'human_gate_policy\t%s\n' "$gate_policy"
-    } > "$STATE"
-    printf '%s\n' "$goal" > "$GOAL"
+    } > "$state_tmp"
+    printf '%s\n' "$goal" > "$goal_path"
+    if ! mv -- "$state_tmp" "$STATE"; then
+      rm -f -- "$state_tmp" "$goal_path"
+      die 'mission-control.sh: cannot publish active mission state; prior mission remains active'
+    fi
     printf 'MISSION\tdecision=STARTED\tid=%s\tmode=%s\n' "$id" "$mode"
     ;;
 
@@ -186,14 +272,32 @@ case "$command" in
       20)
         mkdir -p -- "$GATES"
         gate_id="HG-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+        pending_gate_record_path="$GATES/$gate_id.tsv"
+        pending_gate_reason_path="$GATES/$gate_id.reason.txt"
+        pending_gate_reason_tmp=$(mktemp "$GATES/.reason.$gate_id.XXXXXXXX") ||
+          die 'mission-control.sh authorize: cannot stage gate reason'
+        pending_gate_record_tmp=$(mktemp "$GATES/.gate.$gate_id.XXXXXXXX") ||
+          die 'mission-control.sh authorize: cannot stage gate record'
+        printf '%s\n' "$reason" > "$pending_gate_reason_tmp"
         {
           printf 'id\t%s\n' "$gate_id"
           printf 'status\topen\n'
           printf 'action\t%s\n' "$action"
           printf 'impact\t%s\n' "$impact"
           printf 'mission_id\t%s\n' "$(get_state id)"
-        } > "$GATES/$gate_id.tsv"
-        printf '%s\n' "$reason" > "$GATES/$gate_id.reason.txt"
+        } > "$pending_gate_record_tmp"
+        if ! ln "$pending_gate_reason_tmp" "$pending_gate_reason_path"; then
+          die 'mission-control.sh authorize: cannot publish gate reason'
+        fi
+        pending_gate_reason_published=1
+        rm -f -- "$pending_gate_reason_tmp"
+        pending_gate_reason_tmp=''
+        if ! ln "$pending_gate_record_tmp" "$pending_gate_record_path"; then
+          die 'mission-control.sh authorize: cannot publish gate record'
+        fi
+        pending_gate_record_published=1
+        rm -f -- "$pending_gate_record_tmp"
+        pending_gate_record_tmp=''
         printf '%s\n' "$auth"
         printf 'MISSION\tdecision=HUMAN_GATE\tgate_id=%s\taction=%s\n' "$gate_id" "$action"
         exit 20
@@ -223,10 +327,54 @@ case "$command" in
     require_gate_for_active_mission "$gate_file"
     gate_status=$(awk -F '\t' '$1 == "status" { print $2; exit }' "$gate_file")
     [ "$gate_status" = open ] || die "mission-control.sh resolve-gate: gate '$gate' is not open"
-    tmp="$gate_file.tmp.$$"
+    # A per-gate claim is permanent for this gate ID, independent of the transient
+    # controller mutex. Even a contender that read an outdated open record cannot
+    # acquire the same claim after the first resolver releases the controller lock.
+    # An interruption after claiming is deliberately unresolved, never retried.
+    claim="$gate_file.resolution"
+    if ! mkdir "$claim" 2>/dev/null; then
+      die "mission-control.sh resolve-gate: gate '$gate' resolution already claimed; inspect before recovery"
+    fi
+    # Publish a complete decision with a no-replacement hard link, not a redirection
+    # that could truncate an existing decision. Keep the claim if anything fails.
+    decision_tmp=$(mktemp "$GATES/.decision.XXXXXXXX") ||
+      die 'mission-control.sh resolve-gate: cannot stage decision; claim retained'
+    printf 'gate_id\t%s\nmission_id\t%s\nresolution\t%s\n' "$gate" "$(get_state id)" "$resolution" > "$decision_tmp"
+    if ! ln "$decision_tmp" "$claim/decision.tsv"; then
+      rm -f -- "$decision_tmp"
+      # A valid existing decision is an explicit competing-resolution rejection,
+      # not a successful retry. An invalid or unavailable decision is unresolved.
+      existing="$claim/decision.tsv"
+      if [ -f "$existing" ] && [ ! -L "$existing" ] &&
+         awk -F '\t' -v gate="$gate" -v mission="$(get_state id)" '
+           NF != 2 { bad=1 }
+           $1=="gate_id" { g++; if ($2!=gate) bad=1; next }
+           $1=="mission_id" { m++; if ($2!=mission) bad=1; next }
+           $1=="resolution" { r++; if ($2!="approved" && $2!="declined") bad=1; next }
+           { bad=1 }
+           END { exit !(g==1 && m==1 && r==1 && !bad) }
+         ' "$existing"; then
+        die 'mission-control.sh resolve-gate: resolution already published; claim retained'
+      fi
+      die 'mission-control.sh resolve-gate: decision already exists or could not be published; claim retained'
+    fi
+    cmp -s "$decision_tmp" "$claim/decision.tsv" ||
+      die 'mission-control.sh resolve-gate: inconsistent decision publication; claim retained'
+    rm -f -- "$decision_tmp"
+    tmp=$(mktemp "$gate_file.tmp.XXXXXXXX") || die 'mission-control.sh: cannot stage gate resolution'
     awk -F '\t' '$1 != "status" && $1 != "resolution" { print }' "$gate_file" > "$tmp"
     printf 'status\tclosed\nresolution\t%s\n' "$resolution" >> "$tmp"
-    mv -- "$tmp" "$gate_file"
+    if ! mv -- "$tmp" "$gate_file"; then
+      if ! rm -f -- "$tmp"; then
+        die "mission-control.sh resolve-gate: cannot publish gate record; claim retained and staging file remains at $tmp"
+      fi
+      die 'mission-control.sh resolve-gate: cannot publish gate record; decision claim retained'
+    fi
+    # A successful report must agree with the committed gate record and the retained claim.
+    if ! grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$claim/decision.tsv" ||
+       ! grep -Fxq "$(printf 'resolution\t%s' "$resolution")" "$gate_file"; then
+      die 'mission-control.sh resolve-gate: inconsistent gate record; claim retained'
+    fi
     printf 'MISSION\tdecision=GATE_RESOLVED\tgate_id=%s\tresolution=%s\n' "$gate" "$resolution"
     ;;
 
@@ -254,6 +402,7 @@ case "$command" in
         die 'mission-control.sh: mission completion must be requested by a runner-owned work cycle'
       [ "${CLARITY_MISSION_COMPLETION_AUDIT:-0}" != 1 ] ||
         die 'mission-control.sh: completion audit must use confirm-completion, not checkpoint --project-complete yes'
+      [[ "$CLARITY_MISSION_CYCLE" =~ ^[0-9]+$ ]] || die 'mission-control.sh: invalid cycle ID'
       put_state completion_requested_by_cycle "$CLARITY_MISSION_CYCLE"
       put_state completion_requested_epoch "$(date +%s)"
       printf 'MISSION\tdecision=COMPLETION_REQUESTED\tid=%s\tcycle=%s\n'         "$(get_state id)" "$CLARITY_MISSION_CYCLE"
@@ -359,6 +508,7 @@ case "$command" in
       die 'mission-control.sh confirm-completion: --result must be complete or continue' ;;
     esac
 
+    [[ "${CLARITY_MISSION_CYCLE:-}" =~ ^[0-9]+$ ]] || die 'mission-control.sh: invalid audit cycle ID'
     mkdir -p -- "$STATE_ROOT"
     printf '%s\n' "$reason" > "$STATE_ROOT/completion-audit-reason.txt"
     put_state completion_audit_result "$result"

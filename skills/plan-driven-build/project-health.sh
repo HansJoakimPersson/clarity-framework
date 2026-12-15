@@ -114,17 +114,27 @@ fi
 
 # --- Work that exists only in the working tree -------------------------------------------------
 old_dirty=0; dirty=0
-for path in $(git diff --name-only HEAD 2>/dev/null | tr ' ' '?'); do
-  dirty=$((dirty + 1))
-  [ -e "$path" ] || continue
-  [ -z "$(find "$path" -mtime +0 2>/dev/null)" ] || old_dirty=$((old_dirty + 1))
-done
-untracked=$(git ls-files --others --exclude-standard 2>/dev/null | wc -l | tr -d ' ')
-if [ "$old_dirty" -gt 0 ]; then
-  note worktree "$old_dirty of $dirty modified tracked files were last changed more than a day ago and are still uncommitted; commit or discard before building on them"
-elif [ "$dirty" -gt 0 ] || [ "$untracked" -gt 0 ]; then
-  ok worktree "$dirty modified, $untracked untracked, none older than a day"
+if git rev-parse --verify HEAD >/dev/null 2>&1; then
+  counts=$(git diff --name-only -z HEAD -- | xargs -0 sh -c '
+    for path do
+      if [ -e "./$path" ] && [ -n "$(find "./$path" -mtime +0 2>/dev/null)" ]; then
+        printf "old\n"
+      else
+        printf "other\n"
+      fi
+    done
+  ' sh | awk '{ n++ } $0 == "old" { old++ } END { print n+0, old+0 }')
+  dirty=${counts% *}
+  old_dirty=${counts#* }
 else
+  note worktree 'no HEAD commit; tracked change age cannot be assessed'
+fi
+untracked=$(git ls-files -z --others --exclude-standard | tr -cd '\000' | wc -c | tr -d '[:space:]')
+if [ "$old_dirty" -gt 0 ]; then
+  note worktree "$old_dirty of $dirty modified tracked files were last changed more than a day ago and are still uncommitted; preserve or commit before building on them"
+elif [ "$dirty" -gt 0 ] || [ "$untracked" -gt 0 ]; then
+  ok worktree "$dirty modified, $untracked untracked, no tracked modification older than a day detected"
+elif git rev-parse --verify HEAD >/dev/null 2>&1; then
   ok worktree clean
 fi
 
@@ -139,24 +149,51 @@ case "$ROOT" in
 esac
 
 # --- Runtime copies of managed skills ------------------------------------------------------------
-if [ -d .agents/skills ] && [ -d .claude/skills ]; then
-  drift=''
-  for dir in .agents/skills/*/; do
-    [ -d "$dir" ] || continue
-    name=$(basename "$dir")
-    [ -d ".claude/skills/$name" ] || continue
-    diff -qr ".agents/skills/$name" ".claude/skills/$name" >/dev/null 2>&1 || drift="$drift $name"
-  done
-  if [ -n "$drift" ]; then
-    note skills "the .agents and .claude copies differ for:$drift. Managed skills are framework-owned; project changes inside them are lost at the next update"
-  else
-    ok skills 'runtime copies match'
-  fi
+# The project inventory, not the contents of either runtime directory, defines ownership.
+managed_count=0
+if [ -r "$ctx" ]; then
+  managed_count=$(awk '/^skills:[[:space:]]*/ { n++ } END { print n+0 }' "$ctx")
+fi
+if [ "$managed_count" -eq 1 ]; then
+  managed=$(sed -n 's/^skills:[[:space:]]*//p' "$ctx" | tr -d '[:space:]')
+  case "$managed" in
+    ''|none) ok skills 'no Clarity-managed skills declared' ;;
+    *)
+      if ! printf '%s\n' "$managed" | grep -Eq '^[a-z0-9][a-z0-9-]*(,[a-z0-9][a-z0-9-]*)*$'; then
+        note skills 'invalid managed skills inventory; cannot assess runtime copies'
+      else
+        names=$(printf '%s\n' "$managed" | tr ',' '\n')
+        duplicates=$(printf '%s\n' "$names" | sort | uniq -d)
+        if [ -n "$duplicates" ]; then
+          note skills 'duplicate names in managed skills inventory; cannot assess runtime copies'
+        else
+          drift=''
+          for name in $names; do
+            left=".agents/skills/$name"
+            right=".claude/skills/$name"
+            if [ ! -f "$left/SKILL.md" ] || [ ! -f "$right/SKILL.md" ]; then
+              note skills "managed skill $name missing SKILL.md in one or both runtime roots"
+              drift=yes
+            elif ! diff -qr -x .DS_Store "$left" "$right" >/dev/null 2>&1; then
+              note skills "managed skill $name runtime copies differ or cannot be compared"
+              drift=yes
+            fi
+          done
+          [ -n "$drift" ] || ok skills 'managed runtime copies match (pair comparison only)'
+        fi
+      fi ;;
+  esac
+elif [ "$managed_count" -gt 1 ] || [ -d .agents/skills ] || [ -d .claude/skills ]; then
+  note skills 'missing or ambiguous managed skills inventory; cannot assess runtime copies'
 fi
 
 # --- Tooling the documents claim -------------------------------------------------------------------
 if [ -d "$DOCS" ] && grep -rlqi 'github actions' "$DOCS"/[0-9][0-9]-*.md 2>/dev/null; then
-  if ! ls .github/workflows/*.yml .github/workflows/*.yaml >/dev/null 2>&1; then
+  has_workflow=no
+  for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+    if [ -f "$workflow" ]; then has_workflow=yes; break; fi
+  done
+  if [ "$has_workflow" = no ]; then
     note tooling 'the documents describe GitHub Actions but .github/workflows/ has no workflow'
   fi
 fi

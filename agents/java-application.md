@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.5
+# AGENTS.md - Java Application v1.12
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -6,7 +6,7 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 
 - Apply **Core Rules** to every Java task.
 - Apply only profiles matching the repository.
-- Framework-owned; replaced on update. Project rules in `docs/` take precedence.
+- Framework-owned; replaced on update. Project rules belong in `docs/`.
 - `docs/00-ai-context.md` maps canonical document names to project paths. Read `docs/archive/` only for needed history.
 
 ## Core Rules
@@ -25,29 +25,25 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 - Prefer standard Java/JDK/framework facilities over custom infrastructure.
 - Never commit credentials, tokens, personal data, private paths or secrets.
 - Do not weaken security, validation, tests, or quality gates to make a change pass.
-- Ask only at Escalation/Reserved boundaries; resolve reversible details from evidence and documented intent.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 
 ### Workflow
 
-1. Use the runtime-injected instructions; do not reread `AGENTS.md` merely because a prompt names it.
-2. Read `docs/00-ai-context.md` when present, then only task-relevant hot/warm sections. For a
-   dispatched Clarity run, use its frozen context pack instead of scanning `docs/`. Read the
-   remaining documents only when the task touches their subject, never speculatively:
-   - `docs/03-sad.md` — the change adds or moves a component, crosses a module boundary, or the
-     destination is unclear
-   - `docs/02-requirements.md` — the task touches functional behavior
-   - `docs/04-data-model-api.md` — the task touches persistence, data structures, or API contracts
-3. Inspect build files, relevant source, tests, and configuration before editing — never guess field
-   names or method signatures.
-4. Identify the affected boundary: domain, persistence, API, UI, integration, packaging, operations.
-5. For non-trivial logic, write or update a failing test first when the repository supports it.
-6. Implement the smallest coherent change and run targeted checks before broader checks.
-7. Update Clarity documents only when requirements, architecture, contracts, deployment, testing,
-   operations, or durable decisions changed — in the owning section, never as an appended dated
-   note; a new ADR takes the highest number plus one.
-8. Report completion, verification, material assumptions, and unresolved Escalation/Reserved items.
+1. Use injected instructions and `docs/00-ai-context.md` when present. Read only task-relevant
+   documents: 03 for architecture, 02 for behavior, 04 for data/API. A dispatched run uses its
+   frozen context pack instead of scanning docs.
+2. Docs/analysis/admin: Direct or Planned; skip implementation-only gates. For code, inspect
+   source, tests, build and config; identify the affected boundary.
+3. Implement the smallest coherent change; follow **Testing** for test-first decisions and
+   verification scope.
+4. Update only affected canonical document sections; new ADRs use the next ID. Report outcome,
+   evidence and unresolved decisions.
 
 ### When dispatched by an orchestrator
+
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - Goal, Included, Excluded, requirements, and documented architecture are authoritative.
 - Resolve local reversible plan gaps from repository evidence when they remain inside those
@@ -124,10 +120,9 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 
 ### Documentation and Definition of Done
 
-- Add Javadoc for all newly added or materially changed types and methods — public, protected, and
-  private — documenting behavior, invariants, edge cases, and failure modes; use `{@link TypeName}`
-  for existing types, and do not restate the method/class name or add comments that merely restate
-  syntax.
+- Document public/protected APIs and changed types when their contracts need explanation. Use
+  Javadoc for non-obvious invariants, edge cases, and failure modes; private comments should explain
+  decisions rather than restate code.
 - Update README, usage docs, API docs, or release notes when user-visible behavior changes.
 
 A change is done when:
@@ -141,7 +136,8 @@ A change is done when:
 
 Completion notes state whether the task is done, commands executed, and test results
 (run/failure/error/skipped counts when reported). Do not list changed files — the diff shows them.
-If checks could not run locally, explain why and name the CI job that should run instead.
+If a check cannot run locally, state why and what remains; name a CI job only if the repository
+defines one.
 
 ## Profile: Maven
 
@@ -162,10 +158,11 @@ Apply when `pom.xml` exists.
 - Add dependencies in the owning module only; use managed versions rather than overriding a platform,
   and use correct scopes (`test`, `provided`, `runtime`, or compile).
 - Do not add repositories or plugin repositories without a task-driven reason.
-- Run static analysis with `maven-pmd-plugin` bound to `verify`: fail the build on PMD's
-  `bestpractices`, `errorprone`, `design`, `codestyle`, `documentation`, `multithreading`, and
-  `security` category rulesets; run `performance.xml` in a second execution with
-  `failOnViolation=false`, reporting without blocking.
+- If the project uses PMD, run its configured checks with the normal verification command and
+  preserve their failure policy. Do not add PMD or bind a new analysis plugin solely because this
+  starter mentions it; adopt static-analysis tooling when project requirements justify the cost.
+- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
+  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Gradle
 
@@ -184,9 +181,11 @@ Apply when `build.gradle[.kts]` exists.
 - Use the narrow task first, then the project's normal `check`/build gate.
 - Do not bypass dependency locking, verification metadata, or configured quality tasks, and do not
   make the build depend on IDE-only behavior.
-- Run static analysis with the `pmd` plugin: configure `pmdMain`/`pmdTest` with the same seven
-  blocking category rulesets as Maven, plus a separate PMD task for `performance.xml` with
-  `ignoreFailures = true`, reporting without blocking `check`.
+- If the project applies Gradle's `pmd` plugin, run its configured checks through the normal
+  verification lifecycle and preserve their failure policy. Do not apply PMD solely because this
+  starter mentions it; add analysis tooling when project requirements justify the cost.
+- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
+  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Lombok
 
@@ -391,4 +390,4 @@ of it.
 
 ---
 
-*Clarity Framework v4.7.0 - Java Application Agent Starter*
+*Clarity Framework v4.8.0 - Java Application Agent Starter*

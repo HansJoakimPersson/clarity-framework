@@ -7,8 +7,15 @@ RUNNER="$SKILLDIR/scripts/mission-runner.sh"
 MISSION="$SKILLDIR/scripts/mission-control.sh"
 TEST_ROOT=$(mktemp -d)
 scenario=setup
+probe_runner_pid=''
+ensure_probe_pid=''
 cleanup_test() {
-  local rc=$?
+  local rc=$? pid
+  for pid in "$ensure_probe_pid" "$probe_runner_pid"; do
+    [ -n "$pid" ] || continue
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  done
   if [ "$rc" -ne 0 ]; then
     printf 'mission-runner-test: failed scenario=%s status=%s\n' "$scenario" "$rc" >&2
     printf '%s\n' "runner output:" "${out:-<none>}" >&2
@@ -353,8 +360,14 @@ printf 'mission_id\t%s\n' "$mission5" > "$CLARITY_MISSION_DIR/runner.lock/owner.
 out=$(bash "$RUNNER" --ensure-running)
 printf '%s\n' "$out" | grep -F 'decision=ALREADY_RUNNING' >/dev/null
 
-# The same live PID cannot claim a different active mission.
-bash "$MISSION" start --replace --goal 'Mission five replacement' --mode until-complete >/dev/null
+# An external replacement is blocked while ownership exists.
+rc=0
+out=$(bash "$MISSION" start --replace --goal 'Mission five replacement' --mode until-complete 2>&1) || rc=$?
+test "$rc" -eq 2
+printf '%s\n' "$out" | grep -F 'existing runner ownership blocks' >/dev/null
+test "$(awk -F '\t' '$1=="id"{print $2}' "$CLARITY_MISSION_DIR/active.tsv")" = "$mission5"
+# Simulate a state mismatch directly in the disposable fixture, not through the controller.
+printf 'mission_id\tdifferent-mission\n' > "$CLARITY_MISSION_DIR/runner.lock/owner.tsv"
 set +e
 out=$(bash "$RUNNER" --ensure-running 2>&1)
 rc=$?
@@ -364,6 +377,141 @@ printf '%s\n' "$out" | grep -F 'decision=OWNER_MISMATCH' >/dev/null
 kill "$fake_runner_pid" 2>/dev/null || true
 wait "$fake_runner_pid" 2>/dev/null || true
 rm -rf "$CLARITY_MISSION_DIR"
+
+# 5a. An incomplete or stale lock is not permission to start or replace a mission.
+scenario=5a
+export CLARITY_MISSION_DIR="$TEST_ROOT/state5a"
+mkdir -p "$CLARITY_MISSION_DIR/runner.lock"
+printf 'unresolved owner data\n' > "$CLARITY_MISSION_DIR/runner.lock/marker"
+rc=0
+out=$(bash "$RUNNER" --goal 'Must not create mission' --max-cycles 1 2>&1) || rc=$?
+test "$rc" -eq 36
+printf '%s\n' "$out" | grep -F 'OWNER_UNRESOLVED' >/dev/null
+test ! -e "$CLARITY_MISSION_DIR/active.tsv"
+test ! -e "$CLARITY_MISSION_DIR/runner.tsv"
+test -f "$CLARITY_MISSION_DIR/runner.lock/marker"
+rc=0
+out=$(bash "$RUNNER" --goal 'Must not create mission' --ensure-running 2>&1) || rc=$?
+test "$rc" -eq 36
+test -f "$CLARITY_MISSION_DIR/runner.lock/marker"
+test ! -e "$CLARITY_MISSION_DIR/active.tsv"
+
+# 5b. A concurrent ensure-running call must tolerate the live owner's initialization window.
+scenario=5b
+export CLARITY_MISSION_DIR="$TEST_ROOT/state5b"
+bash "$MISSION" start --goal 'Mission five-b' --mode until-complete >/dev/null
+mission5b=$(awk -F '\t' '$1=="id"{print $2}' "$CLARITY_MISSION_DIR/active.tsv")
+mkdir -p "$CLARITY_MISSION_DIR/runner.lock" "$TEST_ROOT/owner-probe-bin"
+sleep 30 &
+probe_runner_pid=$!
+printf '%s\n' "$probe_runner_pid" > "$CLARITY_MISSION_DIR/runner.lock/pid"
+cat > "$TEST_ROOT/owner-probe-bin/sleep" <<'PROBESLEEP'
+#!/bin/sh
+if [ ! -e "$OWNER_WAIT_MARKER" ]; then : > "$OWNER_WAIT_MARKER"; fi
+exec /bin/sleep "$@"
+PROBESLEEP
+chmod 700 "$TEST_ROOT/owner-probe-bin/sleep"
+OWNER_WAIT_MARKER="$TEST_ROOT/owner-waiting" \
+  PATH="$TEST_ROOT/owner-probe-bin:$PATH" \
+  bash "$RUNNER" --ensure-running > "$TEST_ROOT/owner-probe.out" 2>&1 &
+ensure_probe_pid=$!
+probe_wait=0
+while [ ! -e "$TEST_ROOT/owner-waiting" ] &&
+      [ ! -s "$TEST_ROOT/owner-probe.out" ] && [ "$probe_wait" -lt 200 ]; do
+  sleep 0.01
+  probe_wait=$((probe_wait + 1))
+done
+if [ ! -e "$TEST_ROOT/owner-waiting" ]; then
+  printf '%s\n' 'mission-runner-test: incomplete live owner was not treated as initializing' >&2
+  cat "$TEST_ROOT/owner-probe.out" >&2
+  exit 1
+fi
+test ! -s "$TEST_ROOT/owner-probe.out"
+printf 'mission_id\t%s\n' "$mission5b" > "$CLARITY_MISSION_DIR/runner.lock/owner.tsv"
+{
+  printf 'pid\t%s\n' "$probe_runner_pid"
+  printf 'mission_id\t%s\n' "$mission5b"
+  printf 'ready_epoch\t1\n'
+} > "$CLARITY_MISSION_DIR/runner.lock/ready.tsv"
+set +e
+wait "$ensure_probe_pid"
+rc=$?
+set -e
+ensure_probe_pid=''
+test "$rc" -eq 0
+grep -F 'decision=ALREADY_RUNNING' "$TEST_ROOT/owner-probe.out" >/dev/null
+kill "$probe_runner_pid" 2>/dev/null || true
+wait "$probe_runner_pid" 2>/dev/null || true
+probe_runner_pid=''
+
+# 5c. Owner metadata publication is atomic; a failed rename leaves no partial live lock.
+scenario=5c
+REPO5C="$TEST_ROOT/repo5c"
+new_repo "$REPO5C"
+export CLARITY_MISSION_DIR="$TEST_ROOT/state5c"
+export CLARITY_TEST_CYCLE_COUNT_FILE="$TEST_ROOT/cycles5c"
+export CLARITY_TEST_MODE=complete-on-second
+bash "$MISSION" start --goal 'Mission five-c' --mode until-complete >/dev/null
+mkdir "$TEST_ROOT/failing-owner-mv"
+cat > "$TEST_ROOT/failing-owner-mv/mv" <<'FAILINGOWNERMV'
+#!/usr/bin/env bash
+destination=''
+for argument do destination=$argument; done
+if [ "$destination" = "$FAIL_OWNER_DEST" ]; then
+  printf '%s\n' 'injected owner publication failure' >&2
+  exit 1
+fi
+exec /bin/mv "$@"
+FAILINGOWNERMV
+chmod 700 "$TEST_ROOT/failing-owner-mv/mv"
+set +e
+out=$(cd "$REPO5C" && PATH="$TEST_ROOT/failing-owner-mv:$PATH" \
+  FAIL_OWNER_DEST="$CLARITY_MISSION_DIR/runner.lock/owner.tsv" \
+  bash "$RUNNER" --max-cycles 5 --poll-seconds 1 2>&1)
+rc=$?
+set -e
+test "$rc" -ne 0
+printf '%s\n' "$out" | grep -F 'injected owner publication failure' >/dev/null
+test ! -d "$CLARITY_MISSION_DIR/runner.lock"
+test ! -e "$CLARITY_TEST_CYCLE_COUNT_FILE"
+out=$(cd "$REPO5C" && bash "$RUNNER" --max-cycles 5 --poll-seconds 1)
+test "$(cat "$CLARITY_TEST_CYCLE_COUNT_FILE")" = 3
+printf '%s\n' "$out" | grep -F 'decision=COMPLETE' >/dev/null
+
+# 5d. PID publication failure creates neither a mission nor an unresolved owned lock.
+scenario=5d
+REPO5D="$TEST_ROOT/repo5d"
+new_repo "$REPO5D"
+export CLARITY_MISSION_DIR="$TEST_ROOT/state5d"
+export CLARITY_TEST_CYCLE_COUNT_FILE="$TEST_ROOT/cycles5d"
+export CLARITY_TEST_MODE=complete-on-second
+mkdir "$TEST_ROOT/failing-pid-mv"
+cat > "$TEST_ROOT/failing-pid-mv/mv" <<'FAILINGPIDMV'
+#!/usr/bin/env bash
+destination=''
+for argument do destination=$argument; done
+if [ "$destination" = "$FAIL_PID_DEST" ]; then
+  printf '%s\n' 'injected PID publication failure' >&2
+  exit 1
+fi
+exec /bin/mv "$@"
+FAILINGPIDMV
+chmod 700 "$TEST_ROOT/failing-pid-mv/mv"
+set +e
+out=$(cd "$REPO5D" && PATH="$TEST_ROOT/failing-pid-mv:$PATH" \
+  FAIL_PID_DEST="$CLARITY_MISSION_DIR/runner.lock/pid" \
+  bash "$RUNNER" --goal 'Mission five-d' --max-cycles 5 --poll-seconds 1 2>&1)
+rc=$?
+set -e
+test "$rc" -ne 0
+printf '%s\n' "$out" | grep -F 'injected PID publication failure' >/dev/null
+test ! -e "$CLARITY_MISSION_DIR/active.tsv"
+test ! -e "$CLARITY_MISSION_DIR/runner.tsv"
+test ! -d "$CLARITY_MISSION_DIR/runner.lock"
+test ! -e "$CLARITY_TEST_CYCLE_COUNT_FILE"
+out=$(cd "$REPO5D" && bash "$RUNNER" --goal 'Mission five-d' --max-cycles 5 --poll-seconds 1)
+test "$(cat "$CLARITY_TEST_CYCLE_COUNT_FILE")" = 3
+printf '%s\n' "$out" | grep -F 'decision=COMPLETE' >/dev/null
 
 # 6. A premature completion claim is rejected by an independent completion audit.
 scenario=6

@@ -15,8 +15,8 @@ as dismissing it because a fix feels inconvenient.
 - Do not mark a finding resolved without one of those two outcomes actually having happened. A
   status flip with no corresponding diff or explanation is the finding being hidden, not settled.
 - When a finding conflicts with what the task or plan explicitly specified, that is a real
-  disagreement to surface, not something to silently resolve in either direction. Say which side you
-  are taking and why.
+  disagreement to surface, not something to silently resolve in either direction. Route it to the
+  responsible decision-maker within the existing authority model; review feedback does not change intent.
 - Fix findings one at a time when they touch different concerns; batching an unrelated fix into a
   finding's diff makes the re-review harder than the original review.
 - A finding that turns out to be right about a pattern beyond the current diff is worth a note for

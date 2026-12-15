@@ -1,4 +1,4 @@
-# AGENTS.md - Zotero Plugin v1.0
+# AGENTS.md - Zotero Plugin v1.4
 
 Guidance for agents developing plugins for the Zotero desktop application. A Zotero plugin is
 privileged code running inside somebody else's application and library, not a browser extension,
@@ -7,8 +7,7 @@ responsiveness of the application as part of every change.
 
 ## Clarity Documents
 
-- This file is framework-owned and replaced on every framework update. Project rules belong in
-  `docs/`, which the framework never overwrites.
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
 - Documents are named here by canonical template name. When the project names one differently,
   the "Where is more context?" table in `docs/00-ai-context.md` gives its path.
 - Change a document in the section that owns the fact. Do not append dated notes or progress logs,
@@ -17,8 +16,7 @@ responsiveness of the application as part of every change.
 ## How To Use This Guide
 
 - Always follow **Core Rules**. Apply the remaining sections only when the task touches their
-  subject. The project's documents in `docs/` take precedence; report security, data integrity,
-  or acceptance-boundary conflicts.
+  subject. Report security, data integrity or acceptance-boundary conflicts.
 - Infer the stack from repository evidence. Do not impose TypeScript, a scaffold, toolkit, UI
   framework, database, or external runtime on a working project merely because it is common.
 
@@ -30,6 +28,9 @@ responsiveness of the application as part of every change.
   (omit unknown model; repeat for distinct contributors). Sign commits when available and official
   release tags always, unless explicitly exempted. Never spoof identities or rewrite published
   history without approval; verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
+  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
+- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
 - Deliver the complete scope, not a skeleton or mock-only substitute. Avoid unrelated refactors,
   formatting, and dependency churn. Preserve host behavior, library integrity and public contracts.
 - Never weaken safeguards. Isolate host access behind narrow adapters; keep domain logic testable
@@ -41,35 +42,22 @@ responsiveness of the application as part of every change.
 
 ### Workflow
 
-1. Read `AGENTS.md` and `docs/00-ai-context.md` when it exists. If AI Context is absent, use
-   `README.md` and the task-relevant numbered documents. If a plan in `docs/plans/` governs the
-   task, its Goal, Included, Excluded, requirements, and documented boundaries are authoritative.
-2. Read other documents only when the change touches their subject:
-   - `docs/01-vision-scope.md` and `docs/02-requirements.md` for feature scope and acceptance.
-   - `docs/03-sad.md` for host boundaries, lifecycle ownership, services, and architecture.
-   - `docs/04-data-model-api.md` for library identity, schemas, migrations, and API contracts.
-   - `docs/09-visual-profile.md` before UI changes; use host conventions and documented tokens.
-     If visual rules are missing, establish or report the gap rather than inventing arbitrary values.
-   - `docs/05-deployment-view.md` for supported Zotero versions, platforms, packaging and updates.
-   - `docs/06-test-documentation.md` for verification commands, fixtures and acceptance evidence.
-   - `docs/07-runbook.md` for diagnostics, recovery, storage and operational changes.
-   - `docs/08-change-management.md` for compatibility changes and releases where applicable.
-   Never scan `docs/archive/` unless historical evidence is required by the task.
-3. Inspect the manifest, bootstrap or hook entry points, build scripts, dependency lockfile, type
-   declarations, and relevant tests. Identify the target Zotero version range and actual runtime.
-4. Identify the owning component and lifecycle scope: plugin, window, library view, reader, tab,
-   or operation. Verify affected host API signatures against version-matched documentation or
-   source before implementation. Establish a local baseline using the documented commands.
-5. Add or update tests, implement the complete task, and update the Clarity document that owns
-   each changed fact. Keep durable rules in `docs/`, not in a second agent instruction file.
-6. Run targeted local checks, then the documented relevant build, package, and host gates.
-   Verify test-environment isolation before starting any host test. Do not push merely to test.
-   Report the outcome, evidence, remaining uncertainty, and any unverified acceptance condition.
+1. Read injected instructions and AI Context (or README and relevant docs). A governing plan's
+   Goal, Included, Excluded, requirements and boundaries are authoritative.
+2. Read only relevant canonical docs: 01/02 scope and acceptance; 03 host boundaries/lifecycle;
+   04 identity/schema/API; 05 supported hosts/platforms and packaging; 06 verification;
+   07 operations/recovery; 08 compatibility/releases; 09 before UI work. Use host conventions
+   and documented visual tokens; report or establish missing rules. Archive is explicit lookup only.
+3. Docs/analysis/admin: Direct or Planned; do not launch Zotero, builds, agents or supervisors solely
+   for docs. For implementation inspect manifest, entry points, build, lockfile, types and tests;
+   verify affected host APIs against version-matched sources and establish a local baseline.
+4. Add/update tests, implement complete scope, update owning documents. Run relevant local checks,
+   including applicable build/package/host gates. Verify host isolation before testing; never push
+   merely to test. Report evidence and unverified gates.
 
 ### When You Are a Dispatched Agent
 
-You are dispatched when a plan under `docs/plans/` governs the task or the prompt says its scope
-is authoritative.
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
 
 - Build only what is under `Included`; do not implement anything under `Excluded` or re-plan.
 - Resolve local, reversible gaps within Goal, Included, requirements, and documented boundaries.

@@ -8,8 +8,260 @@ All significant framework changes are recorded here. Releases follow
 
 A dated heading corresponds to an annotated Git tag. A version that was superseded before it was
 ever tagged is folded into the release that shipped it rather than left as a heading pointing at a
-tag that does not exist — `framework-update` and `clarity-bootstrap` both resolve the latest stable
-tag, so an untagged heading here is a version no project can reach.
+tag that does not exist — `framework-update` and `clarity-bootstrap` both require an authenticated owner-selected stable
+tag, so an untagged heading is not an installable stable release.
+
+## [4.8.0] – Unreleased
+
+- **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
+  smoke-test failures print the captured verifier output for cross-platform investigation.
+
+### Added
+
+- Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
+  observed remote revisions, mandate records, ownership markers and revision-bound reported
+  verification. Optional private deterministic evidence with individual pass/fail/skip outcomes;
+  flag contradictory mandate markers and changed-source reports instead of treating them as current.
+- Revision-selectable acceptance runner, monotonic timing, task/harness fingerprints and offline
+  benchmark collection/comparison. Keep unreviewed and incomplete metrics distinct from measured
+  outcomes; report complete-inventory success rates, matched-pass medians, and all-attempt cost
+  including measured failures without treating unknown counters as zero. No model invocation in the
+  deterministic benchmark fixture. Bind reviews to retained evidence fingerprints, measure static
+  context sizes and verify actual fixture preparation.
+- Experimental common CLI for recorded status, advisory diagnostics, authenticated skill
+  verification/restoration, placement, candidate preparation, source cache and maintainer commands.
+  Reuse trusted helpers, preserve their exit codes and retain explicit initialization/migration gates.
+  Check embedded committed inventory and index in authenticated verification, while allowing
+  unrelated worktree changes.
+- Optional owner-managed authenticated release bundle cache with exact tag-object key, fresh
+  source repository, per-use signature checks, offline fail-closed behavior and synthetic GPG
+  regressions. Bootstrap/update can use the trusted helper without replacing their own verifier.
+  Record stable release object, commit and signer provenance in the existing AI Context header.
+- Permit separate authenticated installed-release inspection when a target-only cache lacks older
+  tag refs. Block replacement of differing content with unknown base; retain inspection failures.
+- Experimental local-only/hybrid runtime verification and missing-copy materialization with
+  name-scoped, ignored, untracked paths, no overwrite, and an embedded-updater compatibility guard.
+- Experimental authenticated same-release placement migration with preview, isolated prospective
+  index, scoped metadata rollback, and fresh-checkout restoration; no runtime deletion or commit.
+- Stage and verify missing local copies before exposing them to a client. Check all managed
+  payloads for non-regular files and executable-mode drift; test failed-copy recovery.
+- Experimental signed cross-release candidate preparation for unchanged skill names and
+  version-compatible active templates, retaining all three placement profiles and the original
+  checkout as rollback point. Reject structural migration, wrong pins and non-forward releases;
+  normalize only standard version markers and check final staged scope/metadata.
+- Proportional Workflow & Execution: Direct, Planned, Orchestrated and Persistent forms selected
+  before runtime setup; documentation and governance do not depend on multi-agent automation.
+- Standalone documentation-migration skill with inventory, per-source mapping, reconciliation,
+  coverage/evidence verification and retirement of redundant active documents.
+- Advisory execution routing and scenario regression; real client acceptance scenarios documented
+  separately from shell fixture results.
+- Isolated Codex acceptance suite with artifact and command-trace review for thirteen proportional
+  workflow scenarios, plus deterministic harness regressions and reviewed evidence reporting.
+- Optional Development Synchronization & Continuity contract: persistent owner-scoped publication
+  mandates, meaningful increment checkpoints, evidence exchange/privacy, recovery and handover
+  guidance across all four execution forms; no mandatory adapter or remote is introduced.
+
+### Changed
+
+- Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
+  invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
+  decision staging files, and bound child completion with cleanup on timeout; retain the historical
+  Ubuntu diagnostic as unresolved pending a root cause. Interrupted resolver wrappers terminate
+  and wait for only their owned Mission Controller child. Inject failure after decision publication
+  but before gate-record replacement; remove the owned staging file, keep the gate open, retain the
+  exact decision claim, and reject retry.
+- Independently enumerate every built-in Reserved action and consequence impact in authority
+  regression fixtures, each with a matching project-policy delegation attempt; require the Reserved
+  decision to retain priority.
+- Exercise an interrupted dispatch supervisor handoff before its first heartbeat. The unresolved
+  launch lock blocks retry and preserves the incomplete log until explicit inspection.
+- Inventory every intended acceptance and benchmark attempt before execution. Bind planned cases,
+  repetitions, fixtures and prompts to the runtime and harness; preserve unstarted, interrupted,
+  failed, inconclusive, awaiting-review and independently-reviewed outcomes in collection. Reject
+  malformed reviews, contradictory lifecycle labels/artifacts, unplanned attempt directories, and
+  invalid review/token counters; suppress comparisons across unverified environments, and retain
+  failed-attempt usage without presenting it as a successful delta.
+  Validate persisted comparison rows and counters before arithmetic; reject unsafe summary labels
+  and a reviewed PASS that contradicts its recorded execution state.
+  When interruption leaves partial fixture metadata before its fingerprint is recorded, retain the
+  planned attempt as interrupted with unknown metrics instead of failing collection or inferring a
+  result. Use out-of-range synthetic process identities in interruption fixtures to avoid PID-reuse
+  races. Collect attempt directories without relying on empty-array expansion under `set -u`, so
+  Bash 3.2 cannot accept a live inventory with no attempt artifacts as an empty successful result.
+  Reject POSIX and Windows absolute paths, `./` and `../` paths, and local `file:` URIs from public
+  summary labels while preserving provider/model identifiers such as `vendor/model-v1`.
+  Suppress benchmark deltas when the compared attempts use different synthetic fixture
+  baselines. Bound the AT-10 owner process and clean up only acceptance-owned client/runner processes
+  on interruption and normal closeout; preserve truthful outcomes and restore the synthetic dispatch
+  fixture. If the owner cannot establish its live lock, skip Codex execution and retain an
+  inconclusive result rather than running an invalid overlap scenario.
+  Make benchmark and interruption-fixture cleanup tolerate a concurrently created Finder metadata
+  file while restricting removal to allowlisted test-owned temporary trees. Use private unique
+  temporary files during attempt recovery so a pre-planted temporary-path symlink cannot overwrite
+  an external file. Keep legacy benchmark evidence readable, but label comparisons without a
+  complete attempt inventory unverified and suppress their deltas. Validate inventory runtime
+  metadata, attempt phases and lifecycle-state counts against collected rows before reporting a
+  matched delta. Reject execution counters, usage and completion metadata on `NOT_STARTED` attempts
+  so unexecuted work cannot inflate all-attempt cost summaries.
+- Record clean, revision-bound 26/26 local verification for the signed stabilization source commit,
+  while keeping Linux and actual-client acceptance limitations explicit.
+- Extend managed-runtime regression coverage across synthetic documentation-only, Java and Zotero
+  consumer profiles, verifying each selected starter and declared skill set. Keep these profile
+  checks read-only and reuse the shared smoke regression instead of replaying it per profile.
+  Preserve every field of a scoped synthetic publication mandate through the isolated update and
+  version-stamping fixture.
+- Clarify that an empty managed `skills:` value means no managed skills, allowing documentation-only
+  projects to use bootstrap and update setup without inventing a skill name.
+- Consolidate synchronization policy in the Workflow Execution Guide and retain a short AI Usage
+  summary with a direct link to the canonical contract. Audit standalone starter and skill language
+  so dispatched-worker commit limits and test-only no-push rules do not contradict scoped publication
+  mandates; keep continuity observations explicitly non-authorizing.
+- Align worktree guidance with execution form: isolate dispatched writes, concurrent writers and
+  changes that need recovery isolation; sequential Direct/Planned edits may use the owning branch.
+- Use a here-string for candidate changelog-heading validation, avoiding ShellCheck SC2337 under
+  `pipefail`; cover both supported dash forms, malformed and repeated candidate headings, and strict
+  release-mode rejection.
+- Consolidate maintainer verification into one local/CI command; add fast-forward-only source
+  synchronization and a regression fixture for clean, dirty, ahead and divergent histories.
+- Clarify release-candidate status, owner-selected release pins, operation authority and the
+  framework repository's single development branch and local handover.
+- Record revision-specific consolidation evidence and the long-term maintainer objective in the
+  existing development guide for resumable local work.
+  Document the initial fast-forward needed before the sync script exists in an older checkout.
+- Record the observed remote-tip ancestry and distinguish owner-reported CI from independently
+  retrieved results; retain the pending handoff-review state.
+- Clarify that a DNS/API failure from a restricted invocation is not evidence of global GitHub
+  unavailability, and record per-platform status observations and their later completion.
+- Record completed 26/26 Ubuntu and macOS verification for the exact published source revision,
+  and document the separate Dependabot checkout-action review without treating it as merge approval.
+- Distinguish the verified runtime source SHA from its later documentation-only descendant while
+  exact-revision CI is pending; retain the explicit unverified live-client and handoff status.
+- Record the read-only hygiene inventory, preserving ignored local files and stale worktree metadata
+  when the repository metadata cannot be safely changed in this environment.
+- Bind a clean-revision macOS Bash 3.2 verification result to commit `152cd70`; report the
+  sandbox-blocked OpenPGP case as failed and retain its detailed evidence privately.
+- Reconcile the current OpenPGP blocker with the owner's recorded 9/9 external result by verifying
+  the current signature-test and helper blobs are unchanged; preserve both evidence provenances.
+- Record an isolated AT-13 Codex CLI attempt as inconclusive after workspace-routing retries; keep
+  client behavior unverified and preserve the existing no-permission-widening boundary.
+- Clarify owner-authorized continuation while handoff review remains pending, and record the
+  revision-bound macOS contention and full-suite checkpoint with its local GnuPG IPC limitation.
+- Reduce redundant explanatory prose in the AI Context template while preserving its project
+  fields, managed-skill inventory, runtime contract and authority block. Enforce a 12 KiB unfilled
+  template budget (installed projects retain 16 KiB), check stable template anchors, and compact
+  Java and Zotero starter navigation without removing stack-specific safeguards. Preserve project
+  content when adopting compacted guidance through framework-update.
+- Keep Java's test-first and verification policy in its detailed Testing section; the workflow now
+  points there instead of repeating those rules. Bump the Java starter revision to v1.10.
+- Consolidate Electron's duplicate forbidden-action list into Security, Configuration, Native
+  Platform and Packaging owners. Preserve renderer process-launch and shell-argument boundaries,
+  production Developer Tools restriction, and packaged signing-secret prohibition; bump the starter
+  to v1.6.
+- Standardize the short authority/publication rule in all standalone starters; check its parity
+  against the canonical excerpt and enforce plan-template copy parity in local/CI verification.
+- Separate worker role, invocation and subscription allocation; use direct Codex pools without
+  aimux when no separate capacity is required. Preserve explicit project resource and security policy.
+
+- Project Driver operates without plan-driven-build for Direct/Planned execution. Mission Runner
+  is conditional on Persistent execution; existing ownership and independent audit controls remain.
+- Optional execution failure permits an explicitly recorded simpler authorized route, never
+  a permission bypass, missed required review or competing live owner.
+- All ten agent starters distinguish explicit worker assignments from plan scope and limit
+  verification to relevant operations. Bootstrap, updater, managed-runtime verification, templates
+  and guides defer dispatch configuration until that execution form is selected.
+- Runtime verification covers standalone project-driver installation without a live client.
+  Operation-specific project resource controls remain binding.
+- AI Context and run-plan templates distinguish local implementation/commits, remote publication,
+  verification and acceptance. Bootstrap/update do not infer publication authority; failed checks,
+  remote outages and divergent history retain their existing security boundaries.
+
+### Fixed
+
+- Publish new Mission Controller human-gate records from private staging files, making the gate
+  record the atomic visibility point after its reason is safely published. Failed publication
+  removes only this attempt's staging files and orphan reason, preserving existing gate records.
+  Add a deterministic failed-publication regression.
+- Treat a live Mission Runner lock with incomplete owner metadata as an initialization window,
+  not an immediate owner mismatch. Continue bounded readiness checks, while still rejecting an
+  observed different mission. Add a deterministic concurrent-startup regression.
+- Stage Mission Runner owner metadata and atomically publish it after lock acquisition. Clean
+  only the owned staging file on handled failure; test failed publication and successful retry.
+- Atomically publish the Mission Runner PID and clean a newly acquired empty lock when PID
+  publication fails; do not create mission state or launch a worker without a complete owner.
+- Ignore macOS Finder's root `.DS_Store` in the synthetic signed-source consumer fixture and verify
+  the project rule remains preserved, preventing unrelated Finder metadata from failing the test.
+- Make Java and iOS/Spring Boot starter documentation proportionate to public contracts and
+  non-obvious behavior rather than requiring comments on every private method. Make Java closeout
+  conditional on configured CI, and keep PMD optional unless a project adopts it. Bump the starters
+  to v1.12 and v1.6.
+- Launch supervised background workers in a dedicated Bash process group and terminate that group
+  on timeout. A deterministic regression reproduced a child surviving when it appeared after a
+  process-tree snapshot; group signaling now covers descendants that inherit the worker group.
+  This remains cleanup behavior, not a native security boundary.
+- Establish the local maintainer handover pilot CF-HANDOFF-01 in the existing development guide
+  and synchronization acceptance record. Assign the actual macOS ShellCheck regression as the
+  bounded round-trip task; keep long-term implementation gated on reviewed synchronization.
+
+- Distinguish an existing valid gate decision from a failed or invalid decision publication;
+  both reject the contender. Preserve the existing claim and verify exact gate/mission identity.
+- Bind each mission's dedicated goal record to its active state by mission ID. Publish a replacement
+  by atomically replacing the state record last, so a failed update cannot pair an old mission ID
+  with a new goal; retain legacy goal-file compatibility only when the field is absent, and reject
+  empty, duplicate, malformed or symlinked goal references. Test failed state publication and
+  legacy/corrupt state handling.
+
+- Run version consistency in candidate mode before release; check structural markers and unique
+  template footers without treating historical narrative as a version stamp. Strict release mode
+  still rejects the undated candidate heading.
+
+- Align skill closeout, review, verification and debugging with proportional execution, exact evidence,
+  existing authority, and preservation of unique work. Treat malformed classification as a blocker;
+  never delete conflict-looking files by name or infer approval from a gate record.
+
+- Make the README outcome-first, reduce setup choices, remove unsafe standalone skill copy examples,
+  and clarify optional CLI operations versus authenticated initialization and structural upgrade.
+  Reject malformed whitespace within inventory names instead of silently joining them.
+
+- Publish gate decisions using a no-replacement hard link and check the retained decision as
+  well as the gate record; preserve collisions for reconciliation. Correct mission staging names.
+
+- Exercise the Embedded replacement lifecycle in the existing consumer fixture, including unknown
+  base, ignored unique content, installed runtime smoke checks, scoped commit and fresh checkout.
+  Restrict rendered update commits to exact update paths and literal Git pathspecs.
+
+- Reject failed payload enumeration and Git ignore probes instead of accepting incomplete
+  verification; inspect ignore rules even for tracked managed files. Preserve conflict-looking
+  files and refuse occupied unmanaged destinations when adding or bootstrapping skills.
+
+- Correct default authority namespace patterns: an extra literal dot prevented matching credential,
+  permission and routine delegated action prefixes. Test default provenance so fallback classification
+  cannot conceal a broken wildcard. Keep independent mandatory floor expectations unchanged.
+
+- Clarify instruction precedence across all standalone starters; project rules cannot override
+  mandatory Reserved floors, required checks or native controls. Consolidate rule ownership in
+  the execution guide and validate the shipped context policy and unique inventory markers.
+
+- Reject malformed authority policy blocks, invalid patterns and duplicate scalar fields before
+  non-Reserved classification. Acquire Mission Runner ownership before state initialization;
+  retain unresolved locks rather than automatically deleting them. Serialize cooperating mission
+  controller writers, reject replacement under runner ownership, and preserve ownership when a
+  dispatched cycle has no consistent terminal result. Retain a permanent per-gate resolution
+  claim to reject competing decisions even after the controller mutex is released; preserve
+  incomplete claims for review. Acquire background dispatch launch ownership
+  before artifact inspection; refuse incomplete prior attempts instead of overwriting evidence.
+  Resolve the actual Git index path for preflight lock detection.
+
+- Require an explicit independently authenticated comparison snapshot for ordinary upgrade drift
+  inspection; never trust an older tag just because it is present in the target clone. Preserve
+  conflict-looking, retired, non-regular and mode-modified payloads pending reconciliation.
+  Block occupied rename destinations, ambiguous inventories and failed update-scope inspection.
+
+- Project health checks declared Clarity-managed skill names, missing copies and ambiguous
+  inventory rather than assuming matching directory intersections prove runtime health.
+  Third-party skills are excluded; pair comparison does not authenticate a release.
+
+- Project health counts tracked/untracked paths without whitespace splitting, and recognizes a
+  GitHub Actions workflow with either YAML extension alone.
 
 ## [4.7.0] – 2026-12-06
 
@@ -283,8 +535,9 @@ could not carry a project across a rename or notice that it was moving it backwa
   transition.
 - A background dispatcher can no longer leave the orchestrator believing a hung worker is healthy
   for hours simply because no task notification or completion sentinel arrived. The supervisor
-  bounds both silence and total runtime, tears down the worker process tree parent-first to prevent
-  child-respawn races, and writes exit 124 with `timeout.stalled` or `timeout.wall`.
+  bounds both silence and total runtime, tears down the observable worker process tree parent-first
+  to reduce child-respawn races, and writes exit 124 with `timeout.stalled` or `timeout.wall`. A
+  later 4.8.0 follow-up closes a reproduced process-tree snapshot race with worker process groups.
 - A normal Codex final answer after one mergeable increment no longer terminates a long Mission
   Mandate. `mission-runner.sh` deliberately ignores model prose for lifecycle control and reads
   persistent Mission state instead.

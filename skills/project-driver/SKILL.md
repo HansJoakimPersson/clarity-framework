@@ -6,21 +6,52 @@ description: Use when the user provides project or product intent and wants the 
 # Project Driver
 
 Apply the project Git provenance rules to AI-assisted mission commits and integrations: authorized
-human author/committer, actual `AI-assisted: Tool (Model)` trailers (omit unknown models), signing
-when available, and verification after push. Do not rewrite published history without approval.
+human author/committer, actual `AI-assisted: Tool (Model)` trailers (omit unknown models), applicable
+signing rules, and verification after push. Do not rewrite published history without approval.
 
 You are the **project orchestrator**. Turn documented product intent into a sequence of verified,
 integrated increments and keep going until the mission outcome is reached or the mission state
 machine reaches a real stop condition.
 
-This skill is the outer loop. Use `plan-driven-build` as the execution engine for each non-trivial
-increment; do not duplicate its planning, build, verification, or dispatch mechanics.
+This skill manages outcomes, not a mandatory agent topology. Choose execution before checking
+runtime prerequisites. Use plan-driven-build only when separate agents add value.
+
+## Choose execution before setup
+
+- **Direct:** one bounded task; act and verify in the current session.
+- **Planned:** multiple steps or significant review scope; record goal, scope, ordered work,
+  acceptance evidence and remaining work in a plan/journal, and execute in the current session.
+- **Orchestrated:** separate workers or reviewers add material value and an authorized dispatch
+  path exists; use the existing plan-driven-build procedure.
+- **Persistent:** continuation across sessions/processes is actually requested or needed and
+  supported by the host; use the Mission Runner procedure below.
+
+Size, a plan file, a continuation instruction, installed skills and the word "mission" do not
+require dispatch or persistence. A documentation migration normally uses Planned execution
+and documentation-migration. Direct or Planned work does not configure aimux, models, rollout
+budgets, background processes or build supervisors just to begin work.
+
+For Direct, Planned and non-persistent Orchestrated work, keep a durable work record as needed;
+continue without routine approval until the outcome or a real blocker. Use project policy (and
+scripts/authority.sh if useful) for actual operations; obtain genuine authorization for Reserved
+actions. Do not create a runner-owned Mission Mandate, fake runner state or use runner-only
+completion transitions. Check for an existing live owner or open operation gate before modifying
+overlapping work; never take over a live mission or bypass a real gate.
+
+The optional scripts/select-workflow.sh checks routing from assessed facts only; it is not an
+authorization grant or runtime probe. For a failed optional mechanism, record the reason, preserve
+required controls/evidence and choose an authorized simpler route. A required mode or required
+independent check remains blocked if unavailable; continue only separable authorized work.
+Never weaken permissions to recover optional orchestration.
+
+Only Persistent work (including an existing runner-owned cycle) enters the Mission Mandate
+procedure below. Other forms execute their plan directly or invoke the selected build skill, then
+close out against actual task acceptance criteria.
 
 ## Mission mandate
 
-A user instruction such as "build the whole app", "continue until it is finished", "complete all
-remaining parts", "keep going overnight", or equivalent is a **continuation mandate**, not merely
-context. Persist it before doing work.
+A continuation mandate defines the outcome and obligation to keep working, not the execution
+mechanism. For selected Persistent execution, persist the Mission Mandate before doing work.
 
 Resolve the installed skill root and mission controller:
 
@@ -65,12 +96,12 @@ checkpoints merely because another skill or starter contains older "ask first" w
 
 ### External Mission Runner
 
-A single Codex `exec` task is not the mission lifecycle. Codex may legitimately end one task after
-one increment or wave, so a continuation mandate **must not be owned by the interactive model
-session**.
+A single Codex `exec` task is not a Persistent mission lifecycle. Codex may end one task after
+one increment or wave, so selected Persistent execution requires an external lifecycle owner.
+Direct and Planned continuation does not require this handoff.
 
-For every active continuation mandate, run this handoff **before selecting or implementing the first
-increment**:
+For selected Persistent execution, verify the launcher, child permissions and required runtime.
+Run this handoff before the first runner-owned increment:
 
 ```bash
 RUNNER="$PROJECT_DRIVER_DIR/scripts/mission-runner.sh"
@@ -90,9 +121,10 @@ Interpret it mechanically:
   invocation then **hands off and does not implement an increment itself**. Its only useful output is
   that the persisted mission is now owned by the external runner. Do not produce a faux completion
   summary and do not list "next steps" for the human.
-- A failed `--ensure-running` is an environment blocker. Do not silently fall back to a single
-  interactive Codex task, because that recreates the exact early-stop failure this mechanism exists
-  to prevent.
+- A failed `--ensure-running` blocks persistence, not necessarily the outcome. If required, report
+  it unmet. If optional, establish no live owner, preserve state/gates and record an explicit change
+  to Planned execution before authorized work resumes. Never mark the old persistent mission
+  complete outside its runner audit.
 
 `--ensure-running` is idempotent. If a runner already owns the mission it returns
 `ALREADY_RUNNING`; otherwise it starts one detached from the interactive Codex session and waits
@@ -166,19 +198,23 @@ Interpret the result mechanically:
 
 | Result | Meaning |
 | --- | --- |
-| exit 0 / `DELEGATED` | Execute. Do not ask. |
+| exit 0 / `DELEGATED` | Execute within existing scope and effective permissions. Publication still needs a separate mandate. |
 | exit 10 / `ORCHESTRATOR` | Resolve internally. Do not ask the user. If resolution would materially change the mission itself, authorize `mission.material-intent-change`. |
 | exit 20 / `HUMAN_GATE gate_id=...` | A user question is permitted. Ask only the smallest decision represented by that gate. |
+| Any other result or missing/malformed record | Stop the affected operation; diagnose configuration or state. Do not infer delegation. |
 
 A worker's `ESCALATION` report never goes directly to the human. It comes to this orchestrator,
 which applies the firewall above.
 
-After the user answers a valid human gate, record it:
+After the authorized decision-maker answers the specific valid human gate, record it:
 
 ```bash
 bash "$MISSION" resolve-gate --gate "<HG-id>" --resolution approved
 # or: --resolution declined
 ```
+
+An unresolved claim or failed resolution requires state reconciliation; never retry by deleting a claim.
+A recorded gate is not authenticated approval or an override of client controls.
 
 **No gate token, no approval question.** "Should I continue?", "Do you want me to fix the tests?",
 "May I commit?", and similar routine prompts are workflow violations during an active mission.
@@ -200,6 +236,13 @@ Treat the user's mission plus these documents as the project-intent baseline. Fi
 documentation gaps from evidence. Missing implementation detail is Delegated. A material ambiguity
 first becomes an orchestrator Escalation; only a Reserved consequence may produce a human gate.
 
+At a resumed session or handover, also inspect the current synchronization mandate and its
+provenance, local branch/status and unpublished commits, configured remote and target ref, latest
+verification/evidence, open blockers and any live owner of overlapping work. Reconcile or document
+source/evidence differences before editing shared files. The conversation is not the continuity
+record. If the separately trusted common CLI is available, `clarity resume` can collect advisory
+Git observations; it cannot establish ownership, authority, acceptance or evidence publication.
+
 ## Step 1 — Derive the delivery backlog
 
 Translate the mission into coherent deliverable increments.
@@ -210,7 +253,7 @@ For each candidate increment, identify:
 - prerequisites and dependencies;
 - a checkable outcome;
 - its authority class;
-- whether it is small enough for one `plan-driven-build` run;
+- whether a direct planned increment suffices or a separate worker adds material value;
 - its expected write surface: code/modules, schema/migrations, dependency manifests, global config,
   public contracts, and coordination documents.
 
@@ -224,8 +267,9 @@ Each increment is checked against its plan; nothing in that loop checks the plan
 product. Run a direction review before the first increment of a mission, at every milestone
 boundary, and after every fifth integrated increment. It is a read, not a ceremony:
 
-1. Run `sh .agents/skills/plan-driven-build/project-health.sh` and read its `NOTE` lines. A
-   `delivers` note means the recent plans delivered no requirement.
+1. If installed and relevant, run `project-health.sh` from the managed plan-driven skill and read
+   its `NOTE` lines. Otherwise inspect plan-to-goal mapping directly. A `delivers` note means
+   the recent plans delivered no requirement.
 2. Compare the last increments with `docs/01-vision-scope.md` (goals, in scope, out of scope) and
    the active milestone: does each one advance a stated goal, and is the milestone closer than it
    was at the previous review?
@@ -255,18 +299,17 @@ coordination documents.
 
 ## Step 2 — Select and execute
 
-Choose the highest-priority ready Delegated work. For non-trivial work invoke `plan-driven-build`.
-The generated plan is a work order derived from the mission baseline and does not need separate
-human scope approval unless it introduces a Reserved consequence.
+Choose the highest-priority ready Delegated work and the lightest sufficient execution form.
+A runner-owned outer cycle is an orchestrator, not a dispatched worker. It may execute a planned
+increment itself. Use nested plan-driven-build only when needed and actually supported by current
+parent/child permissions. If optional nested dispatch fails, record the failure and continue the
+increment directly if authorized; never weaken permissions or waive required review.
 
-Every non-trivial **writing** increment launched by project-driver runs in an orchestrator-owned
-temporary worktree created from a recorded baseline SHA, even when the mission is executing
-sequentially rather than as a wave. Isolation is not only for concurrency: it is the recovery
-boundary that lets a timed-out or corrupted implementation be discarded without touching already
-integrated project state.
-
-For trivial work where the planning workflow costs more than the change, use the project's normal
-verification discipline directly when it is safe to do so.
+Use an orchestrator-owned worktree for dispatched writing increments, concurrent writers, and
+other changes requiring isolation for safe recovery. Sequential Direct/Planned edits may use the
+authorized owning branch. Preserve existing dirty work; never reset or stash another contributor's
+changes. A plan derived from mission intent needs no separate approval unless it introduces a
+Reserved consequence.
 
 Temporary branches/worktrees are execution plumbing. Integrate verified increments serially and
 verify after each integration and after the whole wave. If an integration invalidates another
@@ -275,13 +318,28 @@ question.
 
 ## Step 3 — Close the increment
 
-After verification and integration:
+At each coherent increment closeout, significant refactor or documentation migration, material
+verification outcome or blocker, planned handover, and planned session end:
 
 - collect bounded documentation deltas;
 - apply shared-document deltas centrally;
 - archive terminal detail when it no longer informs current work;
-- commit coherent Delegated results;
+- record implementation, local commit, source publication, evidence publication, and technical,
+  native, visual, integration and release acceptance as separate states;
+- inspect and commit coherent Delegated results under the project's configured identity, signing,
+  staging and provenance rules;
+- publish source/evidence only when the owner-maintained Development synchronization mandate names
+  this exact repository and target; `git.push.task-branch` being Delegated is not that mandate;
+- publish sanitized failed/blocked/partial results when allowed, without treating unrelated failed
+  verification or optional runner failure as a publication blocker;
+- verify the remote ref/revision after publication. If the remote fails, keep local work and report
+  it as unpublished. If history diverged, preserve both sides; never reset or force-push;
+- update a configured development issue only after verifying its identity and update authority;
 - remove transient plans, context packs, leases, and worktrees when safe.
+
+Continue with remaining ready work after the checkpoint. Do not publish every edit. Workers retain
+single-writer ownership and do not publish shared overlapping changes independently. A required
+project publication check, sensitive content, missing mandate or native restriction remains binding.
 
 Workers may update code-adjacent documentation inside their exclusive write surface but do not race
 on shared coordination documents.
@@ -308,7 +366,7 @@ When `plan-driven-build` reports `timeout.stalled` or `timeout.wall`:
 A stale/lost supervisor heartbeat is likewise an environment failure, never evidence that the job
 is still healthy. Do not wait for hours for a sentinel after liveness has been lost.
 
-## Step 4 — Mandatory continuation checkpoint
+## Step 4 — Mandatory persistent continuation checkpoint
 
 After every completed increment, failed attempt, recovery step, or resumed session, call
 `mission-control.sh checkpoint`. The state machine, not conversational habit, decides whether the
@@ -384,6 +442,7 @@ When the mission reaches `COMPLETE`, report:
 - the outcome that now exists;
 - increments completed;
 - verification status;
+- local commit and remote source/evidence publication status separately, with refs where available;
 - durable decisions/assumptions recorded;
 - remaining technical debt or intentionally deferred scope;
 - any separate Reserved transition not required for the requested completion state.

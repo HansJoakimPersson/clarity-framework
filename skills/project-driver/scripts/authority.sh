@@ -56,8 +56,8 @@ DEFAULT_RESERVED=(
   production.release
   production-data.delete
   migration.destructive
-  credential.'.*'
-  permission.'.*'
+  'credential.*'
+  'permission.*'
   economic.commitment
   git.push.protected-main
   git.merge.protected-main
@@ -77,26 +77,59 @@ declare -a POLICY_RESERVE=()
 UNKNOWN_REVERSIBLE='delegated'
 UNKNOWN_EXTERNAL='escalation'
 
-if [ -r "$POLICY" ]; then
-  while IFS='=' read -r key value; do
-    [ -n "$key" ] || continue
-    value=${value%%#*}
+if [ -e "$POLICY" ] || [ -L "$POLICY" ]; then
+  [ -f "$POLICY" ] && [ -r "$POLICY" ] && [ ! -L "$POLICY" ] ||
+    die 'authority.sh: policy is not a readable regular file'
+  # Validate the entire block before evaluating a non-Reserved action. No block is legacy
+  # default policy; a partial, repeated or reversed block is invalid, not a default policy.
+  policy_block=$(awk '
+    /^<!-- clarity-authority:start -->$/ {
+      if (inside || starts++) exit 2
+      inside=1; next
+    }
+    /^<!-- clarity-authority:end -->$/ {
+      if (!inside || ends++) exit 2
+      inside=0; next
+    }
+    /<!--.*clarity-authority:(start|end)/ { exit 2 }
+    inside { print }
+    END { if (inside || starts!=ends) exit 2 }
+  ' "$POLICY") || die 'authority.sh: malformed authority block'
+  seen_scalars=','
+  while IFS= read -r line; do
+    line=${line%%#*}
+    line=${line#"${line%%[![:space:]]*}"}
+    line=${line%"${line##*[![:space:]]}"}
+    [ -n "$line" ] || continue
+    case "$line" in *=*) ;; *) die 'authority.sh: malformed policy entry' ;; esac
+    key=${line%%=*}
+    value=${line#*=}
     value=${value#"${value%%[![:space:]]*}"}
-    value=${value%"${value##*[![:space:]]}"}
     case "$key" in
-      delegate) [ -n "$value" ] && POLICY_DELEGATE+=("$value") ;;
-      escalate) [ -n "$value" ] && POLICY_ESCALATE+=("$value") ;;
-      reserve) [ -n "$value" ] && POLICY_RESERVE+=("$value") ;;
-      unknown_reversible) UNKNOWN_REVERSIBLE="$value" ;;
-      unknown_external) UNKNOWN_EXTERNAL="$value" ;;
+      delegate|escalate|reserve)
+        [[ "$value" =~ ^[a-z0-9][a-z0-9._-]*(\.\*)?$ ]] ||
+          die 'authority.sh: invalid action pattern'
+        case "$key" in
+          delegate) POLICY_DELEGATE+=("$value") ;;
+          escalate) POLICY_ESCALATE+=("$value") ;;
+          reserve) POLICY_RESERVE+=("$value") ;;
+        esac
+        ;;
+      mode|human_gate|unknown_reversible|unknown_external)
+        case "$seen_scalars" in *",$key,"*) die "authority.sh: duplicate policy field $key" ;; esac
+        seen_scalars="$seen_scalars$key,"
+        case "$key:$value" in
+          mode:autonomous|human_gate:reserved-only) ;;
+          unknown_reversible:delegated|unknown_reversible:escalation|unknown_reversible:reserved)
+            UNKNOWN_REVERSIBLE=$value ;;
+          unknown_external:delegated|unknown_external:escalation|unknown_external:reserved)
+            UNKNOWN_EXTERNAL=$value ;;
+          *) die "authority.sh: invalid policy value for $key" ;;
+        esac
+        ;;
+      *) die 'authority.sh: unknown policy field' ;;
     esac
-  done < <(
-    awk '
-      /^<!-- clarity-authority:start -->$/ { in_block=1; next }
-      in_block && /^<!-- clarity-authority:end -->$/ { exit }
-      in_block { print }
-    ' "$POLICY"
-  )
+  done <<< "$policy_block"
 fi
 
 # Bash 3.2 with nounset treats an empty array as unset.
@@ -120,11 +153,11 @@ DEFAULT_ESCALATION=(
   externally-visible-behavior.change
 )
 DEFAULT_DELEGATED=(
-  code.'.*'
-  tests.'.*'
-  docs.'.*'
+  'code.*'
+  'tests.*'
+  'docs.*'
   git.commit
-  git.worktree.'.*'
+  'git.worktree.*'
   git.branch.local
   git.merge.internal
   git.push.task-branch
@@ -132,8 +165,8 @@ DEFAULT_DELEGATED=(
   dependency.add-free-local
   migration.create-reversible
   network.dependency-resolution
-  plan.'.*'
-  debug.'.*'
+  'plan.*'
+  'debug.*'
   ci.fix
 )
 

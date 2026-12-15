@@ -1,6 +1,6 @@
 ---
 name: clarity-bootstrap
-description: Use when a new or not-yet-managed software project needs Clarity Framework set up — the smallest relevant document set, a stack-specific AGENTS starter, and optional workflow skills chosen from the project's actual product, team, UI, API, deployment, and AI-agent needs.
+description: Use when a new or not-yet-managed software project needs Clarity Framework set up.
 ---
 
 # Clarity Bootstrap
@@ -22,6 +22,9 @@ generate application code.
 - Fetch only an owner-pinned, authenticated stable release. Never bootstrap from untagged `main`,
   a prerelease or an unverified checkout.
 - Treat templates as starting structures, not permission to invent product decisions.
+- In the AI Context synchronization section, retain the default `not-authorized` unless the owner
+  explicitly supplies a scoped mandate. A remote, credentials or inferred workflow need never grants
+  publication authority.
 - Install every selected Clarity skill identically in both `.agents/skills/<name>/` and
   `.claude/skills/<name>/`. A same-named non-Clarity skill is an ownership conflict: treat it as
   Escalation rather than overwriting it.
@@ -70,7 +73,7 @@ stable tag (`CLARITY_RELEASE_TAG`), annotated tag-object SHA (`CLARITY_RELEASE_O
 previously enrolled OpenPGP primary fingerprint (`CLARITY_RELEASE_SIGNER`) through the trusted
 launcher environment. The corresponding trusted public key must be in the local GPG keyring.
 Do not discover trust pins in the fetched repository. Missing or invalid pins stop the operation.
-See the native security guide for initial installation and migration.
+See the native security guide for initial installation, optional trusted cache preparation and migration.
 
 ```bash
 # clarity-verify-release:start
@@ -110,9 +113,16 @@ clarity_verified_commit() (
 
 export GIT_NO_REPLACE_OBJECTS=1
 BOOTSTRAP_TMP=$(mktemp -d) || exit 2
-git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
-  https://github.com/HansJoakimPersson/clarity-framework "$BOOTSTRAP_TMP/cf" || exit 2
 CLARITY_TAG=${CLARITY_RELEASE_TAG:-}
+if [ -n "${CLARITY_PREPARE_RELEASE:-}" ]; then
+  case "$CLARITY_PREPARE_RELEASE" in /*) ;; *) exit 2 ;; esac
+  sh "$CLARITY_PREPARE_RELEASE" "$BOOTSTRAP_TMP/cf" "$CLARITY_TAG" >/dev/null || exit 2
+else
+  # Cache/offline settings require the separately trusted helper; never silently use the network.
+  [ -z "${CLARITY_RELEASE_CACHE:-}" ] && [ "${CLARITY_RELEASE_OFFLINE:-0}" = 0 ] || exit 2
+  git -c core.hooksPath=/dev/null clone --quiet --no-checkout --filter=blob:none \
+    https://github.com/HansJoakimPersson/clarity-framework "$BOOTSTRAP_TMP/cf" || exit 2
+fi
 CLARITY_COMMIT=$(clarity_verified_commit "$BOOTSTRAP_TMP/cf" "$CLARITY_TAG") || exit 2
 CLARITY_VERSION=${CLARITY_TAG#v}
 git -C "$BOOTSTRAP_TMP/cf" cat-file -e \
@@ -151,9 +161,10 @@ Select skills separately:
 
 - `clarity-bootstrap`: keep it installed so the setup remains reproducible.
 - `framework-update`: select by default for managed projects.
-- `plan-driven-build`: select when the project will use governed multi-agent implementation.
-- `project-driver`: select with `plan-driven-build` when the user wants the orchestrator to drive
-  the project from product intent through successive increments rather than manually request each one.
+- `documentation-migration`: select when an established documentation set must be consolidated.
+- `project-driver`: select for outcome-driven multi-step work; it can operate without dispatch.
+- `plan-driven-build`: select when separate agents add value or Persistent execution is intended.
+  Do not configure or launch an agent runtime merely because a skill is installed.
 
 ## Step 4 — Resolve the setup
 
@@ -168,6 +179,9 @@ standalone bootstrap, present at most one unresolved material decision and never
 setup into an approval checklist.
 
 ## Step 5 — Apply without losing existing work
+
+Bootstrap uses Embedded placement. If a project already declares nonempty `local-only-skills:`,
+stop before changes: this is an experimental placement requiring an explicit migration.
 
 When the resolved setup has no outstanding Escalation/Reserved decision:
 
@@ -189,13 +203,17 @@ When the resolved setup has no outstanding Escalation/Reserved decision:
 6. Write `CLAUDE.md` containing exactly `@AGENTS.md` and nothing else. Never reduce an existing
    `CLAUDE.md` to the import until its content has been migrated under step 5; losing a project's
    own rules is worse than leaving the file inconsistent for one more round.
-7. For each selected skill, replace only its exact Clarity-managed target directory under both
-   runtime roots with the release copy. Verify every pair using `diff -qr`.
+7. For each selected skill, preflight both exact runtime paths before writing either. Do not follow
+   symbolic paths or overwrite existing unmanaged content, including ignored files. If a selected
+   name already exists, establish ownership and reconcile unique content; use the authenticated
+   update procedure for an already managed skill. For a new name, create absent directories
+   exclusively and copy the complete release payload with modes preserved. Verify every pair
+   using `diff -qr`; a partial copy is not an installation. Preserve it for reconciliation.
 8. Ensure `.gitignore` does not exclude the selected `.agents/skills/` or `.claude/skills/` files.
    Narrow broad runtime-directory ignores while preserving ignores for local settings and caches.
-9. Add `docs/plans/.runs/`, `.agents/build-env.local.sh`, and `.m2/` to `.gitignore` when
-   `plan-driven-build` is selected. Preserve all existing ignore rules.
-10. When `plan-driven-build` is selected and the stack has a build tool, write `.agents/preflight.sh`
+9. Ignore `docs/plans/.runs/` for runtime skills; add local build-env and cache ignores only for
+   configured dispatch builds. Preserve all existing ignore rules.
+10. Only when dispatch builds are actually selected and the stack has a build tool, write `.agents/preflight.sh`
     from the example in the skill's `setup.md` ("Implementation and the build environment"), with
     the one command that proves the tool runs (`mvn -q -version`, `npm --version`, `go version`).
     Write `.agents/build-env.sh` only when the tool needs an environment an interactive shell
@@ -218,12 +236,19 @@ unable to tell a Clarity skill from a third-party one. There is no separate vers
 
 ```text
 agents-starter: <starter name without .md, or none>
-skills: <comma-separated Clarity-managed names>
+skills: <comma-separated Clarity-managed names, or leave empty for none>
 skill-paths: .agents/skills, .claude/skills
+local-only-skills: none
 ```
 
+Leave `skills:` empty when the project manages no Clarity skills. Do not write `none`; it would be
+interpreted as a skill name. Documentation-only projects can therefore bootstrap without installing
+an agent starter or runtime skill.
+
 Set the framework version and date in the document's header table (**Framework version** and
-**Last updated**), not in the block. One fact, one place.
+**Last updated**), not in the block. Fill **Framework source** with the authenticated stable tag,
+full tag-object ID, verified commit and enrolled signer fingerprint (public metadata only).
+Use the exact header row format `| **Framework source** | tag=TAG; tag-object=OBJECT; commit=COMMIT; signer=FINGERPRINT |`.
 
 When `00-ai-context.md` was not selected in step 3 — no agent will work on the project — skip the
 marker and say so in the report. Nothing reads it in that case, and `framework-update` falls back to
@@ -235,13 +260,17 @@ Verify:
 - every selected document exists exactly once at its standard `docs/NN-*.md` path, or at the
   project's own name with the canonical name recorded in the AI Context table;
 - `.agents/preflight.sh`, when written, exits 0 on this machine;
-- both runtime copies of each managed skill are identical;
-- `git check-ignore` confirms that neither managed skill copy is excluded;
+- both runtime copies match the authenticated source, including nested payload and executable modes;
+- when skills are selected, use the authenticated target's `skills/framework-update/scripts/verify-managed-runtime.sh`
+  with `--target-root "$TMP/cf" --managed-skills "$FINAL_MANAGED_SKILLS" --smoke no` (derive the final list from the
+  setup block, not the current filesystem). Use it before any selected runtime execution. If the
+  authenticated release lacks this helper, perform equivalent complete checks and record the limitation;
+- Git ignore checks cover tracked and untracked paths (use `--no-index`); errors are blockers, not proof;
 - existing Framework version markers match the fetched tag;
 - no source file or documentation outside the resolved setup changed.
 
 Report remaining placeholders and material decisions first, then created/merged artifacts and
-verification results. When `plan-driven-build` was selected, also name the values its runtime
+verification results. If dispatch execution is selected now, name the values its runtime
 contract still needs (model pools, gate command, rollout budget) in one list, and point at the
 client permission rules in the skill's `settings.example.json`: they are a convenience the user adds
 to the client's own settings, separate from the `clarity-authority` block, and bootstrap does not
