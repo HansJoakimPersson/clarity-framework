@@ -18,6 +18,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Adopt local-first verification for framework development: no automatic hosted workflow triggers
+  on the task branch; require explicit owner confirmation of local success before manual CI.
+  Preserve release consistency checks and existing signing and integration controls.
+
 - Stabilization: context packing accepts only reviewed Git-tracked non-hidden Markdown, rejects
   ambiguous selectors, and checks remaining byte budget before materializing sections. Explicit
   maintainer synchronization supports selected remote/branch pairs without automatic publication.

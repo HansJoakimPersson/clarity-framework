@@ -10,7 +10,10 @@ defines operation domains for downstream projects.
 of consolidated main. Work is scoped to `fix/4.8-stabilization`, based on `7b00d33`;
 commits prepared by ChatGPT through GitHub are unsigned and require signed owner integration.
 No protected-main integration, tag, stable release, local-client acceptance or permission change
-is authorized by this task. See the [stabilization priorities](#stabilization-priorities) below.
+is authorized by this task. The owner additionally directed local-first verification: do not run
+GitHub Actions until local checks have passed and hosted execution is explicitly authorized.
+The task-branch workflow is manual-only; the previous main workflow remains unchanged until
+signed integration. See the [stabilization priorities](#stabilization-priorities) below.
 
 - `main`: protected integration branch; the 2026-12-15 consolidation places the Clarity 4.8.0
   development candidate here. The version remains Unreleased and is not an installable stable
@@ -65,11 +68,16 @@ consumer commands are described in the security guide. No separate CLI installer
 bash framework/scripts/verify-local.sh
 ```
 
-The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
+Local verification is the first gate. The optional hosted workflow uses the same command only
+after explicit owner confirmation of local success on the selected revision. No automatic push,
+pull-request or tag trigger is intended on this task branch. The manual confirmation is an
+owner assertion, not machine-verified local evidence. Preserve the exact revision and local
+results before requesting hosted verification. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
 success/failure. The current suite has 26 commands (including offline benchmark, continuity and candidate version checks).
 The ordered [verification manifest](scripts/verification-manifest.txt) defines the inventory.
-Internal candidate tag-history skips are recorded as skipped commands; CI fetches the tag history.
+Internal candidate tag-history skips are recorded as skipped commands; fetch historical tags
+locally before a complete verification. The optional hosted workflow fetches tag history too.
 The continuity helper checks the reported ordered inventory against the trusted manifest before
 labeling clean matching-revision evidence as coverage of the current suite. ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
@@ -147,7 +155,8 @@ from proposed improvements:
 | P1 | Real-client efficiency baseline | Controlled, repeated, matched task measurements; distinguish cached/uncached tokens, failed attempts, quality and elapsed time |
 
 The first five rows have corresponding source or documentation changes on the stabilization branch;
-their new revision-specific verification must be observed before integration. The remaining rows
+their new revision-specific local verification must be observed before integration. Do not use CI
+as a substitute for the local gate or dispatch it while that gate remains open. The remaining rows
 are open and cannot be passed by shell fixtures alone.
 
 ### After stabilization

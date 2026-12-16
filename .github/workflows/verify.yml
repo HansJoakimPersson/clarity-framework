@@ -1,14 +1,21 @@
 name: Verify framework
 
+# Local-first: the owner explicitly requests hosted verification only after local acceptance.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      local_verification_confirmed:
+        description: 'Local verification passed on the selected revision and hosted CI is authorized'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   shell-regressions:
+    if: inputs.local_verification_confirmed == true
     strategy:
       fail-fast: false
       matrix:
@@ -32,8 +39,8 @@ jobs:
           bash framework/scripts/verify-local.sh
 
   release-consistency:
-    # Only a tag push: between releases an "Unreleased" heading makes this check fail by design.
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Manual verification of a release tag, after local verification and owner authorization.
+    if: inputs.local_verification_confirmed == true && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

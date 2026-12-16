@@ -82,7 +82,10 @@ that pending, untagged version; raise it only if the release's required incremen
 `docs` and `chore` do not automatically increment the version. Record their entries in the pending
 version, or in an unversioned `Unreleased` section if no new version is pending.
 
-The canonical deterministic verification command is shared by local development and CI:
+The canonical deterministic verification command is shared by local development and optional CI.
+Local verification comes first. Do not trigger or rerun hosted CI until the owner confirms the
+selected revision passed locally and expressly authorizes hosted verification. Remote-only work
+may be published as explicitly authorized, unverified work in progress on its task branch:
 
 ```bash
 bash framework/scripts/verify-local.sh
@@ -165,7 +168,8 @@ and move the entries into that version's heading. Never reuse an already publish
    `FAIL` line names which check failed; the manual commands above remain the authoritative
    definition of steps 2–4. The script also checks that the marker matches the newest changelog
    heading and that every older heading has a tag or a `never tagged` note (skipped in a clone
-   without tags). CI runs it on every tag push.
+   without tags). The optional hosted workflow checks an explicitly selected release tag only after local verification
+   and owner authorization; it is not an automatic tag-push gate.
 5. Commit `framework/CHANGELOG.md` with subject `[chore] Release vX.Y.Z`, following the commit
    provenance and signing rules above.
 6. Create a signed annotated tag using the release owner's configured signing key:
