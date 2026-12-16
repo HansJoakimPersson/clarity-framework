@@ -85,6 +85,28 @@ structural update and user acceptance remain separate checks, all NOT RUN on thi
 The canonical manifest runs these tests individually; do not run the targeted group and full
 suite redundantly unless diagnosing a failure. Record exact revision and individual outcomes.
 
+## Isolated verification checkpoint — 2026-12-16
+
+The repository branch at `2311c649a8ee56c4da22d2ce1f63a6e84c00c4d5` was reviewed
+through GitHub. Full clone/download was unavailable in the review environment (GitHub DNS
+resolution failure). No hosted workflow was requested. The following observations are
+separately scoped; none represents full local acceptance of a journey.
+
+| Check | Scope and evidence | Result |
+| --- | --- | --- |
+| Shared metadata regression | Linux x86_64, Bash 5.2.37, reconstructed exact script and test bytes checked against published Git blobs: reader `ef3de69be6e968f525e6e11857883ac2745a67eb`, test `a8d22fc50523f1f795f570fdcb67ada998365199` | PASS (isolated) |
+| Renderer regression | Same shell; exact generator `14e394cc8e335e61394898ad02cc6bed214d9af0` and test `78808483fbd1d92716c5c30d0d415db00c7ad8ff`, reduced synthetic two-profile source inventory. Generation, drift, duplicate/unknown marker, undeclared profile and non-regular output guards exercised | PASS (reduced fixture) |
+| Actual ten-profile parity | Independently expanded the three fixed fragments into each fetched profile source, compared the complete result with the corresponding GitHub output; 10/10 exact matches. No execution of the full repository renderer against all ten actual profiles | PASS (static source comparison) |
+| Actual starter bytes | 181,119 → 178,851 aggregate UTF-8 bytes compared with `aa1d219` (−2,268 bytes / −1.25%); every standalone output below 24,576 bytes; largest Java 24,426 | PASS (static budget, not token measurement) |
+| Full local 29-command deterministic suite | No complete checkout or execution | NOT RUN |
+| Signed core-journey fixture and actual Codex/Claude scenarios | Newly extended fixture and independent live-client behavior require the real local environment | NOT RUN |
+
+The conservative compression preserves all existing standalone stack profiles and mandatory
+controls. It is not evidence that the planned 40% automatically loaded context target, 30%
+token target or 20% elapsed-time target is achieved. A later optimization must measure comparable
+real tasks and verify behavior, ownership, migration and security before removing instructions.
+No new journey status is changed from NOT RUN by these partial observations.
+
 ## Record the result
 
 For each applicable UJ record the starting conditions, exact source revision, intended outcome,
