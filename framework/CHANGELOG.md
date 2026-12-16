@@ -27,6 +27,8 @@ tag, so an untagged heading is not an installable stable release.
   suite coverage. Fetch tag history during CI candidate verification.
 - Pin the OpenPGP verifier executable to the trusted owner PATH in all three verifier copies;
   exercise repository-local GPG program overrides in the synthetic signed-source regression.
+- Add practical quick-start journeys, a scoped stabilization plan, and a published remote handoff
+  review with its outstanding local acknowledgment and real-client limitations.
 
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
   observed remote revisions, mandate records, ownership markers and revision-bound reported

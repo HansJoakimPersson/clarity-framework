@@ -18,6 +18,8 @@ a published release. [Maintainer quick start and local handover](framework/devel
 ## Getting started
 
 You do not need agent orchestration to use Clarity. Start with your project and the outcome you want.
+The [practical quick start](framework/getting-started.md) covers a new project, adoption into an
+existing project and everyday continuation.
 
 | Your situation | Start here |
 | --- | --- |

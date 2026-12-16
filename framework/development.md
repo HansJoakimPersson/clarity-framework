@@ -6,6 +6,12 @@ defines operation domains for downstream projects.
 
 ## Branches and authority
 
+**Current task (2026-12-16):** the owner requested direct repository changes after the review
+of consolidated main. Work is scoped to `fix/4.8-stabilization`, based on `7b00d33`;
+commits prepared by ChatGPT through GitHub are unsigned and require signed owner integration.
+No protected-main integration, tag, stable release, local-client acceptance or permission change
+is authorized by this task. See the [stabilization priorities](#stabilization-priorities) below.
+
 - `main`: protected integration branch; the 2026-12-15 consolidation places the Clarity 4.8.0
   development candidate here. The version remains Unreleased and is not an installable stable
   release until the owner completes the existing signed release process.
@@ -123,10 +129,47 @@ branch is required. Preserve historical records and do not silently rewrite old 
 or explicitly retain plans, temporary worktrees, stashes and branches with unique work; never delete
 another contributor's work. Repository hygiene is part of closeout.
 
+## Stabilization priorities
+
+Keep the existing 4.8 candidate version and freeze unnecessary expansion until the release gates
+are satisfied. The direct repository review and subsequent work distinguish implemented changes
+from proposed improvements:
+
+| Priority | Work | Acceptance |
+| --- | --- | --- |
+| P1 | Context pack constraints and selector ambiguity | Regression tests cover hidden/untracked inputs, ambiguous headings, section byte ceilings and retained output on failure |
+| P1 | Explicit maintainer synchronization | Current/behind/ahead/diverged/wrong-branch tests and alternate target branch; no push |
+| P1 | Evidence inventory and version history | Ordered manifest, incomplete/duplicate report rejection, internal skip reporting and CI tag checkout |
+| P1 | Distribution verifier executable selection | Repository-local overrides do not select the OpenPGP executable; all verifier snippets remain identical |
+| P1 | Historical versus current guidance | Current branch and candidate status clearly supersede dated records |
+| P1 | Intermittent test failures | Reproduce and classify benchmark, managed-runtime and Mission Controller failures; retain actual diagnostic evidence |
+| P1 | Live-client acceptance and continuity | Complete applicable AT-10–13, SYNC-AT01–16 and CF-HANDOFF-01 without broadening permissions or fabricating acceptance |
+| P1 | Real-client efficiency baseline | Controlled, repeated, matched task measurements; distinguish cached/uncached tokens, failed attempts, quality and elapsed time |
+
+The first five rows have corresponding source or documentation changes on the stabilization branch;
+their new revision-specific verification must be observed before integration. The remaining rows
+are open and cannot be passed by shell fixtures alone.
+
+### After stabilization
+
+The next functional phase should improve developer experience and reduce complexity. Start with
+representative Java, Zotero and generic consumer projects. Establish a controlled baseline before
+changing automatically loaded instructions. Evaluate deterministically composed, standalone
+agent starters from common rules and applicable stack profiles; preserve existing starter
+ownership, update behavior and security/authority contracts. A proposed target is 40 percent
+less automatically loaded context, 30 percent lower comparable-task token use and 20 percent
+less elapsed time without quality or security regression. These targets are not measured results.
+
+Improve authenticated initialization, update, restoration and diagnostics incrementally. Keep
+Embedded the supported default until actual discovery and recovery of alternative runtime profiles
+are verified. Treat structured installation metadata, a central runtime and a typed execution
+engine as separate architecture decisions, not assumed migrations. Use existing documentation
+ownership and preserve versioned evidence. Avoid new dependencies for documentation-only projects.
+
 ## Current development baseline and open verification
 
 **Current status supersedes the dated records below:** the signed consolidation is on `main`
-(`7b00d33a655db97cf97277411e65cd8708739aec`). [Run 446](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49490163274)
+(`7b00d33a655db97cf97277411e65cd8708739aec`). [The exact-revision CI run](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49490163274)
 reported 26 passed commands on each of Ubuntu and macOS; tag history was skipped inside the
 candidate version check. PR #11 is closed, its checkout pin is integrated, and the historical
 feature branch is retained for CF-HANDOFF-01. The 4.8 candidate remains unreleased. The subsequent
