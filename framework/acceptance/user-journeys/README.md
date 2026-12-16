@@ -53,6 +53,11 @@ particularly depend on the existing AT/SYNC matrices; do not replace them with a
 journey checklist. The experimental External/Hybrid/CLI paths require separate acceptance
 and are not promoted to supported defaults by this matrix.
 
+The existing CLI regression suite additionally exercises `clarity next` against disposable
+new, existing, managed, malformed-record, legacy and unsafe-path fixtures. A successful routing
+fixture does not prove installation, update, client discovery or continuation. Keep UJ-02–05 and
+UJ-07 NOT RUN until the corresponding end-to-end outcomes are observed.
+
 ## Record the result
 
 For each applicable UJ record the starting conditions, exact source revision, intended outcome,

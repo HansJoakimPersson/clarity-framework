@@ -18,6 +18,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Add optional read-only `clarity next` journey routing, reusing canonical status validation.
+  Distinguish empty/new, adoption, recorded managed, legacy and ambiguous paths without running
+  project code or inferring ownership, trust or publication authority. Extend CLI fixtures.
+
 - Tighten core lifecycle handoffs: bootstrap uses its authenticated checkout for runtime
   verification, distinguishes documentation-only setup, and returns the first product increment.
   Bootstrap and update reject ambiguous final inventory records instead of selecting the first;

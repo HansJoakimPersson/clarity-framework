@@ -8,6 +8,11 @@ Use the [complete journey map](user-journeys.md) for every supported user intent
 expected outcomes and recovery paths. The quick start below is an introduction to the three
 most common AI-assisted journeys, not a second normative procedure.
 
+If you already have a separately trusted full Clarity checkout, the optional command
+`bash /absolute/path/to/clarity/framework/scripts/clarity.sh next` provides a read-only journey
+recommendation from your selected project directory. It does not initialize Git, install skills,
+contact a remote or authorize work. You can also choose the journey directly below.
+
 ## Choose a path
 
 | Your starting point | First action |

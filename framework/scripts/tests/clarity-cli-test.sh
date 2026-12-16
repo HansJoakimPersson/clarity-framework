@@ -68,4 +68,34 @@ reject 'use the explicit command' placement --restore
 # A missing authenticated source must fail in the trusted helper, not execute project code.
 reject 'release Git repository' restore --source "$lab/absent"
 test ! -e "$lab/executed"
+# User-journey routing is local, advisory and independent of consumer executable files.
+next_is() {
+  run next > "$lab/next"
+  grep -Fx "journey=$1" "$lab/next" >/dev/null
+  grep -Fx 'trust=not-established' "$lab/next" >/dev/null
+  grep -Fx 'publication_authority=not-established' "$lab/next" >/dev/null
+  grep -Fx 'acceptance=not-established' "$lab/next" >/dev/null
+}
+next_is UJ-05
+test ! -e "$lab/executed"
+printf 'skills: duplicate\n' >> docs/00-ai-context.md
+next_is UJ-10
+cp "$lab/context" docs/00-ai-context.md
+mkdir -p nested
+(cd nested && next_is review)
+mkdir -p "$lab/new" "$lab/legacy/docs" "$lab/not-git"
+git -C "$lab/new" init -q
+git -C "$lab/legacy" init -q
+(cd "$lab/new" && next_is UJ-02)
+printf 'source\n' > "$lab/new/product"
+(cd "$lab/new" && next_is UJ-03)
+printf '*Clarity Framework v1.2.3*\n' > "$lab/legacy/docs/01-vision-scope.md"
+(cd "$lab/legacy" && next_is UJ-07)
+rm "$lab/legacy/docs/01-vision-scope.md"
+rmdir "$lab/legacy/docs"
+ln -s "$lab" "$lab/legacy/docs"
+(cd "$lab/legacy" && next_is review)
+(cd "$lab/legacy" && reject 'non-regular AI Context parent' status)
+(cd "$lab/not-git" && next_is UJ-02 && test ! -e .git)
+reject 'unexpected arguments' next --apply
 printf 'clarity-cli-test: ok\n'

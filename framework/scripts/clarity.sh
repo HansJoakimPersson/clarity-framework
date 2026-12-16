@@ -11,6 +11,7 @@ usage() {
 Clarity Framework CLI (experimental; optional)
 
 Inspect a project (from its Git root):
+  clarity next                           Advisory user-journey entry and next action
   clarity status                         Recorded project state; no trust inference
   clarity doctor                         Advisory local health report
   clarity resume [--remote NAME --ref refs/heads/BRANCH [--observe-remote]] [--evidence FILE]
@@ -44,6 +45,7 @@ no_args() { [ "$#" -eq 0 ] || die 'unexpected arguments'; }
 case "$cmd" in
   help|-h|--help) no_args "$@"; usage; exit 0 ;;
   source) exec sh "$here/prepare-release-source.sh" "$@" ;;
+  next) no_args "$@"; exec bash "$here/journey-preflight.sh" ;;
   init) die 'use authenticated clarity-bootstrap; CLI does not automate project initialization' ;;
   status|doctor|verify|restore|placement|update|sync|resume) ;;
   *) die "unknown command: $cmd (use help)" ;;
@@ -81,6 +83,7 @@ case "$cmd" in
     exec bash "$runtime/runtime-upgrade.sh" "$@" ;;
 esac
 no_args "$@"
+export GIT_OPTIONAL_LOCKS=0 GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1
 # Read-only status, not proof of installation or authorization. Output fixed keys and validated
 # values only; never print origin URLs, credentials, raw configuration or arbitrary document text.
 status=$(git status --porcelain --untracked-files=normal) || die 'cannot inspect worktree'
@@ -92,6 +95,7 @@ if [ "$maintainer" = yes ]; then
 else
   printf 'kind=consumer\n'
   ctx=docs/00-ai-context.md
+  [ ! -L docs ] || die 'non-regular AI Context parent'
   if [ ! -e "$ctx" ] && [ ! -L "$ctx" ]; then
     printf 'profile=unknown\nrecord_state=missing\n'
     [ "$cmd" != doctor ] || printf 'NOTE: no canonical AI Context; use authenticated bootstrap or resolve document mapping\n'

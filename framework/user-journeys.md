@@ -24,7 +24,11 @@ for actual consumer installations. Examples describe the intended behavior, not 
 | Share, hand over or integrate work | [UJ-12](#uj-12-publish-and-handover) | Confirmed publication and truthful evidence |
 | Prepare and publish a release | [UJ-13](#uj-13-release-a-version) | Owner-approved release or explicit hold |
 
-The default path is UJ-02 or UJ-03, then UJ-04 and UJ-05 repeatedly. UJ-06 to UJ-13 are
+The optional trusted CLI `clarity next` provides an advisory entry point before setup or after a
+break. It distinguishes an empty Git project, existing content, existing version markers, a
+recorded managed setup and ambiguous paths. It never authenticates, initializes, modifies or
+publishes anything. A recommendation is not proof of ownership or permission; confirm the
+intended outcome yourself. The default path is UJ-02 or UJ-03, then UJ-04 and UJ-05 repeatedly. UJ-06 to UJ-13 are
 optional, intent-driven branches, not required stages. UJ-01 requires no AI client.
 The owner chooses objectives, trust, consequential decisions and publication scopes. An agent
 can inspect, recommend, implement and verify within delegated authority. A worker cannot grant
