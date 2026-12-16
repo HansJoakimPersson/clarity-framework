@@ -1,15 +1,22 @@
 #!/usr/bin/env bash
 # Fast-forward-only source synchronization. No builds, tests, pushes, or branch creation.
 set -euo pipefail
-branch=feature/proportional-workflow-execution
 fail() { printf 'SYNC BLOCKED: %s\n' "$*" >&2; exit 1; }
+[ "$#" -eq 4 ] && [ "$1" = --remote ] && [ "$3" = --branch ] ||
+  fail 'usage: sync-local.sh --remote NAME --branch NAME'
+remote_name=$2
+branch=$4
+[[ "$remote_name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || fail 'invalid remote name'
+case "$branch" in ''|-*|refs/*) fail 'explicit short branch name required' ;; esac
+git check-ref-format "refs/heads/$branch" >/dev/null || fail 'invalid branch name'
 root=$(git rev-parse --show-toplevel 2>/dev/null) || fail 'not in a Git repository'
 cd "$root"
 [ "$(git symbolic-ref --quiet --short HEAD || true)" = "$branch" ] || fail "switch to $branch after preserving local work"
 [ -z "$(git status --porcelain --untracked-files=normal)" ] || fail 'dirty worktree; preserve and commit local work first'
-git remote get-url origin >/dev/null 2>&1 || fail 'origin is not configured'
-git fetch --no-tags origin "refs/heads/$branch:refs/remotes/origin/$branch" || fail 'fetch failed; local history retained'
-remote="refs/remotes/origin/$branch"
+git remote get-url "$remote_name" >/dev/null 2>&1 || fail 'selected remote is not configured'
+git fetch --no-tags "$remote_name" "refs/heads/$branch:refs/remotes/$remote_name/$branch" || fail 'fetch failed; local history retained'
+remote="refs/remotes/$remote_name/$branch"
+[ "$(git symbolic-ref --quiet --short HEAD || true)" = "$branch" ] || fail 'branch changed during fetch'
 local_sha=$(git rev-parse HEAD)
 remote_sha=$(git rev-parse "$remote")
 if [ "$local_sha" = "$remote_sha" ]; then

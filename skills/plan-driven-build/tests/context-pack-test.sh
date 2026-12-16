@@ -148,6 +148,8 @@ EOF
   sh "$PACKER" --plan docs/plans/sel.md --out docs/plans/sel-context.md >/dev/null
 }
 
+git add docs/04-datamodell.md
+
 pack_one 'docs/04-datamodell.md#AI-arbetsflöde'
 grep -F 'Workflow section body.' docs/plans/sel-context.md >/dev/null
 grep -F 'echo still-in-section' docs/plans/sel-context.md >/dev/null
@@ -203,4 +205,38 @@ done
 pack_one 'docs/00-ai-context.md'
 grep -F 'Compact project state.' docs/plans/sel-context.md >/dev/null
 
+# Never include untracked or hidden local files; a previous successful pack stays intact.
+printf '# Private fixture\n' > docs/private.md
+printf '# Hidden fixture\n' > .env.md
+git add .env.md
+for ref in docs/private.md .env.md .git/config; do
+  if pack_one "$ref" 2> unsafe.err; then
+    printf 'context-pack-test: private reference accepted: %s\n' "$ref" >&2
+    exit 1
+  fi
+  grep -E 'not tracked|hidden path forbidden' unsafe.err >/dev/null
+done
+printf '# Duplicate\n\n## Same\nfirst\n\n## Same\nsecond\n' > docs/duplicate.md
+git add docs/duplicate.md
+if pack_one 'docs/duplicate.md#Same' 2> ambiguous.err; then
+  printf 'context-pack-test: ambiguous heading accepted\n' >&2
+  exit 1
+fi
+grep -F 'ambiguous heading selector' ambiguous.err >/dev/null
+pack_one 'docs/00-ai-context.md'
+cp docs/plans/sel-context.md "$OUTSIDE/prior.md"
+cat > docs/plans/sel.md <<'EOF'
+# Plan
+## Context to read first
+| Reference | Why |
+| --- | --- |
+| `docs/large.md#Large` | Too large section |
+## Steps
+EOF
+if sh "$PACKER" --plan docs/plans/sel.md --out docs/plans/sel-context.md --max-bytes 1024 2> section.err; then
+  printf 'context-pack-test: oversized section accepted\n' >&2
+  exit 1
+fi
+grep -F 'context pack exceeds' section.err >/dev/null
+cmp "$OUTSIDE/prior.md" docs/plans/sel-context.md
 printf 'context-pack-test: ok\n'

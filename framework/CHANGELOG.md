@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Stabilization: context packing accepts only reviewed Git-tracked non-hidden Markdown, rejects
+  ambiguous selectors, and checks remaining byte budget before materializing sections. Explicit
+  maintainer synchronization supports selected remote/branch pairs without automatic publication.
+  Preserve dated development evidence while distinguishing it from current repository status.
+
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
   observed remote revisions, mandate records, ownership markers and revision-bound reported
   verification. Optional private deterministic evidence with individual pass/fail/skip outcomes;

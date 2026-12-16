@@ -89,7 +89,9 @@
 > framework's canonical names to them. Cite `path` for a small whole file or `path#heading text`
 > for one section — the heading as written, without backticks even when the heading has them; an
 > ID in the heading (`#FR-017`, `#ADR-012`) is enough. Whole files over 24 KiB, directories, and
-> anything under `docs/archive/` are rejected automatically.
+> anything under `docs/archive/` are rejected automatically. Use Git-tracked Markdown documents;
+> hidden paths, untracked files and ambiguous heading selectors are rejected. Stage new documents
+> before packing, after reviewing them for sensitive information.
 
 | Reference | Why |
 | --- | --- |

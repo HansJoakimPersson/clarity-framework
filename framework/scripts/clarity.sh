@@ -26,7 +26,8 @@ Explicit recovery and experimental placement:
   clarity source NEW_REPO_DIR TAG        Prepare authenticated release source/cache
 
 Framework maintainers only:
-  clarity sync                           Framework maintainer checkout only
+  clarity sync --remote NAME --branch NAME
+                                         Explicit maintainer fast-forward synchronization
   clarity verify --framework [--evidence NEW_FILE]
                                          Framework maintainer deterministic suite
 
@@ -55,9 +56,8 @@ maintainer=no
 case "$cmd" in
   resume) exec bash "$here/continuity.sh" "$@" ;;
   sync)
-    no_args "$@"
     [ "$maintainer" = yes ] || die 'sync is maintainer-only; use the consumer project synchronization contract'
-    exec bash "$here/sync-local.sh" ;;
+    exec bash "$here/sync-local.sh" "$@" ;;
   verify)
     if [ "${1:-}" = --framework ]; then
       shift

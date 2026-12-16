@@ -105,12 +105,24 @@ while IFS= read -r ref; do
     candidate=$(dirname -- "$candidate")
   done
   [ -f "$path" ] && [ -r "$path" ] || die "context-pack.sh: referenced file not readable or not regular: $path"
+  # A plan selects version-controlled documentation, not arbitrary local files.
+  # Literal pathspecs prevent wildcard or magic expansion. Hidden paths are never context.
+  case "/$path/" in */.*/*) die "context-pack.sh: hidden path forbidden: $path" ;; esac
+  case "$path" in *.md|*.markdown|*.MD) ;; *) die "context-pack.sh: non-document reference: $path" ;; esac
+  GIT_LITERAL_PATHSPECS=1 git ls-files --error-unmatch -- "$path" >/dev/null 2>&1 ||
+    die "context-pack.sh: reference is not tracked: $path"
   path="./$path"
+  # Account for the exact separator, reference and final newline before extraction.
+  used=$(wc -c < "$PACK" | tr -d ' ')
+  overhead=$(printf '\n---\n\n## %s\n\n' "$ref" | wc -c | tr -d ' ')
+  remaining=$((MAX_BYTES - used - overhead))
+  [ "$remaining" -ge 0 ] || die "context-pack.sh: context pack exceeds $MAX_BYTES bytes before $ref"
   : > "$SECTION"
 
   if [ -z "$selector" ]; then
     file_bytes=$(wc -c < "$path" | tr -d ' ')
     [ "$file_bytes" -le "$MAX_FILE_BYTES" ] || die "context-pack.sh: whole-file reference exceeds $MAX_FILE_BYTES bytes; add a #heading selector: $path ($file_bytes bytes)"
+    [ "$file_bytes" -le "$remaining" ] || die "context-pack.sh: context pack exceeds $MAX_BYTES bytes at $ref"
     cat "$path" > "$SECTION"
   else
     # Resolve the selector to one heading line. A planner writes what it sees: the exact heading
@@ -143,22 +155,29 @@ while IFS= read -r ref; do
         else if (slug(title) == want_slug) rank = 3
         else if (index(title, selector) > 0) rank = 4
         else if (index(plain(title), want_plain) > 0) rank = 5
-        if (rank < best) { best = rank; line = NR }
+        if (rank < best) { best = rank; line = NR; count = 1 }
+        else if (rank == best && rank < 9) { count++ }
       }
-      END { if (best < 9) print line }
+      END { if (best < 9 && count == 1) print line; else if (count > 1) print "ambiguous" }
     ' "$path")
+    [ "$target" != ambiguous ] || die "context-pack.sh: ambiguous heading selector: $ref"
     [ -n "$target" ] || die "context-pack.sh: heading selector not found: $ref (cite the heading text as written, without backticks, or its slug)"
-    awk -v target="$target" '
+    LC_ALL=C awk -v target="$target" -v limit="$remaining" '
+      function bounded(line) {
+        bytes += length(line) + 1
+        if (bytes > limit) exit 3
+        print line
+      }
       function heading_level(line, x) {
         x=line
         sub(/[^#].*$/, "", x)
         return length(x)
       }
       /^```/ { fenced = !fenced }
-      NR == target { found=1; selected_level=heading_level($0); print; next }
+      NR == target { found=1; selected_level=heading_level($0); bounded($0); next }
       found && !fenced && /^#+[[:space:]]/ && heading_level($0) <= selected_level { exit }
-      found { print }
-    ' "$path" > "$SECTION"
+      found { bounded($0) }
+    ' "$path" > "$SECTION" || die "context-pack.sh: context pack exceeds $MAX_BYTES bytes or section extraction failed: $ref"
   fi
 
   {

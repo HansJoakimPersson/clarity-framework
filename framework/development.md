@@ -43,9 +43,9 @@ git switch main
 git merge --ff-only origin/main
 ```
 
-`sync-local.sh` remains scoped to the historical proportional-workflow branch; it is not the sync
-command for `main`. For a future task branch, use ordinary fetch and fast-forward synchronization
-against that explicitly selected branch. A local-ahead result means commits are retained, not
+`sync-local.sh` accepts an explicitly selected remote and current branch, including `main` or a
+future task branch. For example, `bash framework/scripts/clarity.sh sync --remote origin --branch main`
+only fetches and fast-forwards the selected branch. A local-ahead result means commits are retained, not
 published. Divergence, a dirty tree, wrong branch or failed fetch is a stop for synchronization
 only: inspect both histories and reconcile without discarding changes.
 
@@ -120,6 +120,15 @@ or explicitly retain plans, temporary worktrees, stashes and branches with uniqu
 another contributor's work. Repository hygiene is part of closeout.
 
 ## Current development baseline and open verification
+
+**Current status supersedes the dated records below:** the signed consolidation is on `main`
+(`7b00d33a655db97cf97277411e65cd8708739aec`). [Run 446](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49490163274)
+reported 26 passed commands on each of Ubuntu and macOS; tag history was skipped inside the
+candidate version check. PR #11 is closed, its checkout pin is integrated, and the historical
+feature branch is retained for CF-HANDOFF-01. The 4.8 candidate remains unreleased. The subsequent
+sections are dated historical evidence, not live branch, CI or authority instructions. The current
+owner authorization is limited to the stabilization task branch; protected integration and release
+remain separate decisions.
 
 Starting revision for the 2026-12-12 consolidation: `2864ecb2a7b224889dd5382661751bb0d097cf43`
 on the existing 4.8 branch. The current source revision is always the Git commit, not a copied
