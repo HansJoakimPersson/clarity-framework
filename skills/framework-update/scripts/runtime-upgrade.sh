@@ -58,12 +58,12 @@ status=$(git status --porcelain --untracked-files=all) || die 'cannot inspect co
 head=$(git rev-parse --verify HEAD) || die 'committed project baseline required'
 # Reuse same-release placement preview for recorded provenance, full base payload,
 # index/HEAD ownership and existing ignore rules. It does not write project files.
-local_only=$(sed -n 's/^local-only-skills:[[:space:]]*//p' "$ctx" | tr -d '[:blank:]')
+metadata="$tools/metadata.sh"
+local_only=$(bash "$metadata" inventory "$ctx" local-only-skills no) || exit 2
 bash "$tools/runtime-placement.sh" --source "$base_repo" --local-only-skills "${local_only:-none}" ||
   die 'current recorded runtime not verified'
-managed=$(sed -n 's/^skills:[[:space:]]*//p' "$ctx" | tr -d '[:blank:]')
-starter=$(sed -n 's/^agents-starter:[[:space:]]*//p' "$ctx" | tr -d '[:blank:]')
-[ "$(grep -c '^agents-starter:' "$ctx" || true)" = 1 ] || die 'ambiguous starter'
+managed=$(bash "$metadata" inventory "$ctx" skills yes) || exit 2
+starter=$(bash "$metadata" field "$ctx" agents-starter yes) || exit 2
 [[ "$starter" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die 'invalid starter'
 case "$local_only" in none) local_only='' ;; esac
 contains() { case ",$1," in *",$2,"*) return 0 ;; *) return 1 ;; esac; }

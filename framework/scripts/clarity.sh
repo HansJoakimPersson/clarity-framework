@@ -102,23 +102,9 @@ else
     exit 0
   fi
   [ -f "$ctx" ] && [ ! -L "$ctx" ] && [ ! -L docs ] || die 'non-regular AI Context'
-  field() {
-    local name=$1 required=$2 count
-    count=$(awk -v prefix="$name:" 'index($0,prefix)==1 {n++} END {print n+0}' "$ctx")
-    [ "$count" -le 1 ] || die "ambiguous $name"
-    [ "$required" = no ] || [ "$count" -eq 1 ] || die "missing $name"
-    sed -n "s/^$name:[[:blank:]]*//p" "$ctx" | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//'
-  }
-  csv() {
-    case "$1" in ''|none) printf ''; return ;; esac
-    [[ "$1" =~ ^[a-z0-9][a-z0-9-]*(,[a-z0-9][a-z0-9-]*)*$ ]] || die 'invalid inventory'
-    [ -z "$(printf '%s\n' "$1" | tr ',' '\n' | sort | uniq -d)" ] || die 'duplicate inventory entry'
-    printf '%s' "$1"
-  }
-  names=$(field skills yes) || exit 2
-  managed=$(csv "$names") || exit 2
-  names=$(field local-only-skills no) || exit 2
-  local_only=$(csv "$names") || exit 2
+  metadata="$runtime/metadata.sh"
+  managed=$(bash "$metadata" inventory "$ctx" skills yes) || exit 2
+  local_only=$(bash "$metadata" inventory "$ctx" local-only-skills no) || exit 2
   if [ -n "$local_only" ]; then
     IFS=',' read -r -a names_array <<< "$local_only"
     for name in "${names_array[@]}"; do
@@ -129,20 +115,8 @@ else
   elif [ -z "$local_only" ]; then profile=embedded
   elif [ "$(printf '%s\n' "$managed" | tr ',' '\n' | sort)" = "$(printf '%s\n' "$local_only" | tr ',' '\n' | sort)" ]; then profile=external
   else profile=hybrid; fi
-  count=$(grep -cF '| **Framework version** |' "$ctx" || true)
-  [ "$count" -eq 1 ] || die 'missing or ambiguous framework version'
-  version=$(sed -nE 's/^\| \*\*Framework version\*\* \| Clarity Framework (v[0-9]+\.[0-9]+\.[0-9]+) \|$/\1/p' "$ctx")
-  [ -n "$version" ] || die 'invalid recorded version'
-  source_count=$(grep -cF '| **Framework source** |' "$ctx" || true)
-  [ "$source_count" -le 1 ] || die 'ambiguous framework source'
-  provenance=missing
-  if [ "$source_count" -eq 1 ]; then
-    if grep -Eq '^\| \*\*Framework source\*\* \| tag=v[0-9]+\.[0-9]+\.[0-9]+; tag-object=[0-9a-f]{40}; commit=[0-9a-f]{40}; signer=[0-9A-F]{40} \|$' "$ctx"; then
-      source_tag=$(sed -nE 's/^\| \*\*Framework source\*\* \| tag=(v[0-9]+\.[0-9]+\.[0-9]+);.*/\1/p' "$ctx")
-      [ "$source_tag" = "$version" ] || die 'recorded tag and version differ'
-      provenance=recorded-not-authenticated
-    else provenance=legacy-or-unfilled; fi
-  fi
+  version=$(bash "$metadata" version "$ctx") || exit 2
+  provenance=$(bash "$metadata" provenance "$ctx") || exit 2
   printf 'version=%s\nprofile=%s\nmanaged=%s\nlocal_only=%s\nprovenance=%s\n' \
     "$version" "$profile" "${managed:-none}" "${local_only:-none}" "$provenance"
 fi

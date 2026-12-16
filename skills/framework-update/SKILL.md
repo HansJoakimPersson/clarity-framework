@@ -137,8 +137,15 @@ TARGET_UPDATE_SKILLDIR="$TMP/cf/skills/framework-update"
 FRAMEWORK_SKILLS=$(git -C "$TMP/cf" ls-tree -d --name-only "${NEW_COMMIT}:skills" | tr '\n' ',' | sed 's/,$//')
 PROJECT_MANAGED_SKILLS=''
 if [ -r docs/00-ai-context.md ]; then
-  PROJECT_MANAGED_SKILLS=$(sed -n 's/^skills:[[:space:]]*//p' docs/00-ai-context.md \
-    | head -1 | tr -d '[:space:]')
+  # Older authenticated releases may not ship the shared reader.
+  if [ -f "$TARGET_UPDATE_SKILLDIR/scripts/metadata.sh" ]; then
+    PROJECT_MANAGED_SKILLS=$(bash "$TARGET_UPDATE_SKILLDIR/scripts/metadata.sh" field \
+      docs/00-ai-context.md skills no) || exit 2
+  else
+    [ "$(grep -c '^skills:' docs/00-ai-context.md || true)" -le 1 ] || exit 2
+    PROJECT_MANAGED_SKILLS=$(sed -n 's/^skills:[[:blank:]]*//p' docs/00-ai-context.md \
+      | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//')
+  fi
 fi
 
 bash "$TARGET_UPDATE_SKILLDIR/scripts/check-update-scope.sh" \
@@ -459,9 +466,8 @@ runtime verifier against the **installed** copies:
 ```bash
 FINAL_MANAGED_SKILLS=''
 if [ -f docs/00-ai-context.md ] && [ ! -L docs/00-ai-context.md ] && [ ! -L docs ]; then
-  [ "$(grep -c '^skills:' docs/00-ai-context.md)" -eq 1 ] || exit 2
-  FINAL_MANAGED_SKILLS=$(sed -n 's/^skills:[[:blank:]]*//p' docs/00-ai-context.md \
-    | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//')
+  FINAL_MANAGED_SKILLS=$(bash "$TARGET_UPDATE_SKILLDIR/scripts/metadata.sh" inventory \
+    docs/00-ai-context.md skills yes) || exit 2
 elif [ -e docs/00-ai-context.md ] || [ -L docs/00-ai-context.md ] || [ -L docs ]; then
   exit 2
 fi

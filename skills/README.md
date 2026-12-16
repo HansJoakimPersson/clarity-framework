@@ -66,6 +66,10 @@ Unrelated changes in project code, build files, tests, or application configurat
 be committed first. `framework-update` protects its own write surface and proposes a separate
 commit using an explicit path list.
 
+The `framework-update/scripts/metadata.sh` helper reads the existing AI Context fields and validates
+inventory syntax and version headers. CLI, inspection, placement and upgrade use the same reader;
+it is part of the complete managed update payload, not a new project metadata file or trust source.
+
 ## How to use a skill
 
 Use [UJ-08 Add a skill](../framework/user-journeys.md#uj-08-add-a-skill) for the user-facing

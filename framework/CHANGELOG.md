@@ -18,6 +18,12 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Consolidate canonical metadata syntax validation in the trusted updater's shared reader.
+  CLI, update inspection, runtime placement/upgrade and bootstrap use consistent field and
+  inventory parsing, reject duplicates/interior whitespace, and retain the existing AI Context
+  storage format and explicit legacy reconciliation. Validate canonical source/version consistency
+  in the same reader and extend local negative tests. No trust or authorization is inferred.
+
 - Generate all ten standalone agent starters from fixed common fragments and stack-specific
   source profiles. Maintain versioned standalone outputs and verify byte-for-byte regeneration,
   inventory and context budgets locally. Compact shared instructions without removing authority,

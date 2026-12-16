@@ -282,9 +282,14 @@ For an AI-assisted setup with the shipped verifier, run this from the project ro
 ```bash
 BOOTSTRAP_VERIFY="$BOOTSTRAP_TMP/cf/skills/framework-update/scripts/verify-managed-runtime.sh"
 [ -f "$BOOTSTRAP_VERIFY" ] || exit 2
-[ "$(grep -c '^skills:' docs/00-ai-context.md)" -eq 1 ] || exit 2
-FINAL_MANAGED_SKILLS=$(sed -n 's/^skills:[[:blank:]]*//p' docs/00-ai-context.md \
-  | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//')
+BOOTSTRAP_METADATA="$BOOTSTRAP_TMP/cf/skills/framework-update/scripts/metadata.sh"
+if [ -f "$BOOTSTRAP_METADATA" ]; then
+  FINAL_MANAGED_SKILLS=$(bash "$BOOTSTRAP_METADATA" inventory docs/00-ai-context.md skills yes) || exit 2
+else
+  [ "$(grep -c '^skills:' docs/00-ai-context.md)" -eq 1 ] || exit 2
+  FINAL_MANAGED_SKILLS=$(sed -n 's/^skills:[[:blank:]]*//p' docs/00-ai-context.md \
+    | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//')
+fi
 bash "$BOOTSTRAP_VERIFY" --target-root "$BOOTSTRAP_TMP/cf" \
   --managed-skills "$FINAL_MANAGED_SKILLS" --smoke no || exit 2
 ```

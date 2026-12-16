@@ -104,7 +104,6 @@ bootstrap="$SCRIPT_DIR/../../skills/clarity-bootstrap/SKILL.md"
 updater="$SCRIPT_DIR/../../skills/framework-update/SKILL.md"
 grep -F 'BOOTSTRAP_VERIFY="$BOOTSTRAP_TMP/cf/skills/framework-update/scripts/verify-managed-runtime.sh"' "$bootstrap" >/dev/null
 grep -F -- '--target-root "$BOOTSTRAP_TMP/cf"' "$bootstrap" >/dev/null
-for skill in "$bootstrap" "$updater"; do
-  grep -F 'grep -c '\''^skills:'\'' docs/00-ai-context.md' "$skill" >/dev/null
-done
+grep -F 'inventory docs/00-ai-context.md skills yes' "$bootstrap" >/dev/null
+grep -F 'docs/00-ai-context.md skills yes) || exit 2' "$updater" >/dev/null
 printf 'check-skill-snippets-test: ok\n'
