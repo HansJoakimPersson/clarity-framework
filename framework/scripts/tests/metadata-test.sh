@@ -4,6 +4,7 @@ root=$(CDPATH='' cd -- "$(dirname -- "$0")/../../.." && pwd -P)
 reader="$root/skills/framework-update/scripts/metadata.sh"
 lab=$(mktemp -d)
 trap 'rm -rf -- "$lab"' EXIT
+cd "$lab"
 ctx="$lab/context.md"
 cat > "$ctx" <<'CTX'
 | **Framework version** | Clarity Framework v1.2.3 |
