@@ -1,4 +1,4 @@
-# AGENTS.md - R/Shiny Application v1.5
+# AGENTS.md - R/Shiny Application v1.6
 
 Guidance for agents working in R and Shiny projects. Apply the Core Rules to every R/Shiny project, then apply only the
 optional profiles that match the project in front of you.
@@ -31,6 +31,8 @@ optional profiles that match the project in front of you.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.
 - Stay inside the task's scope — no refactors, renames, reformatting, or improvements beyond what the task requires.

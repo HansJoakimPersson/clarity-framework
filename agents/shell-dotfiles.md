@@ -1,4 +1,4 @@
-# AGENTS.md - Shell and Dotfiles v1.6
+# AGENTS.md - Shell and Dotfiles v1.7
 
 Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 
@@ -19,6 +19,8 @@ Guidance for agents editing shell scripts, aliases, functions, and dotfiles.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
 - Preserve behavior while improving clarity.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
   continue" is an incomplete delivery, not a small one.

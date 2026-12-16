@@ -127,7 +127,10 @@ under applicable authority. Publication is separate (UJ-12).
 affected behavior locally, record blockers and use the lightest sufficient execution form."
 
 **Exit and evidence:** The requirement has observable acceptance results, reviewed scope and
-relevant tests; UI changes include rendered evidence from the running product where required.
+relevant tests. All shipped starters use the same brief continuation/closeout rule; the existing
+AI Context snapshot identifies the next unmet acceptance criterion and concrete action when
+applicable, without a separate progress document. For a maintenance task, record the observable
+outcome instead of inventing a product story. For UI changes include rendered evidence from the running product where required.
 Unrun or failed required checks prevent a completed acceptance claim. Continue with the next
 increment or UJ-05. See [operation-specific verification](workflow-execution-guide.md#operation-specific-verification).
 

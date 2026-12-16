@@ -139,7 +139,11 @@ another contributor's work. Repository hygiene is part of closeout.
 
 ## Stabilization priorities
 
-The owner has prioritized clear user journeys. The [canonical journey map](user-journeys.md)
+The owner has prioritized clear user journeys and their implementation. The current increment
+corrects bootstrap/update inventory verification and handoffs, adds optional read-only `clarity next`
+routing, makes `clarity resume` review flags actionable, and harmonizes the continuation rule in
+all ten versioned agent starters and the existing status/plan templates. Local regression and
+end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
 identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
 [local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;
 new journey results remain NOT RUN until observed locally. Maintain these alongside behavior

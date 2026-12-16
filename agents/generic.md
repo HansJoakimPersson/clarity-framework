@@ -1,4 +1,4 @@
-# AGENTS.md - Generic Application v1.5
+# AGENTS.md - Generic Application v1.6
 
 Baseline instructions for projects that do not match a more specific Clarity Framework starter.
 
@@ -30,6 +30,8 @@ Baseline instructions for projects that do not match a more specific Clarity Fra
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
 
 ## Workflow
 

@@ -1,4 +1,4 @@
-# AGENTS.md - Vanilla Web SPA v1.6
+# AGENTS.md - Vanilla Web SPA v1.7
 
 Guidance for agents working in small single-page web applications without a framework or build step.
 
@@ -19,6 +19,8 @@ Guidance for agents working in small single-page web applications without a fram
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
 - Keep the application simple and dependency-free unless the task explicitly requires otherwise.
 - Preserve the no-build workflow when that is an established project constraint.
 - Prefer plain HTML, CSS, and JavaScript over introducing tooling.

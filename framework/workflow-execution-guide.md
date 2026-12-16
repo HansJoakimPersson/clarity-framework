@@ -47,6 +47,12 @@ obligations, not persistence. Explicit overnight/unattended continuation or a re
 review may justify stronger execution. Explicitly required capabilities may not be downgraded.
 Installing a skill does not select or authorize its runtime.
 
+For Direct and Planned product work, use the existing requirement or acceptance criterion as the
+unit of progress. Record the observed result, relevant checks, material blockers and next concrete
+action in the existing owning documents or journal. Keep the AI Context current-status snapshot
+compact; do not create a second backlog or mandatory session report. Maintenance without a
+product story still needs an observable outcome and relevant checks.
+
 For Planned work, a concise project-owned Markdown plan and journal suffice; one agent can do
 all ordered steps. Use the existing plan template as appropriate; it is not a worker identity.
 An explicit orchestrator assignment creates a worker role; runner-owned outer cycles remain

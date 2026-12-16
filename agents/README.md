@@ -45,6 +45,10 @@ Together they give an agent enough context to make local decisions without guess
 
 That is the entire procedure. **Do not edit the copied starter.**
 
+Every starter shares the same short continuation rule: reconcile the revision, existing work
+and owners; select the next unmet acceptance criterion; report outcome, evidence, blockers and
+next action. This applies to normal work without requiring an extra agent or a new state file.
+
 Each starter conditionally applies its own sections. The agent decides which profiles are relevant;
 unused profiles need not be applied, but their text still occupies the loaded instruction context.
 Keep the starter compact rather than removing framework-owned sections in individual projects.

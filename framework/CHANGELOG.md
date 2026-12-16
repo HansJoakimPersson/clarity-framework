@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Harmonize the daily-development and continuation contract in all ten stack starters (bump
+  each starter revision), AI Context and both identical plan templates: select the next unmet
+  acceptance criterion, report outcome/evidence/blockers/next action, and reuse existing records.
+  Preserve standalone starters and the existing context budgets.
+
 - Make resume observations actionable through fixed, advisory review flags for possible ownership,
   uncommitted/stashed work, other worktrees, remote history and revision-bound verification gaps.
   Preserve every applicable observation and the existing no-authority boundary.

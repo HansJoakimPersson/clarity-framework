@@ -203,7 +203,8 @@ Answer before deleting the plan. “Nothing” is valid; no answer is not.
 - [ ] Are the stories in **Delivers** set to their new status, with the traceability table in the
       requirements document (§5) updated to the test cases that prove them? Use `Done` only for a
       story run on real input with a recorded result; otherwise it is `Built`.
-- [ ] Does `Current status` in `docs/00-ai-context.md` still describe the project? Change it, or
+- [ ] Does `Current status` in `docs/00-ai-context.md` still identify the next unmet acceptance
+      criterion, concrete action and any material blocker? Change it, or
       state that it was checked and is unchanged.
 - [ ] Which build decisions belong in the architecture document (`docs/03-sad.md`)?
 - [ ] What belongs in change management (`docs/08-change-management.md`)?

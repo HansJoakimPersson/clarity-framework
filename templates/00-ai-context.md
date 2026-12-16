@@ -53,6 +53,8 @@
 ## Current status
 
 > Snapshot, not log. Move delivered work to `08-change-management.md` §3; keep only active status here.
+> For continuation, identify the next unmet acceptance criterion and the next concrete action in
+> Work in progress / Next milestone. Link existing plan or evidence; do not duplicate it.
 
 **Work in progress:** [What is active now, e.g. “Implementing FR-005 through FR-009”]
 **Latest release:** [Version and date, or “Not released”]

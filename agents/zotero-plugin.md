@@ -1,4 +1,4 @@
-# AGENTS.md - Zotero Plugin v1.4
+# AGENTS.md - Zotero Plugin v1.5
 
 Guidance for agents developing plugins for the Zotero desktop application. A Zotero plugin is
 privileged code running inside somebody else's application and library, not a browser extension,
@@ -31,6 +31,8 @@ responsiveness of the application as part of every change.
 - Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
   for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
 - Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
 - Deliver the complete scope, not a skeleton or mock-only substitute. Avoid unrelated refactors,
   formatting, and dependency churn. Preserve host behavior, library integrity and public contracts.
 - Never weaken safeguards. Isolate host access behind narrow adapters; keep domain logic testable
