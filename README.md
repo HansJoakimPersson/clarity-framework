@@ -18,14 +18,14 @@ a published release. [Maintainer quick start and local handover](framework/devel
 ## Getting started
 
 You do not need agent orchestration to use Clarity. Start with your project and the outcome you want.
-The [practical quick start](framework/getting-started.md) covers a new project, adoption into an
-existing project and everyday continuation.
+Start with the [user journey map](framework/user-journeys.md) for the full lifecycle, or the
+[practical quick start](framework/getting-started.md) for new projects, adoption and daily work.
 
 | Your situation | Start here |
 | --- | --- |
 | Documentation without AI | Use the relevant [templates](templates/) and the [documentation guide](framework/documentation-guide.md). No agent setup or runtime. |
 | New or unmanaged project using AI | Authenticate a stable release, then invoke [clarity-bootstrap](skills/clarity-bootstrap/SKILL.md) with your product objective. |
-| Existing Clarity project | Follow [framework-update](skills/framework-update/SKILL.md) from the authenticated target release; preserve existing work. |
+| Existing Clarity project | [Continue development](framework/user-journeys.md#uj-04-everyday-development) or [resume a session](framework/user-journeys.md#uj-05-resume-or-switch-agent). Upgrade only when needed via [UJ-07](framework/user-journeys.md#uj-07-update-framework). |
 | Existing documents that need consolidation | Use [documentation-migration](skills/documentation-migration/SKILL.md) when installed; no worker dispatch required. |
 | Ordinary development | Ask your agent to implement the outcome. Use Direct or Planned execution in the current session. |
 
@@ -70,7 +70,7 @@ are separate decisions.
 | Update project requirements or technical decisions | The owning document in `docs/` |
 | Resume development | Existing project objective, plan, Git history and evidence |
 | Add a workflow | [Skill catalog](skills/README.md); install only what is needed from the authenticated recorded release |
-| Diagnose installed skills | Optional trusted CLI `status`, `doctor`, `verify --source REPO` |
+| Diagnose or recover installed skills | [Diagnose](framework/user-journeys.md#uj-10-diagnose-a-problem) or [restore safely](framework/user-journeys.md#uj-11-restore-or-recover) |
 | Upgrade the framework | Authenticated `framework-update` procedure; no general automatic CLI upgrade |
 | Develop Clarity itself | [Maintainer development and handover](framework/development.md) |
 

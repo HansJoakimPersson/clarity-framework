@@ -88,6 +88,9 @@ architecture, key NFRs, boundaries, open decisions, and the project's runtime co
 
 ## 4. Practical workflows
 
+Choose the user-facing [journey](user-journeys.md) first; this guide defines the associated
+agent execution rules. Starting or resuming normal development does not require worker orchestration.
+
 ### Solo developer with agents
 
 For one bounded task, start with `00-ai-context.md`, state the outcome, and let the agent execute

@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Define thirteen user journeys from documentation-only use and onboarding through daily work,
+  continuation, orchestration, update, recovery, handover and release. Add a local acceptance
+  matrix with observable positive/negative outcomes; no new journey is claimed verified.
+  Route README, quick start and specialist guides through the common journey map.
+
 - Adopt local-first verification for framework development: no automatic hosted workflow triggers
   on the task branch; require explicit owner confirmation of local success before manual CI.
   Preserve release consistency checks and existing signing and integration controls.

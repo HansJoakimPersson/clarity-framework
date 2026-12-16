@@ -139,6 +139,12 @@ another contributor's work. Repository hygiene is part of closeout.
 
 ## Stabilization priorities
 
+The owner has prioritized clear user journeys. The [canonical journey map](user-journeys.md)
+identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
+[local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;
+new journey results remain NOT RUN until observed locally. Maintain these alongside behavior
+changes; do not turn navigation documentation into a second normative execution procedure.
+
 Keep the existing 4.8 candidate version and freeze unnecessary expansion until the release gates
 are satisfied. The direct repository review and subsequent work distinguish implemented changes
 from proposed improvements:

@@ -326,7 +326,10 @@ that trusted entry point as `clarity` in your own shell. The CLI does not instal
 | placement --source REPO --local-only-skills LIST | Preview; add --apply to stage |
 | update --base-source REPO --target-source REPO --destination DIR | Prepare isolated compatible candidate |
 | source NEW_REPO_DIR TAG | Prepare authenticated source with optional bundle cache |
-| sync / verify --framework | Existing maintainer-only synchronization / verification; optional private evidence |
+| sync --remote NAME --branch NAME / verify --framework | Explicit maintainer-only fast-forward synchronization / verification; optional private evidence |
+
+For user-facing upgrade, diagnosis and recovery entry points, see [UJ-07](user-journeys.md#uj-07-update-framework),
+[UJ-10](user-journeys.md#uj-10-diagnose-a-problem) and [UJ-11](user-journeys.md#uj-11-restore-or-recover).
 
 Consumer verification requires committed canonical metadata, the enrolled release pins and the
 trusted verifier path. It checks managed skill payload and recorded Git placement (embedded committed inventory,

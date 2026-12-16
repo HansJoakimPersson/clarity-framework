@@ -4,6 +4,10 @@ Clarity helps you develop software with just enough documentation, explicit deci
 verifiable results. Worker orchestration and the experimental CLI are optional. Start with
 the product objective, not with a workflow or a model pool.
 
+Use the [complete journey map](user-journeys.md) for every supported user intent, prerequisites,
+expected outcomes and recovery paths. The quick start below is an introduction to the three
+most common AI-assisted journeys, not a second normative procedure.
+
 ## Choose a path
 
 | Your starting point | First action |

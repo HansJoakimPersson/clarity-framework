@@ -68,6 +68,9 @@ commit using an explicit path list.
 
 ## How to use a skill
 
+Use [UJ-08 Add a skill](../framework/user-journeys.md#uj-08-add-a-skill) for the user-facing
+installation journey. The authenticated update procedure remains authoritative for exact steps.
+
 For a new project, use authenticated [clarity-bootstrap](clarity-bootstrap/SKILL.md) to choose
 the minimal setup. For an existing managed project, use the [add-a-skill procedure](framework-update/SKILL.md#add-a-skill-to-a-managed-project)
 against the independently authenticated recorded release. Check both runtime destinations before

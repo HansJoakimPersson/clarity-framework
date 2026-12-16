@@ -19,6 +19,10 @@ because it was once written down.
 
 ## 2. Choose the smallest useful set
 
+For the documentation-only, adoption and migration journeys, see
+[user journeys](user-journeys.md#uj-01-documentation-only). This guide remains the normative
+source for document selection and ownership.
+
 | Project | Required | Add when relevant |
 | --- | --- | --- |
 | Personal or hobby | Vision & Scope, README | Visual Profile before UI work; AI Context when agents are used |

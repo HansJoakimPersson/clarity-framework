@@ -29,6 +29,10 @@ mandatory Reserved action and impact floors, separate publication authority and 
 
 ## Select the execution form before prerequisites
 
+The [user journey map](user-journeys.md) describes the person's objective and observable result;
+this section defines execution selection. Everyday work and resume are UJ-04 and UJ-05, while
+UJ-06 covers optional or explicitly required separate execution.
+
 | Form | Choose when | Minimum record | Extra runtime |
 | --- | --- | --- | --- |
 | Direct | Bounded local change, review, analysis or administration | Outcome and relevant checks | None |
