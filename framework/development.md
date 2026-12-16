@@ -74,7 +74,8 @@ pull-request or tag trigger is intended on this task branch. The manual confirma
 owner assertion, not machine-verified local evidence. Preserve the exact revision and local
 results before requesting hosted verification. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 26 commands (including offline benchmark, continuity and candidate version checks).
+success/failure. The current suite is defined by the manifest (29 commands after adding starter generation,
+regeneration parity and metadata tests). Historical 26-command results refer to older revisions.
 The ordered [verification manifest](scripts/verification-manifest.txt) defines the inventory.
 Internal candidate tag-history skips are recorded as skipped commands; fetch historical tags
 locally before a complete verification. The optional hosted workflow fetches tag history too.
@@ -142,7 +143,11 @@ another contributor's work. Repository hygiene is part of closeout.
 The owner has prioritized clear user journeys and their implementation. The current increment
 corrects bootstrap/update inventory verification and handoffs, adds optional read-only `clarity next`
 routing, makes `clarity resume` review flags actionable, and harmonizes the continuation rule in
-all ten versioned agent starters and the existing status/plan templates. Local regression and
+all ten versioned agent starters and the existing status/plan templates. The next increment
+extracts common starter sources, generates versioned standalone outputs and checks parity at
+bootstrap/update; shares canonical metadata parsing and extends the signed local journey
+fixture across onboarding, adoption, bounded development, retrieval and upgrade. No new project
+metadata format is introduced. Local regression and
 end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
 identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
 [local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;

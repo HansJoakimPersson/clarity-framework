@@ -18,6 +18,12 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Extend the signed-source regression into a local core-journey fixture covering new setup,
+  adoption without product changes, a bounded increment, clone continuation and a signed
+  cross-release candidate. Verify generated starters, third-party and product preservation;
+  document targeted commands and keep live client acceptance separate. Correct metadata
+  source parsing and retain all new execution results as unrun until observed.
+
 - Consolidate canonical metadata syntax validation in the trusted updater's shared reader.
   CLI, update inspection, runtime placement/upgrade and bootstrap use consistent field and
   inventory parsing, reject duplicates/interior whitespace, and retain the existing AI Context

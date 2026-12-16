@@ -40,19 +40,7 @@ source_record() {
     [ "$mode" = provenance ] || die 'recorded source missing'
     printf 'missing\n'; return
   fi
-  row=$(grep -E '^\| \*\*Framework source\*\* \| tag=v[0-9]+\.[0-9]+\.[0-9]+; tag-object=[0-9a-f]{40}; commit=[0-9a-f]{40}; signer=[0-9A-F]{40} \|
-  field) [ "$#" -eq 4 ] || die 'usage: field FILE NAME yes|no'; field "$2" "$3" "$4" ;;
-  inventory)
-    [ "$#" -eq 4 ] || die 'usage: inventory FILE NAME yes|no'
-    case "$3" in skills|local-only-skills) ;; *) die 'not an inventory field' ;; esac
-    value=$(field "$2" "$3" "$4") || exit 2
-    csv "$value" ;;
-  csv) [ "$#" -eq 2 ] || die 'usage: csv VALUE'; csv "$2" ;;
-  version) [ "$#" -eq 2 ] || die 'usage: version FILE'; version "$2" ;;
-  source|provenance) [ "$#" -eq 2 ] || die 'usage: source|provenance FILE'; source_record "$2" "$1" ;;
-  *) die 'usage: metadata.sh field|inventory|csv|version|source|provenance ...' ;;
-esac
- "$file" || true)
+  row=$(grep -E '^\| \*\*Framework source\*\* \| tag=v[0-9]+\.[0-9]+\.[0-9]+; tag-object=[0-9a-f]{40}; commit=[0-9a-f]{40}; signer=[0-9A-F]{40} \|$' "$file" || true)
   if [ -z "$row" ]; then
     [ "$mode" = provenance ] || die 'invalid recorded source'
     printf 'legacy-or-unfilled\n'; return
@@ -71,5 +59,6 @@ case "${1:-}" in
     csv "$value" ;;
   csv) [ "$#" -eq 2 ] || die 'usage: csv VALUE'; csv "$2" ;;
   version) [ "$#" -eq 2 ] || die 'usage: version FILE'; version "$2" ;;
-  *) die 'usage: metadata.sh field|inventory|csv|version ...' ;;
+  source|provenance) [ "$#" -eq 2 ] || die 'usage: source|provenance FILE'; source_record "$2" "$1" ;;
+  *) die 'usage: metadata.sh field|inventory|csv|version|source|provenance ...' ;;
 esac

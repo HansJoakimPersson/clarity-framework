@@ -58,6 +58,33 @@ new, existing, managed, malformed-record, legacy and unsafe-path fixtures. A suc
 fixture does not prove installation, update, client discovery or continuation. Keep UJ-02–05 and
 UJ-07 NOT RUN until the corresponding end-to-end outcomes are observed.
 
+## Core journey local regression command
+
+Run the following targeted checks from the trusted framework checkout before the complete
+deterministic suite:
+
+```bash
+bash framework/scripts/render-starters.sh --check
+bash framework/scripts/tests/render-starters-test.sh
+bash framework/scripts/tests/metadata-test.sh
+bash framework/scripts/tests/clarity-cli-test.sh
+bash framework/scripts/tests/continuity-test.sh
+bash framework/scripts/tests/verify-release-source-test.sh
+```
+
+The signed-source regression now carries an explicit core-journey fixture: an empty Git project,
+a separate existing project with preserved code and third-party skills, authenticated starter and
+runtime copies, a bounded product increment, retrieval into another clone, and a signed
+cross-release candidate preserving the original product and returning to continuation. It also
+checks negative ownership/trust and structural migration cases. The fixture uses disposable
+synthetic release tags and an ephemeral keyring; no hosted workflow or real model is invoked.
+Its installation/adoption is a deterministic test setup, not an actual client performing
+the bootstrap/update SKILL instructions. Real Codex/Claude discovery, interaction, ordinary
+structural update and user acceptance remain separate checks, all NOT RUN on this revision.
+
+The canonical manifest runs these tests individually; do not run the targeted group and full
+suite redundantly unless diagnosing a failure. Record exact revision and individual outcomes.
+
 ## Record the result
 
 For each applicable UJ record the starting conditions, exact source revision, intended outcome,
