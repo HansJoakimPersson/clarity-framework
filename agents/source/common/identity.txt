@@ -1,0 +1,4 @@
+- Use authorized human Git identity; add `AI-assisted: Tool (Model)` (omit unknown model;
+  repeat for distinct contributors). Sign commits when available and official release tags always
+  unless explicitly exempted. Never spoof identity or rewrite published history without approval;
+  verify attribution after push.

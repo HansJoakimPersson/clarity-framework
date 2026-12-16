@@ -1,0 +1,5 @@
+- Resolve Delegated work; route Escalation to the orchestrator first. Reserved actions require
+  explicit authority; publication requires a scoped owner mandate. Project decisions override
+  stack defaults, not Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.

@@ -1,0 +1,3 @@
+- Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
+- Resolve canonical document names via the "Where is more context?" table in `docs/00-ai-context.md`.
+- Update the owning section, not dated notes or progress logs. New ADRs use the next highest ID.

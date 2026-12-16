@@ -24,3 +24,5 @@ cmp templates/plan.md skills/plan-driven-build/plan-template.md
 bash framework/scripts/tests/clarity-cli-test.sh
 bash framework/acceptance/proportional-workflow/benchmark-test.sh
 bash framework/scripts/tests/continuity-test.sh
+bash framework/scripts/tests/render-starters-test.sh
+bash framework/scripts/render-starters.sh --check

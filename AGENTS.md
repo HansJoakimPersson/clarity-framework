@@ -122,6 +122,7 @@ git grep -lE 'Clarity Framework v[0-9]+\.[0-9]+\.[0-9]+|Current version:|\*\*Ver
 | New file in a managed skill | The required-payload list in `skills/framework-update/scripts/verify-managed-runtime.sh` and the file table in `skills/README.md` |
 | Skill rename or removal | A line in `skills/RENAMES`; `framework-update` reads it to carry a project from the old name to the new one |
 | Story status vocabulary | `templates/02-requirements.md` §2.3 and both story blocks, `templates/02-user-stories.md`, and the closeout section of `templates/plan.md` |
+| Generated agent starter | Edit `agents/source/`, bump affected profile revisions, render with `bash framework/scripts/render-starters.sh --write`, and verify generated parity; never edit generated starters alone |
 | Agent starter rule change | The starter's own `vN.M` in its first heading; `framework-update` compares it to detect a project that is ahead of a release |
 | Agent starter or AI-context size change | `framework/scripts/check-context-budgets.sh` and its regression test when the policy changes; unfilled AI Context ≤ 12 KiB, filled project context ≤ 16 KiB |
 | New template | New file, README, and CHANGELOG entry |

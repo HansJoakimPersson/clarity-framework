@@ -35,6 +35,16 @@ Together they give an agent enough context to make local decisions without guess
 | `electron-desktop.md` | The project is an Electron desktop app intended to feel native |
 | `zotero-plugin.md` | The project is a Zotero desktop plugin running in the host Gecko runtime |
 
+## Maintainer source and generation
+
+The ten standalone starters are generated release artifacts. Edit `source/profiles/<name>.txt`
+for stack-specific instructions and `source/common/` for the shared identity, authority/continuation
+and document rules. The fixed inventory is `source/profiles.txt`. Bump the revision of every
+starter whose rendered text changes. Run `bash framework/scripts/render-starters.sh --write`
+and then `bash framework/scripts/render-starters.sh --check` from a trusted framework checkout.
+The local verification suite checks byte-for-byte parity and context budgets. Consumers still copy
+the authenticated generated file unchanged; no renderer or source fragments are needed in projects.
+
 ## How to use a starter
 
 1. Copy the relevant file to the project root and rename it `AGENTS.md`.

@@ -1,4 +1,4 @@
-# AGENTS.md - Electron Desktop v1.7
+# AGENTS.md - Electron Desktop v1.8
 
 Guidance for agents working in Electron desktop applications that should feel native on macOS, Windows, and Linux.
 Apply the Core Rules to every Electron project, then apply only the optional profiles that match the project in
@@ -11,10 +11,8 @@ like a website in a window" as a defect, not a starting point.
 ## Clarity Documents
 
 - Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
-- Documents are named here by canonical template name. When the project names one differently, the
-  "Where is more context?" table in `docs/00-ai-context.md` gives its path.
-- Change a document in the section that owns the fact. Do not append dated notes or progress logs,
-  and give a new ADR the highest existing number plus one.
+- Resolve canonical document names via the "Where is more context?" table in `docs/00-ai-context.md`.
+- Update the owning section, not dated notes or progress logs. New ADRs use the next highest ID.
 
 ## How To Use This Guide
 
@@ -29,13 +27,13 @@ like a website in a window" as a defect, not a starting point.
 
 ### Operating Principles
 
-- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
-  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
-  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
-  history without approval; verify attribution after push.
-- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
-  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
-- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Use authorized human Git identity; add `AI-assisted: Tool (Model)` (omit unknown model;
+  repeat for distinct contributors). Sign commits when available and official release tags always
+  unless explicitly exempted. Never spoof identity or rewrite published history without approval;
+  verify attribution after push.
+- Resolve Delegated work; route Escalation to the orchestrator first. Reserved actions require
+  explicit authority; publication requires a scoped owner mandate. Project decisions override
+  stack defaults, not Reserved floors, required checks or native controls.
 - Resume the existing objective: reconcile revision, work and owners; select the next unmet
   acceptance criterion. Report outcome, evidence, blockers and next action.
 - Deliver the task's full scope. A skeleton or partial implementation offered with "let me know if you want me to
@@ -52,8 +50,8 @@ like a website in a window" as a defect, not a starting point.
 
 For documentation, analysis and administration, work directly or from a plan. Skip implementation-only steps and Definition of Done conditions; verify the actual change. Do not start builds, host tests, agents or supervisors solely because a task is large.
 
-1. Read `AGENTS.md` and, when it exists, `docs/00-ai-context.md` before starting any task.
-2. In Clarity Framework projects, read `docs/00-ai-context.md` first when it exists — it is short,
+1. Follow the injected `AGENTS.md` instructions.
+2. In Clarity projects, read `docs/00-ai-context.md` first when it exists — it is short,
    and it routes you to whatever else matters. If it is absent, continue from `README.md` and the
    task-relevant numbered documents; AI Context is optional. If a plan in `docs/plans/` governs
    this task, read that too: its scope section is
