@@ -454,13 +454,16 @@ runtime verifier against the **installed** copies:
 
 ```bash
 FINAL_MANAGED_SKILLS=''
-if [ -r docs/00-ai-context.md ]; then
-  FINAL_MANAGED_SKILLS=$(sed -n 's/^skills:[[:space:]]*//p' docs/00-ai-context.md \
-    | head -1 | tr -d '[:space:]')
+if [ -f docs/00-ai-context.md ] && [ ! -L docs/00-ai-context.md ] && [ ! -L docs ]; then
+  [ "$(grep -c '^skills:' docs/00-ai-context.md)" -eq 1 ] || exit 2
+  FINAL_MANAGED_SKILLS=$(sed -n 's/^skills:[[:blank:]]*//p' docs/00-ai-context.md \
+    | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//')
+elif [ -e docs/00-ai-context.md ] || [ -L docs/00-ai-context.md ] || [ -L docs ]; then
+  exit 2
 fi
 
 bash "$TARGET_UPDATE_SKILLDIR/scripts/verify-managed-runtime.sh" \
-  --target-root "$TMP/cf" --managed-skills "$FINAL_MANAGED_SKILLS" --smoke yes
+  --target-root "$TMP/cf" --managed-skills "$FINAL_MANAGED_SKILLS" --smoke yes || exit 2
 ```
 
 This verification is release-critical, not optional. For a managed `plan-driven-build` it proves
@@ -518,6 +521,12 @@ Report, in this order:
    and are not ignored.
 3. Active project documents structurally merged/stamped, plus orphans/recommendations.
 4. The update commit SHA when Delegated; otherwise the renderer's exact commit block.
+
+5. Whether the original product objective and its next acceptance criterion remain intact;
+   report any required real-client discovery check separately from payload verification. State
+   the next action: resume the existing objective, reconcile a specific blocker, or complete an
+   unrun required check. Do not start a new product objective or restart orchestration merely
+   because the framework changed.
 
 Do not ask for routine confirmation after a successful Delegated update.
 

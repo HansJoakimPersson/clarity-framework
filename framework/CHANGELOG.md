@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Tighten core lifecycle handoffs: bootstrap uses its authenticated checkout for runtime
+  verification, distinguishes documentation-only setup, and returns the first product increment.
+  Bootstrap and update reject ambiguous final inventory records instead of selecting the first;
+  update hands back the existing product objective and identifies unobserved client discovery.
+
 - Define thirteen user journeys from documentation-only use and onboarding through daily work,
   continuation, orchestration, update, recovery, handover and release. Add a local acceptance
   matrix with observable positive/negative outcomes; no new journey is claimed verified.

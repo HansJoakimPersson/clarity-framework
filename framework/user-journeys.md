@@ -74,7 +74,9 @@ code yet."
 
 **Exit and evidence:** Project documentation and selected managed instructions exist, the
 installation matches the authenticated source and the first product increment is identifiable.
-Bootstrap does not create application code or silently grant permissions. Continue with UJ-04.
+Bootstrap does not create application code or silently grant permissions. Its report identifies
+the next product increment and separates payload verification from actual client discovery.
+Continue with UJ-04.
 
 **Alternate path:** Existing managed markers route to UJ-07; occupied or ambiguous destinations
 require ownership reconciliation. Missing client authentication blocks client execution, not
@@ -101,8 +103,9 @@ conflicts before replacing anything."
 the project has a verified setup and one identifiable home for each active rule or requirement.
 Existing checks are not retrospectively marked passed. Continue with UJ-04.
 
-**Alternate path:** A managed project uses UJ-07. Unrelated dirty work stays intact; changes on
-the adoption surface or unclear ownership are reconciled before replacement. If a necessary
+**Alternate path:** A managed project uses UJ-07. Unrelated dirty work stays intact; bootstrap stops before writing until the owner reconciles
+it (the authenticated invocation-only bootstrap payload is treated separately). Changes on the
+adoption surface or unclear ownership are reconciled before replacement. If a necessary
 decision is missing, record it rather than invent a project convention.
 
 ## UJ-04 Everyday development
@@ -189,7 +192,8 @@ project content and unrelated work, identify local drift, and report what cannot
 
 **Exit and evidence:** Intended managed files match the target; project-owned information survives;
 recorded version and runtime inventory agree and actual client discovery is checked when relevant.
-The project can continue its existing objective.
+The update report identifies the next step for the existing objective; it does not start a new
+objective or orchestration run.
 
 **Alternate path:** Reject downgrade, invalid pins, unknown base drift, ambiguous ownership and
 dirty update-surface conflicts. Do not silently overwrite. Embedded is the supported default.
