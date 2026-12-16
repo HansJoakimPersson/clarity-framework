@@ -98,7 +98,7 @@ clarity_verified_commit() (
   [ "$(printf '%s\n' "$raw" | sed -n '2p')" = 'type commit' ] || reject 'direct commit required'
   [ "$(printf '%s\n' "$raw" | sed -n '3p')" = "tag $tag" ] || reject 'embedded tag name differs'
   [ "$(git -C "$repo" cat-file -t "$commit")" = commit ] || reject 'commit missing'
-  status=$(git -C "$repo" -c gpg.format=openpgp verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
+  status=$(git -C "$repo" -c gpg.format=openpgp -c gpg.program=gpg -c gpg.openpgp.program=gpg verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
   printf '%s\n' "$status" | awk -v expected="$signer" '
     $1=="[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|NO_PUBKEY|REVKEYSIG|EXPKEYSIG|EXPSIG|KEYEXPIRED|SIGEXPIRED|FAILURE)$/ { bad=1 }
     $1=="[GNUPG:]" && $2=="VALIDSIG" {

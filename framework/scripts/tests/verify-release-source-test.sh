@@ -72,6 +72,17 @@ test "$(sh "$root/framework/scripts/verify-release-source.sh" "$repo" v1.0.0)" =
   printf 'FAIL: standalone verifier did not authenticate the synthetic release\n' >&2; exit 1
 }
 printf 'PASS trusted signed tag (embedded and standalone verifier)\n'
+# A downloaded repository must not select the executable that validates its signature.
+printf '#!/bin/sh\nprintf invoked > "%s"\nexit 1\n' "$lab/untrusted-gpg-invoked" > "$lab/untrusted-gpg"
+chmod +x "$lab/untrusted-gpg"
+git -C "$repo" config gpg.program "$lab/untrusted-gpg"
+git -C "$repo" config gpg.openpgp.program "$lab/untrusted-gpg"
+test "$(clarity_verified_commit "$repo" v1.0.0)" = "$commit"
+test "$(sh "$root/framework/scripts/verify-release-source.sh" "$repo" v1.0.0)" = "$commit"
+test ! -e "$lab/untrusted-gpg-invoked"
+git -C "$repo" config --unset gpg.program
+git -C "$repo" config --unset gpg.openpgp.program
+printf 'PASS source repository cannot override OpenPGP executable\n'
 reject() {
   local label=$1 target=$2
   if clarity_verified_commit "$repo" "$target" > "$lab/out" 2>&1; then

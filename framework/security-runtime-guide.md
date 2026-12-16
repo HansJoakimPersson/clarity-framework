@@ -137,7 +137,10 @@ object ID and previously enrolled OpenPGP primary fingerprint. GnuPG and Git are
 release verification, not ordinary agent execution. The operator owns the public-key trust root
 and must obtain the signer fingerprint and tag-object ID through a trusted channel, independently
 of the checkout being verified. A GitHub badge, tag name, fetched key or downloaded instruction
-alone is not trust enrollment. Use a current, trusted local keyring and trusted Git/GPG binaries.
+alone is not trust enrollment. Use a current, trusted local keyring, Git/GPG binaries and PATH.
+The verifier explicitly selects OpenPGP and resolves `gpg` from that trusted PATH rather than
+honoring repository-local `gpg.program` or `gpg.openpgp.program`. This is not a general sandbox
+for hostile Git configuration; prefer a newly initialized source repository as described below.
 
 For initial installation or transition from an older updater, run the verifier from a separately
 trusted local copy (for example one reviewed and supplied by the release owner). It is shipped as

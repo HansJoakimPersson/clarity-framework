@@ -57,11 +57,11 @@ check() {
 }
 # The manifest is trusted framework source, not a consumer-controlled command string.
 # Entries contain simple whitespace-delimited arguments; no shell expansion or eval.
-while IFS= read -r line; do
+while IFS= read -r line <&3; do
   [ -n "$line" ] || continue
   read -r -a argv <<< "$line"
-  check "${argv[@]}"
-done < "$manifest"
+  check "${argv[@]}" 3<&- </dev/null
+done 3< "$manifest"
 [ "$((passed + failed + skipped))" -gt 0 ] || { echo 'empty verification inventory' >&2; exit 2; }
 printf '\nVERIFY passed_commands=%s failed_commands=%s skipped_commands=%s\n' "$passed" "$failed" "$skipped"
 if [ -n "$evidence" ]; then

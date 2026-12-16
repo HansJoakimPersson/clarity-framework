@@ -98,7 +98,7 @@ has verification_evidence=matching-revision-reported
 has acceptance=not-established
 # A plausible report with internally consistent counters but missing/repeated commands is not
 # coverage of the suite, even on the same clean revision.
-jq '.checks |= .[0:1] | .passed=1' "$lab/pass.json" > "$lab/incomplete.json"
+jq '.checks |= .[0:1] | .passed=1 | .failed=0 | .skipped=0 | .outcome="pass"' "$lab/pass.json" > "$lab/incomplete.json"
 run --evidence "$lab/incomplete.json"
 has verification_evidence=matching-revision-incomplete-or-different-inventory
 jq '.checks[1].command=.checks[0].command' "$lab/pass.json" > "$lab/repeated.json"

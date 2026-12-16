@@ -25,6 +25,8 @@ tag, so an untagged heading is not an installable stable release.
 - Define the deterministic verification inventory in a shared manifest, surface internal candidate
   version-history skips, and distinguish incomplete or different evidence inventories from current
   suite coverage. Fetch tag history during CI candidate verification.
+- Pin the OpenPGP verifier executable to the trusted owner PATH in all three verifier copies;
+  exercise repository-local GPG program overrides in the synthetic signed-source regression.
 
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
   observed remote revisions, mandate records, ownership markers and revision-bound reported
