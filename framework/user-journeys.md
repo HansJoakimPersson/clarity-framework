@@ -143,7 +143,9 @@ elsewhere. The existing project objective and Git state remain authoritative.
 **Steps:** Inspect current branch/commit, dirty paths, stashes, worktrees, local-only commits,
 latest objective/plan/evidence, open blockers and live owners. Observe the remote only when
 authorized; cached equality is not confirmed publication. Optionally use the trusted CLI
-`clarity resume` and an applicable evidence file. Reconcile differences and identify the next
+`clarity resume` and an applicable evidence file. Review its fixed `review=` flags for possible
+live owners, local work, history and verification gaps; they are observations, not authorization.
+Reconcile differences and identify the next
 uncompleted acceptance criterion before editing. Continue with UJ-04.
 
 **Example request:** "Resume from the current repository and durable evidence. Identify completed

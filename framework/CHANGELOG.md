@@ -18,6 +18,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Make resume observations actionable through fixed, advisory review flags for possible ownership,
+  uncommitted/stashed work, other worktrees, remote history and revision-bound verification gaps.
+  Preserve every applicable observation and the existing no-authority boundary.
+
 - Add optional read-only `clarity next` journey routing, reusing canonical status validation.
   Distinguish empty/new, adoption, recorded managed, legacy and ambiguous paths without running
   project code or inferring ownership, trust or publication authority. Extend CLI fixtures.

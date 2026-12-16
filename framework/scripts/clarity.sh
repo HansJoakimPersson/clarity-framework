@@ -86,7 +86,7 @@ no_args "$@"
 export GIT_OPTIONAL_LOCKS=0 GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1
 # Read-only status, not proof of installation or authorization. Output fixed keys and validated
 # values only; never print origin URLs, credentials, raw configuration or arbitrary document text.
-status=$(git status --porcelain --untracked-files=normal) || die 'cannot inspect worktree'
+status=$(git -c core.fsmonitor=false status --porcelain --untracked-files=normal) || die 'cannot inspect worktree'
 if [ -z "$status" ]; then dirty=clean; else dirty=dirty; fi
 revision=$(git rev-parse --verify HEAD 2>/dev/null || printf unborn)
 printf 'revision=%s\nworktree=%s\n' "$revision" "$dirty"

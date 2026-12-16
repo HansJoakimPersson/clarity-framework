@@ -29,6 +29,8 @@ has cached_relation=equal
 has mandate_record=recorded-authorized-review-required
 has publication_authority=not-established
 has ownership=not-established
+has review=remote-not-observed
+has review=locate-applicable-verification-evidence
 target --observe-remote
 has observed_relation=equal
 old=$(git rev-parse HEAD)
@@ -38,10 +40,12 @@ git -C "$lab/owner" push -q origin task
 target --observe-remote
 has cached_relation=equal
 has observed_relation=unknown
+has review=history-relation-not-established
 test "$(git rev-parse refs/remotes/origin/task)" = "$old"
 git fetch -q origin
 target
 has cached_relation=local-behind
+has review=inspect-incoming-changes-before-editing
 # Explicitly absent ref is not the same as an unavailable server.
 run --remote origin --ref refs/heads/not-present --observe-remote
 has remote_state=ref-not-found
@@ -49,15 +53,20 @@ printf 'local\n' >> product
 git commit -qam local
 target --observe-remote
 has observed_relation=diverged
+has review=reconcile-both-histories
 git remote set-url origin "$lab/missing"
 target --observe-remote
 has remote_state=unavailable
+has review=remote-target-not-confirmed
 printf '**Development synchronization (owner-maintained; default not authorized):**\n\140status: revoked\140; owner decision: synthetic\n' > docs/00-ai-context.md
 mkdir -p docs/plans/.runs/fixture/runner.lock
 run
 has mandate_record=revoked
 has mandate_record_state=uncommitted-or-untracked
 has owner_markers=1
+has review=reconcile-possible-live-owner
+has review=preserve-and-reconcile-dirty-work
+has review=review-mandate-provenance-and-scope
 has publication_authority=not-established
 has ownership=not-established
 git add docs/00-ai-context.md
@@ -107,6 +116,7 @@ has verification_evidence=matching-revision-incomplete-or-different-inventory
 printf 'dirty\n' > untracked
 run --evidence "$lab/pass.json"
 has verification_evidence=dirty-source-not-covered
+has review=verification-not-current-or-incomplete
 if bash framework/scripts/verify-local.sh --evidence "$lab/dirty.json" >/dev/null 2>&1; then echo 'dirty evidence accepted' >&2; exit 1; fi
 test ! -e "$lab/dirty.json"
 rm untracked
@@ -120,6 +130,7 @@ jq -e '.failed==1 and .outcome=="fail"' "$lab/fail.json" >/dev/null
 run --evidence "$lab/fail.json"
 has evidence_reported_outcome=fail
 has verification_evidence=matching-revision-reported
+has review=inspect-failed-or-skipped-checks
 # Even a report with a matching SHA cannot cover source that changed during checks.
 printf '#!/bin/sh\nprintf changed > unexpected-output\n' > skills/plan-driven-build/tests/dispatch-test.sh
 git add .

@@ -193,7 +193,12 @@ starting SHA matches. Other revisions remain historical. The helper is deliberat
 runner markers do not exclude remote/custom owners; a recorded authorized mandate does not
 establish provenance or grant a push. Review the existing objective, current mandate and any
 supersession/revocation, evidence and blockers before overlapping edits or publication.
-No persistent checkpoint database, automatic sync or new mandate format is required.
+The optional helper emits fixed `review=` flags for observed conditions, including possible live
+owners, dirty/stashed work, other worktrees, divergent or uncertain ancestry and stale or partial
+evidence. Inspect every applicable flag; cached relations are historical, and known observed
+relations take precedence. No absence of a flag grants ownership or permission. Finish by
+identifying the next authorized acceptance criterion from the existing objective, not by opening
+a new mission. No persistent checkpoint database, automatic sync or new mandate format is required.
 
 ### Synchronization acceptance matrix
 

@@ -27,7 +27,7 @@ if [ "$root" = "$tool_root" ]; then
   report maintainer framework-checkout 'Follow the maintainer development guide; run the local deterministic suite before requesting hosted verification.'
   exit 0
 fi
-state=$(git status --porcelain --untracked-files=normal) || die 'cannot inspect worktree'
+state=$(git -c core.fsmonitor=false status --porcelain --untracked-files=normal) || die 'cannot inspect worktree'
 if [ -z "$state" ]; then dirty=clean; else dirty=dirty; fi
 printf 'worktree=%s\n' "$dirty"
 ctx=docs/00-ai-context.md
