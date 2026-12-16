@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Canonical local/CI deterministic checks. Does not launch AI clients or publish changes.
 set -euo pipefail
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+manifest="$here/verification-manifest.txt"
+[ -f "$manifest" ] || { echo 'verification manifest missing' >&2; exit 2; }
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 passed=0
@@ -30,42 +33,36 @@ if [ "$#" -ne 0 ]; then
 fi
 check() {
   printf '\nCHECK %s\n' "$*"
-  local outcome
-  if "$@"; then
+  local outcome output rc=0
+  if [ "$*" = 'bash framework/scripts/check-version-consistency.sh --candidate' ]; then
+    # Candidate checks may report an internal skip. Preserve it in the outer evidence.
+    output=$("$@" 2>&1) || rc=$?
+    printf '%s\n' "$output"
+    if [ "$rc" -ne 0 ]; then outcome=fail
+    elif printf '%s\n' "$output" | grep -q '^SKIP  '; then outcome=skip
+    else outcome=pass; fi
+  elif "$@"; then
     if [ "$*" = 'bash framework/scripts/lint-shell.sh' ] && ! command -v shellcheck >/dev/null 2>&1; then
-      outcome=skip; skipped=$((skipped + 1))
-    else outcome=pass; passed=$((passed + 1)); fi
-  else outcome=fail; failed=$((failed + 1)); fi
+      outcome=skip
+    else outcome=pass; fi
+  else outcome=fail; fi
+  case "$outcome" in
+    pass) passed=$((passed + 1)) ;;
+    fail) failed=$((failed + 1)) ;;
+    skip) skipped=$((skipped + 1)) ;;
+  esac
   if [ -n "$evidence" ]; then
     jq -cn --arg command "$*" --arg outcome "$outcome" '{command:$command,outcome:$outcome}' >> "$lab/checks.jsonl"
   fi
 }
-check sh skills/plan-driven-build/tests/dispatch-test.sh
-check sh skills/plan-driven-build/tests/context-pack-test.sh
-check sh skills/plan-driven-build/tests/tools-test.sh
-check bash skills/project-driver/tests/authority-test.sh
-check sh skills/project-driver/tests/select-workflow-test.sh
-check bash skills/project-driver/tests/mission-control-test.sh
-check bash skills/project-driver/tests/mission-runner-test.sh
-check bash skills/framework-update/tests/check-update-scope-test.sh
-check bash skills/framework-update/tests/inspect-project-test.sh
-check bash skills/framework-update/tests/verify-managed-runtime-test.sh
-check bash skills/framework-update/tests/runtime-replacement-test.sh
-check bash skills/framework-update/tests/render-update-commit-test.sh
-check bash framework/scripts/tests/check-version-consistency-test.sh
-check bash framework/scripts/check-version-consistency.sh --candidate
-check bash framework/scripts/tests/verify-release-source-test.sh
-check bash framework/scripts/tests/check-context-budgets-test.sh
-check bash framework/scripts/check-context-budgets.sh
-check bash framework/scripts/tests/check-skill-snippets-test.sh
-check bash framework/scripts/check-skill-snippets.sh
-check bash framework/scripts/tests/lint-shell-test.sh
-check bash framework/scripts/lint-shell.sh
-check bash framework/scripts/tests/sync-local-test.sh
-check cmp templates/plan.md skills/plan-driven-build/plan-template.md
-check bash framework/scripts/tests/clarity-cli-test.sh
-check bash framework/acceptance/proportional-workflow/benchmark-test.sh
-check bash framework/scripts/tests/continuity-test.sh
+# The manifest is trusted framework source, not a consumer-controlled command string.
+# Entries contain simple whitespace-delimited arguments; no shell expansion or eval.
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  read -r -a argv <<< "$line"
+  check "${argv[@]}"
+done < "$manifest"
+[ "$((passed + failed + skipped))" -gt 0 ] || { echo 'empty verification inventory' >&2; exit 2; }
 printf '\nVERIFY passed_commands=%s failed_commands=%s skipped_commands=%s\n' "$passed" "$failed" "$skipped"
 if [ -n "$evidence" ]; then
   source_state=unchanged

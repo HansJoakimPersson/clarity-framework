@@ -22,6 +22,9 @@ tag, so an untagged heading is not an installable stable release.
   ambiguous selectors, and checks remaining byte budget before materializing sections. Explicit
   maintainer synchronization supports selected remote/branch pairs without automatic publication.
   Preserve dated development evidence while distinguishing it from current repository status.
+- Define the deterministic verification inventory in a shared manifest, surface internal candidate
+  version-history skips, and distinguish incomplete or different evidence inventories from current
+  suite coverage. Fetch tag history during CI candidate verification.
 
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
   observed remote revisions, mandate records, ownership markers and revision-bound reported

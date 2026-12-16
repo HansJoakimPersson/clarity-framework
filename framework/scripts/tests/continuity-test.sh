@@ -81,11 +81,11 @@ git init -q
 git config user.name Fixture
 git config user.email fixture@example.invalid
 mkdir -p framework/scripts
-cp "$here/verify-local.sh" framework/scripts/
+cp "$here/verify-local.sh" "$here/verification-manifest.txt" framework/scripts/
 while read -r path; do
   mkdir -p "$(dirname "$path")"
   printf '#!/bin/sh\nexit 0\n' > "$path"
-done < <(awk '$1=="check" && ($2=="bash" || $2=="sh") {print $3}' framework/scripts/verify-local.sh)
+done < <(awk '$1=="bash" || $1=="sh" {print $2}' framework/scripts/verification-manifest.txt)
 mkdir -p templates skills/plan-driven-build
 printf 'plan\n' > templates/plan.md
 cp templates/plan.md skills/plan-driven-build/plan-template.md
@@ -96,6 +96,14 @@ jq -e --arg rev "$(git rev-parse HEAD)" '.revision==$rev and .failed==0 and .sou
 run --evidence "$lab/pass.json"
 has verification_evidence=matching-revision-reported
 has acceptance=not-established
+# A plausible report with internally consistent counters but missing/repeated commands is not
+# coverage of the suite, even on the same clean revision.
+jq '.checks |= .[0:1] | .passed=1' "$lab/pass.json" > "$lab/incomplete.json"
+run --evidence "$lab/incomplete.json"
+has verification_evidence=matching-revision-incomplete-or-different-inventory
+jq '.checks[1].command=.checks[0].command' "$lab/pass.json" > "$lab/repeated.json"
+run --evidence "$lab/repeated.json"
+has verification_evidence=matching-revision-incomplete-or-different-inventory
 printf 'dirty\n' > untracked
 run --evidence "$lab/pass.json"
 has verification_evidence=dirty-source-not-covered
@@ -124,4 +132,12 @@ has verification_evidence=changed-source-not-covered
 if bash framework/scripts/verify-local.sh --evidence "$lab/pass.json" >/dev/null 2>&1; then echo 'existing evidence overwritten' >&2; exit 1; fi
 jq '.passed=999' "$lab/fail.json" > "$lab/invalid.json"
 if bash "$cli" resume --evidence "$lab/invalid.json" >/dev/null 2>&1; then echo 'invalid evidence accepted' >&2; exit 1; fi
+# Internal version-history skips must not be hidden behind a successful exit code.
+rm -f unexpected-output
+printf '#!/bin/sh\nexit 0\n' > skills/plan-driven-build/tests/dispatch-test.sh
+printf '#!/bin/sh\nprintf "SKIP  changelog tags: fixture\\n"\n' > framework/scripts/check-version-consistency.sh
+git add .
+git commit -qm skip
+bash framework/scripts/verify-local.sh --evidence "$lab/skip.json" > "$lab/skip.log"
+jq -e '.skipped>=1 and .outcome=="partial" and any(.checks[]; .command=="bash framework/scripts/check-version-consistency.sh --candidate" and .outcome=="skip")' "$lab/skip.json" >/dev/null
 printf 'continuity-test: ok (synthetic Git and evidence only)\n'

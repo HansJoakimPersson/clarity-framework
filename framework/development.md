@@ -61,7 +61,11 @@ bash framework/scripts/verify-local.sh
 
 The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 26 commands (including offline benchmark, continuity and candidate version checks). ShellCheck and GnuPG are
+success/failure. The current suite has 26 commands (including offline benchmark, continuity and candidate version checks).
+The ordered [verification manifest](scripts/verification-manifest.txt) defines the inventory.
+Internal candidate tag-history skips are recorded as skipped commands; CI fetches the tag history.
+The continuity helper checks the reported ordered inventory against the trusted manifest before
+labeling clean matching-revision evidence as coverage of the current suite. ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
 Candidate version consistency runs in the suite; the default strict release mode still rejects
 an undated heading. Before release, fetch historical tags and run the strict check with the

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Read-only Git observations. Never authorize publication or ownership from these observations.
 set -euo pipefail
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
 export GIT_OPTIONAL_LOCKS=0 GIT_NO_REPLACE_OBJECTS=1 GIT_NO_LAZY_FETCH=1
 die() { printf 'CONTINUITY BLOCKED: %s\n' "$*" >&2; exit 2; }
 remote='' ref='' evidence='' observe=no
@@ -109,7 +110,7 @@ else
     .schema==1 and .kind=="framework-deterministic" and
     (.revision|type=="string" and test("^[0-9a-f]{40}$")) and
     (.source_state=="unchanged" or .source_state=="changed") and
-    (.checks|type=="array" and length>0 and all(.[]; .outcome=="pass" or .outcome=="fail" or .outcome=="skip")) and
+    (.checks|type=="array" and length>0 and all(.[]; (.command|type=="string") and (.outcome=="pass" or .outcome=="fail" or .outcome=="skip"))) and
     (.passed==([.checks[]|select(.outcome=="pass")]|length)) and
     (.failed==([.checks[]|select(.outcome=="fail")]|length)) and
     (.skipped==([.checks[]|select(.outcome=="skip")]|length)) and
@@ -119,7 +120,12 @@ else
   outcome=$(jq -er '.outcome' "$evidence")
   printf 'evidence_revision=%s\nevidence_reported_outcome=%s\n' "$revision" "$outcome"
   if [ "$outcome" = source-changed ]; then printf 'verification_evidence=changed-source-not-covered\n'
-  elif [ "$revision" = "$head" ] && [ "$dirty" = clean ]; then printf 'verification_evidence=matching-revision-reported\n'
+  elif [ "$revision" = "$head" ] && [ "$dirty" = clean ]; then
+    if jq -e --rawfile manifest "$here/verification-manifest.txt" '.checks | map(.command) == ($manifest | split("\n") | map(select(length>0)))' "$evidence" >/dev/null; then
+      printf 'verification_evidence=matching-revision-reported\n'
+    else
+      printf 'verification_evidence=matching-revision-incomplete-or-different-inventory\n'
+    fi
   elif [ "$revision" = "$head" ]; then printf 'verification_evidence=dirty-source-not-covered\n'
   else printf 'verification_evidence=other-revision\n'; fi
 fi
