@@ -26,4 +26,10 @@ cp "$root/agents/source/profiles/java-application.txt" "$lab/agents/source/profi
 cp "$lab/agents/generic.md" "$lab/agents/extra.md"
 if render --check; then exit 1; fi
 rm "$lab/agents/extra.md"
+rm "$lab/agents/generic.md"
+mkdir "$lab/agents/generic.md"
+if render --write; then exit 1; fi
+rmdir "$lab/agents/generic.md"
+render --write
+render --check
 printf 'render-starters-test: ok\n'

@@ -21,7 +21,9 @@ tag, so an untagged heading is not an installable stable release.
 - Generate all ten standalone agent starters from fixed common fragments and stack-specific
   source profiles. Maintain versioned standalone outputs and verify byte-for-byte regeneration,
   inventory and context budgets locally. Compact shared instructions without removing authority,
-  identity, signing, documentation or continuation controls.
+  identity, signing, documentation or continuation controls. Bootstrap and update check generated
+  parity in the authenticated release when its renderer exists; legacy releases retain exact-copy
+  behavior. Refuse non-regular output paths.
 
 - Harmonize the daily-development and continuation contract in all ten stack starters (bump
   each starter revision), AI Context and both identical plan templates: select the next unmet

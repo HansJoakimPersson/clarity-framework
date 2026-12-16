@@ -225,7 +225,11 @@ in the inspection needs a human.
 
 ### Framework-owned
 
-- Replace `AGENTS.md` with the matching starter from `$TMP/cf/agents/`.
+- When the authenticated target ships `framework/scripts/render-starters.sh`, run
+  `bash "$TMP/cf/framework/scripts/render-starters.sh" --check` before replacing a starter;
+  any mismatch blocks the update. Older authenticated releases without it retain their exact-copy
+  procedure. Replace `AGENTS.md` with the matching generated starter from `$TMP/cf/agents/`.
+  Never generate from consumer-owned fragments or overwrite unreconciled project rules.
 - For each managed skill still shipped by the target release, replace both exact runtime directories
   from `$TMP/cf/skills/<name>/`; remove stale files inside those two directories first.
 - Verify each runtime pair with `diff -qr`.

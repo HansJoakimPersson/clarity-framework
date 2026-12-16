@@ -157,7 +157,11 @@ Apply these conditions:
 | `docs/09-visual-profile.md` | Any visual UI will be implemented |
 
 For AI-assisted projects, choose exactly one matching starter from `agents/`. Use `generic.md`
-when no specialized starter matches. Never combine starters silently. For documentation-only
+when no specialized starter matches. Never combine starters silently. When the authenticated release ships `framework/scripts/render-starters.sh`,
+run `bash "$BOOTSTRAP_TMP/cf/framework/scripts/render-starters.sh" --check` before copying a
+starter. It validates all distributed outputs against their source without writing files. A
+failure blocks installation; older authenticated releases without the renderer retain their
+original exact-copy procedure. Never generate from consumer-owned fragments. For documentation-only
 projects, select no agent starter, no AI Context and no managed runtime skills; preserve existing
 agent instructions if present. The invocation method does not decide the project's future AI use.
 

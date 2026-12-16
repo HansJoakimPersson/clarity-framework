@@ -62,6 +62,7 @@ while IFS= read -r name; do
   [ "$bytes" -le 24576 ] || die "context budget exceeded: $name"
   output="$root/agents/$name.md"
   [ ! -L "$output" ] || die 'symbolic output'
+  if [ -e "$output" ]; then regular "$output"; fi
   if [ "$mode" = check ]; then
     if ! cmp -s "$lab/$name.md" "$output"; then
       printf 'FAIL  starter drift: %s\n' "$name" >&2; failed=1

@@ -68,7 +68,9 @@ At least one supported AI client is available for AI-assisted setup.
 3. From the verified release, install the bootstrap skill at the checked client destinations.
    Invoke `$clarity-bootstrap` in Codex or `/clarity-bootstrap` in Claude Code.
 4. Let the skill inspect the repository, select the smallest coherent document set and applicable
-   starter/skills, and resolve only material gaps. Review the proposed content and ownership.
+   starter/skills, and resolve only material gaps. For releases shipping a generator, verify the
+   authenticated standalone starters against their source before copying. Review the proposed
+   content and ownership.
 5. Verify the resulting version, provenance, inventory, managed payload and document mapping.
    Record the initial scope and first acceptance criteria.
 
@@ -193,7 +195,8 @@ inventory and placement, and has owner-approved target release pins.
 the target release, and independently authenticate the installed release when needed for
 drift comparison. Follow the verified target [framework-update](../skills/framework-update/SKILL.md),
 not stale installed instructions. Review exact replacements, structural migrations, renamed or
-retired skills and project-owned content. Verify scope, payload, version, provenance and client
+retired skills and project-owned content. Check generated starter parity when the target ships
+its renderer; use only the authenticated standalone output. Verify scope, payload, version, provenance and client
 discovery. Review the staged diff and record evidence before committing under authority.
 
 **Example request:** "Update this managed project to the owner-pinned stable release. Preserve
