@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Split Java and Zotero technical instructions into explicitly required/optional source sections
+  while preserving complete released starters byte-for-byte. Add a read-only experimental
+  task-context preview through the trusted CLI, full-parity preflight and negative regression
+  cases. No consumer installation or default behavior changes; live adaptive acceptance open.
+
 - Extend the signed-source regression into a local core-journey fixture covering new setup,
   adoption without product changes, a bounded increment, clone continuation and a signed
   cross-release candidate. Verify generated starters, third-party and product preservation;

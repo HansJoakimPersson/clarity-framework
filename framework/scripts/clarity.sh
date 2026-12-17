@@ -12,6 +12,8 @@ Clarity Framework CLI (experimental; optional)
 
 Inspect a project (from its Git root):
   clarity next                           Advisory user-journey entry and next action
+  clarity context --starter NAME --profiles LIST
+                                         Experimental read-only task context preview
   clarity status                         Recorded project state; no trust inference
   clarity doctor                         Advisory local health report
   clarity resume [--remote NAME --ref refs/heads/BRANCH [--observe-remote]] [--evidence FILE]
@@ -46,6 +48,10 @@ case "$cmd" in
   help|-h|--help) no_args "$@"; usage; exit 0 ;;
   source) exec sh "$here/prepare-release-source.sh" "$@" ;;
   next) no_args "$@"; exec bash "$here/journey-preflight.sh" ;;
+  context)
+    [ "$#" -eq 4 ] && [ "$1" = --starter ] && [ "$3" = --profiles ] ||
+      die 'context requires --starter NAME --profiles LIST'
+    exec bash "$here/render-starters.sh" --preview "$2" --profiles "$4" ;;
   init) die 'use authenticated clarity-bootstrap; CLI does not automate project initialization' ;;
   status|doctor|verify|restore|placement|update|sync|resume) ;;
   *) die "unknown command: $cmd (use help)" ;;

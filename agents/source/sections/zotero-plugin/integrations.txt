@@ -1,0 +1,18 @@
+## External Integrations
+
+Apply when the plugin uses network services, starts a local server, invokes an external process,
+or provides an interface to another application.
+
+- Isolate transport and provider contracts from host access. Use validated typed request/response
+  contracts, explicit timeouts, cancellation, rate limits and bounded retries. Retry only safe
+  operations; do not silently repeat writes. Do not block startup when an optional provider fails.
+- Document data flow, authentication, trust boundaries, failure behavior, and configuration in the
+  SAD and API documents. Keep credentials and sensitive payloads out of diagnostics.
+- For local HTTP/IPC/MCP servers, bind to loopback by default; loopback alone is not authorization.
+  Authenticate clients as appropriate, constrain origins and hosts for browser-accessible transports,
+  validate requests and tool arguments, restrict paths and capabilities, and stop listeners on unload.
+  Nonlocal exposure is an explicit architectural decision, not a convenience flag.
+- External processes require explicit ownership, bounded resources, safe argument passing without
+  shell interpolation, documented installation and cleanup, and a supported failure mode. Do not
+  execute remote or document-supplied commands.
+

@@ -1,0 +1,33 @@
+## Profile: MCP Server
+
+Apply when the project exposes tools, resources, or prompts via the Model Context Protocol. The
+official MCP Java SDK (`io.modelcontextprotocol.sdk`) is the foundation; for Spring Boot projects,
+`spring-ai-starter-mcp-server` adds auto-configuration and annotation-based tool registration on top
+of it.
+
+| Transport | Use when |
+| --- | --- |
+| STDIO | Local single-client use (Claude Desktop, Claude Code, local agents); no network surface. |
+| Streamable HTTP (servlet) | Network-accessible/shared clients — `spring-ai-starter-mcp-server`. |
+| Streamable HTTP (reactive) | Same, on a WebFlux project — `spring-ai-starter-mcp-server-webflux`. |
+
+- Use the transport required by the client/environment; do not mix stdio protocol output with logs.
+  Do not expose an HTTP transport on a public port without authentication unless the server is
+  intentionally public.
+- Define tools around bounded user intentions, with typed schemas and deterministic validation. Keep
+  `@Tool` methods thin — validate input, delegate to the service layer, return a structured result;
+  the annotation is a transport concern, not a place for business logic.
+- Tool names/descriptions are part of the client contract; keep them stable or version changes, and
+  write precise, action-oriented descriptions — vague ones produce incorrect invocations.
+- Resources expose retrievable state; prompts provide reusable, parameterized instructions. Do not
+  misuse tools as filesystem/shell escape hatches, and never expose resources containing secrets or
+  data the client is not authorized to see.
+- Treat all tool arguments and external content as untrusted; never pass input directly to
+  `Runtime.exec()`, string-interpolated SQL, or filesystem operations without validation. Apply
+  least privilege: expose only what the client needs.
+- For HTTP transports, enable authentication (OAuth 2.0 or API key). Log invocations at `INFO`;
+  never log sensitive parameter values.
+- Unit test the service methods behind each tool independently of MCP. Add integration tests that
+  invoke tools through the server for registration, parameter binding, serialization, and error
+  handling — invalid/missing/out-of-range input included — plus, for HTTP transport, a server-start
+  and list-tools round trip.

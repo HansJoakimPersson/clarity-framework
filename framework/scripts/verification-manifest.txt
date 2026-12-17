@@ -27,3 +27,4 @@ bash framework/scripts/tests/continuity-test.sh
 bash framework/scripts/tests/render-starters-test.sh
 bash framework/scripts/render-starters.sh --check
 bash framework/scripts/tests/metadata-test.sh
+bash framework/scripts/tests/adaptive-context-test.sh

@@ -45,6 +45,29 @@ and then `bash framework/scripts/render-starters.sh --check` from a trusted fram
 The local verification suite checks byte-for-byte parity and context budgets. Consumers still copy
 the authenticated generated file unchanged; no renderer or source fragments are needed in projects.
 
+## Experimental adaptive task context
+
+Java and Zotero retain their complete standalone distribution files, byte for byte. Their
+stack-specific source now has explicit required/optional sections under `source/sections/`.
+Core, authority, testing and completion rules are never filtered; dependency/packaging rules
+(Java) and packaging rules (Zotero) are retained conservatively.
+
+From a separately trusted checkout, preview a task context (not an installation):
+
+```bash
+bash framework/scripts/clarity.sh context --starter java-application --profiles maven,cli
+bash framework/scripts/clarity.sh context --starter zotero-plugin --profiles ui,data
+```
+
+Java optional IDs: `maven,gradle,lombok,cli,rest,persistence,frontend,spring-boot,mcp`.
+Zotero optional IDs: `ui,data,integrations,ai`. Select the union of affected boundaries
+after inspecting actual manifests and scope; select `all` when uncertain. `core` omits all
+optional sections and is for explicit narrow review only. The preview always verifies full
+starter parity first, rejects unknown/duplicate selections and retains source order. It is
+labelled non-installable, does not replace project files or grant any authority, and must not
+be injected as a substitute for the complete starter in actual development before local
+comparative acceptance. No automatic context reduction or token savings is claimed.
+
 ## How to use a starter
 
 1. Copy the relevant file to the project root and rename it `AGENTS.md`.

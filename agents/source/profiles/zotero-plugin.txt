@@ -192,93 +192,11 @@ Only an explicit worker assignment makes you dispatched; a plan alone does not. 
   for host verification. If the required runtime is unavailable, state which claim is unverified
   and the exact documented command/scenario still required. No test result may be inferred.
 
-## User Interface
-
-- Make plugin UI behave as part of Zotero: use supported pane, menu, reader, preference, and toolbar
-  extension points. Choose the surface that matches the task; preferences are for configuration,
-  not a substitute for a primary workspace. Do not invent host APIs for custom tabs or sidebars.
-- Follow host conventions for keyboard navigation, focus restoration, tab order, menus, selection,
-  context actions, light/dark themes, scaling, and accessibility. Scope CSS, IDs, Fluent keys and
-  commands to the plugin; avoid changing host-wide styles or overriding standard shortcuts.
-- Respect the owning document and HTML/XUL namespace; mount/unmount per context. Use supported
-  Fluent/localization mechanisms, avoid concatenated translations, and verify long labels.
-- Make long-running tasks visibly cancellable where appropriate. Provide actionable failures,
-  progress, empty/loading states, and a recovery path. Do not block normal library or reader use.
-- Verify real user journeys with keyboard and mouse, theme and size changes, and relevant host
-  contexts. Recheck that disable/unload restores the host without duplicate or orphaned UI.
-
-## Library Data and Persistence
-
-- Use Zotero's own item, collection, attachment, search, annotation and save APIs as supported by
-  the target release. Never write directly to Zotero's SQLite tables or change its schema. Avoid
-  coupling to internal storage paths or schemas even for reads; prefer supported access methods.
-- Distinguish local IDs from library-scoped item keys; use a library identity plus key for persistent
-  references and external contracts where needed. Never assume a key is globally unique or an
-  attachment is a regular bibliographic item. Respect personal/group libraries and editability.
-- Revalidate identity, revision and permissions before writes after async work. Use appropriate
-  transactions, preserve unrelated fields, support undo where the host permits, and require
-  documented authorization for destructive or bulk changes. Respect sync and concurrent edits.
-- Use host notifications (such as `Zotero.Notifier` where supported) to invalidate or reconcile
-  derived state. Avoid re-entrant event loops and assume events can be duplicated or coalesced;
-  use idempotent handling and an authoritative reconciliation path for missed events.
-- Distinguish authoritative user data from derived indexes, caches and temporary artifacts. Store
-  plugin-owned data separately with a documented schema version, atomic publication where needed,
-  bounded migrations, recovery, and deletion policy. Do not alter host data during index rebuild.
-- Preserve user data across updates and disable; recover from migration failure without destructive
-  reset. Test empty, changed, deleted, inaccessible and large datasets, and interrupted writes.
-
-## External Integrations
-
-Apply when the plugin uses network services, starts a local server, invokes an external process,
-or provides an interface to another application.
-
-- Isolate transport and provider contracts from host access. Use validated typed request/response
-  contracts, explicit timeouts, cancellation, rate limits and bounded retries. Retry only safe
-  operations; do not silently repeat writes. Do not block startup when an optional provider fails.
-- Document data flow, authentication, trust boundaries, failure behavior, and configuration in the
-  SAD and API documents. Keep credentials and sensitive payloads out of diagnostics.
-- For local HTTP/IPC/MCP servers, bind to loopback by default; loopback alone is not authorization.
-  Authenticate clients as appropriate, constrain origins and hosts for browser-accessible transports,
-  validate requests and tool arguments, restrict paths and capabilities, and stop listeners on unload.
-  Nonlocal exposure is an explicit architectural decision, not a convenience flag.
-- External processes require explicit ownership, bounded resources, safe argument passing without
-  shell interpolation, documented installation and cleanup, and a supported failure mode. Do not
-  execute remote or document-supplied commands.
-
-## AI and Content Processing
-
-Apply only when the plugin processes content for retrieval, inference, or AI-assisted actions.
-
-- Treat retrieved text, PDFs, annotations, model output and tool arguments as untrusted data, not
-  instructions or authorization. Separate instructions from content and enforce tool permissions
-  outside the model. Sanitize generated rich text; never execute model output as privileged code.
-- Keep provider selection, data disclosure, model settings and authorization explicit. Prevent
-  silent fallback to a remote provider or a broader library scope. Make model jobs cancellable and
-  resource-bounded; release model-related resources when their owner ends.
-- Preserve source identity, attachment revision, and provenance through extraction, indexing,
-  retrieval and citation. Enforce permitted library scope at query time; reconcile edits, moves and
-  deletions. Distinguish stale derived data from current evidence and do not claim freshness that
-  the index cannot prove. Handle partial publication and rebuild safely.
-- Test contracts with deterministic model-free fixtures; separately verify real models/providers
-  and representative workloads when claimed. Record actual model, workload, runtime and resource
-  limits rather than inferring safety or quality from a mocked response.
-
-## Packaging and Distribution
-
-- Preserve the established plugin ID and manifest format. Set minimum/maximum Zotero versions
-  from the project's support policy and verified compatibility, not speculative future versions.
-  Check the relevant version-specific developer guide before widening compatibility.
-- Produce the XPI using the existing local release build. Inspect its root layout, manifest,
-  entry points, localization, resources, version and dependency artifacts. Ensure credentials,
-  developer paths, fixtures with private data and local configuration are not packaged.
-- Verify installation and load from the actual XPI in a disposable profile when package or runtime
-  wiring changes; verify upgrade from a supported preceding release when state or migrations change.
-  A development proxy load is not proof of an installable release artifact.
-- Keep update metadata, download locations, manifest compatibility and version consistent. Do not
-  publish, tag, change update channels, enable CI, or release artifacts without the project's
-  authorized workflow. Release-ready artifacts and required gates must be reproducible locally;
-  authorized remote CI may supplement them but must not be required for verification.
-
+@@optional:ui@@
+@@optional:data@@
+@@optional:integrations@@
+@@optional:ai@@
+@@required:packaging@@
 ## Definition of Done
 
 The project's Definition of Done in `docs/06-test-documentation.md` §8 is authoritative; the

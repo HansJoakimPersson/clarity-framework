@@ -1,0 +1,17 @@
+## Profile: REST Web
+
+- Keep controllers thin: HTTP adaptation, validation, authorization boundary, service call, response.
+- Use explicit request/response DTOs; do not expose persistence entities as API contracts.
+- Treat the repository's versioned OpenAPI file as the canonical API contract when one exists; keep
+  prose documentation and runtime-generated schemas aligned with it.
+- Keep pagination, sorting, filtering, idempotency, and versioning consistent with the documented API.
+- Use a consistent structured error response format (a global `@ControllerAdvice` or equivalent
+  established mechanism in Spring); never expose stack traces, class names, SQL errors, or internal
+  implementation details to clients.
+- Use status codes consistently: `400` for malformed requests, `401`/`403` for auth failures, `404`
+  for missing resources, `409` for conflicts, and `422` when syntactically valid input fails domain
+  validation.
+- Cover happy path plus validation, authentication/authorization, not-found, conflict, and server
+  failure behavior; do not test framework infrastructure unless the project has custom configuration
+  logic.
+

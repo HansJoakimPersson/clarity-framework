@@ -1,0 +1,25 @@
+## Profile: Maven
+
+Apply when `pom.xml` exists.
+
+- Use the project wrapper (`./mvnw`) when present; otherwise use the documented Maven command.
+
+```bash
+./mvnw -q test
+./mvnw -q -Dtest=SpecificTest test
+./mvnw -q clean test
+./mvnw -q verify
+```
+
+- Respect Maven Enforcer/toolchains, profiles, modules, dependencyManagement, and pluginManagement;
+  prefer a build-level guard such as `requireJavaVersion` over local shell/agent bootstrap for a
+  fixed Java baseline.
+- Add dependencies in the owning module only; use managed versions rather than overriding a platform,
+  and use correct scopes (`test`, `provided`, `runtime`, or compile).
+- Do not add repositories or plugin repositories without a task-driven reason.
+- If the project uses PMD, run its configured checks with the normal verification command and
+  preserve their failure policy. Do not add PMD or bind a new analysis plugin solely because this
+  starter mentions it; adopt static-analysis tooling when project requirements justify the cost.
+- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
+  advisory performance findings non-blocking unless the project explicitly requires otherwise.
+
