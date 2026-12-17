@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Extend the local benchmark with explicitly selected full/adaptive arms and five synthetic
+  instruction-applicability scenarios. Bind policy hashes and arm to the attempt inventory,
+  preserve existing cases and comparison requirements, protect the full reference policy,
+  and add prepare-only regression coverage. Live execution and independent review remain open.
+
 - Split Java and Zotero technical instructions into explicitly required/optional source sections
   while preserving complete released starters byte-for-byte. Add a read-only experimental
   task-context preview through the trusted CLI, full-parity preflight and negative regression

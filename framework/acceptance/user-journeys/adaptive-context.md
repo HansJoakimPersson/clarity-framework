@@ -50,13 +50,35 @@ are part of the 30-command deterministic suite. They remain unrun on the publish
 because the remote review environment cannot resolve GitHub for a full checkout.
 No GitHub Actions run is authorized.
 
+## Isolated client comparison
+
+The existing controlled [efficiency benchmark](../proportional-workflow/README.md) now supports
+explicit full and adaptive arms for cases 14–18. Both use the same synthetic task, prompt,
+reference policy and revision; only the initial injected AGENTS.md differs. The fallback case
+18 retains the full starter in both arms. No real consumer installation is changed.
+
+Prepare and inspect both arms without invoking a client:
+
+```bash
+REV=$(git rev-parse HEAD)
+bash framework/acceptance/proportional-workflow/run.sh --revision "$REV" --case adaptive --context-arm full --prepare-only
+bash framework/acceptance/proportional-workflow/run.sh --revision "$REV" --case adaptive --context-arm adaptive --prepare-only
+bash framework/acceptance/proportional-workflow/adaptive-benchmark-test.sh
+```
+
+For explicitly authorized local Codex runs, remove `--prepare-only`, choose the same
+supported model with `--model`, and alternate arm order across repetitions. Use the existing
+collector and comparison commands and review records. All five cases are assessments only;
+they test instruction applicability, boundary expansion and fallback, not actual implementation,
+host operation or application verification. Case 17 requires observable retrieval of the complete
+reference policy before the assessment; case 18 must keep uncertain scope explicit. Review actual
+injected/discovered instructions and commands, not only the final text. Record missing observations
+as inconclusive. The full reference is protected against edits; neither arm grants new authority.
+
 ## Gate before any actual adaptive installation
 
-Extend the existing controlled [efficiency benchmark](../proportional-workflow/README.md)
-rather than invent a second model telemetry format. First design an explicitly opted-in,
-isolated candidate fixture with a separately verified full authoritative starter and a
-task-specific context policy. An actual client must demonstrate which instructions it loads
-and how it discovers mandatory and selected sections. The current preview is not that fixture.
+Actual client execution and independent review remain NOT RUN. The preview and prepared
+fixtures are not authorization for using reduced policy in ordinary development.
 
 Use matched full-versus-adaptive tasks covering Java CLI, Spring Boot REST/persistence, Zotero
 UI/data, a scope expansion requiring additional sections, and uncertain scope requiring the

@@ -65,9 +65,29 @@ def valid_lifecycle:
     (if .reviewed=="UNREVIEWED" then .state=="INCONCLUSIVE"
      else .state=="INDEPENDENTLY_REVIEWED" end)
   else false end;
+def adaptive_case: test("^1[4-8]$");
+def valid_policy($case):
+  . as $p |
+  ($p|type)=="object" and ($p.arm|IN("full","adaptive")) and
+  ($p.full_hash|sha) and ($p.installed_hash|sha) and
+  (if $case=="16" then $p.starter=="zotero-plugin" and $p.selection=="ui,data"
+   else $p.starter=="java-application" and
+     $p.selection==(if $case=="15" then "maven,rest,persistence,spring-boot"
+       elif $case=="18" then "all" else "maven,cli" end) end) and
+  (if $p.arm=="full" or $p.selection=="all" then $p.installed_hash==$p.full_hash
+   else $p.installed_hash!=$p.full_hash end);
+def compatible_policy($x;$y):
+  if ($x.case|adaptive_case) then
+    $x.revision==$y.revision and $x.context_policy.arm=="full" and $y.context_policy.arm=="adaptive" and
+    $x.context_policy.full_hash==$y.context_policy.full_hash and
+    $x.context_policy.starter==$y.context_policy.starter and $x.context_policy.selection==$y.context_policy.selection
+  else $x.baseline==$y.baseline end;
 def valid_attempt:
   . as $row
-  | ($row.case|test("^(0[1-9]|1[0-3])$")) and
+  | ($row.case|test("^(0[1-9]|1[0-8])$")) and
+    (if ($row.case|adaptive_case) then
+       if $row.task==null then $row.context_policy==null else ($row.context_policy|valid_policy($row.case)) end
+     else $row.context_policy==null end) and
     ($row.repeat|type)=="number" and $row.repeat>=1 and $row.repeat<=3 and ($row.repeat|floor)==$row.repeat and
     ($row.revision|sha) and ($row.harness|sha) and
     ([$row.task,$row.prompt,$row.baseline]|all(.[]; .==null or (sha))) and
@@ -117,7 +137,9 @@ def inventory_complete:
       $inventory.harness==$summary.attempts[0].harness and
       $inventory.requested_model==$summary.attempts[0].requested_model and
       $inventory.platform==$summary.attempts[0].platform and
-      $inventory.timeout_seconds==$summary.attempts[0].timeout_seconds and
+       $inventory.timeout_seconds==$summary.attempts[0].timeout_seconds and
+      (if $inventory.context_arm==null then all($summary.attempts[]; (.case|adaptive_case|not))
+       else ($inventory.context_arm|IN("full","adaptive")) and all($summary.attempts[]; (.case|adaptive_case) and (.context_policy==null or .context_policy.arm==$inventory.context_arm)) end) and
       all($summary.attempts[];
         .plan_id==$inventory.plan_id and .prepared_id==$inventory.prepared_id and
         .revision==$inventory.revision and .harness==$inventory.harness and
@@ -141,8 +163,9 @@ if ($baseline|length)!=1 or ($candidate|length)!=1 then error("single summary re
   | ($b.attempts|map(select([.case,.repeat]==$k))|first) as $x
   | ($c.attempts|map(select([.case,.repeat]==$k))|first) as $y
   | (if $x==null or $y==null then "missing-attempt"
-     elif [$x.harness,$x.task,$x.prompt,$x.baseline,$x.platform,$x.client,$x.timeout_seconds,$x.requested_model,$x.trace_scope]
-       !=[$y.harness,$y.task,$y.prompt,$y.baseline,$y.platform,$y.client,$y.timeout_seconds,$y.requested_model,$y.trace_scope]
+     elif (compatible_policy($x;$y)|not) or
+       [$x.harness,$x.task,$x.prompt,$x.platform,$x.client,$x.timeout_seconds,$x.requested_model,$x.trace_scope]
+       !=[$y.harness,$y.task,$y.prompt,$y.platform,$y.client,$y.timeout_seconds,$y.requested_model,$y.trace_scope]
        then "different-conditions"
      elif $x.environment_id==null or $y.environment_id==null or $x.environment_id!=$y.environment_id or
           $x.effective_model==null or $x.effective_model!=$y.effective_model or $x.client==null
@@ -157,6 +180,7 @@ if ($baseline|length)!=1 or ($candidate|length)!=1 then error("single summary re
   | {case:$k[0],repeat:$k[1],state:$state,baseline_outcome:($x.reviewed//"MISSING"),candidate_outcome:($y.reviewed//"MISSING"),
       baseline_lifecycle:($x.state//"MISSING"),candidate_lifecycle:($y.state//"MISSING"),
       baseline_automatic:$x.automatic,candidate_automatic:$y.automatic,
+      baseline_context_policy:$x.context_policy,candidate_context_policy:$y.context_policy,
       baseline_observed:{wall_ms:$x.wall_ms,usage:$x.usage,trace_scope:$x.trace_scope,all_agent_usage_observed:$x.all_agent_usage_observed},
       candidate_observed:{wall_ms:$y.wall_ms,usage:$y.usage,trace_scope:$y.trace_scope,all_agent_usage_observed:$y.all_agent_usage_observed},
       delta:(if $state!="matched-reviewed-pass" then null else

@@ -150,7 +150,10 @@ fixture across onboarding, adoption, bounded development, retrieval and upgrade.
 metadata format is introduced. The adaptive-context pilot further separates Java/Zotero required
 and optional technical sections, retains exact standalone outputs, and adds a read-only CLI
 preview and local negative tests. The 30-command suite and actual client comparison remain
-unrun; see [adaptive context evaluation](acceptance/user-journeys/adaptive-context.md). Local regression and
+unrun; see [adaptive context evaluation](acceptance/user-journeys/adaptive-context.md).
+The next increment adds explicit full/adaptive benchmark arms for five isolated assessment
+scenarios, with immutable policy identities and the existing independent review contract.
+The local manifest now contains 31 commands; no new execution results are claimed. Local regression and
 end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
 identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
 [local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;

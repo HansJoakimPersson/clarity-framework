@@ -96,7 +96,9 @@ case "$mode" in
         (.requested_model|type)=="string" and (.platform|type)=="string" and
         (.timeout_seconds|type)=="number" and (.attempts|type)=="array" and
         (.attempts|length)>0 and
-        all(.attempts[]; (.case|test("^(0[1-9]|1[0-3])$")) and
+        (if .context_arm==null then all(.attempts[]; (.case|test("^(0[1-9]|1[0-3])$")))
+         else (.context_arm|IN("full","adaptive")) and all(.attempts[]; (.case|test("^1[4-8]$"))) end) and
+        all(.attempts[]; (.case|test("^(0[1-9]|1[0-8])$")) and
           (.repeat|type)=="number" and .repeat>=1 and .repeat<=3 and (.repeat|floor)==.repeat and
           (.state|IN("NOT_STARTED","PREPARING","PREPARED","RUNNING","INTERRUPTED",
             "COMPLETED_AWAITING_REVIEW","FAILED","INCONCLUSIVE")) and
@@ -107,7 +109,7 @@ case "$mode" in
         ([.attempts[]|[.case,.repeat]]|group_by(.)|all(length==1))
       ' "$inventory" >/dev/null || die 'invalid attempt inventory'
       identity=$(jq -cS '{schema,revision,harness,requested_model,platform,timeout_seconds,
-        attempts:[.attempts[]|{case,repeat}]}' "$inventory") || die 'cannot read plan identity'
+        attempts:[.attempts[]|{case,repeat}]} + (if .context_arm==null then {} else {context_arm} end)' "$inventory") || die 'cannot read plan identity'
       actual_plan_id=$(printf '%s\n' "$identity" | git hash-object --stdin) || die 'cannot fingerprint plan'
       expected_plan_id=$(jq -r '.plan_id' "$inventory")
       [ "$actual_plan_id" = "$expected_plan_id" ] || die 'attempt inventory plan fingerprint mismatch'
@@ -127,7 +129,7 @@ case "$mode" in
         [ -d "$attempt_dir" ] && [ ! -L "$attempt_dir" ] ||
           die 'attempt artifact entry is not a regular directory'
         attempt_name=${attempt_dir##*/}
-        [[ "$attempt_name" =~ ^case-(0[1-9]|1[0-3])-run-([1-3])$ ]] ||
+        [[ "$attempt_name" =~ ^case-(0[1-9]|1[0-8])-run-([1-3])$ ]] ||
           die "unrecognized attempt artifact directory: $attempt_name"
         attempt_case=${BASH_REMATCH[1]}
         attempt_repeat=${BASH_REMATCH[2]}
@@ -225,6 +227,18 @@ case "$mode" in
             .revision==$revision and .harness==$harness and
             .task==$task and .prompt==$prompt and .baseline==$baseline and .case==$case and .repeat==$repeat' \
           "$dest/benchmark-meta.json" >/dev/null || die "metadata does not match planned attempt $id/$rep"
+        if [[ "$id" =~ ^1[4-8]$ ]]; then
+          arm=$(jq -er '.context_arm' "$inventory")
+          jq -e --arg arm "$arm" '.context_policy.arm==$arm' "$dest/benchmark-meta.json" >/dev/null ||
+            die 'adaptive attempt arm does not match inventory'
+          # Check immutable fixture objects, not a possibly edited working tree.
+          [ "$(git -C "$dest/repo" rev-parse "$baseline:AGENTS.md")" = "$(jq -er '.context_policy.installed_hash' "$dest/benchmark-meta.json")" ] &&
+            [ "$(git -C "$dest/repo" rev-parse "$baseline:.clarity-evaluation/full-starter.md")" = "$(jq -er '.context_policy.full_hash' "$dest/benchmark-meta.json")" ] ||
+            die 'adaptive fixture policy identity mismatch'
+          actual_task=$(git -C "$dest/repo" ls-tree -r "$baseline" | awk -F '\t' '$2!="AGENTS.md" && $2!="CLAUDE.md" && $2 !~ /^\.agents\/skills\// && $2 !~ /^\.claude\/skills\// {print}' | git hash-object --stdin)
+          [ "$actual_task" = "$task" ] && [ "$(git hash-object "$dest/prompt.txt")" = "$prompt" ] ||
+            die 'adaptive task or prompt identity mismatch'
+        fi
         append_attempt_row "$root" "$lab" "$id" "$rep" "$automatic" "$expected_plan_id" "$phase"
       done < <(jq -r '.attempts[]|[.case,(.repeat|tostring),.state,.phase,([.pids[]|tostring]|join(","))]|@tsv' "$inventory")
     else
@@ -243,7 +257,7 @@ case "$mode" in
     inventory_summary=null
     if [ -f "$inventory" ]; then
       inventory_summary=$(jq -c --slurpfile rows "$lab/rows" \
-        '{plan_id,prepared_id,revision,harness,requested_model,platform,timeout_seconds,started_at,
+        '{plan_id,prepared_id,revision,harness,requested_model,platform,timeout_seconds,started_at,context_arm,
           intended_attempt_count:(.attempts|length),
           planned_attempts:($rows|map({case,repeat,state,phase,task,prompt,baseline})),
           state_counts:($rows|group_by(.state)|map({state:.[0].state,count:length}))}' "$inventory")
