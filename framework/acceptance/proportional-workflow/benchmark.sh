@@ -215,9 +215,13 @@ case "$mode" in
         fi
         meta_sha=$(git hash-object "$dest/benchmark-meta.json") || die 'cannot fingerprint attempt metadata'
         [ "$meta_sha" = "$expected_meta_sha" ] || die "attempt metadata changed or mismatched for $id/$rep"
-        task=$(jq -r '.task' "$dest/benchmark-meta.json")
-        prompt=$(jq -r '.prompt' "$dest/benchmark-meta.json")
-        baseline=$(jq -r '.baseline' "$dest/benchmark-meta.json")
+        # Bind the actual metadata to the independently fingerprinted prepared inventory,
+        # rather than comparing its fields against values read from the same metadata.
+        planned=$(jq -ce --arg case "$id" --argjson repeat "$rep" \
+          '.attempts[]|select(.case==$case and .repeat==$repeat)' "$inventory")
+        task=$(printf '%s\n' "$planned" | jq -r '.task')
+        prompt=$(printf '%s\n' "$planned" | jq -r '.prompt')
+        baseline=$(printf '%s\n' "$planned" | jq -r '.baseline')
         jq -e --arg plan_id "$expected_plan_id" --arg prepared_id "$expected_prepared_id" \
           --arg revision "$(jq -r '.revision' "$inventory")" \
           --arg harness "$(jq -r '.harness' "$inventory")" --arg task "$task" \
@@ -235,6 +239,30 @@ case "$mode" in
           [ "$(git -C "$dest/repo" rev-parse "$baseline:AGENTS.md")" = "$(jq -er '.context_policy.installed_hash' "$dest/benchmark-meta.json")" ] &&
             [ "$(git -C "$dest/repo" rev-parse "$baseline:.clarity-evaluation/full-starter.md")" = "$(jq -er '.context_policy.full_hash' "$dest/benchmark-meta.json")" ] ||
             die 'adaptive fixture policy identity mismatch'
+          # For selector-backed attempts, bind both the common parent and exact selector output.
+          selector_revision=$(jq -r '.context_policy.selector.evidence_revision // empty' "$dest/benchmark-meta.json")
+          if [ -n "$selector_revision" ]; then
+            [ "$(git -C "$dest/repo" rev-parse "$baseline^")" = "$selector_revision" ] ||
+              die 'selector evidence revision mismatch'
+            [ -f "$dest/selection.txt" ] && [ ! -L "$dest/selection.txt" ] &&
+              [ "$(git hash-object --no-filters "$dest/selection.txt")" = "$(jq -er '.context_policy.selector.report_hash' "$dest/benchmark-meta.json")" ] ||
+              die 'selector report identity mismatch'
+            grep -Fxq "revision=$selector_revision" "$dest/selection.txt" &&
+              grep -Fxq "profiles=$(jq -er '.context_policy.selection' "$dest/benchmark-meta.json")" "$dest/selection.txt" &&
+              grep -Fxq "starter=$(jq -er '.context_policy.selector.starter' "$dest/benchmark-meta.json")" "$dest/selection.txt" &&
+              grep -Fxq "reason=$(jq -er '.context_policy.selector.reason' "$dest/benchmark-meta.json")" "$dest/selection.txt" ||
+              die 'selector report content mismatch'
+            # The only change after selection may be adding the initial injected AGENTS.md.
+            [ "$(git -C "$dest/repo" diff-tree --no-commit-id --name-status -r "$selector_revision" "$baseline")" = "$(printf 'A\tAGENTS.md')" ] ||
+              die 'fixture changed after context selection'
+            if [ "$id" = 17 ]; then
+              [ -f "$dest/selection-expanded.txt" ] && [ ! -L "$dest/selection-expanded.txt" ] &&
+                [ "$(git hash-object --no-filters "$dest/selection-expanded.txt")" = "$(jq -er '.context_policy.selector.expanded.report_hash' "$dest/benchmark-meta.json")" ] &&
+                grep -Fxq "revision=$selector_revision" "$dest/selection-expanded.txt" &&
+                grep -Fxq 'profiles=maven,cli,mcp' "$dest/selection-expanded.txt" ||
+                die 'expanded selector evidence mismatch'
+            fi
+          fi
           actual_task=$(git -C "$dest/repo" ls-tree -r "$baseline" | awk -F '\t' '$2!="AGENTS.md" && $2!="CLAUDE.md" && $2 !~ /^\.agents\/skills\// && $2 !~ /^\.claude\/skills\// {print}' | git hash-object --stdin)
           [ "$actual_task" = "$task" ] && [ "$(git hash-object "$dest/prompt.txt")" = "$prompt" ] ||
             die 'adaptive task or prompt identity mismatch'

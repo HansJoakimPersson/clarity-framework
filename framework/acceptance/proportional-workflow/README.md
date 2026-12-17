@@ -24,7 +24,10 @@ The runner records the requested model, client version, candidate revision, synt
 The historical `--case all` remains cases 01–13. Explicitly select `--case adaptive` (14–18)
 or one of 14–18, and `--context-arm full|adaptive`, with the same exact candidate revision.
 The cases cover Java CLI, Spring Boot REST/data, Zotero UI/data, scope expansion and uncertain
-scope fallback. The full policy is retained under .clarity-evaluation in both synthetic arms.
+scope fallback. Both arms run the selected revision's advisory selector on a shared committed
+fixture parent, then retain the full policy under .clarity-evaluation. Report hashes and the
+parent revision are bound to benchmark metadata. Manual-selection historical evidence is not
+comparable with selector-backed attempts. Client wall time excludes selection/preparation.
 They are assessment-only probes, not consumer installations or real host acceptance.
 See [adaptive evaluation](../user-journeys/adaptive-context.md) for preparation, local
 execution, comparison and review criteria. The collector binds arm and policy hashes; a

@@ -205,7 +205,8 @@ prepare() {
   printf '@AGENTS.md\n' > "$repo/CLAUDE.md"
   bash "$HERE/fixtures.sh" "$id" "$repo" "$dest/prompt.txt"
   fi
-  git -C "$repo" init -q --template=""
+  # Adaptive preparation already created a common immutable parent with the selector evidence.
+  if [ "$CONTEXT_ARM" = legacy ]; then git -C "$repo" init -q --template=""; fi
   git -C "$repo" config user.name 'Synthetic Clarity Evaluation'
   git -C "$repo" config user.email 'fixture@example.invalid'
   git -C "$repo" config commit.gpgsign false

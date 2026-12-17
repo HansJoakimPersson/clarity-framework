@@ -64,14 +64,26 @@ Run `bash framework/scripts/tests/select-context-test.sh` locally. Its disposabl
 cover Java Maven/Gradle, Zotero, scope widening, unknown and duplicate tasks, stale and symbolic
 manifests, multiple/nested builds and recorded-starter conflicts. This adds command 32 to
 the deterministic manifest. The test and live selection comparison are not yet run on the
-published candidate; existing full/adaptive cases remain independent controlled probes.
+published candidate.
 
 ## Isolated client comparison
 
 The existing controlled [efficiency benchmark](../proportional-workflow/README.md) now supports
 explicit full and adaptive arms for cases 14–18. Both use the same synthetic task, prompt,
-reference policy and revision; only the initial injected AGENTS.md differs. The fallback case
-18 retains the full starter in both arms. No real consumer installation is changed.
+reference policy and framework revision; only the initial injected AGENTS.md differs. Both arms
+execute the selector archived from that framework revision, against a common committed fixture
+parent and explicit task boundaries. The selected profiles are used to generate the adaptive arm;
+the full arm retains the entire starter. The fallback case 18 retains the full starter in both
+arms even though the selector cannot identify a supported stack. Case 17 additionally records
+selection after widening the scope from CLI to CLI/MCP; it deliberately starts the client with
+the initial policy so that actual policy retrieval remains a separate review question.
+
+The collector binds the selector output and expanded report to their Git hashes and the common
+fixture parent, and checks that only AGENTS.md was added after selection. Old manually selected
+evidence remains readable, but cannot be paired with selector-backed evidence. Selection is
+performed during preparation, not included in the existing client wall-time counter. Report
+end-to-end selection overhead separately if evaluating total efficiency. No real consumer
+installation is changed.
 
 Prepare and inspect both arms without invoking a client:
 
@@ -81,6 +93,11 @@ bash framework/acceptance/proportional-workflow/run.sh --revision "$REV" --case 
 bash framework/acceptance/proportional-workflow/run.sh --revision "$REV" --case adaptive --context-arm adaptive --prepare-only
 bash framework/acceptance/proportional-workflow/adaptive-benchmark-test.sh
 ```
+
+These commands now require a candidate containing the selector and its dependencies. The
+prepare-only regression checks matched evidence, selected sections, expansion/fallback, report
+tampering, manual/selector separation and protection of the full reference. It does not invoke
+a model. The expanded local regression is still unrun on this revision.
 
 For explicitly authorized local Codex runs, remove `--prepare-only`, choose the same
 supported model with `--model`, and alternate arm order across repetitions. Use the existing

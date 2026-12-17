@@ -156,7 +156,10 @@ scenarios, with immutable policy identities and the existing independent review 
 The local manifest now contains 32 commands, including the advisory context selector regression.
 The selector combines bounded task IDs with unchanged committed root evidence, widens on positive
 capability indicators and falls back to full context on uncertainty; it does not replace the
-installed starter. No new execution results are claimed. Local regression and
+installed starter. The isolated benchmark now runs the same exact-revision selector in both
+arms against a shared committed fixture, including scope expansion and fallback. Collector
+checks bind the reports to that fixture and reject mixed selection methods. The existing
+32-command local suite remains unrun on the new revision. No new execution results are claimed. Local regression and
 end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
 identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
 [local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;

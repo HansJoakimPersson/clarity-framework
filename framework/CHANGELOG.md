@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Connect the advisory selector to both isolated adaptive benchmark arms using exact-revision
+  helpers and a shared committed evidence parent. Bind selection and scope-expansion reports
+  to comparison metadata, reject changed reports and mixed selection methods, and preserve the
+  full-policy fallback. Extend existing local regressions; no consumer default changes.
+
 - Add an experimental advisory context selector for bounded task IDs and committed root
   Java/Zotero technology evidence. Include positive capability indicators, retain full context
   on uncertainty, and add local negative fixtures. No automatic installation or model loading.

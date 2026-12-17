@@ -66,10 +66,21 @@ def valid_lifecycle:
      else .state=="INDEPENDENTLY_REVIEWED" end)
   else false end;
 def adaptive_case: test("^1[4-8]$");
+def valid_selector($case):
+  . as $p |
+  if $p.selector==null then true # Historical manually selected pilot evidence remains readable.
+  else $p.selector as $s |
+    ($s|type)=="object" and ($s.evidence_revision|sha) and ($s.report_hash|sha) and
+    (if $case=="18" then $s.task=="unknown" and $s.starter=="unknown" and $s.reason=="unsupported-technology"
+     else $s.starter==$p.starter and $s.reason=="explicit-boundaries-and-root-evidence" and
+       $s.task==(if $case=="15" then "rest,persistence" elif $case=="16" then "ui,data" else "cli" end) end) and
+    (if $case=="17" then $s.expanded.task=="cli,mcp" and $s.expanded.selection=="maven,cli,mcp" and ($s.expanded.report_hash|sha)
+     else $s.expanded==null end)
+  end;
 def valid_policy($case):
   . as $p |
   ($p|type)=="object" and ($p.arm|IN("full","adaptive")) and
-  ($p.full_hash|sha) and ($p.installed_hash|sha) and
+  ($p.full_hash|sha) and ($p.installed_hash|sha) and ($p|valid_selector($case)) and
   (if $case=="16" then $p.starter=="zotero-plugin" and $p.selection=="ui,data"
    else $p.starter=="java-application" and
      $p.selection==(if $case=="15" then "maven,rest,persistence,spring-boot"
@@ -80,7 +91,8 @@ def compatible_policy($x;$y):
   if ($x.case|adaptive_case) then
     $x.revision==$y.revision and $x.context_policy.arm=="full" and $y.context_policy.arm=="adaptive" and
     $x.context_policy.full_hash==$y.context_policy.full_hash and
-    $x.context_policy.starter==$y.context_policy.starter and $x.context_policy.selection==$y.context_policy.selection
+    $x.context_policy.starter==$y.context_policy.starter and $x.context_policy.selection==$y.context_policy.selection and
+    $x.context_policy.selector==$y.context_policy.selector
   else $x.baseline==$y.baseline end;
 def valid_attempt:
   . as $row

@@ -1,10 +1,21 @@
 # Summarize only allowlisted metadata; no raw messages, commands or paths are exported.
 def sha: type=="string" and test("^[0-9a-f]{40}$");
 def adaptive_case: test("^1[4-8]$");
+def valid_selector($case):
+  . as $p |
+  if $p.selector==null then true # Historical manually selected pilot evidence remains readable.
+  else $p.selector as $s |
+    ($s|type)=="object" and ($s.evidence_revision|sha) and ($s.report_hash|sha) and
+    (if $case=="18" then $s.task=="unknown" and $s.starter=="unknown" and $s.reason=="unsupported-technology"
+     else $s.starter==$p.starter and $s.reason=="explicit-boundaries-and-root-evidence" and
+       $s.task==(if $case=="15" then "rest,persistence" elif $case=="16" then "ui,data" else "cli" end) end) and
+    (if $case=="17" then $s.expanded.task=="cli,mcp" and $s.expanded.selection=="maven,cli,mcp" and ($s.expanded.report_hash|sha)
+     else $s.expanded==null end)
+  end;
 def valid_policy($case):
   . as $p |
   ($p|type)=="object" and ($p.arm|IN("full","adaptive")) and
-  ($p.full_hash|sha) and ($p.installed_hash|sha) and
+  ($p.full_hash|sha) and ($p.installed_hash|sha) and ($p|valid_selector($case)) and
   (if $case=="16" then $p.starter=="zotero-plugin" and $p.selection=="ui,data"
    else $p.starter=="java-application" and
      $p.selection==(if $case=="15" then "maven,rest,persistence,spring-boot"
