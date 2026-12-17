@@ -60,6 +60,28 @@ recovery, invalid Git metadata and refusal to mutate runtime from a nested direc
 fixture does not prove installation, update, client discovery or continuation. Keep UJ-02–05 and
 UJ-07 NOT RUN until the corresponding end-to-end outcomes are observed.
 
+## Combined supporting-check report
+
+Use the [supporting-check mapping](supporting-checks.json) to connect each of the 13 journeys
+to existing deterministic regressions, without rerunning shared checks or pretending that an
+indirect check exercises the entire user journey.
+
+```bash
+bash framework/acceptance/user-journeys/report.sh
+bash framework/scripts/verify-local.sh --evidence /private/path/new-deterministic.json
+bash framework/acceptance/user-journeys/report.sh --evidence /private/path/new-deterministic.json
+```
+
+The first command lists all journeys and remaining end-to-end work. The last consumes the
+canonical evidence once, requiring the same clean framework revision, unchanged source state,
+exact ordered manifest and consistent counters. A failing supporting check marks its mapped
+journeys FAIL; skips mark them PARTIAL unless a check failed. A successful mapped set is
+PASS (supporting checks only); journey acceptance always remains NOT ESTABLISHED. This is
+self-reported deterministic evidence, not authenticated review or release approval. In particular,
+UJ-01, UJ-08, UJ-09 and UJ-13 still require dedicated end-to-end scenarios beyond the mapped
+supporting checks. The report never invokes a client, publishes evidence, or repeats test runs.
+The report regression uses a synthetic evidence fixture, not a real verification run.
+
 ## Core journey local regression command
 
 Run the following targeted checks from the trusted framework checkout before the complete
@@ -113,8 +135,8 @@ No new journey status is changed from NOT RUN by these partial observations.
 
 See [adaptive context local evaluation](adaptive-context.md) for the Java/Zotero source split,
 independently compared byte counts, local regressions and gate for real-client comparison.
-The complete standalone starters and journey status remain unchanged. The current suite has
-30 commands; historical 29-command reports describe the earlier revision.
+The complete standalone starters and journey status remain unchanged. The current deterministic
+manifest has 34 commands; historical 29- and 30-command reports describe earlier revisions.
 
 ## Record the result
 

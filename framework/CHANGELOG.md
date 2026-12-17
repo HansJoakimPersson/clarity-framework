@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Map all 13 user journeys to existing deterministic supporting checks and explicit remaining
+  end-to-end work. Add a revision-bound report that consumes the canonical verification evidence
+  once, propagates failed/skipped checks, rejects inconsistent inventory and never promotes
+  supporting results to actual acceptance. Add a synthetic report regression to the local suite.
+
 - Add explicit setup, update, diagnosis and restoration intent to advisory CLI journey routing.
   Distinguish non-Git adoption from an empty project, avoid suggesting setup for recovery or
   upgrade, and require the owning Git root for runtime mutations. Extend local route fixtures

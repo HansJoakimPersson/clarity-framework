@@ -112,7 +112,7 @@ pull-request or tag trigger is intended on this task branch. The manual confirma
 owner assertion, not machine-verified local evidence. Preserve the exact revision and local
 results before requesting hosted verification. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current 33-command suite is defined by the manifest. Historical 26- and 29-command results refer to older revisions.
+success/failure. The current 34-command suite is defined by the manifest. Historical 26- and 29-command results refer to older revisions.
 The ordered [verification manifest](scripts/verification-manifest.txt) defines the inventory.
 Internal candidate tag-history skips are recorded as skipped commands; fetch historical tags
 locally before a complete verification. The optional hosted workflow fetches tag history too.
@@ -128,6 +128,10 @@ authentication, native isolation and independent review cannot be inferred from 
 The fixture-only acceptance harness can also be exercised with
 `bash framework/acceptance/proportional-workflow/self-test.sh` (Python 3 and Perl required).
 It does not start a model.
+
+The [journey supporting-check report](acceptance/user-journeys/README.md#combined-supporting-check-report)
+consumes existing revision-bound deterministic evidence for all 13 user journeys without
+running shared tests again. It reports supporting checks, not end-to-end journey acceptance.
 
 ## Handover and publication
 

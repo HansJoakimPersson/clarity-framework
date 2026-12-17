@@ -31,3 +31,4 @@ bash framework/scripts/tests/adaptive-context-test.sh
 bash framework/acceptance/proportional-workflow/adaptive-benchmark-test.sh
 bash framework/scripts/tests/select-context-test.sh
 bash framework/scripts/tests/prepare-offline-snapshot-test.sh
+bash framework/acceptance/user-journeys/report-test.sh
