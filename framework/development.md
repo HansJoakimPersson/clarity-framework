@@ -153,7 +153,10 @@ preview and local negative tests. The 30-command suite and actual client compari
 unrun; see [adaptive context evaluation](acceptance/user-journeys/adaptive-context.md).
 The next increment adds explicit full/adaptive benchmark arms for five isolated assessment
 scenarios, with immutable policy identities and the existing independent review contract.
-The local manifest now contains 31 commands; no new execution results are claimed. Local regression and
+The local manifest now contains 32 commands, including the advisory context selector regression.
+The selector combines bounded task IDs with unchanged committed root evidence, widens on positive
+capability indicators and falls back to full context on uncertainty; it does not replace the
+installed starter. No new execution results are claimed. Local regression and
 end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
 identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
 [local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;

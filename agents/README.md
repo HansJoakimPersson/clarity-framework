@@ -68,6 +68,31 @@ labelled non-installable, does not replace project files or grant any authority,
 be injected as a substitute for the complete starter in actual development before local
 comparative acceptance. No automatic context reduction or token savings is claimed.
 
+### Advisory automatic selection
+
+From the consumer Git root, using a separately trusted checkout:
+
+```bash
+bash /absolute/path/to/clarity/framework/scripts/clarity.sh context --suggest --task cli
+bash /absolute/path/to/clarity/framework/scripts/clarity.sh context --suggest --task rest,persistence
+```
+
+The selector combines explicitly supplied task boundaries with committed, unchanged root
+Maven/Gradle or Zotero manifest evidence. Positive Java dependency indicators widen the
+selection; they never establish completeness. The supported task IDs are the optional
+technical section IDs above, excluding build-system IDs (detected from the manifest).
+Use `all` or `unknown` when scope cannot be bounded. Changed/unsafe evidence, mixed stacks,
+nested manifests, unsupported build evidence and conflicting recorded starter choices return
+`profiles=all` (and `starter=unknown` when no reliable recommendation is available).
+Review the existing full policy in those cases; do not install a guessed starter.
+
+The output is an advisory selection and exact inspected revision, not a loaded context or
+authenticated installation. No project scripts, manifest evaluation or dependency resolution
+run. It does not inspect arbitrary source code or infer task scope from natural language;
+untracked technology outside the fixed paths and dynamic dependencies may be missed.
+An explicit caller must confirm the complete task boundary before even using a preview.
+Full standalone instructions remain authoritative.
+
 ## How to use a starter
 
 1. Copy the relevant file to the project root and rename it `AGENTS.md`.

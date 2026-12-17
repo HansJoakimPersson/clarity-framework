@@ -50,6 +50,22 @@ are part of the 30-command deterministic suite. They remain unrun on the publish
 because the remote review environment cannot resolve GitHub for a full checkout.
 No GitHub Actions run is authorized.
 
+## Advisory selection pilot
+
+The optional `clarity context --suggest --task LIST` selects from the same existing sections
+using committed root manifest evidence and explicitly bounded task IDs. A fixed-path snapshot
+requires matching working-tree bytes and rejects symbolic or non-regular evidence. Mixed,
+nested, changed, unsupported or uncertain evidence retains the full-context fallback rather
+than guessing. No actual project script or build is invoked. This is a conservative heuristic:
+it does not resolve dependencies, scan all untracked files, or establish that a task is fully
+described. The complete installed instructions remain authoritative.
+
+Run `bash framework/scripts/tests/select-context-test.sh` locally. Its disposable fixtures
+cover Java Maven/Gradle, Zotero, scope widening, unknown and duplicate tasks, stale and symbolic
+manifests, multiple/nested builds and recorded-starter conflicts. This adds command 32 to
+the deterministic manifest. The test and live selection comparison are not yet run on the
+published candidate; existing full/adaptive cases remain independent controlled probes.
+
 ## Isolated client comparison
 
 The existing controlled [efficiency benchmark](../proportional-workflow/README.md) now supports

@@ -18,6 +18,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Add an experimental advisory context selector for bounded task IDs and committed root
+  Java/Zotero technology evidence. Include positive capability indicators, retain full context
+  on uncertainty, and add local negative fixtures. No automatic installation or model loading.
+
 - Extend the local benchmark with explicitly selected full/adaptive arms and five synthetic
   instruction-applicability scenarios. Bind policy hashes and arm to the attempt inventory,
   preserve existing cases and comparison requirements, protect the full reference policy,

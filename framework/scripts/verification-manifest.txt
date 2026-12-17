@@ -29,3 +29,4 @@ bash framework/scripts/render-starters.sh --check
 bash framework/scripts/tests/metadata-test.sh
 bash framework/scripts/tests/adaptive-context-test.sh
 bash framework/acceptance/proportional-workflow/adaptive-benchmark-test.sh
+bash framework/scripts/tests/select-context-test.sh
