@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Add explicit setup, update, diagnosis and restoration intent to advisory CLI journey routing.
+  Distinguish non-Git adoption from an empty project, avoid suggesting setup for recovery or
+  upgrade, and require the owning Git root for runtime mutations. Extend local route fixtures
+  and user-facing journey guidance; authenticated procedures remain the write paths.
+
 - Clarify instruction ownership across standalone starters, AI Context and invoked skills;
   compact repeated workflow prose and remove the duplicated Reserved-action enumeration from
   project-driver while retaining the complete local floor, classifier and native controls.

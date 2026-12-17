@@ -318,7 +318,7 @@ that trusted entry point as `clarity` in your own shell. The CLI does not instal
 
 | Command | Effect |
 | --- | --- |
-| next | Read-only advisory journey routing; distinguishes new, existing, recorded managed, legacy and unsafe context states; never installs or authenticates |
+| next [--intent setup/update/diagnose/restore] | Read-only advisory routing from observed state and explicit intent; no install, authentication or repair |
 | status | Recorded version/profile, inventory and worktree state; not authenticated |
 | resume | Local/remote-cache continuity and optional explicit remote observation; advisory |
 | doctor | Same status plus existing advisory project-health checks |

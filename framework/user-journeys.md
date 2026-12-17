@@ -26,8 +26,11 @@ for actual consumer installations. Examples describe the intended behavior, not 
 
 The optional trusted CLI `clarity next` provides an advisory entry point before setup or after a
 break. It distinguishes an empty Git project, existing content, existing version markers, a
-recorded managed setup and ambiguous paths. It never authenticates, initializes, modifies or
-publishes anything. A recommendation is not proof of ownership or permission; confirm the
+recorded managed setup and ambiguous paths. Choose `clarity next --intent setup`, `--intent update`,
+`--intent diagnose` or `--intent restore` to obtain the relevant safe next action. An update or
+recovery request without a recorded installation routes to diagnosis, never automatic setup.
+Restoration is limited to missing local-only skill copies; embedded drift requires reconciliation.
+It never authenticates, initializes, modifies or publishes anything. A recommendation is not proof of ownership or permission; confirm the
 intended outcome yourself. The default path is UJ-02 or UJ-03, then UJ-04 and UJ-05 repeatedly. UJ-06 to UJ-13 are
 optional, intent-driven branches, not required stages. UJ-01 requires no AI client.
 The owner chooses objectives, trust, consequential decisions and publication scopes. An agent

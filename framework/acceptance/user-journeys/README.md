@@ -54,7 +54,9 @@ journey checklist. The experimental External/Hybrid/CLI paths require separate a
 and are not promoted to supported defaults by this matrix.
 
 The existing CLI regression suite additionally exercises `clarity next` against disposable
-new, existing, managed, malformed-record, legacy and unsafe-path fixtures. A successful routing
+new, existing, managed, malformed-record, legacy and unsafe-path fixtures. Explicit setup/update/
+diagnose/restore intent is tested against those states, including non-Git adoption, local-only
+recovery, invalid Git metadata and refusal to mutate runtime from a nested directory. A successful routing
 fixture does not prove installation, update, client discovery or continuation. Keep UJ-02–05 and
 UJ-07 NOT RUN until the corresponding end-to-end outcomes are observed.
 

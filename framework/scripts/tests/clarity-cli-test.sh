@@ -70,32 +70,50 @@ reject 'release Git repository' restore --source "$lab/absent"
 test ! -e "$lab/executed"
 # User-journey routing is local, advisory and independent of consumer executable files.
 next_is() {
-  run next > "$lab/next"
-  grep -Fx "journey=$1" "$lab/next" >/dev/null
+  local journey=$1; shift
+  run next "$@" > "$lab/next"
+  grep -Fx "journey=$journey" "$lab/next" >/dev/null
   grep -Fx 'trust=not-established' "$lab/next" >/dev/null
   grep -Fx 'publication_authority=not-established' "$lab/next" >/dev/null
   grep -Fx 'acceptance=not-established' "$lab/next" >/dev/null
 }
 next_is UJ-05
+next_is UJ-07 --intent setup
+next_is UJ-07 --intent update
+next_is UJ-10 --intent diagnose
+next_is UJ-10 --intent restore
+sed 's/^local-only-skills:.*/local-only-skills: beta/' "$lab/context" > docs/00-ai-context.md
+next_is UJ-11 --intent restore
+grep -Fx 'reason=recorded-local-runtime' "$lab/next" >/dev/null
+cp "$lab/context" docs/00-ai-context.md
 test ! -e "$lab/executed"
 printf 'skills: duplicate\n' >> docs/00-ai-context.md
 next_is UJ-10
+next_is UJ-10 --intent update
+next_is UJ-10 --intent restore
 cp "$lab/context" docs/00-ai-context.md
 mkdir -p nested
-(cd nested && next_is review)
+(cd nested && next_is review && next_is review --intent restore)
+(cd nested && reject 'select the owning Git root' restore --source "$lab/absent")
+(cd nested && reject 'select the owning Git root' update --base-source "$lab/absent")
 mkdir -p "$lab/new" "$lab/legacy/docs" "$lab/not-git"
 git -C "$lab/new" init -q
 git -C "$lab/legacy" init -q
-(cd "$lab/new" && next_is UJ-02)
+(cd "$lab/new" && next_is UJ-02 && next_is UJ-10 --intent update && next_is UJ-10 --intent restore)
 printf 'source\n' > "$lab/new/product"
 (cd "$lab/new" && next_is UJ-03)
 printf '*Clarity Framework v1.2.3*\n' > "$lab/legacy/docs/01-vision-scope.md"
-(cd "$lab/legacy" && next_is UJ-07)
+(cd "$lab/legacy" && next_is UJ-07 && next_is UJ-07 --intent update && next_is UJ-10 --intent restore)
 rm "$lab/legacy/docs/01-vision-scope.md"
 rmdir "$lab/legacy/docs"
 ln -s "$lab" "$lab/legacy/docs"
 (cd "$lab/legacy" && next_is review)
 (cd "$lab/legacy" && reject 'non-regular AI Context parent' status)
 (cd "$lab/not-git" && next_is UJ-02 && test ! -e .git)
+printf 'existing product\n' > "$lab/not-git/product.txt"
+(cd "$lab/not-git" && next_is UJ-03 --intent setup && next_is UJ-10 --intent restore && test ! -e .git)
+printf 'invalid Git pointer\n' > "$lab/not-git/.git"
+(cd "$lab/not-git" && next_is review --intent setup)
+reject 'unknown journey intent' next --intent unsupported
 reject 'unexpected arguments' next --apply
 printf 'clarity-cli-test: ok\n'

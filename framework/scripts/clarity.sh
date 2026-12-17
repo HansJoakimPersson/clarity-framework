@@ -11,7 +11,8 @@ usage() {
 Clarity Framework CLI (experimental; optional)
 
 Inspect a project (from its Git root):
-  clarity next                           Advisory user-journey entry and next action
+  clarity next [--intent setup|update|diagnose|restore]
+                                         Advisory user-journey entry and next action
   clarity context --starter NAME --profiles LIST
                                          Experimental read-only task context preview
   clarity context --suggest --task LIST  Advisory selection from committed root evidence and task boundaries
@@ -48,7 +49,7 @@ no_args() { [ "$#" -eq 0 ] || die 'unexpected arguments'; }
 case "$cmd" in
   help|-h|--help) no_args "$@"; usage; exit 0 ;;
   source) exec sh "$here/prepare-release-source.sh" "$@" ;;
-  next) no_args "$@"; exec bash "$here/journey-preflight.sh" ;;
+  next) exec bash "$here/journey-preflight.sh" "$@" ;;
   context)
     if [ "$#" -eq 3 ] && [ "$1" = --suggest ] && [ "$2" = --task ]; then
       exec bash "$here/select-context.sh" --task "$3"
@@ -62,6 +63,10 @@ case "$cmd" in
 esac
 root=$(git rev-parse --show-toplevel 2>/dev/null) || die 'run inside a Git repository'
 root=$(CDPATH='' cd -- "$root" && pwd -P)
+case "$cmd" in
+  restore|placement|update)
+    [ "$root" = "$(pwd -P)" ] || die 'select the owning Git root before a runtime change' ;;
+esac
 cd -- "$root"
 maintainer=no
 [ "$root" != "$tool_root" ] || maintainer=yes
