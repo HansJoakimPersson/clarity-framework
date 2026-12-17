@@ -147,7 +147,10 @@ all ten versioned agent starters and the existing status/plan templates. The nex
 extracts common starter sources, generates versioned standalone outputs and checks parity at
 bootstrap/update; shares canonical metadata parsing and extends the signed local journey
 fixture across onboarding, adoption, bounded development, retrieval and upgrade. No new project
-metadata format is introduced. Local regression and
+metadata format is introduced. The adaptive-context pilot further separates Java/Zotero required
+and optional technical sections, retains exact standalone outputs, and adds a read-only CLI
+preview and local negative tests. The 30-command suite and actual client comparison remain
+unrun; see [adaptive context evaluation](acceptance/user-journeys/adaptive-context.md). Local regression and
 end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
 identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
 [local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;

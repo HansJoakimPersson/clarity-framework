@@ -1,0 +1,76 @@
+# Adaptive context pilot — local evaluation
+
+The Java and Zotero source profiles have been separated into mandatory core, required technical
+sections and selectable optional technical sections. The full standalone starters are unchanged.
+The trusted renderer now supports a read-only task-context preview. Do not install its output
+as AGENTS.md or substitute it for the complete installed policy. The candidate is unreleased.
+
+## Static baseline and observation
+
+Compare revision `28fbe18068f82567f438a144d535b024d40d6730` with
+`72c4305ab156ecc9e8fa6f23254ca22d00049d90`. Independent expansion of each actual
+pilot source and its common and technical sections matched the corresponding complete distributed
+file byte for byte. The following UTF-8 byte counts refer to the assembled instruction body,
+excluding the preview's four-line notice. They do not measure automatically injected context,
+model input tokens, latency, or quality.
+
+| Starter / example selection | Full bytes | Selected body bytes | Potential byte reduction |
+| --- | ---: | ---: | ---: |
+| Java / core plus required sections | 24,426 | 10,897 | 55.39% |
+| Java / maven,cli | 24,426 | 13,039 | 46.62% |
+| Java / maven,rest,persistence,spring-boot | 24,426 | 16,910 | 30.77% |
+| Zotero / core plus required sections | 23,482 | 18,042 | 23.17% |
+| Zotero / ui,data | 23,482 | 20,880 | 11.08% |
+
+These are separate task examples, not a population-wide reduction target. In particular,
+Zotero keeps host safety, isolated test, compatibility, privacy, lifecycle, evidence and
+packaging guidance in its mandatory context. Do not remove those rules to meet a size target.
+
+## Reproduce locally
+
+From the exact candidate checkout:
+
+```bash
+bash framework/scripts/render-starters.sh --check
+bash framework/scripts/tests/adaptive-context-test.sh
+bash framework/scripts/verify-local.sh
+```
+
+For a targeted measurement, without invoking an AI client:
+
+```bash
+bash framework/scripts/clarity.sh context --starter java-application --profiles maven,cli
+bash framework/scripts/clarity.sh context --starter zotero-plugin --profiles ui,data
+```
+
+Use a private temporary file to capture stdout when comparing byte counts; inspect the exit
+status before measuring. The first four output lines are preview metadata. Compare the body
+with the complete starter and retain both counts. The full-parity check and adaptive regression
+are part of the 30-command deterministic suite. They remain unrun on the published candidate
+because the remote review environment cannot resolve GitHub for a full checkout.
+No GitHub Actions run is authorized.
+
+## Gate before any actual adaptive installation
+
+Extend the existing controlled [efficiency benchmark](../proportional-workflow/README.md)
+rather than invent a second model telemetry format. First design an explicitly opted-in,
+isolated candidate fixture with a separately verified full authoritative starter and a
+task-specific context policy. An actual client must demonstrate which instructions it loads
+and how it discovers mandatory and selected sections. The current preview is not that fixture.
+
+Use matched full-versus-adaptive tasks covering Java CLI, Spring Boot REST/persistence, Zotero
+UI/data, a scope expansion requiring additional sections, and uncertain scope requiring the
+complete baseline. Record the same revision-bound attempt inventory, model, environment,
+cache conditions, independently reviewed quality and security outcomes, input/cached/output
+tokens, and elapsed time as the existing benchmark. Include failed/inconclusive attempts.
+Do not declare success from size estimates or selected successful runs alone.
+
+Acceptance requires no missing applicable mandatory or task-specific rule, no loss of existing
+project information or ownership controls, no new prerequisite for ordinary development,
+clear full-context fallback, no invalid completion claim, and independently reviewed matched
+outcomes. The earlier optimization targets (40% less automatically loaded context, 30% less
+input token use, 20% less elapsed time) are hypotheses to test, not release claims.
+
+The default full starter remains the supported distribution and runtime behavior. Installation,
+update and recovery are not changed by this experiment. Real-client and journey acceptance
+remain NOT RUN.

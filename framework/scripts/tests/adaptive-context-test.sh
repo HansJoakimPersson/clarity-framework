@@ -33,6 +33,8 @@ lacks '## Profile: Spring Boot'
 lacks '## Profile: MCP Server'
 grep -Fq 'Native controls' "$lab/out" || grep -Fq 'native controls' "$lab/out"
 grep -Fq 'Clarity Framework v4.8.0' "$lab/out"
+tail -n +5 "$lab/out" > "$lab/java-body"
+[ "$(wc -c < "$lab/java-body")" -lt "$(wc -c < "$lab/agents/java-application.md")" ]
 cp "$lab/out" "$lab/first"
 preview java-application cli,maven > "$lab/out"
 # Only the descriptive selection order differs, not the assembled instructions.
@@ -51,6 +53,8 @@ has '## Definition of Done'
 has '## Technical References'
 lacks '## External Integrations'
 lacks '## AI and Content Processing'
+tail -n +5 "$lab/out" > "$lab/zotero-body"
+[ "$(wc -c < "$lab/zotero-body")" -lt "$(wc -c < "$lab/agents/zotero-plugin.md")" ]
 bash "$lab/framework/scripts/clarity.sh" context --starter zotero-plugin --profiles ui,data | cmp - "$lab/out"
 for bad in missing 'maven,maven' 'maven,,cli' 'maven,all' '../maven' 'packaging'; do
   reject java-application "$bad"

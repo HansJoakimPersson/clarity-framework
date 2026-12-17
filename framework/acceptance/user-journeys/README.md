@@ -107,6 +107,13 @@ token target or 20% elapsed-time target is achieved. A later optimization must m
 real tasks and verify behavior, ownership, migration and security before removing instructions.
 No new journey status is changed from NOT RUN by these partial observations.
 
+## Adaptive context pilot
+
+See [adaptive context local evaluation](adaptive-context.md) for the Java/Zotero source split,
+independently compared byte counts, local regressions and gate for real-client comparison.
+The complete standalone starters and journey status remain unchanged. The current suite has
+30 commands; historical 29-command reports describe the earlier revision.
+
 ## Record the result
 
 For each applicable UJ record the starting conditions, exact source revision, intended outcome,

@@ -140,6 +140,11 @@ increment or UJ-05. See [operation-specific verification](workflow-execution-gui
 orchestration can be replaced by Direct/Planned after resolving ownership and partial effects;
 required independent review cannot be replaced by self-review. Use UJ-06 only when warranted.
 
+An experimental, read-only [adaptive context preview](acceptance/user-journeys/adaptive-context.md)
+can help evaluate task-specific Java/Zotero instructions. It is not an installation or a substitute
+for the full starter; ordinary development retains the complete authenticated instructions until
+comparative local acceptance supports a separate promotion decision.
+
 ## UJ-05 Resume or switch agent
 
 **Actor and entry:** A developer returns after a pause, changes client, or continues work started
