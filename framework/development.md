@@ -62,6 +62,44 @@ The optional common entry point is `bash framework/scripts/clarity.sh help`. Fro
 trusted maintainer checkout, `sync` and `verify --framework` delegate to the existing commands;
 consumer commands are described in the security guide. No separate CLI installer is required.
 
+## Offline review when GitHub DNS or Git transport is unavailable
+
+First distinguish a transport failure from a repository defect: test name resolution for
+github.com and api.github.com, then use an ordinary Git read such as `git ls-remote`.
+A functioning GitHub connector can inspect and publish repository objects even when the
+separate execution environment cannot clone. Do not edit the system DNS resolver, bypass
+network isolation, disable TLS verification, expose credentials, or trigger CI to compensate.
+
+For offline source checks, download the **exact commit's** GitHub source archive in a browser
+with working access and transfer it unchanged to the execution environment. Prefer a tar.gz
+archive, preserving executable bits. Verify the archive's expected root Git tree via an
+independent authenticated GitHub read of that commit, not a checksum supplied by the archive.
+Use a separately trusted copy of the maintainer helper:
+
+```bash
+bash /trusted/prepare-offline-snapshot.sh --source /path/to/extracted-source \
+  --tree EXPECTED_FULL_GIT_TREE_SHA --destination /path/to/new-offline-checkout
+```
+
+Safely inspect and extract the archive first; never execute archive-provided scripts until
+its tree matches the independently pinned tree. The helper hashes raw file contents and
+executable modes into an isolated Git object database, refuses symbolic/special entries,
+nested .git paths, an existing destination and a mismatched tree. It produces a clean
+synthetic root commit with the exact source tree, no remote and no upstream history. No
+consumer or original checkout is modified. Use the resulting disposable repository for
+applicable source and fixture checks. Report the original commit/tree and the synthetic
+revision separately; historical tag checks and actual signed-revision acceptance cannot
+be established from an archive. Never use the synthetic repository for publication or
+release verification. A trusted Git bundle with the actual branch history and required
+tags is preferable when history-dependent verification is required; verify and import it
+into a new isolated checkout before running tests.
+
+The offline helper's synthetic regression passed in a local Linux Bash environment before
+publication (regular and executable files, spaces, hidden files, changed bytes/mode,
+symbolic path, nested .git, destination collision and deterministic synthetic revision).
+This is not a full framework test. The complete archive transfer, actual client tests and
+full suite remain unrun. The local manifest contains 33 commands after adding this check.
+
 ## Deterministic verification
 
 ```bash
@@ -74,8 +112,7 @@ pull-request or tag trigger is intended on this task branch. The manual confirma
 owner assertion, not machine-verified local evidence. Preserve the exact revision and local
 results before requesting hosted verification. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite is defined by the manifest (29 commands after adding starter generation,
-regeneration parity and metadata tests). Historical 26-command results refer to older revisions.
+success/failure. The current 33-command suite is defined by the manifest. Historical 26- and 29-command results refer to older revisions.
 The ordered [verification manifest](scripts/verification-manifest.txt) defines the inventory.
 Internal candidate tag-history skips are recorded as skipped commands; fetch historical tags
 locally before a complete verification. The optional hosted workflow fetches tag history too.

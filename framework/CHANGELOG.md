@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Add a maintainer-only offline source preparation helper and local regression for execution
+  environments without GitHub transport. Verify an independently pinned Git tree and create a
+  disposable synthetic repository without network, upstream history or release provenance.
+  Document the separate archive/bundle paths and evidence limitations; no CI is required.
+
 - Connect the advisory selector to both isolated adaptive benchmark arms using exact-revision
   helpers and a shared committed evidence parent. Bind selection and scope-expansion reports
   to comparison metadata, reject changed reports and mixed selection methods, and preserve the
