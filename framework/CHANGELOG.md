@@ -18,6 +18,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Harden advisory context selection against staged root-manifest changes, staged submodules and
+  visible new nested manifests, with local negative regression fixtures. Preserve full-context
+  fallback; ignored untracked content and dynamic dependencies remain outside the heuristic.
+
 - Add a maintainer-only offline source preparation helper and local regression for execution
   environments without GitHub transport. Verify an independently pinned Git tree and create a
   disposable synthetic repository without network, upstream history or release provenance.

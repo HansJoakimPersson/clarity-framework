@@ -26,18 +26,20 @@ revision=$(git rev-parse --verify HEAD 2>/dev/null) || { revision=unknown; fallb
 umask 077
 lab=$(mktemp -d)
 trap 'rm -rf -- "$lab"' EXIT
-# Only fixed evidence paths; require committed regular blobs and byte-identical working files.
+# Only fixed evidence paths; require matching committed, staged and working-tree bytes.
 # No Git filters, builds, project hooks, XML expansion or recursive filesystem discovery.
 snapshot() {
-  local path=$1 entry mode oid size actual
+  local path=$1 entry mode oid size actual index_entry
   entry=$(git ls-tree "$revision" -- "$path") || return 2
+  index_entry=$(git -c core.fsmonitor=false ls-files --stage -- "$path") || return 2
   if [ -z "$entry" ]; then
-    [ ! -e "$path" ] && [ ! -L "$path" ] || return 2
+    [ -z "$index_entry" ] && [ ! -e "$path" ] && [ ! -L "$path" ] || return 2
     return 1
   fi
   mode=$(printf '%s\n' "$entry" | awk 'NR==1 {print $1}')
   oid=$(printf '%s\n' "$entry" | awk 'NR==1 {print $3}')
   case "$mode" in 100644|100755) ;; *) return 2;; esac
+  [ "$index_entry" = "$(printf '%s %s 0\t%s' "$mode" "$oid" "$path")" ] || return 2
   [ -f "$path" ] && [ ! -L "$path" ] || return 2
   if [ "$path" = docs/00-ai-context.md ]; then [ ! -L docs ] || return 2; fi
   size=$(git cat-file -s "$oid") || return 2
@@ -63,6 +65,26 @@ while IFS= read -r -d '' entry; do
       fallback nested-technology-evidence ;;
   esac
 done < "$lab/tree"
+# Include staged and visible untracked paths, even when they are absent from HEAD.
+# Ignored untracked content and dynamic dependencies remain outside this advisory contract.
+git -c core.fsmonitor=false ls-files --stage -z > "$lab/index" || die 'cannot inspect index'
+while IFS= read -r -d '' entry; do
+  case "$entry" in '160000 '*) fallback submodule-scope ;; esac
+  path=${entry#*$'\t'}
+  case "$path" in
+    */pom.xml|*/build.gradle|*/build.gradle.kts|*/settings.gradle|*/settings.gradle.kts|*/manifest.json|*/package.json)
+      fallback nested-technology-evidence ;;
+  esac
+done < "$lab/index"
+git -c core.fsmonitor=false ls-files --others --exclude-standard -z > "$lab/untracked" || die 'cannot inspect visible untracked paths'
+while IFS= read -r -d '' path; do
+  case "$path" in
+    */pom.xml|*/build.gradle|*/build.gradle.kts|*/settings.gradle|*/settings.gradle.kts|*/manifest.json|*/package.json)
+      fallback nested-technology-evidence ;;
+  esac
+done < "$lab/untracked"
+# A concurrent change of HEAD invalidates the snapshot.
+[ "$(git rev-parse --verify HEAD)" = "$revision" ] || fallback changed-or-unsafe-evidence
 build=''
 if [ -f "$lab/pom.xml" ]; then
   grep -Eq '<project([[:space:]>])' "$lab/pom.xml" || fallback unsupported-build-evidence

@@ -89,7 +89,9 @@ Review the existing full policy in those cases; do not install a guessed starter
 The output is an advisory selection and exact inspected revision, not a loaded context or
 authenticated installation. No project scripts, manifest evaluation or dependency resolution
 run. It does not inspect arbitrary source code or infer task scope from natural language;
-untracked technology outside the fixed paths and dynamic dependencies may be missed.
+ignored untracked technology and dynamic dependencies may be missed. Committed, staged and
+visible untracked nested manifest paths block reduction; root evidence must match HEAD, index
+and working tree.
 An explicit caller must confirm the complete task boundary before even using a preview.
 Full standalone instructions remain authoritative.
 

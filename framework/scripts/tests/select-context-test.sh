@@ -33,6 +33,24 @@ test -z "$(git status --porcelain)"
 printf '\n<!-- changed -->\n' >> pom.xml
 expect cli unknown all changed-or-unsafe-evidence
 git checkout -- pom.xml
+# An index change must block reduction even if the working file is restored to HEAD.
+printf '\n<!-- staged change -->\n' >> pom.xml
+git add pom.xml
+git show HEAD:pom.xml > pom.xml
+expect cli unknown all changed-or-unsafe-evidence
+git reset -q HEAD -- pom.xml
+mkdir -p pending/module
+printf '<project/>\n' > pending/module/pom.xml
+expect cli unknown all nested-technology-evidence
+git add pending/module/pom.xml
+rm pending/module/pom.xml
+expect cli unknown all nested-technology-evidence
+git reset -q HEAD -- pending/module/pom.xml
+rmdir pending/module pending
+# A staged submodule is a boundary even before it is committed.
+git update-index --add --cacheinfo "160000,$(git rev-parse HEAD),pending-submodule"
+expect cli unknown all submodule-scope
+git update-index --force-remove pending-submodule
 printf 'plugins { id "java" }\n' > build.gradle
 expect cli unknown all changed-or-unsafe-evidence
 save

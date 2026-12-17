@@ -57,14 +57,31 @@ using committed root manifest evidence and explicitly bounded task IDs. A fixed-
 requires matching working-tree bytes and rejects symbolic or non-regular evidence. Mixed,
 nested, changed, unsupported or uncertain evidence retains the full-context fallback rather
 than guessing. No actual project script or build is invoked. This is a conservative heuristic:
-it does not resolve dependencies, scan all untracked files, or establish that a task is fully
-described. The complete installed instructions remain authoritative.
+it does not resolve dependencies, scan ignored untracked files, or establish that a task is fully
+described. Root evidence must match HEAD, index and working tree; visible nested manifests in
+HEAD, index or untracked paths and staged submodules trigger full-context fallback. The complete installed instructions remain authoritative.
 
 Run `bash framework/scripts/tests/select-context-test.sh` locally. Its disposable fixtures
 cover Java Maven/Gradle, Zotero, scope widening, unknown and duplicate tasks, stale and symbolic
 manifests, multiple/nested builds and recorded-starter conflicts. This adds command 32 to
 the deterministic manifest. The test and live selection comparison are not yet run on the
 published candidate.
+
+## Isolated selector verification checkpoint — 2026-12-17
+
+The revised selector, expanded regression and metadata reader were transferred individually
+through the GitHub connector, and local raw Git blob hashes matched their candidate objects:
+`d930d394fff7a2e5f491dab0e6d7017f148aa6df`,
+`39aa27701610a2ea842effc28ac45f54974e39e5` and
+`ef3de69be6e968f525e6e11857883ac2745a67eb`, respectively.
+The exact regression returned `select-context-test: ok` on Linux using Git 2.47.3 and
+disposable repositories, with a narrow CLI forwarding shim and renderer parity test double.
+This verifies selector and metadata logic, including staged/untracked ambiguity, but not actual
+CLI/renderer integration, full-tree parity, client discovery or benchmark performance.
+The complete 33-command suite remains NOT RUN on this candidate. Direct Git transport is
+still unavailable: name resolution also fails for example.com, api.github.com and
+codeload.github.com, while connector reads succeed. The cause of the environment's DNS failure
+is not established; no network configuration or CI has been changed.
 
 ## Isolated client comparison
 
