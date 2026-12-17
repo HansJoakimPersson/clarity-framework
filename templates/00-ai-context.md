@@ -52,9 +52,8 @@
 
 ## Current status
 
-> Snapshot, not log. Move delivered work to `08-change-management.md` §3; keep only active status here.
-> For continuation, identify the next unmet acceptance criterion and the next concrete action in
-> Work in progress / Next milestone. Link existing plan or evidence; do not duplicate it.
+> Active status only; delivered work: `08-change-management.md` §3.
+> Link the next unmet acceptance criterion, action and existing plan/evidence.
 
 **Work in progress:** [What is active now, e.g. “Implementing FR-005 through FR-009”]
 **Latest release:** [Version and date, or “Not released”]
@@ -90,10 +89,9 @@
 
 ## Project conventions
 
-Record authorized Git identity/signing exceptions here. Project decisions override stack defaults,
-not mandatory Reserved floors, required checks or native controls. Keep conventions short;
-ADRs: 03, operations: 07, tests: 06, visual rules: 09. Never edit managed instructions or add
-rules to `CLAUDE.md`.
+Record authorized Git identity/signing exceptions and project-specific conventions.
+Respect mandatory Reserved floors, required checks and native controls; leave managed
+instructions and `CLAUDE.md` unchanged. Link detailed decisions through the document map.
 
 | Convention | Reason |
 | --- | --- |
@@ -104,13 +102,13 @@ rules to `CLAUDE.md`.
 
 ## AI workflow
 
-Choose Direct / Planned / Orchestrated / Persistent before setup. A plan or continuation
-request does not require dispatch. On optional failure, reconcile effects and live ownership
-before a simpler authorized route; required controls/review remain binding.
+Choose Direct / Planned / Orchestrated / Persistent before setup; plans and continuation
+alone do not require dispatch. Reconcile effects and ownership before authorized fallback;
+required controls/review remain binding. Procedures belong to the invoked skill.
 
-Configure the following table and budgets only for selected dispatch; otherwise mark not
-configured. Pools are ordered `cli:codex` or aimux profiles. Implementation model and budget
-remain fixed across fallback. Use separate subscriptions when project policy requires it.
+For selected dispatch only, configure ordered `cli:codex`/aimux pools and budgets; otherwise
+mark not configured. Pin implementation model/budget across fallback and record required
+subscription separation.
 
 | Level | Agent / profile pool | Model | Rollout budget | Sandbox + approval | Responsibility |
 | --- | --- | --- | --- | --- | --- |
@@ -119,10 +117,10 @@ remain fixed across fallback. Use separate subscriptions when project policy req
 | Review *(optional)* | [worker pool] | [optional] | [optional] | `read-only` + approval `never` | Fresh invocation critiques plan; distinct review contract. |
 | Implementation | [worker pool] | [required exact model] | [required positive rollout ceiling] | `workspace-write` + approval `never` | Implements approved scope; resolves reversible gaps, escalates boundary changes. |
 
-Set sandbox and approval separately. Do not waive effective-permission checks.
+Verify effective sandbox and approval separately.
 **Skill paths:** identical managed copies in `.agents/skills/<name>/` and
-`.claude/skills/<name>/`; invoke with `$<name>` in Codex or `/<name>` in Claude Code.
-Skill `prompts/` are internal resources.
+`.claude/skills/<name>/`; invoke `$<name>` (Codex) or `/<name>` (Claude Code).
+Skill `prompts/` are internal.
 
 **Clarity-managed setup:** maintained by bootstrap/update; version is in the header.
 
@@ -133,18 +131,17 @@ skill-paths: .agents/skills, .claude/skills
 local-only-skills: none
 ```
 
-Only `skills:` names are framework-owned; preserve others. Record managed installations.
+Only listed `skills:` are framework-owned; preserve others.
 
 **Build environment:** [None, or environment file, toolchain versions, verification command
 and local dependency cache.]
 
-**Plans:** `docs/plans/YYYY-MM-DD-short-name.md`; publish only under the mandate below.
-Remove on integration only after preserving durable decisions/evidence and within cleanup authority.
+**Plans:** `docs/plans/YYYY-MM-DD-short-name.md`; preserve decisions/evidence before
+authorized cleanup. Publication requires the mandate below.
 
-**Run journal:** `docs/plans/YYYY-MM-DD-short-name.run.md`; record completed step, next action
-and evidence locations. Commit with the plan. Raw output in `docs/plans/.runs/` stays local/ignored.
-On resume, reconcile local/observed remote revisions, exact evidence, mandate and live ownership;
-optional `clarity resume` is advisory, never an authorization.
+**Run journal:** `docs/plans/YYYY-MM-DD-short-name.run.md`; commit with plan, record completed step,
+next action and evidence. Raw `docs/plans/.runs/` stays local/ignored. Resume by reconciling
+local/observed remote revisions, evidence, mandate and live ownership; `clarity resume` is advisory.
 
 **Orchestrator budget:** [Bounded plan, review and verification report limits; dispatch only.]
 
@@ -180,8 +177,8 @@ owner decision may authorize or amend this record. State scope and any supersede
 decisions replace only overlapping scope. Revocation is effective immediately within its scope.
 `git.push.task-branch` being Delegated does not itself grant publication authority.
 
-Machine-readable policy for `project-driver/scripts/authority.sh`: one action per line.
-Project entries may override non-Reserved defaults, never the Reserved floor.
+Machine-readable policy for `project-driver/scripts/authority.sh`; one action per line.
+Override non-Reserved defaults only.
 
 <!-- clarity-authority:start -->
 mode=autonomous
@@ -205,8 +202,8 @@ Reserved actions:
 Delegated defaults cover reversible code/tests/docs/planning/debugging, CI fixes, internal Git,
 existing/free-local dependencies, reversible migrations and dependency resolution.
 
-Classification is not approval or a sandbox. Native controls bind; resolve reversible uncertainty
-from evidence. Active missions require an issued `HUMAN_GATE` for Reserved approval questions.
+Classification is not approval; native controls bind. Resolve reversible uncertainty from
+evidence. Active missions require an issued `HUMAN_GATE` for Reserved approval questions.
 Publication requires its own mandate; record owner-approved exceptions separately.
 
 ---

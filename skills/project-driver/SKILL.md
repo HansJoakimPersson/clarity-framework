@@ -419,21 +419,11 @@ There is deliberately **no** state transition named `ASK_TO_CONTINUE`.
 
 ## External transitions
 
-Common default Reserved actions include:
-
-- production deployment or public release;
-- destructive or irreversible migration;
-- credential, secret, or permission change;
-- deletion of production data;
-- economic commitment;
-- merge/push to protected main;
-- a material change to the mission itself.
-
-A project's explicit `clarity-authority` block may override non-Reserved action classifications.
-Built-in Reserved actions and Reserved impacts form a floor. Clarity's classification and gate
-records are workflow controls, not authenticated platform permissions. Never treat a Delegated
-result or a closed gate as permission to bypass the client's native controls. Internal Git
-mechanisms are not external impact by themselves.
+Use the mandatory Reserved actions and impacts in AI Context and the classifier
+`scripts/authority.sh`; never lower their floor. A project's explicit `clarity-authority`
+block may override non-Reserved classifications only. Classification and gate records are
+workflow controls, not authenticated platform permissions. A Delegated result or a closed
+gate never bypasses native controls; internal Git alone is not external impact.
 
 ## Completion report
 

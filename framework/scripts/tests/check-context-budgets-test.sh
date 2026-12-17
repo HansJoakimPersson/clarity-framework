@@ -78,6 +78,17 @@ for prefix in 'agents-starter:' 'skills:' 'skill-paths:' 'local-only-skills:' '<
   count=$(awk -v prefix="$prefix" 'index($0,prefix)==1 {n++} END{print n+0}' "$template")
   [ "$count" -eq 1 ] || { printf 'context-budget-test: ambiguous template field: %s\n' "$prefix" >&2; exit 1; }
 done
+# Human-readable mandatory floor must remain available without invoking an optional skill.
+for anchor in 'production.deploy' 'production.release' 'production-data.delete' 'migration.destructive' \
+  'credential.*' 'permission.*' 'economic.commitment' 'git.push.protected-main' \
+  'git.merge.protected-main' 'mission.material-intent-change' \
+  'production, irreversible, credential, permission or economic' \
+  'Publication requires its own mandate' 'HUMAN_GATE' 'native controls bind'; do
+  grep -F -- "$anchor" "$template" >/dev/null || {
+    printf 'context-budget-test: missing standalone policy anchor: %s\n' "$anchor" >&2
+    exit 1
+  }
+done
 # Exercise the shipped policy using the same parser that consumes it.
 authority="$SCRIPT_DIR/../../skills/project-driver/scripts/authority.sh"
 bash "$authority" --action git.commit --impact reversible-local --policy "$template" | grep -F 'class=delegated' >/dev/null

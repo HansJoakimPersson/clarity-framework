@@ -41,7 +41,7 @@ Everything below exists to keep **your** context small. Per round you may read:
 
 | Artifact | Ceiling |
 | --- | --- |
-| `docs/00-ai-context.md` | 1 page, once |
+| `docs/00-ai-context.md` | One-page overview once; read applicable AI workflow fields and authority/mandate before acting |
 | Context pack | Generated mechanically; do not read unless diagnosing a pack failure |
 | The plan | Once, after step 1 |
 | Critique report | 40 lines |

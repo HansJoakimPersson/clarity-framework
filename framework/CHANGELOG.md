@@ -18,6 +18,12 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Clarify instruction ownership across standalone starters, AI Context and invoked skills;
+  compact repeated workflow prose and remove the duplicated Reserved-action enumeration from
+  project-driver while retaining the complete local floor, classifier and native controls.
+  Correct the orchestrator reading budget to include applicable authority and mandate fields,
+  and extend the context regression to protect the human-readable standalone floor.
+
 - Harden advisory context selection against staged root-manifest changes, staged submodules and
   visible new nested manifests, with local negative regression fixtures. Preserve full-context
   fallback; ignored untracked content and dynamic dependencies remain outside the heuristic.
