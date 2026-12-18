@@ -75,6 +75,27 @@ version checks. Do not start hosted CI until the owner confirms the selected rev
 locally and explicitly authorizes hosted verification. A source change invalidates prior
 exact-revision coverage.
 
+## Local baseline observation — 2026-12-18
+
+The owner supplied a macOS local run: 32 passed, 2 failed, 0 skipped in 6m28s.
+The excerpt reports a common authority comparison failure in
+`check-context-budgets-test.sh` and a ShellCheck failure in `lint-shell.sh`.
+The exact local SHA and complete lint diagnostics were not included. The 50-way
+Mission Controller contention check and adaptive, selector, offline and journey-report
+regressions reported success. Negative renderer fixture errors are expected.
+Inspection of the published source found that the context test still compared against
+an obsolete README quotation rather than the generated source. All ten actual starter
+files contain the exact common source fragment once. The test and documentation are
+corrected; no shipped starter rules changed. Local rerun remains required.
+Capture the full ShellCheck output before attempting a lint correction:
+
+```bash
+bash framework/scripts/lint-shell.sh
+```
+
+Record exact HEAD and the diagnostic file, line and SC code. Do not suppress a warning
+or mark LD-01 complete without a clean full-suite rerun.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.

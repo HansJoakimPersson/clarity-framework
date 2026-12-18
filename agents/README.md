@@ -146,18 +146,15 @@ full policy. Project-specific identity and stricter signing requirements belong 
 
 ## Common authority and publication rule
 
-All standalone starters carry the following compact rule because they must remain usable without
-a separately installed orchestration skill:
-
-- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
-  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
-- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
-
-The [workflow execution guide](../framework/workflow-execution-guide.md) owns the full operation
+All standalone starters include the complete [canonical common authority and continuation
+fragment](source/common/authority.txt), generated from that source. This keeps them usable
+without a separately installed orchestration skill. The
+[workflow execution guide](../framework/workflow-execution-guide.md) owns the full operation
 and authority contract; the project records its actual scope in AI Context. During an active
 mission, Reserved approval uses the existing gate mechanism. A project may impose stricter
 constraints; it cannot lower mandatory Reserved classifications or native security boundaries.
-The context-contract regression checks that every starter carries each line of this wording exactly once.
+The context-contract regression checks independent mandatory anchors and exact contiguous
+fragment parity in every distributed starter. Do not maintain a second literal rule here.
 
 ## Adding a new starter
 

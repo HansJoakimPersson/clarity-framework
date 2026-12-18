@@ -112,16 +112,28 @@ for impact in production irreversible credential permission economic; do
 done
 expect_class 10 escalation custom.unknown unknown
 expect_class 0 delegated custom.unknown reversible-local
-# The concise common rule is canonical in agents/README.md and copied into each standalone starter.
-# Check the complete three-line excerpt and unique starts rather than a keyword match.
+# The renderer's common source owns the shared rule, not a second prose excerpt.
+# Preserve independent semantic anchors and compare the entire contiguous block.
 agents="$SCRIPT_DIR/../../agents"
-rule=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; getline; print; exit }' "$agents/README.md")
+common="$agents/source/common/authority.txt"
+rule=$(cat "$common")
 [ -n "$rule" ] || { printf 'context-budget-test: missing canonical starter rule\n' >&2; exit 1; }
+for anchor in 'Resolve Delegated work; route Escalation to the orchestrator first.' \
+  'Reserved actions require' 'explicit authority; publication requires a scoped owner mandate.' \
+  'stack defaults, not Reserved floors, required checks or native controls.' \
+  'Resume the existing objective: reconcile revision, work and owners;' \
+  'acceptance criterion. Report outcome, evidence, blockers and next action.'; do
+  grep -Fq -- "$anchor" "$common" || {
+    printf 'context-budget-test: missing common authority anchor: %s\n' "$anchor" >&2
+    exit 1
+  }
+done
+rule_lines=$(awk 'END {print NR}' "$common")
 for starter in "$agents"/*.md; do
   [ "$starter" != "$agents/README.md" ] || continue
   count=$(grep -cF -- '- Resolve Delegated work; route Escalation to the orchestrator first.' "$starter" || true)
   [ "$count" -eq 1 ] || { printf 'context-budget-test: duplicate/missing authority rule: %s\n' "$starter" >&2; exit 1; }
-  actual=$(awk '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ { print; getline; print; getline; print; exit }' "$starter")
+  actual=$(awk -v lines="$rule_lines" '/^- Resolve Delegated work; route Escalation to the orchestrator first\./ {remaining=lines} remaining>0 {print; remaining--}' "$starter")
   if [ "$actual" != "$rule" ]; then
     printf 'context-budget-test: common authority rule drift: %s\n' "$starter" >&2
     exit 1
