@@ -8,6 +8,7 @@
 
 Release status is authoritative in the changelog and signed tags; a version marker alone is not
 a published release. [Maintainer quick start and local handover](framework/development.md).
+[Current local development plan and measurable goals](framework/local-development-plan.md).
 
 ## Three core principles
 

@@ -36,6 +36,11 @@ Wait for the next development decision, then start its task branch from the sync
 
 ## Local quick start
 
+**Current handoff (2026-12-18):** use the [local development plan](local-development-plan.md)
+for the active stabilization branch, current 34-command baseline, prioritized open work and
+measurable long-term targets. The earlier main-based example below is for a future phase after
+signed consolidation, not the current handoff.
+
 Reuse the existing checkout. Check its branch, dirty paths, local commits, stashes and worktrees
 before switching. Ensure the configured origin is this repository without exposing credentials.
 For the next owner-authorized phase, start from synchronized `main` and create a new task branch;
@@ -199,8 +204,7 @@ The selector combines bounded task IDs with unchanged committed root evidence, w
 capability indicators and falls back to full context on uncertainty; it does not replace the
 installed starter. The isolated benchmark now runs the same exact-revision selector in both
 arms against a shared committed fixture, including scope expansion and fallback. Collector
-checks bind the reports to that fixture and reject mixed selection methods. The existing
-33-command local suite remains unrun on the new revision. No new execution results are claimed. Local regression and
+checks bind the reports to that fixture and reject mixed selection methods. The current 34-command local suite remains unrun on the new revision. No new execution results are claimed. Local regression and
 end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
 identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
 [local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;
@@ -580,6 +584,10 @@ remains unaccepted until the complete round trip is recorded. This maintainer cy
 a pass of the entire synthetic real-client SYNC-AT matrix or a release.
 
 ## Long-term development objective
+
+The [current local development plan](local-development-plan.md) consolidates the actionable
+queue and measurable completion targets for the 2026-12-18 handoff. The dated checkpoints below
+are retained as historical evidence.
 
 ### Owner-authorized start — 2026-12-13
 

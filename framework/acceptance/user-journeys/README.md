@@ -7,6 +7,10 @@ in their original reports; they do not prove these journeys on a new revision.
 
 ## Setup and execution rules
 
+Start the current maintainer handoff from the [local development plan](../../local-development-plan.md).
+The supporting-check report and journey matrix below are the acceptance sources, not a second
+work queue.
+
 Use a disposable local clone and synthetic consumer repositories. Do not bootstrap actual
 consumer projects from unreleased main or task-branch code. For candidate lifecycle tests use
 isolated synthetic signed release objects and a private temporary GPG keyring; never use the

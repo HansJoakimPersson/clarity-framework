@@ -18,6 +18,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Document the current local development handoff: safe branch synchronization, exact-revision
+  34-command verification, prioritized outstanding lifecycle/security/efficiency actions,
+  measurable completion criteria and separate integration/release gates. No runtime change;
+  full local verification remains outstanding.
+
 - Map all 13 user journeys to existing deterministic supporting checks and explicit remaining
   end-to-end work. Add a revision-bound report that consumes the canonical verification evidence
   once, propagates failed/skipped checks, rejects inconsistent inventory and never promotes

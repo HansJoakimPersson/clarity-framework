@@ -1,0 +1,161 @@
+# Local development plan and completion criteria
+
+**Handoff: 2026-12-18.** Reviewed source: `b2c45163ebaeef6d49d2a8567d83a7ed73f2cf1c` (tree `9e9e4ccfea7a2cde16b79a81ad7d3253db670c75`),
+on `fix/4.8-stabilization`, [draft PR #12](https://github.com/HansJoakimPersson/clarity-framework/pull/12).
+Use the actual synchronized HEAD for execution and evidence, not this historical review pin.
+The 4.8.0 candidate is unreleased. The owner requested a local development cycle; this is
+a prioritized work queue, not evidence of acceptance or authorization to integrate/release.
+
+## Objective
+
+Make Clarity a lightweight, predictable, secure and verifiable development framework that
+helps humans and supported AI clients complete real product work with the minimum sufficient
+documentation, context, coordination and manual intervention. Support the full lifecycle
+from documentation-only setup through authenticated adoption, development, continuation,
+upgrade, recovery and signed publication. Default to the lightest sufficient execution form;
+retain human authority, native security controls, exact provenance, independent review where
+required and recoverability. Optimize measured end-to-end outcomes rather than instruction
+size or workflow activity alone.
+
+## P0 — Establish a trustworthy local baseline
+
+Reuse the existing checkout. Inspect remote identity (do not publish credentials), local
+branches, worktrees, stashes and unpushed commits. Stop on dirty state, divergence or an active
+overlapping owner; preserve all unique work. On macOS, ensure Git, Bash, jq, GnuPG (including
+working local agent IPC), ShellCheck, Python 3 and Perl for the applicable harness checks.
+Use the normal supported local execution environment; never change DNS or bypass isolation,
+disable TLS, or use the owner's keyring for synthetic signatures.
+
+```bash
+git status --short --branch
+git branch -vv
+git worktree list
+git stash list
+(
+  set -e
+  test -z "$(git status --porcelain --untracked-files=all)"
+  git fetch --tags origin
+  if git show-ref --verify --quiet refs/heads/fix/4.8-stabilization; then
+    git switch fix/4.8-stabilization
+  else
+    git switch --track origin/fix/4.8-stabilization
+  fi
+  git merge --ff-only origin/fix/4.8-stabilization
+  test "$(git rev-parse HEAD)" = "$(git rev-parse origin/fix/4.8-stabilization)"
+  git log -1 --oneline
+)
+```
+
+Run the following separately from the clean, synchronized checkout. A new private directory
+keeps raw logs and evidence outside Git. The subshell uses pipefail so tee cannot hide a test
+failure. Keep the printed evidence directory for follow-up. If verification fails, inspect the
+log and evidence; do not treat a successful report command or a skipped check as success.
+
+```bash
+(
+  set -e
+  set -o pipefail
+  umask 077
+  EVIDENCE=$(mktemp -d)
+  printf 'Private evidence: %s\n' "$EVIDENCE"
+  git rev-parse HEAD > "$EVIDENCE/revision.txt"
+  bash framework/scripts/verify-local.sh --evidence "$EVIDENCE/deterministic.json" \
+    2>&1 | tee "$EVIDENCE/verification.log"
+  jq -e '.outcome=="pass" and .source_state=="unchanged" and .failed==0 and .skipped==0 and .passed==34' \
+    "$EVIDENCE/deterministic.json"
+  bash framework/acceptance/user-journeys/report.sh --evidence "$EVIDENCE/deterministic.json"
+  bash framework/scripts/clarity.sh resume --evidence "$EVIDENCE/deterministic.json"
+)
+```
+
+The count 34 is the reviewed manifest count; if the manifest changes deliberately, update
+the expected count and compare the exact ordered inventory. Repeat on supported macOS and Linux
+before release; record OS, tools, revision and evidence limitations. Keep historical tags for
+version checks. Do not start hosted CI until the owner confirms the selected revision passed
+locally and explicitly authorizes hosted verification. A source change invalidates prior
+exact-revision coverage.
+
+## Remaining work, in dependency order
+
+All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
+Existing isolated, static and historical results are not full integration results. The
+[development guide](development.md), [journey matrix](acceptance/user-journeys/README.md)
+and [proportional workflow suite](acceptance/proportional-workflow/README.md) remain the
+authoritative procedures and evidence sources; this queue does not duplicate their test matrices.
+
+| ID | Priority | Action | Completion evidence |
+| --- | --- | --- | --- |
+| LD-01 | P0 | Synchronize actual branch history, check dependencies, signing and clean baseline; run the canonical suite with evidence. | 34/34, zero failures/skips on the reviewed manifest, exact clean SHA, macOS and Linux; no new CI. |
+| LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
+| LD-03 | P0 | Reconcile historical Mission Controller/Runner/dispatch contention and failure recovery. Test exclusive decision publication, stale/partial ownership, atomic state and PID publication, interruption/cleanup. | At least 50 bounded competing-resolution attempts on each OS, exactly one winner per attempt, no overwritten decision or leaked ownership; distinguish containment from established root cause. |
+| LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |
+| LD-05 | P1 | Complete all 13 end-to-end journeys using disposable generic, Java and Zotero consumers; use the supporting-check report as navigation only. | 13/13 independently reviewed journey outcomes on applicable supported clients; each has positive and negative/recovery evidence. |
+| LD-06 | P1 | Complete AT-01–13, applicable PW-AT01–14, SYNC-AT01–16 and CF-HANDOFF-01 using actual supported Codex and Claude Code configurations; reuse overlapping evidence. | All applicable required cases accepted, explicit unavailable/inconclusive results, exact client/revision/effective permissions, cross-session acknowledgment and independent reviewer; no unsupported claims. |
+| LD-07 | P1 | Measure actual performance before expanding adaptive installation. Run legacy controlled benchmark and five full/adaptive cases; inspect actual injected instructions, expansion/fallback and trace integrity. | Matched repeated trials and independent review under the measurement protocol below; no required applicable rule lost. |
+| LD-08 | P1 | Complete CLI lifecycle usability: setup/adopt, update, inspect/diagnose, continue, restore and recovery. Keep routing advisory until a verified execution path is warranted; remove redundant commands/procedures only after compatibility tests. | New, existing, dirty, diverged, non-Git, corrupt metadata and local-only scenarios produce correct next action; no accidental mutation or loss; actual client discovers authenticated runtime. |
+| LD-09 | P1 | Consolidate normative instructions and documentation; separate current maintainer guidance from dated evidence. Preserve canonical owners, project facts, versioned markers, cross-links, historical records and self-contained security floors. | 10/10 generated starter parity; no conflicting normative owner, no broken references, context budgets met; no new mandatory state/document for simple tasks. |
+| LD-10 | P2 | Evaluate External/Hybrid runtime and structural cross-release upgrades only after Embedded is accepted. Cover renamed/retired skills, exact base and target provenance, rollback and missing copies. | Individually verified lifecycle and live discovery on both clients; otherwise remain experimental. No new required dependency for documentation-only use. |
+| LD-11 | P2 | Consider a typed execution core or central runtime only if measured maintenance/usability benefit warrants an ADR and incremental compatible migration. | Comparative prototype and approved ADR; shell/CLI and signed distribution contracts preserved or explicitly migrated. |
+| LD-12 | Gate | Prepare signed integration and release decision after required checks and independent review, clean worktree and explicit owner approval. | Signed squash to protected main, verified attribution and exact resulting tree, rerun required checks on integration revision; signed release tag only with separate release mandate. |
+
+### Specific review hypotheses before modifying implementation
+
+Inspect actual source and reproduce rather than mechanically applying speculative fixes:
+selector starter-record syntax and evidence parsing (staged/ignored/nested paths and ambiguous
+JSON); generated renderer path portability; adaptive benchmark lifecycle metadata and missing
+reports; document-only updater preservation and add-skill inventory; offline helper clean
+status/error handling and destination collision; shell portability and GnuPG IPC.
+Review recent instruction compaction, CLI intent routing and the supporting-evidence report
+against the exact manifest. Preserve fallback and all required controls. Treat the connector
+versus Git transport DNS issue as an environmental limitation, not a framework feature request.
+The existing offline helper is optional maintainer tooling; do not expand it unless a genuine
+product need is established.
+
+## Long-term measurable targets
+
+Establish and record a controlled baseline before changing defaults. Use explicit comparable
+source SHAs, a fixed harness and client/model configuration, the same representative tasks
+and acceptance criteria, alternating run order and cache regimes. Use at least three repetitions
+per case and arm; include every intended attempt, failure, interruption and unknown usage.
+Track preparation/selection overhead separately and include it in end-to-end time. Do not
+substitute UTF-8 bytes for model tokens or assume that a preview is automatically loaded.
+
+| Measure | Target / acceptance floor |
+| --- | --- |
+| Deterministic reliability | All canonical commands pass with zero required skips on both supported OS families; 50/50 contention safety on each. |
+| Lifecycle and client coverage | All 13 journeys accepted with positive and recovery/negative evidence; all applicable AT/PW/SYNC and handoff gates accepted independently. |
+| Automatically loaded instruction context | At least 40% less measured context on the predeclared representative task population versus baseline; complete applicable rules retained; report each stack and fallback separately. |
+| Token cost | At least 30% less aggregate input tokens per planned comparable task, including failed-attempt cost; report cached/uncached/output separately, and unknown counters as unknown. |
+| End-to-end time | At least 20% lower median comparable-task elapsed time including preparation, execution, retry and required review; report failures and completion rates separately. |
+| Quality and security | No regression in independently reviewed completion, applicable controls, ownership, provenance, privacy, required review or recovery; zero newly accepted critical/high-severity control failures. |
+| Documentation and usability | All 10 standalone starters generated identically from their canonical source; each <=24,576 bytes; unfilled AI Context <=12,288 bytes, filled <=16,384; no new required runtime for documentation-only use. One canonical owner per normative instruction; demonstrate fewer redundant manual steps, with counts before/after for setup/update/recovery. |
+
+These are proposed engineering targets, not measured achievements. Do not remove mandatory
+context or weaken acceptance to meet them. If a target is unattainable on a representative
+stack, record evidence, tradeoffs and the owner-approved revised target rather than silently
+changing the benchmark. See [adaptive evaluation](acceptance/user-journeys/adaptive-context.md).
+
+## Local development cycle
+
+1. Reconcile current branch, owner, objective, evidence and next unmet LD criterion. Do not
+   create a fresh branch or plan merely for each session.
+2. Select a bounded change; reproduce a defect or record the prior behavior. Make the smallest
+   implementation/test/documentation change. Preserve standalone agent revision discipline,
+   generated parity, shared template parity, signed distribution and human authorization.
+3. Run targeted positive and negative checks; review output and diff. Commit a coherent
+   increment under configured authorized human identity with AI attribution and signing when
+   available. Record exact SHA, checks and failures. Re-run the canonical suite on clean
+   revisions before claiming full verification.
+4. Perform relevant live-client journeys and independently reviewed comparisons only with
+   approved local clients, permissions and cost. Store sanitized evidence in existing reports,
+   raw logs outside Git. Never confuse supporting checks with actual journey acceptance.
+5. Publish only to the scoped owner-authorized task branch after checking the diff, unique
+   local work, remote revision, author/trailer and signature. Preserve the draft PR. Do not
+   reset, force-push, merge to main, delete branches, dispatch CI or release without separate
+   authority. Reconcile next step and blockers; repeat until release gates and long-term
+   acceptance criteria are met.
+
+The next concrete action is LD-01, not another feature. The remote review environment could
+read/write through the GitHub connector, but direct Git transport failed DNS resolution.
+Root cause is unconfirmed. This does not establish a defect in the owner's local network,
+and no complete local execution has been observed on the current head.
