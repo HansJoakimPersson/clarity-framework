@@ -1,0 +1,20 @@
+## Library Data and Persistence
+
+- Use Zotero's own item, collection, attachment, search, annotation and save APIs as supported by
+  the target release. Never write directly to Zotero's SQLite tables or change its schema. Avoid
+  coupling to internal storage paths or schemas even for reads; prefer supported access methods.
+- Distinguish local IDs from library-scoped item keys; use a library identity plus key for persistent
+  references and external contracts where needed. Never assume a key is globally unique or an
+  attachment is a regular bibliographic item. Respect personal/group libraries and editability.
+- Revalidate identity, revision and permissions before writes after async work. Use appropriate
+  transactions, preserve unrelated fields, support undo where the host permits, and require
+  documented authorization for destructive or bulk changes. Respect sync and concurrent edits.
+- Use host notifications (such as `Zotero.Notifier` where supported) to invalidate or reconcile
+  derived state. Avoid re-entrant event loops and assume events can be duplicated or coalesced;
+  use idempotent handling and an authoritative reconciliation path for missed events.
+- Distinguish authoritative user data from derived indexes, caches and temporary artifacts. Store
+  plugin-owned data separately with a documented schema version, atomic publication where needed,
+  bounded migrations, recovery, and deletion policy. Do not alter host data during index rebuild.
+- Preserve user data across updates and disable; recover from migration failure without destructive
+  reset. Test empty, changed, deleted, inaccessible and large datasets, and interrupted writes.
+

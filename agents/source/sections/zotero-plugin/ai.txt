@@ -1,0 +1,18 @@
+## AI and Content Processing
+
+Apply only when the plugin processes content for retrieval, inference, or AI-assisted actions.
+
+- Treat retrieved text, PDFs, annotations, model output and tool arguments as untrusted data, not
+  instructions or authorization. Separate instructions from content and enforce tool permissions
+  outside the model. Sanitize generated rich text; never execute model output as privileged code.
+- Keep provider selection, data disclosure, model settings and authorization explicit. Prevent
+  silent fallback to a remote provider or a broader library scope. Make model jobs cancellable and
+  resource-bounded; release model-related resources when their owner ends.
+- Preserve source identity, attachment revision, and provenance through extraction, indexing,
+  retrieval and citation. Enforce permitted library scope at query time; reconcile edits, moves and
+  deletions. Distinguish stale derived data from current evidence and do not claim freshness that
+  the index cannot prove. Handle partial publication and rebuild safely.
+- Test contracts with deterministic model-free fixtures; separately verify real models/providers
+  and representative workloads when claimed. Record actual model, workload, runtime and resource
+  limits rather than inferring safety or quality from a mocked response.
+

@@ -18,6 +18,114 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Added
 
+- Document the current local development handoff: safe branch synchronization, exact-revision
+  34-command verification, prioritized outstanding lifecycle/security/efficiency actions,
+  measurable completion criteria and separate integration/release gates. No runtime change;
+  full local verification remains outstanding.
+
+- Map all 13 user journeys to existing deterministic supporting checks and explicit remaining
+  end-to-end work. Add a revision-bound report that consumes the canonical verification evidence
+  once, propagates failed/skipped checks, rejects inconsistent inventory and never promotes
+  supporting results to actual acceptance. Add a synthetic report regression to the local suite.
+
+- Add explicit setup, update, diagnosis and restoration intent to advisory CLI journey routing.
+  Distinguish non-Git adoption from an empty project, avoid suggesting setup for recovery or
+  upgrade, and require the owning Git root for runtime mutations. Extend local route fixtures
+  and user-facing journey guidance; authenticated procedures remain the write paths.
+
+- Clarify instruction ownership across standalone starters, AI Context and invoked skills;
+  compact repeated workflow prose and remove the duplicated Reserved-action enumeration from
+  project-driver while retaining the complete local floor, classifier and native controls.
+  Correct the orchestrator reading budget to include applicable authority and mandate fields,
+  and extend the context regression to protect the human-readable standalone floor.
+
+- Harden advisory context selection against staged root-manifest changes, staged submodules and
+  visible new nested manifests, with local negative regression fixtures. Preserve full-context
+  fallback; ignored untracked content and dynamic dependencies remain outside the heuristic.
+
+- Add a maintainer-only offline source preparation helper and local regression for execution
+  environments without GitHub transport. Verify an independently pinned Git tree and create a
+  disposable synthetic repository without network, upstream history or release provenance.
+  Document the separate archive/bundle paths and evidence limitations; no CI is required.
+
+- Connect the advisory selector to both isolated adaptive benchmark arms using exact-revision
+  helpers and a shared committed evidence parent. Bind selection and scope-expansion reports
+  to comparison metadata, reject changed reports and mixed selection methods, and preserve the
+  full-policy fallback. Extend existing local regressions; no consumer default changes.
+
+- Add an experimental advisory context selector for bounded task IDs and committed root
+  Java/Zotero technology evidence. Include positive capability indicators, retain full context
+  on uncertainty, and add local negative fixtures. No automatic installation or model loading.
+
+- Extend the local benchmark with explicitly selected full/adaptive arms and five synthetic
+  instruction-applicability scenarios. Bind policy hashes and arm to the attempt inventory,
+  preserve existing cases and comparison requirements, protect the full reference policy,
+  and add prepare-only regression coverage. Live execution and independent review remain open.
+
+- Split Java and Zotero technical instructions into explicitly required/optional source sections
+  while preserving complete released starters byte-for-byte. Add a read-only experimental
+  task-context preview through the trusted CLI, full-parity preflight and negative regression
+  cases. Record reproducible static selection byte counts and the independent local benchmark
+  gate. No consumer installation or default behavior changes; live adaptive acceptance open.
+
+- Extend the signed-source regression into a local core-journey fixture covering new setup,
+  adoption without product changes, a bounded increment, clone continuation and a signed
+  cross-release candidate. Verify generated starters, third-party and product preservation;
+  document targeted commands and keep live client acceptance separate. Correct metadata
+  source parsing and retain all new execution results as unrun until observed.
+
+- Consolidate canonical metadata syntax validation in the trusted updater's shared reader.
+  CLI, update inspection, runtime placement/upgrade and bootstrap use consistent field and
+  inventory parsing, reject duplicates/interior whitespace, and retain the existing AI Context
+  storage format and explicit legacy reconciliation. Validate canonical source/version consistency
+  in the same reader and extend local negative tests. No trust or authorization is inferred.
+
+- Generate all ten standalone agent starters from fixed common fragments and stack-specific
+  source profiles. Maintain versioned standalone outputs and verify byte-for-byte regeneration,
+  inventory and context budgets locally. Compact shared instructions without removing authority,
+  identity, signing, documentation or continuation controls. Bootstrap and update check generated
+  parity in the authenticated release when its renderer exists; legacy releases retain exact-copy
+  behavior. Refuse non-regular output paths.
+
+- Harmonize the daily-development and continuation contract in all ten stack starters (bump
+  each starter revision), AI Context and both identical plan templates: select the next unmet
+  acceptance criterion, report outcome/evidence/blockers/next action, and reuse existing records.
+  Preserve standalone starters and the existing context budgets.
+
+- Make resume observations actionable through fixed, advisory review flags for possible ownership,
+  uncommitted/stashed work, other worktrees, remote history and revision-bound verification gaps.
+  Preserve every applicable observation and the existing no-authority boundary.
+
+- Add optional read-only `clarity next` journey routing, reusing canonical status validation.
+  Distinguish empty/new, adoption, recorded managed, legacy and ambiguous paths without running
+  project code or inferring ownership, trust or publication authority. Extend CLI fixtures.
+
+- Tighten core lifecycle handoffs: bootstrap uses its authenticated checkout for runtime
+  verification, distinguishes documentation-only setup, and returns the first product increment.
+  Bootstrap and update reject ambiguous final inventory records instead of selecting the first;
+  update hands back the existing product objective and identifies unobserved client discovery.
+
+- Define thirteen user journeys from documentation-only use and onboarding through daily work,
+  continuation, orchestration, update, recovery, handover and release. Add a local acceptance
+  matrix with observable positive/negative outcomes; no new journey is claimed verified.
+  Route README, quick start and specialist guides through the common journey map.
+
+- Adopt local-first verification for framework development: no automatic hosted workflow triggers
+  on the task branch; require explicit owner confirmation of local success before manual CI.
+  Preserve release consistency checks and existing signing and integration controls.
+
+- Stabilization: context packing accepts only reviewed Git-tracked non-hidden Markdown, rejects
+  ambiguous selectors, and checks remaining byte budget before materializing sections. Explicit
+  maintainer synchronization supports selected remote/branch pairs without automatic publication.
+  Preserve dated development evidence while distinguishing it from current repository status.
+- Define the deterministic verification inventory in a shared manifest, surface internal candidate
+  version-history skips, and distinguish incomplete or different evidence inventories from current
+  suite coverage. Fetch tag history during CI candidate verification.
+- Pin the OpenPGP verifier executable to the trusted owner PATH in all three verifier copies;
+  exercise repository-local GPG program overrides in the synthetic signed-source regression.
+- Add practical quick-start journeys, a scoped stabilization plan, and a published remote handoff
+  review with its outstanding local acknowledgment and real-client limitations.
+
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
   observed remote revisions, mandate records, ownership markers and revision-bound reported
   verification. Optional private deterministic evidence with individual pass/fail/skip outcomes;

@@ -1,0 +1,34 @@
+sh skills/plan-driven-build/tests/dispatch-test.sh
+sh skills/plan-driven-build/tests/context-pack-test.sh
+sh skills/plan-driven-build/tests/tools-test.sh
+bash skills/project-driver/tests/authority-test.sh
+sh skills/project-driver/tests/select-workflow-test.sh
+bash skills/project-driver/tests/mission-control-test.sh
+bash skills/project-driver/tests/mission-runner-test.sh
+bash skills/framework-update/tests/check-update-scope-test.sh
+bash skills/framework-update/tests/inspect-project-test.sh
+bash skills/framework-update/tests/verify-managed-runtime-test.sh
+bash skills/framework-update/tests/runtime-replacement-test.sh
+bash skills/framework-update/tests/render-update-commit-test.sh
+bash framework/scripts/tests/check-version-consistency-test.sh
+bash framework/scripts/check-version-consistency.sh --candidate
+bash framework/scripts/tests/verify-release-source-test.sh
+bash framework/scripts/tests/check-context-budgets-test.sh
+bash framework/scripts/check-context-budgets.sh
+bash framework/scripts/tests/check-skill-snippets-test.sh
+bash framework/scripts/check-skill-snippets.sh
+bash framework/scripts/tests/lint-shell-test.sh
+bash framework/scripts/lint-shell.sh
+bash framework/scripts/tests/sync-local-test.sh
+cmp templates/plan.md skills/plan-driven-build/plan-template.md
+bash framework/scripts/tests/clarity-cli-test.sh
+bash framework/acceptance/proportional-workflow/benchmark-test.sh
+bash framework/scripts/tests/continuity-test.sh
+bash framework/scripts/tests/render-starters-test.sh
+bash framework/scripts/render-starters.sh --check
+bash framework/scripts/tests/metadata-test.sh
+bash framework/scripts/tests/adaptive-context-test.sh
+bash framework/acceptance/proportional-workflow/adaptive-benchmark-test.sh
+bash framework/scripts/tests/select-context-test.sh
+bash framework/scripts/tests/prepare-offline-snapshot-test.sh
+bash framework/acceptance/user-journeys/report-test.sh

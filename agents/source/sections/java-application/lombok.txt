@@ -1,0 +1,19 @@
+## Profile: Lombok
+
+Apply only when Lombok already exists or the project explicitly chooses it; never introduce it merely
+to remove a few accessors.
+
+- Use `@RequiredArgsConstructor` for constructor injection and `@Slf4j` for logging unless the
+  project has a different established pattern.
+- Prefer records, `@Value`, or final fields for immutable data; use `@Builder` for complex
+  construction, combined with no-args/all-args constructors when deserialization frameworks require
+  them.
+- Avoid `@Data` on JPA entities and other classes where generated equality, mutability, or `toString`
+  exposure is unsafe; prefer granular `@Getter`/`@Setter` and
+  `@EqualsAndHashCode(onlyExplicitlyIncluded = true)` with explicit identity fields instead.
+- Exclude lazy collections, bidirectional relationships, self-references, and sensitive fields from
+  generated `toString`.
+- Avoid `@SneakyThrows`; handle or propagate exceptions explicitly.
+- In Maven `annotationProcessorPaths`, put Lombok before MapStruct or any processor that depends on
+  Lombok-generated members.
+

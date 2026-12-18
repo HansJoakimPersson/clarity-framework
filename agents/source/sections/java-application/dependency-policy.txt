@@ -1,0 +1,13 @@
+## Profile: Dependency Policy
+
+- Reuse existing platform/BOM/catalog versions and libraries before adding another dependency.
+- Add a dependency only for a task-driven capability that is not reasonably provided by the JDK or
+  current stack.
+- Prefer mature, maintained libraries with compatible license and security posture; avoid duplicate
+  libraries for JSON, HTTP, logging, collections, testing, or validation.
+- Be cautious with dependencies that introduce reflection-heavy behavior, bytecode generation, native
+  binaries, background threads, network calls, or global state; consider artifact size, startup cost,
+  security surface, and transitive dependencies for runtime additions.
+- Explain why each new dependency is needed, and remove unused dependencies when the same change
+  makes them obsolete.
+

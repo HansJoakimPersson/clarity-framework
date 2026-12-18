@@ -35,6 +35,66 @@ Together they give an agent enough context to make local decisions without guess
 | `electron-desktop.md` | The project is an Electron desktop app intended to feel native |
 | `zotero-plugin.md` | The project is a Zotero desktop plugin running in the host Gecko runtime |
 
+## Maintainer source and generation
+
+The ten standalone starters are generated release artifacts. Edit `source/profiles/<name>.txt`
+for stack-specific instructions and `source/common/` for the shared identity, authority/continuation
+and document rules. The fixed inventory is `source/profiles.txt`. Bump the revision of every
+starter whose rendered text changes. Run `bash framework/scripts/render-starters.sh --write`
+and then `bash framework/scripts/render-starters.sh --check` from a trusted framework checkout.
+The local verification suite checks byte-for-byte parity and context budgets. Consumers still copy
+the authenticated generated file unchanged; no renderer or source fragments are needed in projects.
+
+## Experimental adaptive task context
+
+Java and Zotero retain their complete standalone distribution files, byte for byte. Their
+stack-specific source now has explicit required/optional sections under `source/sections/`.
+Core, authority, testing and completion rules are never filtered; dependency/packaging rules
+(Java) and packaging rules (Zotero) are retained conservatively.
+
+From a separately trusted checkout, preview a task context (not an installation):
+
+```bash
+bash framework/scripts/clarity.sh context --starter java-application --profiles maven,cli
+bash framework/scripts/clarity.sh context --starter zotero-plugin --profiles ui,data
+```
+
+Java optional IDs: `maven,gradle,lombok,cli,rest,persistence,frontend,spring-boot,mcp`.
+Zotero optional IDs: `ui,data,integrations,ai`. Select the union of affected boundaries
+after inspecting actual manifests and scope; select `all` when uncertain. `core` omits all
+optional sections and is for explicit narrow review only. The preview always verifies full
+starter parity first, rejects unknown/duplicate selections and retains source order. It is
+labelled non-installable, does not replace project files or grant any authority, and must not
+be injected as a substitute for the complete starter in actual development before local
+comparative acceptance. No automatic context reduction or token savings is claimed.
+
+### Advisory automatic selection
+
+From the consumer Git root, using a separately trusted checkout:
+
+```bash
+bash /absolute/path/to/clarity/framework/scripts/clarity.sh context --suggest --task cli
+bash /absolute/path/to/clarity/framework/scripts/clarity.sh context --suggest --task rest,persistence
+```
+
+The selector combines explicitly supplied task boundaries with committed, unchanged root
+Maven/Gradle or Zotero manifest evidence. Positive Java dependency indicators widen the
+selection; they never establish completeness. The supported task IDs are the optional
+technical section IDs above, excluding build-system IDs (detected from the manifest).
+Use `all` or `unknown` when scope cannot be bounded. Changed/unsafe evidence, mixed stacks,
+nested manifests, unsupported build evidence and conflicting recorded starter choices return
+`profiles=all` (and `starter=unknown` when no reliable recommendation is available).
+Review the existing full policy in those cases; do not install a guessed starter.
+
+The output is an advisory selection and exact inspected revision, not a loaded context or
+authenticated installation. No project scripts, manifest evaluation or dependency resolution
+run. It does not inspect arbitrary source code or infer task scope from natural language;
+ignored untracked technology and dynamic dependencies may be missed. Committed, staged and
+visible untracked nested manifest paths block reduction; root evidence must match HEAD, index
+and working tree.
+An explicit caller must confirm the complete task boundary before even using a preview.
+Full standalone instructions remain authoritative.
+
 ## How to use a starter
 
 1. Copy the relevant file to the project root and rename it `AGENTS.md`.
@@ -44,6 +104,10 @@ Together they give an agent enough context to make local decisions without guess
 3. Commit both files like any other documentation.
 
 That is the entire procedure. **Do not edit the copied starter.**
+
+Every starter shares the same short continuation rule: reconcile the revision, existing work
+and owners; select the next unmet acceptance criterion; report outcome, evidence, blockers and
+next action. This applies to normal work without requiring an extra agent or a new state file.
 
 Each starter conditionally applies its own sections. The agent decides which profiles are relevant;
 unused profiles need not be applied, but their text still occupies the loaded instruction context.

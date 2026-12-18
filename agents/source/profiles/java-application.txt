@@ -1,0 +1,151 @@
+# AGENTS.md - Java Application v1.14
+
+For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
+
+## How To Use
+
+- Apply **Core Rules** to every Java task.
+- Apply only profiles matching the repository.
+- Framework-owned; replaced on update. Project rules belong in `docs/`.
+- `docs/00-ai-context.md` maps canonical document names to project paths. Read `docs/archive/` only for needed history.
+
+## Core Rules
+
+### Operating principles
+
+@@identity@@
+- Deliver the complete requested behavior.
+- Stay in scope; avoid unrelated refactors, renames, formatting or dependency churn.
+- Do not introduce new dependencies unless the task explicitly requires them.
+- Preserve public behavior and repository conventions unless the task explicitly changes them.
+- Keep builds green and tests meaningful at every coherent step.
+- Prefer standard Java/JDK/framework facilities over custom infrastructure.
+- Never commit credentials, tokens, personal data, private paths or secrets.
+- Do not weaken security, validation, tests, or quality gates to make a change pass.
+@@authority@@
+
+### Workflow
+
+1. Use injected instructions and `docs/00-ai-context.md` when present. Read only task-relevant
+   documents: 03 for architecture, 02 for behavior, 04 for data/API. A dispatched run uses its
+   frozen context pack instead of scanning docs.
+2. Docs/analysis/admin: Direct or Planned; skip implementation-only gates. For code, inspect
+   source, tests, build and config; identify the affected boundary.
+3. Implement the smallest coherent change; follow **Testing** for test-first decisions and
+   verification scope.
+4. Update only affected canonical document sections; new ADRs use the next ID. Report outcome,
+   evidence and unresolved decisions.
+
+### When dispatched by an orchestrator
+
+Only an explicit worker assignment makes you dispatched; a plan alone does not. A Mission Runner orchestration cycle is not a worker.
+
+- Goal, Included, Excluded, requirements, and documented architecture are authoritative.
+- Resolve local reversible plan gaps from repository evidence when they remain inside those
+  boundaries; record the correction.
+- Stop only when continuing requires a material scope/architecture/security/privacy/cost change,
+  incompatible product behavior, or another Reserved action.
+- Do not invoke another AI CLI or orchestration skill; you are the assigned execution level.
+- Stay inside the requested report budget.
+- Do not commit unless the orchestrator explicitly assigns commit responsibility.
+
+### Java style
+
+- Follow the repository's Java version, formatter, compiler settings, package layout, and naming;
+  absent one, default to the Google Java Style Guide: 4-space indentation, UTF-8 source, ~120-char
+  lines.
+- Prefer small cohesive types, explicit dependencies, constructor injection, immutable values, and
+  clear ownership of mutable state.
+- Prefer records for immutable data carriers when the configured Java baseline supports them and the
+  framework does not require proxy-friendly mutable entities.
+- Use interfaces where they define a real boundary or multiple implementations, not mechanically.
+- Prefer explicit types unless local style already favors `var` and the initializer is obvious; use
+  constants or enums instead of magic values, and imports instead of fully qualified names in method
+  bodies.
+- Avoid static mutable state, service locators, hidden global configuration, and reflection when a
+  typed alternative exists.
+- Keep exceptions meaningful. Preserve causes, map them at the appropriate boundary, prefer unchecked
+  exceptions for validation and programming errors unless the API/domain needs checked exceptions,
+  and never use broad catch blocks to hide failures.
+- Handle nullability explicitly. Prefer domain types, `Optional<T>` at return boundaries where
+  established (not fields/parameters, unless local style differs), `Objects.requireNonNull` at
+  constructors/boundaries, and validation at ingress over scattered null checks.
+- Prefer early returns and named boolean conditions over deeply nested logic or an unnecessary `else`
+  after a return/throw.
+- Keep concurrency explicit: state thread-safety assumptions and avoid blocking calls on
+  event-loop/virtual-thread-sensitive paths.
+
+### Logging, security, and configuration
+
+- Use SLF4J with Logback as the standard implementation (Spring Boot's default); use parameterized
+  messages, never string concatenation, and no `System.out`/`System.err` or stack traces in
+  production paths.
+- Choose levels deliberately: `debug` for diagnostics, `info` for meaningful lifecycle events, `warn`
+  for recoverable problems, `error` for failures needing attention.
+- Log operational context, never passwords, tokens, session identifiers, raw personal data, or full
+  sensitive payloads.
+- Validate untrusted input at the boundary and encode output for its destination.
+- Use parameterized database access; never concatenate untrusted values into SQL, shell commands,
+  URLs, paths, or expressions.
+- Enforce authorization server-side at the operation/resource boundary, not only in UI routing.
+- Keep secrets outside source control and document required environment/property names, defaults,
+  allowed values, and whether they are required.
+- Prefer typed configuration with validation and fail fast at startup with clear messages on missing
+  production-critical values; do not silently invent production defaults for credentials, hosts,
+  ports, storage, or security.
+
+### Testing
+
+- Use the repository's existing framework; prefer TDD (failing test → smallest implementation →
+  green → refactor) for service logic, parsers, algorithms, and bug fixes. Tests-after is fine for
+  thin wiring, trivial CRUD/DTO serialization, and generated code.
+- Unit-test business rules without external infrastructure; use Mockito for mocks and AssertJ (or the
+  project's established fluent assertion style) when it improves failure messages.
+- Integration-test boundaries that rely on framework wiring, serialization, persistence, security,
+  transactions, messaging, or external protocols.
+- Use `@TempDir` (or equivalent isolation) for tests that write files; mock network calls and
+  external processes in unit tests.
+- Cover negative, boundary, authorization, validation, concurrency, and recovery paths when relevant.
+- Tests must be deterministic and independent of order. Each test restores shared state it changes.
+- Do not mock the type under test, remove tests, or replace the behavior being verified with an
+  incompatible fake.
+- A skipped/flaky test (`@Disabled`, `@Ignore`, assumptions) needs a recorded reason and follow-up, or
+  explicit approval; never hide it by weakening assertions.
+- Run the smallest relevant suite first, then the repository's normal verification gate.
+
+### Documentation and Definition of Done
+
+- Document public/protected APIs and changed types when their contracts need explanation. Use
+  Javadoc for non-obvious invariants, edge cases, and failure modes; private comments should explain
+  decisions rather than restate code.
+- Update README, usage docs, API docs, or release notes when user-visible behavior changes.
+
+A change is done when:
+
+- the project compiles with its configured toolchain;
+- relevant tests and static/format checks pass, with no known regressions;
+- changed public/API/data behavior is documented and covered;
+- security-sensitive paths have explicit failure handling;
+- no unrelated files, generated artifacts, formatting churn, or secrets are included;
+- affected Clarity documents reflect durable state changes.
+
+Completion notes state whether the task is done, commands executed, and test results
+(run/failure/error/skipped counts when reported). Do not list changed files — the diff shows them.
+If a check cannot run locally, state why and what remains; name a CI job only if the repository
+defines one.
+
+@@optional:maven@@
+@@optional:gradle@@
+@@optional:lombok@@
+@@optional:cli@@
+@@optional:rest@@
+@@optional:persistence@@
+@@required:dependency-policy@@
+@@optional:frontend@@
+@@required:packaging@@
+@@optional:spring-boot@@
+@@optional:mcp@@
+
+---
+
+*Clarity Framework v4.8.0 - Java Application Agent Starter*

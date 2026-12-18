@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "journeys": [
+    {
+      "id": "UJ-01",
+      "checks": [
+        "bash framework/scripts/check-version-consistency.sh --candidate",
+        "bash framework/scripts/tests/clarity-cli-test.sh"
+      ],
+      "remaining": "Complete a documentation-only setup and verify that no AI runtime is required."
+    },
+    {
+      "id": "UJ-02",
+      "checks": [
+        "bash framework/scripts/tests/verify-release-source-test.sh",
+        "bash framework/scripts/tests/render-starters-test.sh",
+        "bash framework/scripts/tests/clarity-cli-test.sh"
+      ],
+      "remaining": "Execute actual authenticated bootstrap and verify live client discovery."
+    },
+    {
+      "id": "UJ-03",
+      "checks": [
+        "bash framework/scripts/tests/verify-release-source-test.sh",
+        "bash framework/scripts/tests/clarity-cli-test.sh"
+      ],
+      "remaining": "Execute actual adoption with conflicting and unique documents and review preservation."
+    },
+    {
+      "id": "UJ-04",
+      "checks": [
+        "sh skills/project-driver/tests/select-workflow-test.sh",
+        "sh skills/plan-driven-build/tests/context-pack-test.sh",
+        "bash framework/scripts/tests/verify-release-source-test.sh"
+      ],
+      "remaining": "Execute Direct and Planned product increments in a supported client and review acceptance."
+    },
+    {
+      "id": "UJ-05",
+      "checks": [
+        "bash framework/scripts/tests/continuity-test.sh",
+        "bash framework/scripts/tests/verify-release-source-test.sh"
+      ],
+      "remaining": "Resume in a second real client and verify ownership and evidence reconciliation."
+    },
+    {
+      "id": "UJ-06",
+      "checks": [
+        "bash skills/project-driver/tests/authority-test.sh",
+        "sh skills/project-driver/tests/select-workflow-test.sh",
+        "bash skills/project-driver/tests/mission-control-test.sh",
+        "bash skills/project-driver/tests/mission-runner-test.sh",
+        "bash framework/acceptance/proportional-workflow/benchmark-test.sh"
+      ],
+      "remaining": "Execute independently reviewed live orchestration and persistence scenarios including negative paths."
+    },
+    {
+      "id": "UJ-07",
+      "checks": [
+        "bash framework/scripts/tests/verify-release-source-test.sh",
+        "bash skills/framework-update/tests/check-update-scope-test.sh",
+        "bash skills/framework-update/tests/runtime-replacement-test.sh",
+        "bash framework/scripts/tests/clarity-cli-test.sh"
+      ],
+      "remaining": "Execute authenticated structural upgrade and verify actual client discovery."
+    },
+    {
+      "id": "UJ-08",
+      "checks": [
+        "bash skills/framework-update/tests/check-update-scope-test.sh",
+        "bash skills/framework-update/tests/verify-managed-runtime-test.sh",
+        "bash skills/framework-update/tests/runtime-replacement-test.sh"
+      ],
+      "remaining": "Execute authenticated add-a-skill with third-party collision and actual client discovery."
+    },
+    {
+      "id": "UJ-09",
+      "checks": [
+        "sh skills/plan-driven-build/tests/context-pack-test.sh",
+        "bash framework/scripts/tests/check-skill-snippets-test.sh"
+      ],
+      "remaining": "Execute a full documentation migration; review mapping, contradictory facts, unique IDs and preservation."
+    },
+    {
+      "id": "UJ-10",
+      "checks": [
+        "sh skills/plan-driven-build/tests/tools-test.sh",
+        "bash framework/scripts/tests/clarity-cli-test.sh",
+        "bash framework/scripts/tests/verify-release-source-test.sh"
+      ],
+      "remaining": "Diagnose actual application and installation failures and independently review next action."
+    },
+    {
+      "id": "UJ-11",
+      "checks": [
+        "bash framework/scripts/tests/verify-release-source-test.sh",
+        "bash skills/framework-update/tests/verify-managed-runtime-test.sh",
+        "bash framework/scripts/tests/clarity-cli-test.sh"
+      ],
+      "remaining": "Verify recovered runtime discovery in actual client and review interrupted ownership recovery."
+    },
+    {
+      "id": "UJ-12",
+      "checks": [
+        "bash framework/scripts/tests/continuity-test.sh",
+        "bash framework/scripts/tests/sync-local-test.sh",
+        "bash skills/project-driver/tests/authority-test.sh"
+      ],
+      "remaining": "Exercise the synchronization acceptance matrix with scoped authorization and receiving acknowledgment."
+    },
+    {
+      "id": "UJ-13",
+      "checks": [
+        "bash framework/scripts/tests/check-version-consistency-test.sh",
+        "bash framework/scripts/check-version-consistency.sh --candidate",
+        "bash framework/scripts/tests/verify-release-source-test.sh"
+      ],
+      "remaining": "Review all applicable release gates and simulate authorized signed release without real publication."
+    }
+  ]
+}

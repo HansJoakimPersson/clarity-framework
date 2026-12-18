@@ -6,6 +6,15 @@ defines operation domains for downstream projects.
 
 ## Branches and authority
 
+**Current task (2026-12-16):** the owner requested direct repository changes after the review
+of consolidated main. Work is scoped to `fix/4.8-stabilization`, based on `7b00d33`;
+commits prepared by ChatGPT through GitHub are unsigned and require signed owner integration.
+No protected-main integration, tag, stable release, local-client acceptance or permission change
+is authorized by this task. The owner additionally directed local-first verification: do not run
+GitHub Actions until local checks have passed and hosted execution is explicitly authorized.
+The task-branch workflow is manual-only; the previous main workflow remains unchanged until
+signed integration. See the [stabilization priorities](#stabilization-priorities) below.
+
 - `main`: protected integration branch; the 2026-12-15 consolidation places the Clarity 4.8.0
   development candidate here. The version remains Unreleased and is not an installable stable
   release until the owner completes the existing signed release process.
@@ -27,6 +36,11 @@ Wait for the next development decision, then start its task branch from the sync
 
 ## Local quick start
 
+**Current handoff (2026-12-18):** use the [local development plan](local-development-plan.md)
+for the active stabilization branch, current 34-command baseline, prioritized open work and
+measurable long-term targets. The earlier main-based example below is for a future phase after
+signed consolidation, not the current handoff.
+
 Reuse the existing checkout. Check its branch, dirty paths, local commits, stashes and worktrees
 before switching. Ensure the configured origin is this repository without exposing credentials.
 For the next owner-authorized phase, start from synchronized `main` and create a new task branch;
@@ -43,9 +57,9 @@ git switch main
 git merge --ff-only origin/main
 ```
 
-`sync-local.sh` remains scoped to the historical proportional-workflow branch; it is not the sync
-command for `main`. For a future task branch, use ordinary fetch and fast-forward synchronization
-against that explicitly selected branch. A local-ahead result means commits are retained, not
+`sync-local.sh` accepts an explicitly selected remote and current branch, including `main` or a
+future task branch. For example, `bash framework/scripts/clarity.sh sync --remote origin --branch main`
+only fetches and fast-forwards the selected branch. A local-ahead result means commits are retained, not
 published. Divergence, a dirty tree, wrong branch or failed fetch is a stop for synchronization
 only: inspect both histories and reconcile without discarding changes.
 
@@ -53,15 +67,62 @@ The optional common entry point is `bash framework/scripts/clarity.sh help`. Fro
 trusted maintainer checkout, `sync` and `verify --framework` delegate to the existing commands;
 consumer commands are described in the security guide. No separate CLI installer is required.
 
+## Offline review when GitHub DNS or Git transport is unavailable
+
+First distinguish a transport failure from a repository defect: test name resolution for
+github.com and api.github.com, then use an ordinary Git read such as `git ls-remote`.
+A functioning GitHub connector can inspect and publish repository objects even when the
+separate execution environment cannot clone. Do not edit the system DNS resolver, bypass
+network isolation, disable TLS verification, expose credentials, or trigger CI to compensate.
+
+For offline source checks, download the **exact commit's** GitHub source archive in a browser
+with working access and transfer it unchanged to the execution environment. Prefer a tar.gz
+archive, preserving executable bits. Verify the archive's expected root Git tree via an
+independent authenticated GitHub read of that commit, not a checksum supplied by the archive.
+Use a separately trusted copy of the maintainer helper:
+
+```bash
+bash /trusted/prepare-offline-snapshot.sh --source /path/to/extracted-source \
+  --tree EXPECTED_FULL_GIT_TREE_SHA --destination /path/to/new-offline-checkout
+```
+
+Safely inspect and extract the archive first; never execute archive-provided scripts until
+its tree matches the independently pinned tree. The helper hashes raw file contents and
+executable modes into an isolated Git object database, refuses symbolic/special entries,
+nested .git paths, an existing destination and a mismatched tree. It produces a clean
+synthetic root commit with the exact source tree, no remote and no upstream history. No
+consumer or original checkout is modified. Use the resulting disposable repository for
+applicable source and fixture checks. Report the original commit/tree and the synthetic
+revision separately; historical tag checks and actual signed-revision acceptance cannot
+be established from an archive. Never use the synthetic repository for publication or
+release verification. A trusted Git bundle with the actual branch history and required
+tags is preferable when history-dependent verification is required; verify and import it
+into a new isolated checkout before running tests.
+
+The offline helper's synthetic regression passed in a local Linux Bash environment before
+publication (regular and executable files, spaces, hidden files, changed bytes/mode,
+symbolic path, nested .git, destination collision and deterministic synthetic revision).
+This is not a full framework test. The complete archive transfer, actual client tests and
+full suite remain unrun. The local manifest contains 33 commands after adding this check.
+
 ## Deterministic verification
 
 ```bash
 bash framework/scripts/verify-local.sh
 ```
 
-The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
+Local verification is the first gate. The optional hosted workflow uses the same command only
+after explicit owner confirmation of local success on the selected revision. No automatic push,
+pull-request or tag trigger is intended on this task branch. The manual confirmation is an
+owner assertion, not machine-verified local evidence. Preserve the exact revision and local
+results before requesting hosted verification. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 26 commands (including offline benchmark, continuity and candidate version checks). ShellCheck and GnuPG are
+success/failure. The current 34-command suite is defined by the manifest. Historical 26- and 29-command results refer to older revisions.
+The ordered [verification manifest](scripts/verification-manifest.txt) defines the inventory.
+Internal candidate tag-history skips are recorded as skipped commands; fetch historical tags
+locally before a complete verification. The optional hosted workflow fetches tag history too.
+The continuity helper checks the reported ordered inventory against the trusted manifest before
+labeling clean matching-revision evidence as coverage of the current suite. ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
 Candidate version consistency runs in the suite; the default strict release mode still rejects
 an undated heading. Before release, fetch historical tags and run the strict check with the
@@ -72,6 +133,10 @@ authentication, native isolation and independent review cannot be inferred from 
 The fixture-only acceptance harness can also be exercised with
 `bash framework/acceptance/proportional-workflow/self-test.sh` (Python 3 and Perl required).
 It does not start a model.
+
+The [journey supporting-check report](acceptance/user-journeys/README.md#combined-supporting-check-report)
+consumes existing revision-bound deterministic evidence for all 13 user journeys without
+running shared tests again. It reports supporting checks, not end-to-end journey acceptance.
 
 ## Handover and publication
 
@@ -119,7 +184,79 @@ branch is required. Preserve historical records and do not silently rewrite old 
 or explicitly retain plans, temporary worktrees, stashes and branches with unique work; never delete
 another contributor's work. Repository hygiene is part of closeout.
 
+## Stabilization priorities
+
+The owner has prioritized clear user journeys and their implementation. The current increment
+corrects bootstrap/update inventory verification and handoffs, adds optional read-only `clarity next`
+routing, makes `clarity resume` review flags actionable, and harmonizes the continuation rule in
+all ten versioned agent starters and the existing status/plan templates. The next increment
+extracts common starter sources, generates versioned standalone outputs and checks parity at
+bootstrap/update; shares canonical metadata parsing and extends the signed local journey
+fixture across onboarding, adoption, bounded development, retrieval and upgrade. No new project
+metadata format is introduced. The adaptive-context pilot further separates Java/Zotero required
+and optional technical sections, retains exact standalone outputs, and adds a read-only CLI
+preview and local negative tests. The 30-command suite and actual client comparison remain
+unrun; see [adaptive context evaluation](acceptance/user-journeys/adaptive-context.md).
+The next increment adds explicit full/adaptive benchmark arms for five isolated assessment
+scenarios, with immutable policy identities and the existing independent review contract.
+The advisory context selector regression is included in the local manifest.
+The selector combines bounded task IDs with unchanged committed root evidence, widens on positive
+capability indicators and falls back to full context on uncertainty; it does not replace the
+installed starter. The isolated benchmark now runs the same exact-revision selector in both
+arms against a shared committed fixture, including scope expansion and fallback. Collector
+checks bind the reports to that fixture and reject mixed selection methods. The current 34-command local suite remains unrun on the new revision. No new execution results are claimed. Local regression and
+end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
+identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
+[local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;
+new journey results remain NOT RUN until observed locally. Maintain these alongside behavior
+changes; do not turn navigation documentation into a second normative execution procedure.
+
+Keep the existing 4.8 candidate version and freeze unnecessary expansion until the release gates
+are satisfied. The direct repository review and subsequent work distinguish implemented changes
+from proposed improvements:
+
+| Priority | Work | Acceptance |
+| --- | --- | --- |
+| P1 | Context pack constraints and selector ambiguity | Regression tests cover hidden/untracked inputs, ambiguous headings, section byte ceilings and retained output on failure |
+| P1 | Explicit maintainer synchronization | Current/behind/ahead/diverged/wrong-branch tests and alternate target branch; no push |
+| P1 | Evidence inventory and version history | Ordered manifest, incomplete/duplicate report rejection, internal skip reporting and CI tag checkout |
+| P1 | Distribution verifier executable selection | Repository-local overrides do not select the OpenPGP executable; all verifier snippets remain identical |
+| P1 | Historical versus current guidance | Current branch and candidate status clearly supersede dated records |
+| P1 | Intermittent test failures | Reproduce and classify benchmark, managed-runtime and Mission Controller failures; retain actual diagnostic evidence |
+| P1 | Live-client acceptance and continuity | Complete applicable AT-10–13, SYNC-AT01–16 and CF-HANDOFF-01 without broadening permissions or fabricating acceptance |
+| P1 | Real-client efficiency baseline | Controlled, repeated, matched task measurements; distinguish cached/uncached tokens, failed attempts, quality and elapsed time |
+
+The first five rows have corresponding source or documentation changes on the stabilization branch;
+their new revision-specific local verification must be observed before integration. Do not use CI
+as a substitute for the local gate or dispatch it while that gate remains open. The remaining rows
+are open and cannot be passed by shell fixtures alone.
+
+### After stabilization
+
+The next functional phase should improve developer experience and reduce complexity. Start with
+representative Java, Zotero and generic consumer projects. Establish a controlled baseline before
+changing automatically loaded instructions. Evaluate deterministically composed, standalone
+agent starters from common rules and applicable stack profiles; preserve existing starter
+ownership, update behavior and security/authority contracts. A proposed target is 40 percent
+less automatically loaded context, 30 percent lower comparable-task token use and 20 percent
+less elapsed time without quality or security regression. These targets are not measured results.
+
+Improve authenticated initialization, update, restoration and diagnostics incrementally. Keep
+Embedded the supported default until actual discovery and recovery of alternative runtime profiles
+are verified. Treat structured installation metadata, a central runtime and a typed execution
+engine as separate architecture decisions, not assumed migrations. Use existing documentation
+ownership and preserve versioned evidence. Avoid new dependencies for documentation-only projects.
+
 ## Current development baseline and open verification
+
+**Current status supersedes the dated records below:** the signed consolidation is on `main`
+(`7b00d33a655db97cf97277411e65cd8708739aec`). [The exact-revision CI run](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49490163274)
+reported 26 passed commands on each of Ubuntu and macOS; tag history was skipped inside the
+candidate version check. PR #11 is closed, its checkout pin is integrated, and the historical
+feature branch is retained for CF-HANDOFF-01. The 4.8 candidate remains unreleased. The subsequent
+sections are dated historical evidence, not live branch, CI or authority instructions. The current
+owner authorization is limited to the stabilization task branch; protected integration and release
+remain separate decisions.
 
 Starting revision for the 2026-12-12 consolidation: `2864ecb2a7b224889dd5382661751bb0d097cf43`
 on the existing 4.8 branch. The current source revision is always the Git commit, not a copied
@@ -447,6 +584,10 @@ remains unaccepted until the complete round trip is recorded. This maintainer cy
 a pass of the entire synthetic real-client SYNC-AT matrix or a release.
 
 ## Long-term development objective
+
+The [current local development plan](local-development-plan.md) consolidates the actionable
+queue and measurable completion targets for the 2026-12-18 handoff. The dated checkpoints below
+are retained as historical evidence.
 
 ### Owner-authorized start — 2026-12-13
 

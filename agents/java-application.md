@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.12
+# AGENTS.md - Java Application v1.14
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -13,10 +13,10 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 
 ### Operating principles
 
-- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
-  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
-  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
-  history without approval; verify attribution after push.
+- Use authorized human Git identity; add `AI-assisted: Tool (Model)` (omit unknown model;
+  repeat for distinct contributors). Sign commits when available and official release tags always
+  unless explicitly exempted. Never spoof identity or rewrite published history without approval;
+  verify attribution after push.
 - Deliver the complete requested behavior.
 - Stay in scope; avoid unrelated refactors, renames, formatting or dependency churn.
 - Do not introduce new dependencies unless the task explicitly requires them.
@@ -25,9 +25,11 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 - Prefer standard Java/JDK/framework facilities over custom infrastructure.
 - Never commit credentials, tokens, personal data, private paths or secrets.
 - Do not weaken security, validation, tests, or quality gates to make a change pass.
-- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
-  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
-- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Resolve Delegated work; route Escalation to the orchestrator first. Reserved actions require
+  explicit authority; publication requires a scoped owner mandate. Project decisions override
+  stack defaults, not Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
 
 ### Workflow
 

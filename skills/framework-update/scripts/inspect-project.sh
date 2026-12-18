@@ -59,6 +59,7 @@ REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die 'inspect-project.s
 cd -- "$REPO_ROOT"
 
 CTX="$DOCS/00-ai-context.md"
+metadata="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)/metadata.sh"
 if [ -L "$CTX" ] || [ -L "$DOCS" ]; then
   die 'inspect-project.sh: symbolic document path requires reconciliation'
 fi
@@ -68,9 +69,9 @@ if [ -r "$CTX" ]; then
     [ "$count" -le 1 ] || die "inspect-project.sh: ambiguous $field inventory"
   done
   if [ "$MANAGED_SET" -eq 0 ]; then
-    MANAGED=$(sed -n 's/^skills:[[:space:]]*//p' "$CTX" | head -1 | tr -d '[:space:]')
+    MANAGED=$(bash "$metadata" field "$CTX" skills no) || exit 2
   fi
-  [ -n "$STARTER" ] || STARTER=$(sed -n 's/^agents-starter:[[:space:]]*//p' "$CTX" | head -1 | tr -d '[:space:]')
+  if [ -z "$STARTER" ]; then STARTER=$(bash "$metadata" field "$CTX" agents-starter no) || exit 2; fi
   [ -n "$CURRENT" ] || CURRENT=$(grep -m1 -F 'Framework version' "$CTX" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
 fi
 CURRENT=${CURRENT#v}
@@ -78,6 +79,7 @@ CURRENT=${CURRENT#v}
 case "$STARTER" in none|'['*) STARTER='' ;; esac
 [ -z "$STARTER" ] || [[ "$STARTER" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die 'inspect-project.sh: invalid starter name'
 case "$MANAGED" in '['*) MANAGED='' ;; esac
+MANAGED=$(bash "$metadata" csv "$MANAGED") || exit 2
 
 # Temporary manifests are outside the project. Check producers before consuming NUL paths.
 umask 077

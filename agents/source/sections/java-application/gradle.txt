@@ -1,0 +1,23 @@
+## Profile: Gradle
+
+Apply when `build.gradle[.kts]` exists.
+
+- Use `./gradlew`; do not depend on a globally installed Gradle.
+
+```bash
+./gradlew test
+./gradlew check
+./gradlew build
+```
+
+- Respect version catalogs, convention plugins, toolchains, source sets, and module boundaries; keep
+  dependency versions in the existing central location.
+- Use the narrow task first, then the project's normal `check`/build gate.
+- Do not bypass dependency locking, verification metadata, or configured quality tasks, and do not
+  make the build depend on IDE-only behavior.
+- If the project applies Gradle's `pmd` plugin, run its configured checks through the normal
+  verification lifecycle and preserve their failure policy. Do not apply PMD solely because this
+  starter mentions it; add analysis tooling when project requirements justify the cost.
+- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
+  advisory performance findings non-blocking unless the project explicitly requires otherwise.
+

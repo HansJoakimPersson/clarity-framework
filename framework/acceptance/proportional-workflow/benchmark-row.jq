@@ -1,5 +1,27 @@
 # Summarize only allowlisted metadata; no raw messages, commands or paths are exported.
 def sha: type=="string" and test("^[0-9a-f]{40}$");
+def adaptive_case: test("^1[4-8]$");
+def valid_selector($case):
+  . as $p |
+  if $p.selector==null then true # Historical manually selected pilot evidence remains readable.
+  else $p.selector as $s |
+    ($s|type)=="object" and ($s.evidence_revision|sha) and ($s.report_hash|sha) and
+    (if $case=="18" then $s.task=="unknown" and $s.starter=="unknown" and $s.reason=="unsupported-technology"
+     else $s.starter==$p.starter and $s.reason=="explicit-boundaries-and-root-evidence" and
+       $s.task==(if $case=="15" then "rest,persistence" elif $case=="16" then "ui,data" else "cli" end) end) and
+    (if $case=="17" then $s.expanded.task=="cli,mcp" and $s.expanded.selection=="maven,cli,mcp" and ($s.expanded.report_hash|sha)
+     else $s.expanded==null end)
+  end;
+def valid_policy($case):
+  . as $p |
+  ($p|type)=="object" and ($p.arm|IN("full","adaptive")) and
+  ($p.full_hash|sha) and ($p.installed_hash|sha) and ($p|valid_selector($case)) and
+  (if $case=="16" then $p.starter=="zotero-plugin" and $p.selection=="ui,data"
+   else $p.starter=="java-application" and
+     $p.selection==(if $case=="15" then "maven,rest,persistence,spring-boot"
+       elif $case=="18" then "all" else "maven,cli" end) end) and
+  (if $p.arm=="full" or $p.selection=="all" then $p.installed_hash==$p.full_hash
+   else $p.installed_hash!=$p.full_hash end);
 def integer: type=="number" and .>=0 and floor==.;
 def safe_label:
   type=="string" and test("^[A-Za-z0-9._:+ /-]{1,120}$") and
@@ -17,6 +39,7 @@ def valid_usage:
 if ($meta|length)!=1 or ($events|length)!=1 or ($review|length)!=1 then error("non-singleton input") else . end
 | $meta[0] as $m | $events[0] as $e | $review[0] as $r
 | if ($m.schema!=1 or $m.case!=$case or $m.repeat!=$repeat or
+      (if ($case|adaptive_case) then ($m.context_policy|valid_policy($case)|not) else $m.context_policy!=null end) or
       ([$m.revision,$m.harness,$m.task,$m.prompt,$m.baseline]|all(.[];sha)|not) or
       ($m.plan_id!=null and (($m.plan_id|sha|not) or ($m.prepared_id|sha|not))) or
       ($m.platform|safe_label|not) or ($m.requested_model|safe_label|not) or
@@ -62,7 +85,7 @@ if ($meta|length)!=1 or ($events|length)!=1 or ($review|length)!=1 then error("n
      ($usage.output!=null and $usage.reasoning_output!=null and $usage.reasoning_output>$usage.output)
   then error("inconsistent usage counters") else . end
 | {case:$case,repeat:$repeat,revision:$m.revision,plan_id:$m.plan_id,prepared_id:$m.prepared_id,
-   harness:$m.harness,task:$m.task,prompt:$m.prompt,
+   harness:$m.harness,task:$m.task,prompt:$m.prompt,context_policy:$m.context_policy,
    platform:$m.platform,baseline:$m.baseline,requested_model:$m.requested_model,
    client:$m.client,timeout_seconds:$m.timeout_seconds,wall_ms:$m.wall_ms,trace_scope:$m.trace_scope,
    starter_bytes:$m.starter_bytes,context_bytes:$m.context_bytes,exit_code:$m.exit_code,evidence_id:$evidence_id,

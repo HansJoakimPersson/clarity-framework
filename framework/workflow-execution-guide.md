@@ -29,6 +29,10 @@ mandatory Reserved action and impact floors, separate publication authority and 
 
 ## Select the execution form before prerequisites
 
+The [user journey map](user-journeys.md) describes the person's objective and observable result;
+this section defines execution selection. Everyday work and resume are UJ-04 and UJ-05, while
+UJ-06 covers optional or explicitly required separate execution.
+
 | Form | Choose when | Minimum record | Extra runtime |
 | --- | --- | --- | --- |
 | Direct | Bounded local change, review, analysis or administration | Outcome and relevant checks | None |
@@ -42,6 +46,12 @@ The phrases "continue", "complete all remaining work" and "finish the migration"
 obligations, not persistence. Explicit overnight/unattended continuation or a required independent
 review may justify stronger execution. Explicitly required capabilities may not be downgraded.
 Installing a skill does not select or authorize its runtime.
+
+For Direct and Planned product work, use the existing requirement or acceptance criterion as the
+unit of progress. Record the observed result, relevant checks, material blockers and next concrete
+action in the existing owning documents or journal. Keep the AI Context current-status snapshot
+compact; do not create a second backlog or mandatory session report. Maintenance without a
+product story still needs an observable outcome and relevant checks.
 
 For Planned work, a concise project-owned Markdown plan and journal suffice; one agent can do
 all ordered steps. Use the existing plan template as appropriate; it is not a worker identity.
@@ -189,7 +199,12 @@ starting SHA matches. Other revisions remain historical. The helper is deliberat
 runner markers do not exclude remote/custom owners; a recorded authorized mandate does not
 establish provenance or grant a push. Review the existing objective, current mandate and any
 supersession/revocation, evidence and blockers before overlapping edits or publication.
-No persistent checkpoint database, automatic sync or new mandate format is required.
+The optional helper emits fixed `review=` flags for observed conditions, including possible live
+owners, dirty/stashed work, other worktrees, divergent or uncertain ancestry and stale or partial
+evidence. Inspect every applicable flag; cached relations are historical, and known observed
+relations take precedence. No absence of a flag grants ownership or permission. Finish by
+identifying the next authorized acceptance criterion from the existing objective, not by opening
+a new mission. No persistent checkpoint database, automatic sync or new mandate format is required.
 
 ### Synchronization acceptance matrix
 

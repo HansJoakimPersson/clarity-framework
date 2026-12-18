@@ -4,7 +4,7 @@ SCRIPT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 ROOT=$(mktemp -d)
 trap 'rm -rf "$ROOT"' EXIT
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
-branch=feature/proportional-workflow-execution
+branch=main
 fail() { printf 'sync-local-test: %s\n' "$*" >&2; exit 1; }
 git init -q --bare "$ROOT/remote.git"
 git init -q "$ROOT/owner"
@@ -19,7 +19,7 @@ git -C "$ROOT/owner" push -q -u origin "$branch"
 git clone -q -b "$branch" "$ROOT/remote.git" "$ROOT/local"
 git -C "$ROOT/local" config user.name Fixture
 git -C "$ROOT/local" config user.email fixture@example.invalid
-sync() { (cd "$ROOT/local" && bash "$SCRIPT_DIR/sync-local.sh"); }
+sync() { (cd "$ROOT/local" && bash "$SCRIPT_DIR/sync-local.sh" --remote origin --branch "$branch"); }
 expect_block() { if sync > "$ROOT/result" 2>&1; then fail 'expected blocked'; fi; grep -F "$1" "$ROOT/result" >/dev/null || fail "missing reason: $1"; }
 sync | grep -F 'SYNC current' >/dev/null
 printf 'remote\n' > "$ROOT/owner/remote"
@@ -46,4 +46,15 @@ expect_block 'diverged local='
 [ "$(git -C "$ROOT/local" rev-parse "refs/remotes/origin/$branch")" = "$(git -C "$ROOT/owner" rev-parse HEAD)" ] || fail 'remote history missing'
 git -C "$ROOT/local" checkout -qb other
 expect_block 'switch to'
+# Explicit target is required; alternate task branch works without hard-coded names.
+if (cd "$ROOT/local" && bash "$SCRIPT_DIR/sync-local.sh") > "$ROOT/result" 2>&1; then fail 'missing target accepted'; fi
+grep -F 'usage:' "$ROOT/result" >/dev/null
+git -C "$ROOT/owner" checkout -qb other
+git -C "$ROOT/owner" push -q origin other
+branch=other
+git -C "$ROOT/local" reset --hard "refs/remotes/origin/$branch" >/dev/null 2>&1 || {
+  git -C "$ROOT/local" fetch -q origin "refs/heads/$branch:refs/remotes/origin/$branch"
+  git -C "$ROOT/local" reset --hard "refs/remotes/origin/$branch" >/dev/null
+}
+sync | grep -F 'SYNC current' >/dev/null
 printf 'PASS sync-local: current, fast-forward, dirty, ahead/no-push, divergence, wrong branch\n'

@@ -98,7 +98,7 @@ clarity_verified_commit() (
   [ "$(printf '%s\n' "$raw" | sed -n '2p')" = 'type commit' ] || reject 'direct commit required'
   [ "$(printf '%s\n' "$raw" | sed -n '3p')" = "tag $tag" ] || reject 'embedded tag name differs'
   [ "$(git -C "$repo" cat-file -t "$commit")" = commit ] || reject 'commit missing'
-  status=$(git -C "$repo" -c gpg.format=openpgp verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
+  status=$(git -C "$repo" -c gpg.format=openpgp -c gpg.program=gpg -c gpg.openpgp.program=gpg verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
   printf '%s\n' "$status" | awk -v expected="$signer" '
     $1=="[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|NO_PUBKEY|REVKEYSIG|EXPKEYSIG|EXPSIG|KEYEXPIRED|SIGEXPIRED|FAILURE)$/ { bad=1 }
     $1=="[GNUPG:]" && $2=="VALIDSIG" {
@@ -137,8 +137,15 @@ TARGET_UPDATE_SKILLDIR="$TMP/cf/skills/framework-update"
 FRAMEWORK_SKILLS=$(git -C "$TMP/cf" ls-tree -d --name-only "${NEW_COMMIT}:skills" | tr '\n' ',' | sed 's/,$//')
 PROJECT_MANAGED_SKILLS=''
 if [ -r docs/00-ai-context.md ]; then
-  PROJECT_MANAGED_SKILLS=$(sed -n 's/^skills:[[:space:]]*//p' docs/00-ai-context.md \
-    | head -1 | tr -d '[:space:]')
+  # Older authenticated releases may not ship the shared reader.
+  if [ -f "$TARGET_UPDATE_SKILLDIR/scripts/metadata.sh" ]; then
+    PROJECT_MANAGED_SKILLS=$(bash "$TARGET_UPDATE_SKILLDIR/scripts/metadata.sh" field \
+      docs/00-ai-context.md skills no) || exit 2
+  else
+    [ "$(grep -c '^skills:' docs/00-ai-context.md || true)" -le 1 ] || exit 2
+    PROJECT_MANAGED_SKILLS=$(sed -n 's/^skills:[[:blank:]]*//p' docs/00-ai-context.md \
+      | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//')
+  fi
 fi
 
 bash "$TARGET_UPDATE_SKILLDIR/scripts/check-update-scope.sh" \
@@ -225,7 +232,11 @@ in the inspection needs a human.
 
 ### Framework-owned
 
-- Replace `AGENTS.md` with the matching starter from `$TMP/cf/agents/`.
+- When the authenticated target ships `framework/scripts/render-starters.sh`, run
+  `bash "$TMP/cf/framework/scripts/render-starters.sh" --check` before replacing a starter;
+  any mismatch blocks the update. Older authenticated releases without it retain their exact-copy
+  procedure. Replace `AGENTS.md` with the matching generated starter from `$TMP/cf/agents/`.
+  Never generate from consumer-owned fragments or overwrite unreconciled project rules.
 - For each managed skill still shipped by the target release, replace both exact runtime directories
   from `$TMP/cf/skills/<name>/`; remove stale files inside those two directories first.
 - Verify each runtime pair with `diff -qr`.
@@ -454,13 +465,15 @@ runtime verifier against the **installed** copies:
 
 ```bash
 FINAL_MANAGED_SKILLS=''
-if [ -r docs/00-ai-context.md ]; then
-  FINAL_MANAGED_SKILLS=$(sed -n 's/^skills:[[:space:]]*//p' docs/00-ai-context.md \
-    | head -1 | tr -d '[:space:]')
+if [ -f docs/00-ai-context.md ] && [ ! -L docs/00-ai-context.md ] && [ ! -L docs ]; then
+  FINAL_MANAGED_SKILLS=$(bash "$TARGET_UPDATE_SKILLDIR/scripts/metadata.sh" inventory \
+    docs/00-ai-context.md skills yes) || exit 2
+elif [ -e docs/00-ai-context.md ] || [ -L docs/00-ai-context.md ] || [ -L docs ]; then
+  exit 2
 fi
 
 bash "$TARGET_UPDATE_SKILLDIR/scripts/verify-managed-runtime.sh" \
-  --target-root "$TMP/cf" --managed-skills "$FINAL_MANAGED_SKILLS" --smoke yes
+  --target-root "$TMP/cf" --managed-skills "$FINAL_MANAGED_SKILLS" --smoke yes || exit 2
 ```
 
 This verification is release-critical, not optional. For a managed `plan-driven-build` it proves
@@ -518,6 +531,12 @@ Report, in this order:
    and are not ignored.
 3. Active project documents structurally merged/stamped, plus orphans/recommendations.
 4. The update commit SHA when Delegated; otherwise the renderer's exact commit block.
+
+5. Whether the original product objective and its next acceptance criterion remain intact;
+   report any required real-client discovery check separately from payload verification. State
+   the next action: resume the existing objective, reconcile a specific blocker, or complete an
+   unrun required check. Do not start a new product objective or restart orchestration merely
+   because the framework changed.
 
 Do not ask for routine confirmation after a successful Delegated update.
 
