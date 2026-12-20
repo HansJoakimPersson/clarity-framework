@@ -299,6 +299,16 @@ or status checks. Local HEAD, upstream tracking ref and direct GitHub branch ref
 commit; the worktree was clean. The signed commit verified with the configured owner key and
 retains its AI attribution trailer. No PR state or CI was changed.
 
+## Legacy macOS Bash lifecycle regression — 2026-12-20
+
+On source revision `832efc3b11984a41414c666788b7e5d4dba755a0`, the Mission Controller and Mission
+Runner regression tests passed with every `bash` invocation routed to macOS `/bin/bash` 3.2.57
+(arm64). Mission Controller reported 50 competing resolutions, 50 winners and 50 rejected
+contenders. Mission Runner completed its lifecycle and interruption checks. The expected unresolved
+cycle diagnostic was emitted while the test verified that ownership remains for explicit recovery.
+These are targeted local macOS shell-compatibility results; they do not establish Linux behavior or
+resolve the historical Ubuntu timing root cause. No product files changed during the tests.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.

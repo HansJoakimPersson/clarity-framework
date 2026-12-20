@@ -26,6 +26,9 @@ tag, so an untagged heading is not an installable stable release.
   34/34 result. Linux and independent acceptance remain open.
 - **Maintainer evidence:** Record that draft PR #12 remains open on the stabilization branch after
   publishing the exact-tip verification disposition; no review decision or CI checks were present.
+- **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system
+  Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
+  Linux behavior and the historical Ubuntu timing root cause remain open.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 - **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime
