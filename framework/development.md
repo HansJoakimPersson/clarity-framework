@@ -1867,3 +1867,21 @@ as “Run framework regression tests”; unauthenticated failed-job log download
 No failure diagnostic or root cause was obtained. This confirms the historical platform pattern
 and does not change the prior local non-reproduction or unresolved classification. No workflow was
 started and no credentials were used.
+
+## Canonical suite on the synchronized documentation tip — 2026-12-20
+
+The clean source revision `7e3df81009a543c500d262e464a2bb28f74294c7` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** in 5m24s on Darwin-arm64. The evidence records revision
+`7e3df81009a543c500d262e464a2bb28f74294c7`, `source_state=unchanged` and `outcome=pass`; its
+SHA-256 is `97c48f4027422384b268383f8c4aac86688f11fbd435630bb9995957b93674e7`. The first restricted
+attempt was 33/34 because the synthetic OpenPGP test could not connect to its temporary
+`gpg-agent`; the full rerun used the approved host execution path with disposable keys. No owner
+keyring or GnuPG configuration was used. `clarity.sh resume --evidence` confirmed matching-revision
+evidence and kept acceptance unestablished. The evidence file remains private.
+
+This verifies the macOS deterministic suite only. Current-candidate Linux tests and contention,
+historical 442/443 root cause, actual-client acceptance, effective native controls and independent
+review remain open. No hosted CI was started. This source revision is the tested revision; any
+subsequent evidence-summary commit is documentation-only and is not represented as a tested source
+revision.

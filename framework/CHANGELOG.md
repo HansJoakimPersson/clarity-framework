@@ -58,6 +58,11 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** The canonical 34-command suite passed on source
   `bfa5b2da47f172ea38b117a80711ec43756ae912` on Darwin arm64 using the approved host path for
   synthetic GnuPG IPC. Linux and real-client acceptance remain open.
+- **Verification:** Re-ran the canonical suite on documentation source
+  `7e3df81009a543c500d262e464a2bb28f74294c7`: 34 passed, zero failed or skipped on Darwin-arm64.
+  Sanitized evidence SHA-256: `97c48f4027422384b268383f8c4aac86688f11fbd435630bb9995957b93674e7`.
+  The restricted attempt was 33/34 because its temporary GnuPG agent IPC was denied; the complete
+  run used the approved host path and disposable keys. Linux and real-client acceptance remain open.
 - **Maintainer evidence:** Record current Mission Controller/Runner macOS test continuity and
   confirm Linux remains unavailable because Docker API access is denied and no local VM runtime is installed.
 - **Maintainer evidence:** Recheck public metadata for historical runs 442/443; both had macOS

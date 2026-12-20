@@ -568,3 +568,16 @@ After the full suite, `benchmark-test.sh` passed under macOS system Bash 3.2.57.
 `8e5ac0d025973ae3fbe48a158caf2112e10b8c17` and the documentation-only HEAD at test time. The
 temporary child-Bash shim was removed. This verifies the changed read path under both Bash 5.3.20
 and Bash 3.2.57 on macOS, not Linux.
+
+## Canonical suite on the synchronized documentation tip — 2026-12-20
+
+The clean source `7e3df81009a543c500d262e464a2bb28f74294c7` passed the 34-command canonical suite
+on Darwin-arm64: **34 passed, 0 failed, 0 skipped** in 5m24s. The private evidence records the same
+revision, `source_state=unchanged`, `outcome=pass`, and SHA-256
+`97c48f4027422384b268383f8c4aac86688f11fbd435630bb9995957b93674e7`. The sandboxed attempt was
+33/34 because temporary GnuPG agent IPC was denied; the complete run used the approved host path
+with disposable synthetic keys, without the owner keyring or a GnuPG configuration change.
+`clarity.sh resume --evidence` confirmed matching-revision evidence and kept acceptance
+unestablished. Linux, current Linux contention, historical 442/443 root cause, actual-client
+acceptance, effective native controls and independent review remain open. No hosted CI was started.
+Subsequent evidence-summary commits are not represented as having been tested at their own revision.
