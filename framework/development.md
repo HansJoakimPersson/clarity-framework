@@ -1885,9 +1885,16 @@ A disposable repository with a committed root Maven descriptor and a Git-ignored
 only ignored technology-manifest pathspecs and falls back to all context when it finds a nested
 manifest. It excludes package manifests under `node_modules` so ignored dependency trees do not
 force fallback. The focused regression proves both cases, including a newline in the nested
-project path; `select-context-test.sh` and ShellCheck pass. Full canonical exact-revision
-verification remains pending for the corrective commit. The selector remains advisory and does not
-establish trust or installation authority.
+project path; `select-context-test.sh` and ShellCheck pass. The clean corrective source revision
+`decc312ef81c43598e24f9ce58102f41ff20b8ee` then passed the canonical suite with **34 passed,
+0 failed, 0 skipped** in 5m25s on Darwin-arm64. Evidence records the same revision,
+`source_state=unchanged`, `outcome=pass`; its SHA-256 is
+`aca65c4a0da23b2fdf264c1a66e9a8efb16ff8f9abec2285c201759af13132c9`. The run used disposable
+synthetic OpenPGP keys through the approved local IPC path; no owner keyring or GPG configuration
+was used. `clarity.sh resume --evidence` confirmed matching-revision evidence and kept acceptance
+unestablished. Linux and real-client acceptance remain open. The selector remains advisory and does
+not establish trust or installation authority. Subsequent evidence-summary commits are not
+represented as tested at their own source revision.
 
 ## Canonical suite on the synchronized documentation tip — 2026-12-20
 

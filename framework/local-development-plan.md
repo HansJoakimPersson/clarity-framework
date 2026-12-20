@@ -597,7 +597,15 @@ incorrectly reduced to Java-only context. The selector now checks only ignored t
 pathspecs and conservatively falls back to all context for nested evidence, while excluding
 `node_modules` package manifests. Its regression covers a newline in the nested path and verifies
 that ignored dependency manifests do not block valid Java selection. The focused selector test and
-ShellCheck pass; canonical exact-revision verification is pending.
+ShellCheck pass. Clean source revision `decc312ef81c43598e24f9ce58102f41ff20b8ee` then passed the
+canonical suite on Darwin-arm64: **34 passed, 0 failed, 0 skipped** in 5m25s. Private evidence
+records that exact revision, `source_state=unchanged`, `outcome=pass` and SHA-256
+`aca65c4a0da23b2fdf264c1a66e9a8efb16ff8f9abec2285c201759af13132c9`. The complete run used
+disposable synthetic GPG IPC through the approved local execution path. `clarity.sh resume` confirmed
+matching-revision evidence and kept acceptance unestablished. Linux, current Linux contention,
+historical 442/443 root cause, actual-client acceptance, effective native controls and independent
+review remain open. No hosted CI was started; subsequent evidence-summary commits are not represented
+as tested source revisions.
 
 ## Current PR and workflow checkpoint — 2026-12-20
 
