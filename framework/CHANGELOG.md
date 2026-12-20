@@ -31,6 +31,9 @@ tag, so an untagged heading is not an installable stable release.
   Linux behavior and the historical Ubuntu timing root cause remain open.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
+- **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight
+  supporting-FAIL due to the OpenPGP environment failure, and all 13 end-to-end journeys NOT
+  ESTABLISHED.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 - **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime

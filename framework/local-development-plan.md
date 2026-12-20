@@ -317,6 +317,15 @@ installed. No Linux host was available through the selected local tooling. The s
 was not escalated, and no hosted workflow was started. Linux suite and contention evidence remain
 unverified; historical CI for consolidated `main` does not substitute for the current candidate.
 
+## Journey support report for the exact-tip run — 2026-12-20
+
+Using an isolated temporary clone at exact tested source `daf88d5de5a2a6f6c2805b0190aafd4fe4983786`,
+`framework/acceptance/user-journeys/report.sh --evidence <private verification file>` accepted the
+matching-revision 33/34 evidence. Five journeys had all mapped deterministic supporting checks
+pass; eight were FAIL because the OpenPGP source check failed. All 13 journey outcomes remained
+NOT ESTABLISHED. This report-only step did not execute a test or client scenario and does not
+change the end-to-end acceptance status.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
