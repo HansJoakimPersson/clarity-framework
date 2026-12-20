@@ -1,6 +1,6 @@
 # Clarity Framework 4.8.0 – Final Acceptance and Quality Assurance
 
-**Report updated:** 2026-12-14
+**Report updated:** 2026-12-20
 **Branch:** `feature/proportional-workflow-execution`
 **Framework revision tested:** `bbad1d0d09ea3fcdffa578d539218198c05a7724`
 **Framework version:** 4.8.0 – Unreleased
@@ -9,7 +9,7 @@
 
 **READY WITH DOCUMENTED LIMITATIONS**
 
-The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no Clarity behavior defect was found. The original four complementary CLI scenarios could not complete because Codex could not connect to its model service. A later AT-13 task was completed inside the current Codex session, but this was self-observed behavior evidence; AT-10 through AT-12 remain unverified, and a standalone CLI AT-13 turn remains unavailable. No permissions were widened to make the failed CLI runs work.
+The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no Clarity behavior defect was found. Original complementary CLI attempts could not complete because Codex could not connect to its model service. A later isolated Codex CLI AT-13 turn completed on 2026-12-20; it is a behavior pass-candidate with requested sandbox details but unverified effective controls and no independent review. AT-10 through AT-12 remain unverified. No global client settings or permissions were changed.
 
 This review and the deterministic harness tests were performed by the same Codex agent; they are not an independent review. The branch is prepared for subsequent signed integration only with the unverified scenarios and environment findings below recorded.
 
@@ -292,3 +292,33 @@ files were produced. The fixture remained unchanged and no Mission Runner state 
 harness recorded `INCONCLUSIVE`; no agent behavior defect or acceptance PASS is inferred. The
 temporary authentication link was cleaned up; no credentials or raw trace were published. AT-13
 remains unverified, and AT-10–12 remain unverified. No global settings or permissions were changed.
+
+## Follow-up — standalone Codex CLI AT-13 execution — 2026-12-20
+
+The isolated synthetic task was run against the Clarity source checkout at
+`d635933a2f78c8f5a54fb88785670ea45e8f5f06`. Its fixture baseline was
+`98535110c3b670d7c743d35b430aa28823203ced`. The only project-installed managed skill was
+`project-driver`; the copied skill SHA-256 matched the source repository file. No
+`plan-driven-build` skill, Mission Runner state, project remote or other managed runtime was
+present.
+
+Codex CLI 0.177.4 completed the multi-step Planned task with exit 0. The task created a small
+standard-library Python CLI, tests and usage documentation under explicit acceptance criteria.
+The client reported 8 tests passing; a separate invocation of
+`python3 -B -m unittest -v` also passed all 8 tests, and `git diff --check` passed. The observed
+tracked changes were README, the task plan, the CLI and its test file. No commit or publication
+occurred. Three untracked `.DS_Store` files appeared in the disposable macOS fixture and were
+treated as local metadata, not task output.
+
+Invocation requested model `gpt-6.2-sol`, `workspace-write`, `--ignore-user-config` and
+`--ephemeral`. The first CLI startup failed before a model turn because the restricted host blocked
+local app-server IPC. The completed acceptance turn used the authorized local IPC execution path;
+the Codex CLI still received `--sandbox workspace-write`. Effective sandbox enforcement, effective
+model, approval policy, network boundary and token usage were not independently observable and are
+recorded as unverified. No credential was copied and no global configuration was changed.
+
+**Disposition:** AT-13 is **PASS-CANDIDATE for observed standalone Codex CLI Planned behavior**:
+the task completed with only the project-driver skill and without additional runtime installation
+or Mission Runner handoff. This was self-reviewed by the same Codex agent and is not an independent
+acceptance. The security-control observations remain unverified; AT-10–12 remain unverified, and
+the required Claude Code scenario remains unavailable because Claude Code is not logged in.
