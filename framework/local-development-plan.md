@@ -309,6 +309,14 @@ cycle diagnostic was emitted while the test verified that ownership remains for 
 These are targeted local macOS shell-compatibility results; they do not establish Linux behavior or
 resolve the historical Ubuntu timing root cause. No product files changed during the tests.
 
+## Linux execution availability — 2026-12-20
+
+The current host has Docker Desktop configured as `desktop-linux`, but `docker info` cannot access
+its socket under this session's permissions. Podman, Lima, Colima, Multipass and QEMU are not
+installed. No Linux host was available through the selected local tooling. The socket restriction
+was not escalated, and no hosted workflow was started. Linux suite and contention evidence remain
+unverified; historical CI for consolidated `main` does not substitute for the current candidate.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.

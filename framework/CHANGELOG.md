@@ -29,6 +29,8 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system
   Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
   Linux behavior and the historical Ubuntu timing root cause remain open.
+- **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
+  remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 - **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime
