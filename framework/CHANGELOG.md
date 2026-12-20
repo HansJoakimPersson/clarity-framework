@@ -36,6 +36,8 @@ tag, so an untagged heading is not an installable stable release.
   ESTABLISHED.
 - **Acceptance:** Preserve a later AT-13 INCONCLUSIVE attempt: authenticated Codex 0.177.4 could not
   refresh model metadata, so no task behavior or effective controls were observed.
+- **Documentation:** Record a supplementary scan of 124 local inline links across 56 tracked
+  Markdown files; the sole anchor warning was verified as valid against rendered GitHub Markdown.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 - **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime

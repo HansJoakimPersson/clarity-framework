@@ -331,6 +331,15 @@ pass; eight were FAIL because the OpenPGP source check failed. All 13 journey ou
 NOT ESTABLISHED. This report-only step did not execute a test or client scenario and does not
 change the end-to-end acceptance status.
 
+## Local documentation-reference review — 2026-12-20
+
+A read-only scan of 56 tracked Markdown files parsed 124 relative inline link targets. All target
+files existed. The one parser warning concerned the em-dash heading anchor for CF-HANDOFF-01; the
+exact anchor was confirmed in GitHub's rendered `development.md` at source `fe8e206`. This was a
+supplementary local scan, not a complete Markdown parser or independent review. It found no
+confirmed broken local link; context budgets, generated starter parity and shell snippets also
+passed in the exact-tip deterministic suite.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
