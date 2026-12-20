@@ -488,3 +488,13 @@ run tests or clients. An initial run from later source `20f0e1b` was rejected be
 was bound to `6d8c7f1`; rerunning only the report at that exact revision succeeded. The temporary
 worktree was removed. This validates mapping consumption, not end-to-end client behavior or
 independent acceptance.
+
+## Benchmark collector correction verification — 2026-12-20
+
+The clean correction `61a173852c0839f8eab848e82f2efc79ef5b26f8` passed the canonical suite with
+34/34 commands, 0 failures and 0 skips on Darwin arm64 in 4m44s. The private evidence binds that
+exact SHA, reports `source_state=unchanged`, and has SHA-256
+`5a4cd88c47cdffe8ccc1b8d5f4757056e796db8d3a6ba2c5d3f8b11ca3e40c20`. `clarity.sh resume` confirmed
+the revision match. The existing journey report consumed this evidence and showed 13/13 supporting
+checks PASS, while all journey acceptance remained NOT ESTABLISHED. Linux and real-client checks
+remain open; no CI was started.

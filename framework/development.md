@@ -1777,5 +1777,19 @@ readable inventory or legacy `results.tsv`. The benchmark regression rejects a l
 evidence root and legacy results file. The focused benchmark test passed after the change, direct
 negative probes returned `BENCHMARK BLOCKED` with exit 2, all 68 ShellCheck targets passed, and
 candidate version consistency passed. These checks cover collector input integrity; they do not
-establish real benchmark or client acceptance. Canonical full-suite verification on the committed
-correction is still required.
+establish real benchmark or client acceptance. The canonical full-suite result for the committed
+correction is recorded below.
+
+### Canonical suite after benchmark collector correction — 2026-12-20
+
+The clean signed correction `61a173852c0839f8eab848e82f2efc79ef5b26f8` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin arm64 with **34
+passed, 0 failed, 0 skipped** in 4m44s. Evidence records `source_state=unchanged`, `outcome=pass`
+and the same revision; its SHA-256 is
+`5a4cd88c47cdffe8ccc1b8d5f4757056e796db8d3a6ba2c5d3f8b11ca3e40c20`. The focused benchmark
+regression, including the three symlink rejections, passed within the suite. `clarity.sh resume`
+confirmed the matching evidence revision but appropriately left acceptance unestablished. The
+revision-bound journey report gives supporting-check PASS for all 13 mappings and leaves all 13
+journey outcomes NOT ESTABLISHED. Raw evidence remains private. Linux, current-candidate Linux
+contention, actual-client journeys, effective native controls and independent acceptance remain
+open; no hosted CI was started.

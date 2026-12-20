@@ -494,3 +494,16 @@ direct probes for the inventory and root returned `BENCHMARK BLOCKED`/exit 2, Sh
 all 68 scripts, and candidate version consistency passed. The correction does not change benchmark
 outcomes or promote any model attempt. Canonical revision-bound full-suite verification will be
 recorded separately after the source commit.
+
+## Follow-up — exact-revision full suite after collector correction — 2026-12-20
+
+The clean source revision `61a173852c0839f8eab848e82f2efc79ef5b26f8` passed the canonical
+`framework/scripts/verify-local.sh --evidence <private-file>` manifest on Darwin arm64: **34
+passed, 0 failed, 0 skipped**, in 4m44s. Evidence reports the same source SHA and
+`source_state=unchanged`; its sanitized SHA-256 is
+`5a4cd88c47cdffe8ccc1b8d5f4757056e796db8d3a6ba2c5d3f8b11ca3e40c20`. `clarity.sh resume` confirmed
+the matching revision and kept acceptance unestablished. The run included the benchmark regression
+for symlinked inventory, evidence root and legacy results. The exact-revision user-journey report
+returned supporting PASS for all 13 mappings and NOT ESTABLISHED for all 13 journeys. No model or
+client scenario ran. Linux, native controls and independent acceptance remain open. Raw evidence
+remains private.

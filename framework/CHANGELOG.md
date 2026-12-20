@@ -45,7 +45,8 @@ tag, so an untagged heading is not an installable stable release.
   at `6d8c7f17174f7202c9c52e1667c3ddadfa56b618`: 13/13 journeys have supporting checks PASS, while
   all 13 end-to-end outcomes remain NOT ESTABLISHED. No acceptance scenario was run by this report.
 - **Benchmark integrity:** Reject symlinked evidence roots and attempt inventories in `collect`,
-  and reject symlinked legacy results files; add negative regressions for all three inputs.
+  and reject symlinked legacy results files; add negative regressions for all three inputs. The
+  canonical suite on correction `61a1738` passed 34/34 with no skips on macOS.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight
