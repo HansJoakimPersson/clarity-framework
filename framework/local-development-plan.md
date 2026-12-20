@@ -287,11 +287,17 @@ any real-client end-to-end journey.
 
 ## Open pull request inventory — 2026-12-20
 
-Read-only GitHub inspection found one open pull request: draft PR #12, targeting `main`, from
-`fix/4.8-stabilization` at `234992bb5bc2283525b32dbfa84264ac47ee834e`. It has no recorded review
+An earlier read-only GitHub inspection found one open pull request: draft PR #12, targeting `main`,
+from `fix/4.8-stabilization` at `234992bb5bc2283525b32dbfa84264ac47ee834e`. It has no recorded review
 decision and no status checks in the current GitHub response. Preserve the owner's draft; no PR
 state was changed and no hosted workflow was dispatched. This is a status snapshot, not an
 integration or review approval.
+
+After the exact-tip verification record was published, a second read-only query observed PR #12
+still OPEN and draft, now at head `df6f3fceaeda3aca0f8220c82e869464851e4a75`, with no review decision
+or status checks. Local HEAD, upstream tracking ref and direct GitHub branch ref all matched this
+commit; the worktree was clean. The signed commit verified with the configured owner key and
+retains its AI attribution trailer. No PR state or CI was changed.
 
 ## Remaining work, in dependency order
 

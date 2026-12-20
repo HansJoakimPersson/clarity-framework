@@ -24,6 +24,8 @@ tag, so an untagged heading is not an installable stable release.
   33 passed, 1 failed, 0 skipped. The only failure is synthetic OpenPGP key generation blocked by
   `gpg-agent` IPC in the restricted environment; do not combine this with the earlier revision's
   34/34 result. Linux and independent acceptance remain open.
+- **Maintainer evidence:** Record that draft PR #12 remains open on the stabilization branch after
+  publishing the exact-tip verification disposition; no review decision or CI checks were present.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 - **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime
