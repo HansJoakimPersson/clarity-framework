@@ -434,3 +434,19 @@ This is self-executed macOS evidence, not Linux, hosted CI, downstream installat
 native security verification, or independent acceptance. AT-10–13 remain explicitly unverified as
 complete scenarios. This evidence record is a later documentation commit and does not change the
 tested source SHA.
+
+## Follow-up — exact-tip full-suite attempt — 2026-12-20
+
+On source commit `fbf8e125dae8f74b180ae3c83177d9e1e9650bf6`, the canonical command
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **33 passed,
+1 failed, 0 skipped** in 289 seconds on Darwin arm64. The generated evidence reports the exact
+revision and `source_state=unchanged`. The host was macOS 27.2.1 arm64 with Bash 5.3.20,
+Git 2.56.1, GnuPG 2.5.24, jq 1.8.2, ShellCheck 0.12.0, Python 3.15.2 and Perl 5.34.1.
+`clarity.sh resume --evidence` confirmed the matching revision and reported the failed check. The sole failure
+was `bash framework/scripts/tests/verify-release-source-test.sh`: its synthetic GnuPG key setup
+could not connect to `gpg-agent` IPC (`No agent running`) in the restricted environment. The
+other 33 commands passed, including benchmark inventory, 50/50 Mission Controller contention,
+ShellCheck and managed-runtime tests. The failure is retained as a failed local run; no permissions
+were broadened and no rerun was attempted. The previous nine-scenario OpenPGP result on the
+unchanged test source at `911dd880` remains separate evidence and does not convert this exact-tip
+full-suite result to PASS. Raw evidence remains private.

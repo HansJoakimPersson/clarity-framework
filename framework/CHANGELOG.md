@@ -203,6 +203,8 @@ tag, so an untagged heading is not an installable stable release.
   successful GitHub-hosted checks from the branch's later manual-only CI policy.
 - Record the current deterministic benchmark-inventory regression as passing while keeping actual
   client efficiency, Linux execution and exact-tip complete-suite coverage distinct.
+- Preserve the exact-tip 33/34 local verification result and GnuPG-agent IPC limitation without
+  claiming the prior external OpenPGP run as an exact-revision full-suite pass.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical

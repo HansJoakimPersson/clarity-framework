@@ -217,6 +217,17 @@ complete framework suite remains 34/34 on source `911dd880fb112706f6454186b0d9cb
 the commits after it are documentation-only. Do not call the exact current HEAD fully verified
 until the canonical suite is run again.
 
+The exact-tip suite was attempted on `fbf8e125dae8f74b180ae3c83177d9e1e9650bf6` with
+`bash framework/scripts/verify-local.sh --evidence <private-file>` and completed **33 passed,
+1 failed, 0 skipped** in 289 seconds. Evidence recorded the exact revision and unchanged source.
+The host was macOS 27.2.1 arm64 (Bash 5.3.20, Git 2.56.1, GnuPG 2.5.24, jq 1.8.2,
+ShellCheck 0.12.0, Python 3.15.2 and Perl 5.34.1).
+Only `framework/scripts/tests/verify-release-source-test.sh` failed because the restricted
+environment could not connect to the temporary GnuPG agent IPC socket. `clarity.sh resume` accepted
+the evidence as revision-matched and preserved the failed outcome. No permissions were widened or
+test rerun. The earlier nine-scenario OpenPGP run on unchanged test source `911dd880` is separate
+and cannot be combined into an exact-tip full-suite PASS.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
