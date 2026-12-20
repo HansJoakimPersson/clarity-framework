@@ -207,6 +207,8 @@ tag, so an untagged heading is not an installable stable release.
   claiming the prior external OpenPGP run as an exact-revision full-suite pass.
 - Record the LD-04 audit: existing deterministic installation and ownership fixtures cover the
   identified cases, with no reproduced product defect; live-client/native acceptance remains open.
+- Record the current open draft PR #12 tip and empty review/check state; preserve it without
+  dispatching hosted CI or changing PR state.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical

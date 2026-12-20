@@ -247,6 +247,14 @@ effective native permission boundary was established here. LD-04 remains open un
 real-client and consumer acceptance is independently reviewed; test fixtures do not substitute for
 that result.
 
+## Open pull request inventory — 2026-12-20
+
+Read-only GitHub inspection found one open pull request: draft PR #12, targeting `main`, from
+`fix/4.8-stabilization` at `f7321c2da8f46a567ae88e04330a63356bcb01db`. It has no recorded review
+decision and no status checks in the current GitHub response. Preserve the owner's draft; no PR
+state was changed and no hosted workflow was dispatched. This is a status snapshot, not an
+integration or review approval.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
