@@ -2168,5 +2168,20 @@ unavailable, the optional selector falls back to all context with `manifest-pars
 ordinary project work does not acquire a new required runtime. The existing selector regression
 now includes the reproduced duplicate-key fixture and requires the conservative
 `unsupported-or-ambiguous-manifest` fallback. Bash syntax, targeted ShellCheck and
-`select-context-test.sh` passed. Full canonical verification is pending on the clean committed
-source revision.
+`select-context-test.sh` passed before the full canonical run recorded below.
+
+## Selector duplicate-key correction — exact-tip verification — 2026-12-20
+
+The clean source commit `f92195845bb70309cf6eb614a7c9215f1e263295` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with
+**34 passed, 0 failed, 0 skipped**, from `2026-12-20T22:48:04Z` to `22:52:46Z` (4m42s). Evidence
+records that exact revision, `source_state=unchanged`, `outcome=pass`, and SHA-256
+`b2edde77df6f55740f013828168d680caca2bc24eccc15334f11ea085580efb4`. The focused selector test,
+Bash syntax, targeted ShellCheck, candidate version check and `git diff --check` also passed before
+the full suite. Mission Controller recorded 50 successful resolutions and 50 rejected contenders.
+`clarity.sh resume --evidence` confirmed the matching revision and retained acceptance as
+unestablished. The user-journey supporting report marked all 13 supporting sets PASS, while all 13
+journey acceptances remain NOT ESTABLISHED. Linux verification and contention, actual-client
+acceptance, effective native controls and independent review remain open; no hosted CI or real
+client was invoked. Raw evidence remains private; this documents tested source `f921958`, not the
+later evidence-summary commit.
