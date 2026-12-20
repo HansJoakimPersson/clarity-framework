@@ -1838,6 +1838,11 @@ the matching revision and left acceptance unestablished. Linux, current-candidat
 actual-client journeys, effective native controls and independent acceptance remain open; no hosted
 CI was started. Raw evidence remains private.
 
+After the full run, `benchmark-test.sh` also passed with macOS system Bash 3.2.57 using a temporary
+PATH shim only for child Bash calls. The `benchmark.sh` and `benchmark-test.sh` Git blobs match the
+tested source revision exactly. This adds shell compatibility evidence for the corrected final-PID
+read; it does not establish Linux behavior.
+
 ### Current Mission Controller/Runner verification boundary — 2026-12-20
 
 The canonical 34/34 run on source `bfa5b2da47f172ea38b117a80711ec43756ae912` includes passing

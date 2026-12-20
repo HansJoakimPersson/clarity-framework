@@ -553,3 +553,8 @@ the expected process-identity diagnostic. Synthetic OpenPGP and consumer lifecyc
 via the authorized host IPC path with disposable keys. This remains deterministic local evidence;
 AT-10–13 are explicitly unverified, and Linux, effective native controls and independent acceptance
 remain open. Hosted CI was not started; raw evidence remains private.
+
+The focused `benchmark-test.sh` was also run successfully under macOS system Bash 3.2.57. Both the
+collector and test blobs match `8e5ac0d025973ae3fbe48a158caf2112e10b8c17`, the canonical-suite source
+revision; the 3.2.57 test did not alter framework files. This is supplementary macOS compatibility
+evidence, not Linux verification or real-client acceptance.

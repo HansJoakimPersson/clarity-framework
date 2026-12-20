@@ -562,3 +562,9 @@ the benchmark test reached and checked exact live-PID rejection for complete `RU
 `INTERRUPTED` records. `clarity.sh resume --evidence` confirmed the revision and left acceptance
 unestablished. This does not close LD-01/03: Linux, historical failure root cause, real-client
 acceptance, effective native controls and independent review remain open. No hosted CI was started.
+
+After the full suite, `benchmark-test.sh` passed under macOS system Bash 3.2.57. The
+`benchmark.sh` and `benchmark-test.sh` blob IDs are identical between the tested source revision
+`8e5ac0d025973ae3fbe48a158caf2112e10b8c17` and the documentation-only HEAD at test time. The
+temporary child-Bash shim was removed. This verifies the changed read path under both Bash 5.3.20
+and Bash 3.2.57 on macOS, not Linux.
