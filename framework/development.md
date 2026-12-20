@@ -1934,3 +1934,21 @@ historical 442/443 root cause, actual-client acceptance, effective native contro
 review remain open. No hosted CI was started. This source revision is the tested revision; any
 subsequent evidence-summary commit is documentation-only and is not represented as a tested source
 revision.
+
+## Offline snapshot incomplete-copy recovery — 2026-12-20
+
+The follow-up failure-injection test confirms that a copy which writes some content and then
+returns an error leaves the reserved destination available for inspection, reports that the
+snapshot is incomplete, and does not print a successful checkout record. The focused test and
+ShellCheck pass. Clean source revision `0f1f6126e15d83ccd16e7db75170f8c280023e2d` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. The run started at `2026-12-20T20:25:37Z` and finished at
+`2026-12-20T20:31:02Z` (5m25s). Evidence records the same revision, `source_state=unchanged` and
+`outcome=pass`; its SHA-256 is
+`feb6812e45f70365705b92af73784a1964f06b9b2df1db51262df20e404831e7`. `clarity.sh resume --evidence`
+confirmed the matching revision and kept acceptance unestablished. Synthetic OpenPGP checks used
+disposable test material; no owner keyring or GPG configuration was used. Linux verification,
+current Linux contention, historical runs 442/443 root cause, actual-client acceptance, effective
+native controls and independent review remain open. No hosted CI was started. This evidence is
+bound to `0f1f612`; the following documentation-only evidence commit is not claimed as tested at its
+own revision.

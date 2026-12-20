@@ -632,3 +632,17 @@ matching-revision evidence and kept acceptance unestablished. Linux, current Lin
 historical 442/443 root cause, actual-client acceptance, effective native controls and independent
 review remain open. No hosted CI was started; subsequent evidence-summary commits are not
 represented as tested source revisions.
+
+## Offline snapshot incomplete-copy recovery — 2026-12-20
+
+The failed-copy injection now confirms that a partial reserved destination remains available for
+inspection, receives an explicit incomplete-snapshot diagnostic, and never produces a success
+record. Focused test and ShellCheck pass. Exact source revision
+`0f1f6126e15d83ccd16e7db75170f8c280023e2d` passed the canonical suite on Darwin-arm64: **34 passed,
+0 failed, 0 skipped** in 5m25s. Private evidence binds to that exact revision with
+`source_state=unchanged`, `outcome=pass`, and SHA-256
+`feb6812e45f70365705b92af73784a1964f06b9b2df1db51262df20e404831e7`; `clarity.sh resume --evidence`
+confirmed the relationship and left acceptance unestablished. No hosted CI was started. Linux,
+current Linux contention, historical 442/443 root cause, real-client acceptance, effective native
+controls and independent review remain open. The evidence-summary commit is documentation-only and
+is not claimed as tested at its own revision.
