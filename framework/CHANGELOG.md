@@ -77,6 +77,11 @@ tag, so an untagged heading is not an installable stable release.
   inconclusive when an isolated Codex turn failed before completion; keep security/scope failures intact.
   The new deterministic regression passes; the exact correction revision also passed 34/34 local
   canonical checks on Darwin-arm64. AT-13 itself remains unverified.
+- **Verification:** Synchronized source `b0227ec32129c5776c8970afd8b7740b7c73ddef` passed all
+  34 canonical local checks on Darwin-arm64 with zero failures or skips. A restricted attempt was
+  33/34 because disposable synthetic OpenPGP key generation could not reach its GPG agent; the full
+  run used reviewed local IPC without changing GnuPG configuration or using the owner's keyring.
+  Linux, independent review and actual-client acceptance remain open.
 - **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
   and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
   release and hosted CI remain outside this mandate.

@@ -2125,3 +2125,20 @@ on Darwin-arm64: **34 passed, 0 failed, 0 skipped** in 4m47s
 the matching revision and retained acceptance as unestablished. Linux and actual-client acceptance
 remain open; no hosted CI was started. This records the tested source; the later evidence-summary
 commit is not claimed as tested at its own revision.
+
+## Canonical exact-tip verification — 2026-12-20, synchronized stabilization tip
+
+The synchronized clean source revision `b0227ec32129c5776c8970afd8b7740b7c73ddef` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with
+**34 passed, 0 failed, 0 skipped**, from `2026-12-20T22:32:33Z` to `22:37:18Z` (4m45s).
+The private evidence records the exact revision, `source_state=unchanged`, `outcome=pass`, and
+SHA-256 `be78e533190e887a51f32c89dbe76ea36424b0ad72b15a04b4b53370387057db`. A preceding restricted
+run on the same revision was 33/34 because disposable synthetic OpenPGP key generation could not
+connect to `gpg-agent`; the complete run used the reviewed local IPC test path without using the
+owner keyring or changing GnuPG configuration. Mission Controller recorded 50 successful
+resolutions and 50 rejected contenders. `clarity.sh resume --evidence` confirmed the matching
+revision, and the user-journey supporting report marked 13/13 supporting sets PASS while retaining
+all 13 journey outcomes as NOT ESTABLISHED. Linux verification and contention, actual-client
+acceptance, effective native controls, independent review and the historical Ubuntu failure causes
+remain open. No hosted CI or real client was invoked. Raw evidence remains private; this record
+documents tested source `b0227ec`, not the later documentation commit.
