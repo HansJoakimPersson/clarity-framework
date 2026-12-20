@@ -50,6 +50,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Benchmark integrity:** Terminate collector PID input with a newline so Bash reads the final
   process identity. Reject live/ambiguous PIDs in `RUNNING` and `INTERRUPTED` attempts; exercise
   complete fixtures and assert the specific process-identity diagnostic.
+- **Verification:** The canonical 34-command suite passed on corrected source
+  `8e5ac0d025973ae3fbe48a158caf2112e10b8c17` on Darwin arm64. Linux and real-client acceptance
+  remain open.
 - **Verification:** The canonical 34-command suite passed on source
   `bfa5b2da47f172ea38b117a80711ec43756ae912` on Darwin arm64 using the approved host path for
   synthetic GnuPG IPC. Linux and real-client acceptance remain open.

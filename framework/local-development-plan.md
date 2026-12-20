@@ -547,6 +547,18 @@ attempt artifacts, and the collector wrote its PID list without a final newline.
 therefore skipped the final PID at EOF, allowing live identities through. The collector now prints
 a newline before translating the PID list; both complete fixtures require the process-specific
 rejection. The focused benchmark test and ShellCheck over 68 scripts passed after the change. The
-exact-source canonical suite remains to be run. This correction supersedes the earlier assumption
+exact-source canonical suite is recorded below. This correction supersedes the earlier assumption
 that the first interrupted-PID regression proved the process check. Raw test fixtures remain
 temporary.
+
+## Full verification after PID-list EOF correction — 2026-12-20
+
+The canonical `bash framework/scripts/verify-local.sh --evidence <private-file>` run on clean source
+`8e5ac0d025973ae3fbe48a158caf2112e10b8c17` passed **34/34, 0 failed, 0 skipped** in 5m45s on
+Darwin arm64. Evidence SHA-256 is
+`a30eb0f9da087419bc045074b455937dbc73e92569f3ea6fe7ab6be27f433a6a`; it records the same source
+revision and `source_state=unchanged`. The run used approved host GnuPG IPC with disposable keys;
+the benchmark test reached and checked exact live-PID rejection for complete `RUNNING` and
+`INTERRUPTED` records. `clarity.sh resume --evidence` confirmed the revision and left acceptance
+unestablished. This does not close LD-01/03: Linux, historical failure root cause, real-client
+acceptance, effective native controls and independent review remain open. No hosted CI was started.

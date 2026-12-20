@@ -540,3 +540,16 @@ the same revision was 33/34 because GnuPG agent IPC was denied; the successful c
 the approved host execution path and disposable synthetic keys. This verifies deterministic local
 checks only. AT-10–13 remain explicitly unverified; Linux, effective native controls and independent
 review remain open. No hosted CI was started and raw evidence remains private.
+
+## Follow-up — exact-revision suite after PID-list EOF correction — 2026-12-20
+
+The clean source revision `8e5ac0d025973ae3fbe48a158caf2112e10b8c17` passed the canonical
+`bash framework/scripts/verify-local.sh --evidence <private-file>` suite on Darwin arm64: **34
+passed, 0 failed, 0 skipped** in 5m45s. Evidence reports the same source revision,
+`source_state=unchanged`, and `outcome=pass`; sanitized evidence SHA-256 is
+`a30eb0f9da087419bc045074b455937dbc73e92569f3ea6fe7ab6be27f433a6a`. This run includes complete
+benchmark fixtures proving live PIDs in both `RUNNING` and `INTERRUPTED` states are rejected with
+the expected process-identity diagnostic. Synthetic OpenPGP and consumer lifecycle checks passed
+via the authorized host IPC path with disposable keys. This remains deterministic local evidence;
+AT-10–13 are explicitly unverified, and Linux, effective native controls and independent acceptance
+remain open. Hosted CI was not started; raw evidence remains private.

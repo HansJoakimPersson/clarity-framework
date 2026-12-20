@@ -1805,8 +1805,8 @@ lacked required attempt metadata and could fail before reaching the process chec
 complete, it also exposed that the collector wrote the final PID without a newline, so Bash `read`
 skipped that record at EOF. The collector now terminates the PID list with a newline; complete
 `RUNNING` and `INTERRUPTED` fixtures assert the process-specific rejection. The focused benchmark
-test and ShellCheck over 68 scripts passed after this correction; its canonical full suite remains
-to be recorded. This is deterministic harness-integrity evidence, not real-client benchmark evidence.
+test and ShellCheck over 68 scripts passed after this correction; the canonical suite result is
+recorded below. This is deterministic harness-integrity evidence, not real-client benchmark evidence.
 
 ### Canonical suite after interrupted-process correction — 2026-12-20
 
@@ -1823,6 +1823,20 @@ GnuPG setting involved. The command
 and kept acceptance unestablished. Linux, current-candidate Linux contention, actual-client journeys,
 effective native controls and independent acceptance remain open; no hosted CI was started. Raw
 evidence remains private.
+
+### Canonical suite after process-identity read correction — 2026-12-20
+
+On clean source revision `8e5ac0d025973ae3fbe48a158caf2112e10b8c17`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** in 5m45s on Darwin arm64. Evidence records `source_state=unchanged`, `outcome=pass`,
+and the same revision; its SHA-256 is
+`a30eb0f9da087419bc045074b455937dbc73e92569f3ea6fe7ab6be27f433a6a`. The run used the approved
+host path for synthetic GnuPG IPC; all nine OpenPGP signature scenarios and consumer lifecycle
+checks passed with disposable keys. The benchmark test now reaches and asserts the exact rejection
+for live PIDs in both `RUNNING` and `INTERRUPTED` states. `clarity.sh resume --evidence` confirmed
+the matching revision and left acceptance unestablished. Linux, current-candidate Linux contention,
+actual-client journeys, effective native controls and independent acceptance remain open; no hosted
+CI was started. Raw evidence remains private.
 
 ### Current Mission Controller/Runner verification boundary — 2026-12-20
 
