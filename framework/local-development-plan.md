@@ -589,3 +589,11 @@ Read-only GitHub Actions metadata confirms run `49489123341` completed successfu
 `release-consistency` was skipped for the non-tag push. This closes the earlier unknown-final-status
 note for run 445 only. It is not current-candidate evidence and does not resolve runs 442/443. No
 workflow was started or rerun.
+
+## Current PR and workflow checkpoint — 2026-12-20
+
+Read-only GitHub inspection found draft PR #12 still open from `fix/4.8-stabilization` to
+`main`, now at head `1b104630a12d6b2965d6ac564ea7bee03362b9c2`. The API reports no review decision
+and no status checks. `gh run list --commit 1b104630a12d6b2965d6ac564ea7bee03362b9c2` returned no
+workflow runs. No PR state or workflow was changed. The PR remains a draft and this observation
+does not authorize integration.

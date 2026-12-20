@@ -1873,6 +1873,11 @@ successfully for source `c69587c5f1c9866681142fd55768fd929638cfe2`. Both Ubuntu 
 historical CI evidence for that revision only and neither verifies the current candidate nor
 resolves the distinct failures in runs 442 and 443. No workflow was dispatched or rerun.
 
+The current draft PR #12 remains open to `main` from `fix/4.8-stabilization` at
+`1b104630a12d6b2965d6ac564ea7bee03362b9c2`, with no review decision or status checks in the
+read-only API response. No Actions run exists for that commit. The PR was not modified and remains
+unapproved for integration.
+
 ## Canonical suite on the synchronized documentation tip — 2026-12-20
 
 The clean source revision `7e3df81009a543c500d262e464a2bb28f74294c7` passed

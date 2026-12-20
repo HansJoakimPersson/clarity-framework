@@ -70,6 +70,8 @@ tag, so an untagged heading is not an installable stable release.
 - **Maintainer evidence:** Confirm historical workflow run 445 completed with Ubuntu and macOS
   regression jobs passing; release consistency was skipped on the non-tag push. This does not
   replace current-candidate verification or resolve runs 442/443.
+- **Maintainer evidence:** Refresh PR #12 and workflow status: the draft remains open against
+  `main` with no review decision or checks, and no workflow ran for the latest evidence commit.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight
