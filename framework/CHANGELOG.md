@@ -15,6 +15,9 @@ tag, so an untagged heading is not an installable stable release.
 
 - **Selector safety:** Inspect Git-ignored nested technology manifests before narrowing starter
   context. Ignore package manifests inside `node_modules` so dependency trees do not force fallback.
+- **Selector safety:** Reject duplicate JSON object keys in a Zotero manifest before using `jq`;
+  parsers that normalize duplicate keys could otherwise select a starter context from ambiguous
+  project evidence. The new selector regression covers this fallback.
 - **Offline snapshot safety:** Atomically reserve the destination directory so a concurrent
   destination creator cannot receive a falsely successful nested checkout. Failed copies identify
   the retained incomplete destination for inspection.

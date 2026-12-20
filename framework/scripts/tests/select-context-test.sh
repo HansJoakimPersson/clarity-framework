@@ -104,6 +104,10 @@ expect rest zotero-plugin all uncertain-task
 mkdir nested
 (cd nested && expect ui unknown all repository-root-not-selected)
 test -z "$(git status --porcelain)"
+fixture duplicate-manifest
+printf '{"applications":{"other":{"id":"other@example.invalid"}},"applications":{"zotero":{"id":"fixture@example.invalid"}}}\n' > manifest.json
+save
+expect ui unknown all unsupported-or-ambiguous-manifest
 fixture other
 printf '{"name":"example"}\n' > manifest.json
 save

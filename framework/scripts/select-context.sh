@@ -115,6 +115,31 @@ done
 zotero=no
 if [ -f "$lab/manifest.json" ]; then
   command -v jq >/dev/null || fallback manifest-parser-unavailable
+  command -v python3 >/dev/null || fallback manifest-parser-unavailable
+  # jq intentionally normalizes duplicate object keys to one value. Reject duplicate keys first
+  # so ambiguous project metadata cannot justify selecting a narrower starter context. Python is
+  # used only as a standard-library parser; if unavailable, the advisory selector falls back to all.
+  if ! python3 - "$lab/manifest.json" 2>/dev/null <<'PY'
+import json
+import sys
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate object key")
+        result[key] = value
+    return result
+
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as source:
+        json.load(source, object_pairs_hook=unique_object)
+except (OSError, UnicodeError, ValueError):
+    sys.exit(1)
+PY
+  then
+    fallback unsupported-or-ambiguous-manifest
+  fi
   jq -e 'type=="object"' "$lab/manifest.json" >/dev/null 2>&1 || fallback invalid-manifest
   if jq -e '(.applications.zotero // .browser_specific_settings.zotero) | type=="object"' "$lab/manifest.json" >/dev/null 2>&1; then
     zotero=yes

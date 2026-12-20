@@ -2156,3 +2156,17 @@ classified it INCONCLUSIVE. Usage is unknown, not zero; effective controls are u
 remains unverified. The sanitized event artifact hash is recorded in the existing proportional
 workflow acceptance report; raw artifacts remain private. Claude Code 2.1.332 is installed but not
 authenticated in this environment. No global settings or permissions were changed.
+
+## Selector duplicate-key ambiguity correction — 2026-12-20
+
+A disposable clean Zotero project with two top-level `applications` keys reproduced an unsafe
+advisory narrowing: `jq` retained the last key and `select-context.sh --task ui` selected only
+`zotero-plugin` with `reason=explicit-boundaries-and-root-evidence`. That input is ambiguous and
+must keep all context. The selector now checks the manifest with Python's standard-library JSON
+parser and an `object_pairs_hook` that rejects duplicate keys before running `jq`. If Python 3 is
+unavailable, the optional selector falls back to all context with `manifest-parser-unavailable`;
+ordinary project work does not acquire a new required runtime. The existing selector regression
+now includes the reproduced duplicate-key fixture and requires the conservative
+`unsupported-or-ambiguous-manifest` fallback. Bash syntax, targeted ShellCheck and
+`select-context-test.sh` passed. Full canonical verification is pending on the clean committed
+source revision.
