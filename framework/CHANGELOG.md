@@ -17,8 +17,9 @@ tag, so an untagged heading is not an installable stable release.
   smoke-test failures print the captured verifier output for cross-platform investigation.
 - **Maintainer guidance:** Show the required remote and branch arguments in the CF-HANDOFF-01
   synchronization instructions; verify the existing sync script before relying on its usage.
-- **Verification:** Record the 34/34 local framework suite on the exact current candidate SHA;
-  Linux, hosted CI and independent acceptance remain open.
+- **Verification:** Record 34/34 local framework checks on source
+  `911dd880fb112706f6454186b0d9cbc25634094b`; Linux, hosted CI and independent acceptance remain
+  open.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 - **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime

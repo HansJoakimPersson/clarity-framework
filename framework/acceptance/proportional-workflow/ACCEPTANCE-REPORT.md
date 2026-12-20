@@ -417,3 +417,20 @@ counters, not independently complete token accounting. **Disposition:** self-rev
 PASS-CANDIDATE for lifecycle ownership, two bounded cycles, provisional completion, separate audit,
 terminal state and cleanup. This is not an independent review or a complete AT-12 pass. AT-10
 through AT-13 remain unverified as complete acceptance scenarios; raw traces remain private.
+
+## Follow-up — exact-revision full framework verification — 2026-12-20
+
+On clean source commit `911dd880fb112706f6454186b0d9cbc25634094b`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** in 296 seconds. The evidence records `source_state=unchanged`, `outcome=pass`,
+and the same SHA. `bash framework/scripts/clarity.sh resume --evidence <private-file>` confirmed
+matching-revision evidence and correctly reported acceptance as unestablished. The run used macOS
+27.2.1 arm64, Bash 5.3.20, Git 2.56.1, ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2
+and Perl 5.34.1. All nine synthetic OpenPGP scenarios and the authenticated consumer lifecycle
+fixtures passed using the approved host IPC path. No owner keyring or GnuPG configuration change
+was involved. Raw evidence remains private.
+
+This is self-executed macOS evidence, not Linux, hosted CI, downstream installation, effective
+native security verification, or independent acceptance. AT-10–13 remain explicitly unverified as
+complete scenarios. This evidence record is a later documentation commit and does not change the
+tested source SHA.

@@ -158,6 +158,23 @@ jq 1.8.2; Python 3.15.2; Perl 5.34.1; Codex CLI 0.177.4; Claude Code 2.1.332. Th
 self-executed evidence only. Linux and effective native security controls remain unverified, no
 hosted CI was started, and LD-01 remains OPEN.
 
+## Follow-up full verification — 2026-12-20, after AT-12 harness correction
+
+On clean source commit `911dd880fb112706f6454186b0d9cbc25634094b`, the canonical command
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** in 296 seconds. Evidence reports `source_state=unchanged`, `outcome=pass`,
+and the same exact SHA. It ran on macOS 27.2.1 arm64 with Bash 5.3.20, Git 2.56.1, ShellCheck
+0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2 and Perl 5.34.1. The synthetic OpenPGP and
+authenticated consumer lifecycle fixtures passed using the approved host IPC path, without the
+owner keyring or a GnuPG configuration change. Mission Controller again recorded 50 successful
+resolutions and 50 rejected contenders. `clarity.sh resume --evidence <private-file>` confirmed
+matching-revision evidence and left acceptance unestablished. Raw evidence remains private.
+
+This verifies the complete deterministic suite on macOS only. Linux and the historical Ubuntu
+contention root cause remain open; no hosted CI or real downstream installation was performed.
+AT-10–13 remain behavior candidates with effective controls and independent review unverified.
+LD-01 and LD-03 remain OPEN.
+
 ## Standalone Codex CLI behavior observation — 2026-12-20
 
 AT-13 completed in a disposable project using only the installed `project-driver` skill; AT-11
