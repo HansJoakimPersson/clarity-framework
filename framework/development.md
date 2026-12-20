@@ -1733,3 +1733,16 @@ global client configuration. This explains the GPG failure in the earlier restri
 the restricted sandbox can run this fixture. No framework source changed after the tested SHA.
 Linux, current-candidate contention on Linux, hosted CI, actual-client journeys, effective native
 controls and independent acceptance remain open. No CI was started.
+
+### Current Mission Controller and Runner checks under system Bash — 2026-12-20
+
+At clean source revision `23a5470745d9232a26edc41af16a748b2f168a30`, the existing
+`skills/project-driver/tests/mission-control-test.sh` and
+`skills/project-driver/tests/mission-runner-test.sh` both passed with macOS system Bash 3.2.57.
+A temporary `bash` PATH shim routed both top-level and child Bash invocations to `/bin/bash`; it
+was stored outside the repository and removed after the checks. Mission Controller reported 50
+contention attempts, 50 successful resolutions and 50 rejected contenders. Mission Runner passed
+its lifecycle and interruption checks; its expected unresolved-cycle diagnostic confirmed that
+ownership remains for explicit recovery. This supplements the Bash 5.3.20 passes in the 34/34
+canonical run at the preceding source revision. It is macOS shell compatibility evidence, not
+current-candidate Linux contention evidence or independent review.

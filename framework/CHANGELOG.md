@@ -34,6 +34,10 @@ tag, so an untagged heading is not an installable stable release.
   Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
   Run 434's old Ubuntu diagnostic mismatch was later diagnosed and corrected; runs 442/443 remain
   unresolved after local non-reproductions, and current-candidate Linux verification remains open.
+- **Verification:** Repeat the existing Mission Controller and Mission Runner tests on source
+  `23a5470745d9232a26edc41af16a748b2f168a30` with macOS system Bash 3.2.57, routing nested Bash
+  invocations to the same shell. Both passed; Mission Controller recorded 50/50 resolutions.
+  Linux contention and the unrelated historical macOS failures remain open.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight

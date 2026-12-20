@@ -458,3 +458,13 @@ GPG failure at `daf88d5` was specific to the restricted execution path, not a re
 failure. No persistent permissions or GnuPG settings changed. Current-candidate Linux suite and
 contention checks remain open, so LD-01 and LD-03 are still open. No hosted CI or live-client
 acceptance was run.
+
+## macOS system-Bash lifecycle checks — 2026-12-20
+
+At clean source revision `23a5470745d9232a26edc41af16a748b2f168a30`, both Mission Controller and
+Mission Runner regression scripts passed with `/bin/bash` 3.2.57. A temporary PATH shim ensured
+child Bash processes used the same system shell and was removed after the run. Mission Controller
+reported 50 attempts, 50 winners and 50 rejected contenders. Mission Runner passed lifecycle and
+interruption checks, including the expected diagnostic that an unresolved cycle retains ownership
+for explicit recovery. The canonical 34/34 verification at preceding source `6d8c7f1` used Bash
+5.3.20. Both results are local macOS evidence; LD-03's Linux contention requirement remains OPEN.
