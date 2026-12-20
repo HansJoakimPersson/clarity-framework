@@ -32,6 +32,10 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** Exact source `3295948e65da8ad8a20371d3c7ededf6812b8269` passed the complete
   local manifest on Darwin-arm64: 34 passed, 0 failed, 0 skipped. The no-runtime upgrade case is
   deterministic signed-fixture evidence; Linux and live-client acceptance remain open.
+- **Add-skill review:** Exercise the documented managed-skill addition from an empty inventory and
+  reject a one-root name collision before writing the other root. Both disposable repository cases
+  passed; no new implementation defect was reproduced. This is local procedure evidence, not live
+  client acceptance.
 - **Verification:** The renderer path correction passed the full canonical suite on exact source
   `195e88001d46becd3dcaf25885dc7f307b231b52`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
   Linux verification and independent client acceptance remain open.

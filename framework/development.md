@@ -2265,3 +2265,15 @@ and continuity fixtures, and 50/50 synthetic Mission Controller contention. This
 deterministic evidence only; Linux, actual client acceptance, effective native controls, remote
 evidence publication and independent review remain open. The evidence report is separate from the
 tested source commit.
+
+## Managed add-skill inventory review — 2026-12-21
+
+On synchronized source `dd667b88c4c0d5db008be813cb02ce9c73ca2df7`, I extracted and executed the
+documented managed-skill addition snippet in disposable Git repositories. The positive case started
+with an empty `skills:` inventory and third-party skills in both runtime roots; it copied the
+complete `plan-driven-build` payload to both roots, updated the inventory, retained both third-party
+copies, and passed the installed-runtime verifier with smoke tests disabled. The negative case
+placed an occupied third-party path in `.claude/skills/plan-driven-build`; preflight returned 2
+before creating `.agents/skills/plan-driven-build`, and the occupied bytes remained unchanged.
+No additional defect was reproduced. This verifies the local shell procedure and runtime inventory
+transition only; it is not actual Codex/Claude client acceptance or independent review.

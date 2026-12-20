@@ -377,8 +377,10 @@ versus Git transport DNS issue as an environmental limitation, not a framework f
 Review result, 2026-12-21: the signed upgrade fixture reproduced rejection of a documentation-only
 consumer with no starter or skills. `runtime-upgrade.sh` now skips runtime-placement only for an
 empty managed/local-only inventory and does not impose the `CLAUDE.md` starter pointer without a
-starter. The regression passes in the authenticated synthetic release test. Add-skill inventory
-and the other listed hypotheses remain open pending their own evidence.
+starter. Its regression passes in the authenticated synthetic release test. The documented
+add-skill procedure was also executed from an empty inventory and against a one-root name collision;
+both disposable repository cases passed with the expected inventory transition and collision
+preservation. This is not client acceptance. Other listed hypotheses remain open pending evidence.
 The existing offline helper is optional maintainer tooling; do not expand it unless a genuine
 product need is established.
 
