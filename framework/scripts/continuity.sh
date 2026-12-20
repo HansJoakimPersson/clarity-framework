@@ -68,10 +68,10 @@ else
         observed_relation=$rel
         printf 'remote_state=observed\nobserved_revision=%s\nobserved_relation=%s\n' "$observed" "$observed_relation"
         ;;
-      2) remote_state=ref-not-found; printf 'remote_state=ref-not-found\n' ;;
-      *) remote_state=unavailable; printf 'remote_state=unavailable\n' ;;
+      2) remote_state='ref-not-found'; printf 'remote_state=ref-not-found\n' ;;
+      *) remote_state='unavailable'; printf 'remote_state=unavailable\n' ;;
     esac
-  else remote_state=not-observed; printf 'remote_state=not-observed\n'; fi
+  else remote_state='not-observed'; printf 'remote_state=not-observed\n'; fi
 fi
 # Existing owner-maintained prose record; no new mandate format and no authorization inference.
 context=docs/00-ai-context.md
@@ -133,8 +133,8 @@ else
     else
       evidence_state=matching-revision-incomplete-or-different-inventory
     fi
-  elif [ "$revision" = "$head" ]; then evidence_state=dirty-source-not-covered
-  else evidence_state=other-revision; fi
+  elif [ "$revision" = "$head" ]; then evidence_state='dirty-source-not-covered'
+  else evidence_state='other-revision'; fi
   printf 'verification_evidence=%s\n' "$evidence_state"
 fi
 printf 'evidence_publication=not-established\nacceptance=not-established\n'

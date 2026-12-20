@@ -96,6 +96,28 @@ bash framework/scripts/lint-shell.sh
 Record exact HEAD and the diagnostic file, line and SC code. Do not suppress a warning
 or mark LD-01 complete without a clean full-suite rerun.
 
+## Follow-up diagnostic and correction — 2026-12-20
+
+The supplied run is reproducible evidence for source revision `f360d13f2004819de38ce60fb7bc5f1fb1ee624c`:
+32 passed, 2 failed, 0 skipped. The common-authority failure was corrected on the remote branch
+by `f7046e321409f02c1d888de9ef5f4274b3f29838`, which compares generated starters with
+`agents/source/common/authority.txt` and retains independent semantic anchors. Its targeted
+`check-context-budgets-test.sh` passed locally after fast-forward.
+
+The captured ShellCheck diagnostics were SC2100 in `continuity.sh` and `select-context.sh`,
+SC2337 on three `printf | grep -q` checks in `journey-preflight.sh` and `verify-local.sh`, and
+SC2209 in `render-starters.sh`. The correction quotes string-valued assignments and replaces
+the three short-circuit grep pipelines with Bash here-strings. No diagnostic is suppressed.
+`lint-shell-test.sh` now proves that representative SC2100, SC2209 and SC2337 forms fail and
+that the corrected forms pass.
+
+Targeted checks passed: `continuity-test.sh`, `render-starters-test.sh`, `select-context-test.sh`,
+`clarity-cli-test.sh`, `check-context-budgets-test.sh`, `lint-shell-test.sh`, full shell lint
+(68 scripts), generated starter parity (10 profiles), and shell snippet compatibility (55 Markdown
+files). These are targeted results on the current working changes, not exact-revision evidence.
+Re-run the complete manifest on the clean committed revision; LD-01 remains OPEN until its required
+clean macOS and Linux evidence is available.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.

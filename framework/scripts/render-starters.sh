@@ -11,7 +11,7 @@ mode=check
 selection=all
 case "$#" in
   0) ;;
-  1) case "$1" in --check) ;; --write) mode=write ;; *) die 'usage: render-starters.sh [--check [NAME] | --write]' ;; esac ;;
+  1) case "$1" in --check) ;; --write) mode='write' ;; *) die 'usage: render-starters.sh [--check [NAME] | --write]' ;; esac ;;
   2) [ "$1" = --check ] || die 'usage: render-starters.sh [--check [NAME] | --write]' ;;
   4)
     [ "$1" = --preview ] && [ "$3" = --profiles ] || die 'usage: --preview NAME --profiles LIST'

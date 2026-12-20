@@ -71,14 +71,14 @@ if [ -f "$ctx" ]; then
     report UJ-10 invalid-or-incomplete-record 'Inspect the canonical AI Context; resolve metadata or ownership conflicts before setup or update.'
     exit 0
   fi
-  if printf '%s\n' "$status" | grep -Fxq 'provenance=recorded-not-authenticated'; then
+  if grep -Fxq 'provenance=recorded-not-authenticated' <<< "$status"; then
     case "$intent" in
       update)
         report UJ-07 recorded-managed-update 'Independently authenticate the recorded base and owner-selected target; use framework-update for structural migration or explicit clarity update for an isolated compatible candidate.' ;;
       diagnose)
         report UJ-10 recorded-managed-diagnosis 'Run clarity doctor; authenticate the recorded source and run clarity verify --source REPO for payload and placement evidence.' ;;
       restore)
-        if printf '%s\n' "$status" | grep -Eq '^profile=(hybrid|external)$'; then
+        if grep -Eq '^profile=(hybrid|external)$' <<< "$status"; then
           report UJ-11 recorded-local-runtime 'Stop overlapping work; authenticate the exact recorded release. Use clarity restore --source REPO for missing local-only copies, then clarity verify. Preserve differences.'
         else
           report UJ-10 no-local-only-restore-route 'Inspect drift and authenticate the recorded source. Embedded or document-only content is not automatically restored; reconcile ownership before repair.'

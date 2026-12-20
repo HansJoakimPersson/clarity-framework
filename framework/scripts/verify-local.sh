@@ -39,7 +39,7 @@ check() {
     output=$("$@" 2>&1) || rc=$?
     printf '%s\n' "$output"
     if [ "$rc" -ne 0 ]; then outcome=fail
-    elif printf '%s\n' "$output" | grep -q '^SKIP  '; then outcome=skip
+    elif grep -q '^SKIP  ' <<< "$output"; then outcome=skip
     else outcome=pass; fi
   elif "$@"; then
     if [ "$*" = 'bash framework/scripts/lint-shell.sh' ] && ! command -v shellcheck >/dev/null 2>&1; then

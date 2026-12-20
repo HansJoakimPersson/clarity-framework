@@ -112,7 +112,7 @@ if [ -n "$build" ] && [ "$zotero" = yes ]; then fallback mixed-technology; fi
 if [ "$build" = maven ] && { [ -f "$lab/settings.gradle" ] || [ -f "$lab/settings.gradle.kts" ]; }; then fallback multiple-build-manifests; fi
 if [ "$build" = gradle ] && [ -f "$lab/settings.gradle" ] && [ -f "$lab/settings.gradle.kts" ]; then fallback multiple-build-manifests; fi
 if [ -n "$build" ]; then starter=java-application
-elif [ "$zotero" = yes ]; then starter=zotero-plugin
+elif [ "$zotero" = yes ]; then starter='zotero-plugin'
 else fallback unsupported-technology; fi
 # A recorded different starter is a reconciliation signal, not authority to replace it.
 if [ -f "$lab/00-ai-context.md" ]; then

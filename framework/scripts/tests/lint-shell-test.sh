@@ -86,4 +86,41 @@ if (cd "$dirty_repo" && PATH="$SHELLCHECK_BIN:$BASE_BIN" "$LINTER" > "$TEST_ROOT
 fi
 grep -qF 'FAIL  lint-shell' "$TEST_ROOT/fail.out"
 
+# Keep the ShellCheck classes found in the local stabilization run covered. The
+# warning-producing forms must fail, while equivalent quoted/here-string forms pass.
+warning_repo=$(make_repo shellcheck-warning-classes '#!/usr/bin/env bash
+set -euo pipefail
+revision=fixture head=fixture dirty=dirty
+if [ "$revision" = "$head" ] && [ "$dirty" = clean ]; then state=matching-revision-reported
+elif [ "$revision" = "$head" ]; then state=dirty-source-not-covered
+else state=other-revision; fi
+mode=write
+value=SKIP
+if printf "%s\\n" "$value" | grep -q "^SKIP  "; then
+  printf "%s %s\\n" "$state" "$mode"
+fi
+')
+if (cd "$warning_repo" && PATH="$SHELLCHECK_BIN:$BASE_BIN" "$LINTER" > "$TEST_ROOT/warnings.out" 2>&1); then
+  printf '%s\n' 'expected ShellCheck to flag the three stabilization warning classes' >&2
+  exit 1
+fi
+for code in SC2100 SC2209 SC2337; do
+  grep -qF "$code" "$TEST_ROOT/warnings.out" || {
+    printf 'expected %s in ShellCheck regression output\n' "$code" >&2
+    exit 1
+  }
+done
+cat > "$warning_repo/scripts/sample.sh" <<'FIXED'
+#!/usr/bin/env bash
+set -euo pipefail
+state='ref-not-found'
+mode='write'
+value=SKIP
+if grep -q '^SKIP  ' <<< "$value"; then
+  printf '%s %s\n' "$state" "$mode"
+fi
+FIXED
+(cd "$warning_repo" && PATH="$SHELLCHECK_BIN:$BASE_BIN" "$LINTER" > "$TEST_ROOT/fixed.out" 2>&1)
+grep -qF 'PASS  lint-shell: 1 script(s) clean' "$TEST_ROOT/fixed.out"
+
 printf '%s\n' 'lint-shell-test: ok'

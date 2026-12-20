@@ -175,6 +175,9 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Changed
 
+- Clear all observed ShellCheck warnings without suppressions: quote string-valued status and
+  mode assignments, and use here-strings for `grep -q` status checks so `pipefail` cannot race
+  against early pipe closure. Add regression coverage for SC2100, SC2209 and SC2337.
 - Consolidate the reviewed 4.8.0 development candidate into protected `main` through signed
   integration commits; retain the Unreleased version and pending acceptance limitations.
 - Pin GitHub Actions checkout to immutable v7.0.1 after the provenance and runner-compatibility
