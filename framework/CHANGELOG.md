@@ -13,6 +13,8 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Continuity evidence:** Reject duplicate JSON object keys before interpreting local verification
+  evidence; `jq` otherwise normalizes ambiguous keys. A synthetic regression verifies rejection.
 - **Selector safety:** Inspect Git-ignored nested technology manifests before narrowing starter
   context. Ignore package manifests inside `node_modules` so dependency trees do not force fallback.
 - **Selector safety:** Reject duplicate JSON object keys in a Zotero manifest before using `jq`;

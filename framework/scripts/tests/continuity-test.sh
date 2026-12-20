@@ -106,6 +106,23 @@ jq -e --arg rev "$(git rev-parse HEAD)" --argjson count "$expected_count" '.revi
 run --evidence "$lab/pass.json"
 has verification_evidence=matching-revision-reported
 has acceptance=not-established
+# jq normalizes duplicate object keys. Evidence must reject this ambiguity before interpretation.
+python3 - "$lab/pass.json" "$lab/duplicate.json" <<'PY'
+import pathlib
+import re
+import sys
+
+source = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+source, count = re.subn(r'("schema"\s*:\s*1)', r'"schema":0, \1', source, count=1)
+if count != 1:
+    raise SystemExit("expected one schema field in generated evidence")
+pathlib.Path(sys.argv[2]).write_text(source, encoding="utf-8")
+PY
+if bash "$cli" resume --evidence "$lab/duplicate.json" > "$lab/duplicate.log" 2>&1; then
+  echo 'duplicate-key evidence accepted' >&2
+  exit 1
+fi
+grep -Fxq 'CONTINUITY BLOCKED: invalid deterministic evidence contract' "$lab/duplicate.log"
 # A plausible report with internally consistent counters but missing/repeated commands is not
 # coverage of the suite, even on the same clean revision.
 jq '.checks |= .[0:1] | .passed=1 | .failed=0 | .skipped=0 | .outcome="pass"' "$lab/pass.json" > "$lab/incomplete.json"

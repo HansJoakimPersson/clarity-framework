@@ -112,6 +112,26 @@ if [ -z "$evidence" ]; then printf 'verification_evidence=not-supplied\n'
 else
   command -v jq >/dev/null || die 'jq required for evidence inspection'
   [ -f "$evidence" ] && [ ! -L "$evidence" ] || die 'regular evidence file required'
+  # jq keeps one value when an object repeats a key. Reject ambiguous evidence before jq
+  # validates its schema or reports a revision relationship.
+  python3 - "$evidence" <<'PY' || die 'invalid deterministic evidence contract'
+import json
+import sys
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate object key")
+        result[key] = value
+    return result
+
+try:
+    with open(sys.argv[1], "r", encoding="utf-8") as source:
+        json.load(source, object_pairs_hook=unique_object)
+except (OSError, UnicodeError, ValueError):
+    sys.exit(1)
+PY
   jq -es '
     length==1 and (.[0] |
     .schema==1 and .kind=="framework-deterministic" and
