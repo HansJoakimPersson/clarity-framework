@@ -247,6 +247,20 @@ effective native permission boundary was established here. LD-04 remains open un
 real-client and consumer acceptance is independently reviewed; test fixtures do not substitute for
 that result.
 
+## Native Codex sandbox probe — 2026-12-20
+
+Codex CLI 0.177.4 was logged in, but this test did not require a model call. Using a fresh private
+temporary `CODEX_HOME`, no MCP setup, no saved user profile, and the CLI-supported built-in
+`:workspace` permission profile, the command
+`codex sandbox --permission-profile :workspace --cd <private-fixture> -- <command>` exited 71
+before the fixture command started: `sandbox-exec: sandbox_apply: Operation not permitted`. The
+outer session sandbox prevented starting macOS Seatbelt. Therefore neither the positive workspace
+write nor the negative outside-workspace write was tested, and network behavior was not tested.
+The probe file was not created; the fixture was removed. No host escalation or global setting
+change was attempted. This is an environmental limitation, not evidence that the Codex sandbox
+policy failed. Effective native controls remain unverified. The CLI's sandbox command and test use
+are documented in [OpenAI's sandbox guide](https://openai.com/index/inside-the-codex-sandbox/).
+
 ## Open pull request inventory — 2026-12-20
 
 Read-only GitHub inspection found one open pull request: draft PR #12, targeting `main`, from

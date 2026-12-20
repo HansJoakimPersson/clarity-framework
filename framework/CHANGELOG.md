@@ -209,6 +209,8 @@ tag, so an untagged heading is not an installable stable release.
   identified cases, with no reproduced product defect; live-client/native acceptance remains open.
 - Record the current open draft PR #12 tip and empty review/check state; preserve it without
   dispatching hosted CI or changing PR state.
+- Document the Codex CLI sandbox probe blocked before command execution by the outer Seatbelt
+  policy; keep effective native filesystem and network enforcement unverified.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical
