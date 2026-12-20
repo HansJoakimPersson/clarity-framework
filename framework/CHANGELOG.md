@@ -66,6 +66,11 @@ tag, so an untagged heading is not an installable stable release.
 - **Maintainer evidence:** Refresh PR #12 status at `5cb181cccc3b897de43a80a3bc1b7705cc5d1339`:
   the draft remains open without review or checks. The stabilization branch uses manual workflow
   dispatch while `main` retains automatic triggers; no workflow was dispatched.
+- **Verification:** The exact `9ae58596bc98551b88521ce334996e00696330b8` source passed the
+  canonical suite on Darwin-arm64: 34/34 with no skips. Disposable OpenPGP checks needed the
+  authorized local IPC path; Linux, current-client acceptance and independent review remain open.
+- **Maintainer evidence:** PR #12 remained draft with no review or check rollup when inspected at
+  `9ae58596bc98551b88521ce334996e00696330b8`; no hosted workflow was started.
 - **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
   and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
   release and hosted CI remain outside this mandate.

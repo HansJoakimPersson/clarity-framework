@@ -2043,7 +2043,7 @@ revision.
 ## Current PR and hosted verification status — 2026-12-20
 
 Read-only GitHub inspection after the recent signed updates reports draft PR #12 open to `main` at
-head `5cb181cccc3b897de43a80a3bc1b7705cc5d1339`, with no review decision or check rollup; no run
+head `9ae58596bc98551b88521ce334996e00696330b8`, with no review decision or check rollup; no run
 exists for this head. In the stabilization branch, `.github/workflows/verify.yml` was changed from
 `push`/`pull_request` triggers to `workflow_dispatch` with an explicit true local-verification
 confirmation input. `main` still has automatic `push`/`pull_request` triggers. The trigger change is
@@ -2058,9 +2058,7 @@ current candidate.
 
 The local machine is Darwin-arm64. Docker is installed but its local API socket denies access;
 Podman, Colima, Lima and QEMU are absent. No permission was broadened. Current-candidate Linux
-regressions and 50-attempt contention therefore remain unverified. The current local macOS suite
-passed 34/34 on source `1ae71910`; independent review, actual-client acceptance and the historical
-442/443 causes remain open. No remote CI was initiated and PR #12 was not changed.
+regressions remain unverified. No remote CI was initiated and PR #12 was not changed.
 
 ## Java starter PMD guidance consolidation — 2026-12-20
 
@@ -2083,3 +2081,19 @@ supporting sets PASS, while all 13 journey acceptances remain NOT ESTABLISHED. N
 hosted CI was invoked. Linux, independent review, actual-client journeys, effective native controls
 and historical run 442/443 causes remain open; the evidence-summary commit is not claimed as tested
 at its own revision.
+
+## Canonical exact-tip verification — 2026-12-20
+
+On clean source `9ae58596bc98551b88521ce334996e00696330b8`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** on Darwin-arm64. It ran from `2026-12-20T21:59:00Z` to `2026-12-20T22:03:50Z`
+(4m50s). Evidence records the exact source revision, `source_state=unchanged`, `outcome=pass`,
+and SHA-256 `1c9f7b1b4fcaa80ea3ca9a55fd860fe79e05bc3bfbae6f17d26bd6b957c18262`. Mission Controller
+recorded 50/50 successful resolutions and 50/50 rejected contenders. The first run in the
+restricted process was 33/34 because disposable synthetic OpenPGP key generation could not connect
+to its `gpg-agent`; the full rerun used the authorized local IPC path and passed all nine signature
+scenarios without using the owner keyring or changing GnuPG configuration. `clarity.sh resume`
+confirmed the matching evidence revision and kept acceptance unestablished. Linux, independent
+review, actual-client acceptance, effective native controls and historical run 442/443 causes remain
+open; no hosted CI was started. This evidence binds to the tested source; the follow-up documentation
+commit is not claimed as tested at its own revision.

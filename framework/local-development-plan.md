@@ -713,7 +713,7 @@ claimed as tested at its own revision.
 ## Current PR and hosted verification status — 2026-12-20
 
 Read-only GitHub inspection after the recent signed updates found draft PR #12 open from
-`fix/4.8-stabilization` to `main` at `5cb181cccc3b897de43a80a3bc1b7705cc5d1339`; no review
+`fix/4.8-stabilization` to `main` at `9ae58596bc98551b88521ce334996e00696330b8`; no review
 decision or check rollup is present and `gh run list --commit` returned none. In the draft branch,
 the existing workflow was changed from automatic `push`/`pull_request` triggers to manual
 `workflow_dispatch` with a required true local-verification confirmation input. `main` retains its
@@ -750,3 +750,19 @@ PASS (supporting checks only), while all 13 journey acceptances remain NOT ESTAB
 client or hosted workflow was invoked. Linux, actual-client acceptance, independent review, effective
 native controls and historical 442/443 causes remain open. This documents the tested source; the
 subsequent evidence-summary commit is not claimed as tested at its own revision.
+
+## Canonical exact-tip verification — 2026-12-20
+
+On clean source `9ae58596bc98551b88521ce334996e00696330b8`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** on Darwin-arm64 in 4m50s (`2026-12-20T21:59:00Z`–`22:03:50Z`). Evidence has
+`source_state=unchanged`, `outcome=pass`, and SHA-256
+`1c9f7b1b4fcaa80ea3ca9a55fd860fe79e05bc3bfbae6f17d26bd6b957c18262`. Mission Controller reported
+50 successful resolutions and 50 rejected contenders. A restricted-process attempt on the same
+revision was 33/34 because disposable synthetic OpenPGP key generation could not reach its GPG
+agent. The full-suite rerun used the authorized local IPC path, passed all nine signature scenarios,
+and used neither the owner keyring nor changed GnuPG configuration. `clarity.sh resume --evidence`
+recognized the exact matching revision and preserved acceptance as unestablished. Linux, independent
+review, actual-client acceptance, effective native controls, and historical run 442/443 causes remain
+open; no hosted CI was started. Raw evidence remains private, and this section records tested source
+`9ae5859`, not the later documentation commit.
