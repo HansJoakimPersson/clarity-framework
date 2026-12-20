@@ -373,9 +373,26 @@ changing the benchmark. See [adaptive evaluation](acceptance/user-journeys/adapt
    authority. Reconcile next step and blockers; repeat until release gates and long-term
    acceptance criteria are met.
 
-The next concrete action is LD-01, not another feature. Direct Git transport now succeeds through
-the authorized host path; the earlier restricted-session DNS/API failures are environmental and
-not a persistent remote-unavailability finding. The complete local suite is verified on
-`911dd880fb112706f6454186b0d9cbc25634094b`; the current tip is a documentation-only descendant
-and has not had a fresh complete-suite run. Linux coverage and the historical Ubuntu contention
-root cause remain open.
+## Exact-tip suite rerun — 2026-12-20
+
+After fast-forward-only synchronization, `bash framework/scripts/sync-local.sh --remote origin
+--branch fix/4.8-stabilization` reported `SYNC current` at `daf88d5de5a2a6f6c2805b0190aafd4fe4983786`.
+The checkout was clean, with no stashes or other registered worktrees. A fresh
+`bash framework/scripts/verify-local.sh --evidence <new private absolute file outside the repository>`
+run on that exact source revision completed with **33 passed, 1 failed, 0 skipped**. The sole
+failure was `framework/scripts/tests/verify-release-source-test.sh`: synthetic OpenPGP key
+generation could not connect to `gpg-agent` IPC (`No agent running`) under the current execution
+restriction. The remaining 33 commands passed, including 50/50 Mission Controller resolutions,
+ShellCheck (68 scripts), generated starter parity, benchmark inventory, continuity, update/runtime
+and CLI tests. The verifier recorded `source_state=unchanged`, `outcome=fail` and the exact
+revision; `clarity.sh resume --evidence` accepted the revision match and kept acceptance
+unestablished. Raw log/evidence remain outside the repository. No permission or GnuPG
+configuration was changed. Environment: macOS 27.2.0 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck
+0.12.0; GnuPG 2.5.24; jq 1.8.2; Python 3.15.2; Perl 5.34.1. No real client scenario was run.
+
+This rerun replaces the prior statement that the current tip lacked fresh full-suite evidence.
+The earlier 34/34 result on `911dd880...` remains valid for that different source revision only.
+Linux execution, effective native controls, actual-client journeys, independent review and the
+historical Ubuntu contention root cause remain open. Docker is installed but its local socket is
+not accessible to this session. Next, preserve the current limitation and pursue independent
+verification that does not require changing permissions; LD-01 remains OPEN.

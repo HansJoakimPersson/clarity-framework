@@ -20,6 +20,10 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** Record 34/34 local framework checks on source
   `911dd880fb112706f6454186b0d9cbc25634094b`; Linux, hosted CI and independent acceptance remain
   open.
+- **Verification:** Record the fresh exact-tip run on `daf88d5de5a2a6f6c2805b0190aafd4fe4983786`:
+  33 passed, 1 failed, 0 skipped. The only failure is synthetic OpenPGP key generation blocked by
+  `gpg-agent` IPC in the restricted environment; do not combine this with the earlier revision's
+  34/34 result. Linux and independent acceptance remain open.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 - **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime
