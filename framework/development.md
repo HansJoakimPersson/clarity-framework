@@ -2306,3 +2306,11 @@ output. The image also lacks `ShellCheck` and Python 3, and its local Debian pac
 packages or metadata for these tools. No network package access or installation was used. Full
 Linux manifest verification therefore remains **unverified**, not failed or passed. macOS remains
 the only platform with complete 34/34 evidence on this candidate.
+
+Four additional manifest fixtures passed on the same exact source in the same offline container:
+`sh skills/plan-driven-build/tests/dispatch-test.sh`,
+`bash skills/project-driver/tests/mission-runner-test.sh`,
+`bash skills/framework-update/tests/runtime-replacement-test.sh`, and
+`bash skills/framework-update/tests/check-update-scope-test.sh`. Together with the signed
+release-source and Mission Controller checks above, these are six targeted Linux passes, not a
+substitute for complete Linux manifest evidence.

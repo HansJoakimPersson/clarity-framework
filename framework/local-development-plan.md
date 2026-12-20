@@ -385,9 +385,10 @@ The optional offline helper's source verification, clean state, destination rese
 failed-copy reporting were reviewed and its existing regression passed on `29c6c38`; no defect was
 reproduced. Keep it as optional maintainer tooling; do not expand it without a genuine product need.
 Linux targeted checks at source `3295948` passed the signed release-source fixture and 50/50
-Mission Controller contention in an offline aarch64 container. Full Linux manifest remains
-unverified because the cached image lacks `jq`, `ShellCheck`, and Python 3; package installation
-would require an external access path not used for this run.
+Mission Controller contention, dispatch, Mission Runner, runtime replacement and update-scope in an
+offline aarch64 container. Full Linux manifest remains unverified because the cached image lacks
+`jq`, `ShellCheck`, and Python 3; package installation would require an external access path not
+used for this run.
 
 ## Long-term measurable targets
 

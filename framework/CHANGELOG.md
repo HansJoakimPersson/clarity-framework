@@ -42,7 +42,8 @@ tag, so an untagged heading is not an installable stable release.
 - **Linux verification:** On exact source `3295948e65da8ad8a20371d3c7ededf6812b8269`, the signed
   release-source regression and 50-attempt Mission Controller contention test passed in an offline
   Linux/aarch64 container. The full manifest remains unverified because that cached image lacks
-  `jq`, `ShellCheck`, and Python 3; no packages were fetched or installed.
+  `jq`, `ShellCheck`, and Python 3; no packages were fetched or installed. Dispatch, Mission Runner,
+  runtime replacement and update-scope fixtures also passed on that revision.
 - **Verification:** The renderer path correction passed the full canonical suite on exact source
   `195e88001d46becd3dcaf25885dc7f307b231b52`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
   Linux verification and independent client acceptance remain open.
