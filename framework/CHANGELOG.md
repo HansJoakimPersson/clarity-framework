@@ -205,6 +205,8 @@ tag, so an untagged heading is not an installable stable release.
   client efficiency, Linux execution and exact-tip complete-suite coverage distinct.
 - Preserve the exact-tip 33/34 local verification result and GnuPG-agent IPC limitation without
   claiming the prior external OpenPGP run as an exact-revision full-suite pass.
+- Record the LD-04 audit: existing deterministic installation and ownership fixtures cover the
+  identified cases, with no reproduced product defect; live-client/native acceptance remains open.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical

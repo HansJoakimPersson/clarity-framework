@@ -228,6 +228,25 @@ the evidence as revision-matched and preserved the failed outcome. No permission
 test rerun. The earlier nine-scenario OpenPGP run on unchanged test source `911dd880` is separate
 and cannot be combined into an exact-tip full-suite PASS.
 
+## LD-04 installation/control audit — 2026-12-20
+
+Reviewed the current bootstrap and framework-update instructions, ownership parser, project
+inspection, managed-runtime verifier, placement/restore logic and their existing fixtures. The
+exact-tip evidence on `fbf8e12` shows `check-update-scope-test.sh`, `inspect-project-test.sh`,
+`verify-managed-runtime-test.sh` and `runtime-replacement-test.sh` passed. Coverage includes a
+documentation-only profile with no starter or skills, Java and Zotero profiles, empty/`none`
+inventory parsing, third-party directory preservation, rename destination collisions, refusal of
+ambiguous ownership, local drift, failed staged copy cleanup, explicit restore, missing source and
+wrong signer/downgrade cases. The signed release-source lifecycle fixture had passed within the
+separate 34/34 run on `911dd88`; its test source is unchanged since then. No implementation defect
+was established in this review, so no product correction was made.
+
+This evidence is deterministic and synthetic. The bootstrap path is a managed skill procedure,
+not an executable installer acceptance test, and no live Codex/Claude consumer installation or
+effective native permission boundary was established here. LD-04 remains open until the relevant
+real-client and consumer acceptance is independently reviewed; test fixtures do not substitute for
+that result.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
