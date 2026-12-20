@@ -686,3 +686,22 @@ tested at its own revision.
 The focused benchmark regression also passed under macOS system Bash 3.2.57 after the complete
 suite. The `benchmark.sh` and `benchmark-test.sh` blobs match the tested source revision exactly;
 this is targeted compatibility evidence, not a second full-suite result.
+
+## Benchmark artifact symlink rejection — 2026-12-20
+
+Negative fixtures reproduced two collector path-following cases: symlinked per-attempt metadata and
+a symlinked adaptive fixture repository. The collector now rejects symlinks for its allowlisted
+attempt artifacts and requires a real directory for adaptive fixture repositories. Both focused
+benchmark suites, targeted warning-level ShellCheck, Bash syntax and `git diff --check` passed.
+
+Clean source `1ae71910d8e04dfbe1a4ced2c491c3189064a023` passed the canonical
+`bash framework/scripts/verify-local.sh --evidence <private-file>` suite on Darwin-arm64 with
+**34 passed, 0 failed, 0 skipped** in 5m24s (`2026-12-20T21:15:42Z`–`21:21:06Z`). Evidence binds to
+the same revision with `source_state=unchanged`, `outcome=pass`, and SHA-256
+`9553b7b0a61ec3fd8f5374106a60ac0812eff8e292cbe06c44024fd80e1edc34`. The restricted first attempt
+was 33/34 due to blocked disposable GPG-agent IPC; the full rerun used the authorized local IPC path
+and passed all nine signature scenarios. No owner keyring or GPG configuration was used. Resume
+inspection confirmed the revision/evidence match and retained acceptance as unestablished. Linux,
+actual-client acceptance, independent review and the old run 442/443 root cause remain open. No
+hosted CI was started. This records the tested source; the later evidence-summary commit is not
+claimed as tested at its own revision.

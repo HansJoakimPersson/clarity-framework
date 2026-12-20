@@ -2012,3 +2012,26 @@ under `/bin/bash` **3.2.57** on Darwin arm64. Both the benchmark script and its 
 identical Git blob IDs at the tested source revision and this later documentation tip. This adds
 focused Bash 3.2 compatibility evidence; the 34-command suite itself ran under the configured Bash
 5.3 interpreter.
+
+## Benchmark artifact symlink rejection — 2026-12-20
+
+The collector previously followed a symlinked per-attempt metadata artifact when checking its
+prepared hash. Adaptive fixture validation also followed a symlinked `repo` directory into an
+outside location before checking fixture Git objects. New deterministic negative fixtures reproduce
+both cases. `benchmark.sh` now rejects symlinks for the allowlisted attempt artifacts it reads or
+hashes and requires adaptive fixture repositories to be real directories. The focused planned and
+adaptive benchmark tests, warning-level ShellCheck, Bash syntax and `git diff --check` passed.
+
+Clean source revision `1ae71910d8e04dfbe1a4ced2c491c3189064a023` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. The run started at `2026-12-20T21:15:42Z` and finished at
+`2026-12-20T21:21:06Z` (5m24s). Revision-bound evidence records `source_state=unchanged` and
+`outcome=pass`; its SHA-256 is
+`9553b7b0a61ec3fd8f5374106a60ac0812eff8e292cbe06c44024fd80e1edc34`. The first restricted run
+was 33/34 because synthetic OpenPGP key generation could not connect to its disposable `gpg-agent`;
+the complete rerun used the authorized local IPC path and passed all nine signature scenarios. No
+owner keyring or GPG configuration was used. `clarity.sh resume --evidence` confirmed the matching
+revision and left acceptance unestablished. Linux and real-client acceptance, historical run 442/443
+root cause and independent review remain open; no hosted CI was started. This evidence binds to the
+source commit; the subsequent documentation-only commit is not claimed as tested at its own
+revision.
