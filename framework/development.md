@@ -2213,3 +2213,8 @@ while all 13 journey acceptances remain NOT ESTABLISHED. Linux verification and 
 actual-client acceptance, effective native controls and independent review remain open; no hosted
 CI or real client was invoked. Raw evidence remains private; this documents tested source `195e880`,
 not the later evidence-summary commit.
+
+The focused renderer regression was also rerun after the canonical suite with macOS system Bash
+3.2.57, using only `/bin` and `/usr/bin` tools; it passed, including the path containing literal
+backslash-n and spaces. This is supplementary shell compatibility evidence, not a second full-suite
+run.
