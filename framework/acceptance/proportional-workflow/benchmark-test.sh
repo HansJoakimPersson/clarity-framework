@@ -552,6 +552,39 @@ if ! grep -Fq "attempt 08/1 still has process $$ or an ambiguous reused identity
   cat "$lab/interrupted-live.out" >&2
   exit 1
 fi
+cp "$plan_root/attempt-inventory.json" "$lab/failed-live-inventory.json"
+jq --argjson pid "$$" '(.attempts[]|select(.case=="04")) |= (.pids=[$pid])' \
+  "$lab/failed-live-inventory.json" > "$lab/failed-live-inventory.tmp"
+mv "$lab/failed-live-inventory.tmp" "$lab/failed-live-inventory.json"
+mkdir -p "$lab/failed-live"
+cp -R "$plan_root"/case-* "$lab/failed-live/"
+cp "$lab/failed-live-inventory.json" "$lab/failed-live/attempt-inventory.json"
+cp "$plan_root/results.tsv" "$lab/failed-live/results.tsv"
+if collect "$lab/failed-live" > "$lab/failed-live.out" 2>&1; then
+  echo 'FAIL benchmark: live process in a FAILED attempt accepted' >&2; exit 1
+fi
+if ! grep -Fq "attempt 04/1 still has process $$ or an ambiguous reused identity" \
+  "$lab/failed-live.out"; then
+  echo 'FAIL benchmark: live FAILED PID was rejected for an unexpected reason' >&2
+  cat "$lab/failed-live.out" >&2
+  exit 1
+fi
+cp "$plan_root/attempt-inventory.json" "$lab/running-no-pid-inventory.json"
+jq '(.attempts[]|select(.case=="03")) |= (.state="RUNNING"|.pids=[])' \
+  "$lab/running-no-pid-inventory.json" > "$lab/running-no-pid-inventory.tmp"
+mv "$lab/running-no-pid-inventory.tmp" "$lab/running-no-pid-inventory.json"
+mkdir -p "$lab/running-no-pid"
+cp -R "$plan_root"/case-* "$lab/running-no-pid/"
+cp "$lab/running-no-pid-inventory.json" "$lab/running-no-pid/attempt-inventory.json"
+cp "$plan_root/results.tsv" "$lab/running-no-pid/results.tsv"
+if collect "$lab/running-no-pid" > "$lab/running-no-pid.out" 2>&1; then
+  echo 'FAIL benchmark: RUNNING attempt without process identity accepted' >&2; exit 1
+fi
+grep -Fq 'active attempt 03/1 has no process identity' "$lab/running-no-pid.out" || {
+  echo 'FAIL benchmark: missing RUNNING PID was rejected for an unexpected reason' >&2
+  cat "$lab/running-no-pid.out" >&2
+  exit 1
+}
 cp "$plan_root/attempt-inventory.json" "$lab/lost-inventory.json"
 jq '.attempts|=map(select(.case!="02"))' "$lab/lost-inventory.json" > "$lab/lost-inventory.tmp"
 mv "$lab/lost-inventory.tmp" "$lab/lost-inventory.json"

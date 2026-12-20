@@ -146,10 +146,21 @@ case "$mode" in
       done
       while IFS=$'\t' read -r id rep status phase pid_list; do
         pids_file="$lab/pids"
-        printf '%s\n' "$pid_list" | tr ',' '\n' > "$pids_file"
+        if [ -n "$pid_list" ]; then
+          printf '%s\n' "$pid_list" | tr ',' '\n' > "$pids_file"
+        else
+          : > "$pids_file"
+        fi
+        while IFS= read -r pid; do
+          [ -n "$pid" ] || continue
+          if kill -0 "$pid" 2>/dev/null; then
+            die "attempt $id/$rep still has process $pid or an ambiguous reused identity"
+          fi
+        done < "$pids_file"
         dest="$root/case-$id-run-$rep"
         case "$status" in
           NOT_STARTED)
+            [ ! -s "$pids_file" ] || die "not-started attempt $id/$rep has a process identity"
             [ ! -e "$dest" ] && [ ! -L "$dest" ] ||
               die "not-started attempt $id/$rep has fixture artifacts"
             jq -cn --arg case "$id" --argjson repeat "$rep" \
@@ -175,12 +186,6 @@ case "$mode" in
             if [ "$status" != INTERRUPTED ] && [ ! -s "$pids_file" ]; then
               die "active attempt $id/$rep has no process identity; explicit review required"
             fi
-            while IFS= read -r pid; do
-              [ -n "$pid" ] || continue
-              if kill -0 "$pid" 2>/dev/null; then
-                die "attempt $id/$rep still has process $pid or an ambiguous reused identity"
-              fi
-            done < "$pids_file"
             status=INTERRUPTED
             ;;
         esac
