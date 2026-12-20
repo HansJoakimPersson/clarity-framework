@@ -21,6 +21,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Renderer portability:** Pass common and section source paths to `awk` through the environment;
   an `awk -v` assignment interpreted a backslash sequence in a valid checkout path as an escape and
   stopped starter rendering.
+- **Verification:** The renderer path correction passed the full canonical suite on exact source
+  `195e88001d46becd3dcaf25885dc7f307b231b52`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
+  Linux verification and independent client acceptance remain open.
 - **Verification:** The selector duplicate-key correction passed the exact-tip canonical suite on
   source `f92195845bb70309cf6eb614a7c9215f1e263295`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
   Linux verification, real-client acceptance and independent review remain open.

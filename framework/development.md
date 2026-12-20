@@ -2195,5 +2195,21 @@ now passes fixed common and section directories through the process environment 
 `ENVIRON`, preserving the path bytes without evaluating source content. The renderer regression now
 repeats `--check` from a copied checkout whose path contains both characters. Before correction it
 failed with `invalid profile source: electron-desktop`; after correction the regression, all-profile
-parity, adaptive preview, Bash syntax and targeted ShellCheck passed. Full canonical verification is
-pending on the clean committed source revision.
+parity, adaptive preview, Bash syntax and targeted ShellCheck passed. The full canonical result is
+recorded below.
+
+## Starter renderer path correction — exact-tip verification — 2026-12-21
+
+The clean source commit `195e88001d46becd3dcaf25885dc7f307b231b52` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with
+**34 passed, 0 failed, 0 skipped**, from `2026-12-20T22:56:33Z` to `2026-12-20T23:01:17Z`
+(4m44s UTC; it crossed midnight in Stockholm). Evidence records that exact revision,
+`source_state=unchanged`, `outcome=pass`, and SHA-256
+`a3129d48bba2e473177de179578d86d1cd87627c4571e8b6a7cee5a325d9004c`. The renderer regression
+passed as part of the full manifest; Mission Controller recorded 50 successful resolutions and 50
+rejected contenders. `clarity.sh resume --evidence` confirmed the matching revision and kept
+acceptance unestablished. The user-journey supporting report marked all 13 supporting sets PASS,
+while all 13 journey acceptances remain NOT ESTABLISHED. Linux verification and contention,
+actual-client acceptance, effective native controls and independent review remain open; no hosted
+CI or real client was invoked. Raw evidence remains private; this documents tested source `195e880`,
+not the later evidence-summary commit.
