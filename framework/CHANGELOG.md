@@ -38,6 +38,9 @@ tag, so an untagged heading is not an installable stable release.
   `23a5470745d9232a26edc41af16a748b2f168a30` with macOS system Bash 3.2.57, routing nested Bash
   invocations to the same shell. Both passed; Mission Controller recorded 50/50 resolutions.
   Linux contention and the unrelated historical macOS failures remain open.
+- **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
+  and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
+  release and hosted CI remain outside this mandate.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight

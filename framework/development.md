@@ -6,14 +6,19 @@ defines operation domains for downstream projects.
 
 ## Branches and authority
 
-**Current task (2026-12-16):** the owner requested direct repository changes after the review
-of consolidated main. Work is scoped to `fix/4.8-stabilization`, based on `7b00d33`;
-commits prepared by ChatGPT through GitHub are unsigned and require signed owner integration.
-No protected-main integration, tag, stable release, local-client acceptance or permission change
-is authorized by this task. The owner additionally directed local-first verification: do not run
-GitHub Actions until local checks have passed and hosted execution is explicitly authorized.
-The task-branch workflow is manual-only; the previous main workflow remains unchanged until
-signed integration. See the [stabilization priorities](#stabilization-priorities) below.
+**Current owner mandate (2026-12-20):** the owner explicitly authorized continued long-term
+development and synchronization with GitHub. Work remains scoped to the existing
+`fix/4.8-stabilization` branch in `HansJoakimPersson/clarity-framework`. The agent may create
+coherent local commits and publish reviewed source and sanitized evidence to that branch using the
+configured human identity, required signature and AI attribution. The mandate comes from the
+owner's explicit instruction to synchronize the repository and begin the long-term development
+objective; this paragraph is its persistent repository record. Applicable local checks and honest
+limitations must be recorded at each increment. It does not authorize protected-main integration,
+release/tag creation, hosted CI, force-push, global configuration or permission changes, credential
+changes, new paid execution, or other branches. Those operations retain their existing gates.
+This scoped decision supersedes the earlier statement that the 2026-12-15 consolidation did not
+grant ongoing publication authority; it changes no other restriction. See the
+[stabilization priorities](#stabilization-priorities) below.
 
 - `main`: protected integration branch; the 2026-12-15 consolidation places the Clarity 4.8.0
   development candidate here. The version remains Unreleased and is not an installable stable
@@ -30,9 +35,11 @@ signed integration. See the [stabilization priorities](#stabilization-priorities
 
 The 2026-12-12 instruction authorized development and publication on the existing 4.8 branch. The
 owner explicitly authorized signed consolidation into `main` and cleanup on 2026-12-15; that scoped
-decision does not start the next functional phase, accept CF-HANDOFF-01, or authorize a release.
-Wait for the next development decision, then start its task branch from the synchronized consolidated
-`main`. Preserve authorized identity, signatures, AI attribution and branch protections.
+decision did not itself start the next functional phase or authorize a release. The later
+2026-12-20 mandate above starts continued development on the existing stabilization branch and
+authorizes publication only to that branch. It does not accept CF-HANDOFF-01, authorize protected
+main integration or release, or alter the configured identity, signature, attribution or branch
+protection requirements.
 
 ## Local quick start
 
@@ -140,7 +147,9 @@ running shared tests again. It reports supporting checks, not end-to-end journey
 
 ## Handover and publication
 
-Use the read-only continuity checkpoint to inspect consolidated `main` before a new owner decision:
+At each resumed session, inspect the current authorized task branch, persistent mandate, unpublished
+work, remote state and evidence before choosing overlapping work. To inspect a protected ref, use
+the read-only continuity checkpoint:
 
 ```bash
 bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/main
@@ -164,10 +173,10 @@ owner mandate in this guide rather than inferring it from a consumer AI Context.
 Before editing, inspect current branch/revision, unmerged work, verification evidence and any
 active owner. Read the changelog and relevant existing acceptance records. Use the existing
 working tree for sequential work. At each coherent increment, update implementation, tests and
-guides together; record limitations and source revision. Use only a newly recorded owner mandate.
-After reviewing the diff, stage intended paths and commit under configured owner identity with the
-required trailer. Publish only to the explicitly authorized task branch; this consolidation
-mandate does not grant ongoing publication authority.
+guides together; record limitations and source revision. Apply the persistent mandate above only
+within its exact repository, branch and commit scope. After reviewing the diff, stage intended
+paths and commit under configured owner identity with the required trailer. Publish only to the
+explicitly authorized task branch. Protected integration and release remain separate owner gates.
 
 ```bash
 git status --short --branch

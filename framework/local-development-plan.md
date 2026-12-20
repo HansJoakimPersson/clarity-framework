@@ -468,3 +468,13 @@ reported 50 attempts, 50 winners and 50 rejected contenders. Mission Runner pass
 interruption checks, including the expected diagnostic that an unresolved cycle retains ownership
 for explicit recovery. The canonical 34/34 verification at preceding source `6d8c7f1` used Bash
 5.3.20. Both results are local macOS evidence; LD-03's Linux contention requirement remains OPEN.
+
+## Current publication mandate — 2026-12-20
+
+The owner authorized continued development and synchronization for this repository. The persistent
+scope is `HansJoakimPersson/clarity-framework`, remote `origin`, ref
+`refs/heads/fix/4.8-stabilization`, with coherent signed commits under configured human identity,
+AI-assisted attribution and sanitized evidence in the existing records. This supersedes the earlier
+statement that consolidation alone did not authorize ongoing publication. Protected `main`, releases,
+hosted CI, force-push, global settings and permission changes remain unauthorized. See the canonical
+owner mandate in [development.md](development.md#branches-and-authority).
