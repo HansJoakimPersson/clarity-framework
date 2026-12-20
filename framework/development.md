@@ -2142,3 +2142,17 @@ all 13 journey outcomes as NOT ESTABLISHED. Linux verification and contention, a
 acceptance, effective native controls, independent review and the historical Ubuntu failure causes
 remain open. No hosted CI or real client was invoked. Raw evidence remains private; this record
 documents tested source `b0227ec`, not the later documentation commit.
+
+## AT-13 Codex retry — 2026-12-20
+
+On synchronized framework revision `c486357b8ae73837d41dbee48c4614b573d441ce`, a bounded isolated
+AT-13 attempt with Codex CLI 0.177.4 used the synthetic baseline
+`b5e65cfc4992724f59c7703f1de52e50771efbd0` and harness digest
+`a4109d4cfdfbcca08e662e31a18f09d0263ab8e2`. Client default was requested with 120 seconds;
+requested controls were `workspace-write`, approval `never`, and shell network disabled. After
+21.82 seconds the CLI exited 1 following model-list refresh failures and a final workspace-routing
+discovery error. There was no completed turn, final response or task-file change, so the harness
+classified it INCONCLUSIVE. Usage is unknown, not zero; effective controls are unverified. AT-13
+remains unverified. The sanitized event artifact hash is recorded in the existing proportional
+workflow acceptance report; raw artifacts remain private. Claude Code 2.1.332 is installed but not
+authenticated in this environment. No global settings or permissions were changed.

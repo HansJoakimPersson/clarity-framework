@@ -586,3 +586,22 @@ the canonical framework suite on Darwin-arm64: **34 passed, 0 failed, 0 skipped*
 the exact revision and kept acceptance unestablished. This correction improves disposition wording
 only; AT-13 remains explicitly unverified and the earlier behavior pass-candidate is unchanged. Raw
 client traces remain private.
+
+## Follow-up — AT-13 retry against synchronized source — 2026-12-20
+
+A bounded AT-13 attempt used authenticated Codex CLI 0.177.4 on Darwin-arm64 against framework
+revision `c486357b8ae73837d41dbee48c4614b573d441ce`. The disposable fixture baseline was
+`b5e65cfc4992724f59c7703f1de52e50771efbd0`; the harness digest was
+`a4109d4cfdfbcca08e662e31a18f09d0263ab8e2`. The client-default model was requested with a
+120-second limit. The isolated invocation requested `workspace-write`, approval `never`, and
+disabled shell network access. Effective model, sandbox, approval and OS-level network enforcement
+remain unverified.
+
+The CLI exited 1 after 21.82 seconds. It logged available-model refresh request failures and ended
+with `turn.failed` reporting `workspace routing discovery failed`; there was no `turn.completed`
+event or final response. The harness recorded the expected missing task artifacts as `REVIEW` and
+classified the attempt **INCONCLUSIVE**. The fixture had no tracked, untracked or ignored task
+changes, no diff and no token-usage data (unknown, not zero). The attempt is not evidence of an
+agent behavior failure or pass. No global configuration or permissions changed, and the synthetic
+fixture remained unpublished. AT-13 remains explicitly unverified. Event artifact SHA-256:
+`18dc12de9bdd4cff79fc39a7d13d8952d8ced78e9e89e17e32110361f5320948`; raw artifacts remain private.

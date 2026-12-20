@@ -82,6 +82,10 @@ tag, so an untagged heading is not an installable stable release.
   33/34 because disposable synthetic OpenPGP key generation could not reach its GPG agent; the full
   run used reviewed local IPC without changing GnuPG configuration or using the owner's keyring.
   Linux, independent review and actual-client acceptance remain open.
+- **Acceptance evidence:** A new bounded AT-13 Codex CLI attempt against synchronized source
+  `c486357b8ae73837d41dbee48c4614b573d441ce` failed before turn completion after model refresh and
+  workspace-routing errors. The isolated fixture had no task changes; AT-13 remains unverified,
+  and effective client controls remain unverified.
 - **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
   and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
   release and hosted CI remain outside this mandate.
