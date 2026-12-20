@@ -39,6 +39,9 @@ tag, so an untagged heading is not an installable stable release.
   sandbox supports GPG IPC. Linux and independent acceptance remain open.
 - **Maintainer evidence:** Record that draft PR #12 remains open on the stabilization branch after
   publishing the exact-tip verification disposition; no review decision or CI checks were present.
+- **Maintainer evidence:** Recheck draft PR #12 at `1eb81f13543c5bb71aa38d41b9b090d2934426b6`;
+  it remains open without review or checks. The workflow is manually dispatched only. Current
+  source passed local macOS verification; Linux and independent review remain open.
 - **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system
   Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
   Run 434's old Ubuntu diagnostic mismatch was later diagnosed and corrected; runs 442/443 remain

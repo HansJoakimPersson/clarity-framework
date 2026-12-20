@@ -705,3 +705,18 @@ inspection confirmed the revision/evidence match and retained acceptance as unes
 actual-client acceptance, independent review and the old run 442/443 root cause remain open. No
 hosted CI was started. This records the tested source; the later evidence-summary commit is not
 claimed as tested at its own revision.
+
+## Current PR and hosted verification status — 2026-12-20
+
+Read-only GitHub inspection after publication found draft PR #12 open from
+`fix/4.8-stabilization` to `main` at `1eb81f13543c5bb71aa38d41b9b090d2934426b6`; no review
+decision or status checks are present. The repository's current workflow is manually dispatched
+only and requires explicit confirmation of local verification. No workflow was started. Historical
+runs 49835840913 and 49835895379 tested older source `0e6fce7`: Ubuntu passed in both, while both
+macOS jobs were cancelled with no steps; the metadata does not establish why. These runs do not
+verify current source `1ae71910`.
+
+Docker is installed locally, but the Docker API socket denies access. Podman, Colima, Lima and QEMU
+are unavailable. No permission was broadened. Linux verification and current-candidate contention
+remain open. The local macOS canonical suite passed 34/34 on source `1ae71910`; independent review,
+actual-client acceptance and historical run 442/443 causes remain open.

@@ -2035,3 +2035,22 @@ revision and left acceptance unestablished. Linux and real-client acceptance, hi
 root cause and independent review remain open; no hosted CI was started. This evidence binds to the
 source commit; the subsequent documentation-only commit is not claimed as tested at its own
 revision.
+
+## Current PR and hosted verification status — 2026-12-20
+
+Read-only GitHub inspection after publishing the benchmark correction reports draft PR #12 open to
+`main` at head `1eb81f13543c5bb71aa38d41b9b090d2934426b6`, with no review decision and no status
+checks. The existing `.github/workflows/verify.yml` is `workflow_dispatch` only and requires an
+explicit true local-verification confirmation input; no workflow was dispatched. Historical runs
+[49835840913](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49835840913) and
+[49835895379](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49835895379) were
+for older source `0e6fce7a6637b8ae0227c940c81c9189817a36ed`: each Ubuntu regression job passed, each
+macOS job was cancelled with no executed steps, and release consistency was skipped. The available
+metadata does not establish why macOS was cancelled. These outcomes neither fail nor verify the
+current candidate.
+
+The local machine is Darwin-arm64. Docker is installed but its local API socket denies access;
+Podman, Colima, Lima and QEMU are absent. No permission was broadened. Current-candidate Linux
+regressions and 50-attempt contention therefore remain unverified. The current local macOS suite
+passed 34/34 on source `1ae71910`; independent review, actual-client acceptance and the historical
+442/443 causes remain open. No remote CI was initiated and PR #12 was not changed.
