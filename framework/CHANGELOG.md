@@ -36,6 +36,9 @@ tag, so an untagged heading is not an installable stable release.
   reject a one-root name collision before writing the other root. Both disposable repository cases
   passed; no new implementation defect was reproduced. This is local procedure evidence, not live
   client acceptance.
+- **Offline snapshot review:** Recheck source-tree verification, clean checkout, atomic destination
+  reservation, raced destination preservation and failed-copy reporting. Existing implementation
+  and regression passed; no new helper or behavior was needed.
 - **Verification:** The renderer path correction passed the full canonical suite on exact source
   `195e88001d46becd3dcaf25885dc7f307b231b52`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
   Linux verification and independent client acceptance remain open.

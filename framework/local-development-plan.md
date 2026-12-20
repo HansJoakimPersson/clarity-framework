@@ -381,8 +381,9 @@ starter. Its regression passes in the authenticated synthetic release test. The 
 add-skill procedure was also executed from an empty inventory and against a one-root name collision;
 both disposable repository cases passed with the expected inventory transition and collision
 preservation. This is not client acceptance. Other listed hypotheses remain open pending evidence.
-The existing offline helper is optional maintainer tooling; do not expand it unless a genuine
-product need is established.
+The optional offline helper's source verification, clean state, destination reservation/race and
+failed-copy reporting were reviewed and its existing regression passed on `29c6c38`; no defect was
+reproduced. Keep it as optional maintainer tooling; do not expand it without a genuine product need.
 
 ## Long-term measurable targets
 

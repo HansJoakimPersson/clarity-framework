@@ -2277,3 +2277,16 @@ placed an occupied third-party path in `.claude/skills/plan-driven-build`; prefl
 before creating `.agents/skills/plan-driven-build`, and the occupied bytes remained unchanged.
 No additional defect was reproduced. This verifies the local shell procedure and runtime inventory
 transition only; it is not actual Codex/Claude client acceptance or independent review.
+
+## Offline snapshot helper review — 2026-12-21
+
+Reviewed `framework/scripts/prepare-offline-snapshot.sh` and its fixture on revision
+`29c6c380410852cf33541032405c138b06704787`. The helper hashes the extracted source into a private
+Git object store, checks the exact tree before materializing from those verified objects, and checks
+the final checkout is clean. It atomically reserves the destination after verification, so a raced
+creator is preserved without receiving a nested checkout; a failed copy reports and retains the
+reserved partial destination for inspection. The existing negative fixtures cover tree mismatch,
+mode drift, symlinks, embedded Git metadata, in-source destinations, destination races and failed
+copy. `bash framework/scripts/tests/prepare-offline-snapshot-test.sh` passed on the reviewed
+revision. No defect was reproduced and no code change was warranted. This is a local helper test,
+not release provenance or client acceptance.
