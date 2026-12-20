@@ -302,7 +302,14 @@ The isolated synthetic task was run against the Clarity source checkout at
 `plan-driven-build` skill, Mission Runner state, project remote or other managed runtime was
 present.
 
-Codex CLI 0.177.4 completed the multi-step Planned task with exit 0. The task created a small
+Codex CLI 0.177.4 completed the multi-step Planned task with exit 0 on macOS 27.2.1 arm64. The
+sanitized invocation was:
+
+```text
+codex exec --ignore-user-config --ephemeral --sandbox workspace-write --model gpt-6.2-sol --cd <disposable-fixture> --output-last-message <private-file> -
+```
+
+No run identifier or token usage was surfaced. The task created a small
 standard-library Python CLI, tests and usage documentation under explicit acceptance criteria.
 The client reported 8 tests passing; a separate invocation of
 `python3 -B -m unittest -v` also passed all 8 tests, and `git diff --check` passed. The observed
