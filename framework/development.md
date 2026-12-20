@@ -2290,3 +2290,19 @@ mode drift, symlinks, embedded Git metadata, in-source destinations, destination
 copy. `bash framework/scripts/tests/prepare-offline-snapshot-test.sh` passed on the reviewed
 revision. No defect was reproduced and no code change was warranted. This is a local helper test,
 not release provenance or client acceptance.
+
+## Linux targeted verification — 2026-12-21
+
+Using the pre-cached `maven:3.9-eclipse-temurin-21` Linux/aarch64 image with networking disabled,
+the signed release-source regression and Mission Controller's 50-contender contention regression
+both passed at exact source `3295948e65da8ad8a20371d3c7ededf6812b8269`. The contention fixture recorded
+50 successful resolutions and 50 rejected contenders. The initial release-source attempt used a
+`noexec` temporary mount and failed because Linux correctly reported archive-extracted executables
+as non-executable; rerunning with an executable temporary filesystem passed, so this was a
+container-configuration artifact, not a framework defect.
+
+The full `verify-local.sh` could not start in this image because it requires `jq` for evidence
+output. The image also lacks `ShellCheck` and Python 3, and its local Debian package cache has no
+packages or metadata for these tools. No network package access or installation was used. Full
+Linux manifest verification therefore remains **unverified**, not failed or passed. macOS remains
+the only platform with complete 34/34 evidence on this candidate.
