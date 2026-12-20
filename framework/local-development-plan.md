@@ -622,4 +622,11 @@ its checkout inside a destination created between the absence check and final `m
 publication now first reserves the path with `mkdir`, copies the verified checkout into that
 reservation, and rechecks the synthetic tree and clean state. The negative regression proves a
 competing destination is rejected and its owner note preserved. Focused test and ShellCheck pass;
-canonical exact-revision verification is pending.
+the clean source revision `f94c18d1b4ffab7cfda299fb23e86ab829d1f58d` passed the canonical suite on
+Darwin-arm64: **34 passed, 0 failed, 0 skipped** in 5m25s. Private evidence records that exact
+revision, `source_state=unchanged`, `outcome=pass` and SHA-256
+`b2101b475c46e57a07588c4f38b71769e91e91a316f888cd7eb4fa609d460249`. `clarity.sh resume` confirmed
+matching-revision evidence and kept acceptance unestablished. Linux, current Linux contention,
+historical 442/443 root cause, actual-client acceptance, effective native controls and independent
+review remain open. No hosted CI was started; subsequent evidence-summary commits are not
+represented as tested source revisions.

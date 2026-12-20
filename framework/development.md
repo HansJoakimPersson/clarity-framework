@@ -1905,7 +1905,14 @@ helper now reserves the destination with an atomic `mkdir` and copies the alread
 temporary checkout into that reserved directory, then verifies its tree and clean state. The
 regression injects a competing destination with an owner note; the helper rejects it and preserves
 the note without nesting a checkout. Focused offline-snapshot test and ShellCheck pass. Full
-canonical exact-revision verification remains pending for this correction.
+canonical exact-revision verification passed on clean source revision
+`f94c18d1b4ffab7cfda299fb23e86ab829d1f58d`: **34 passed, 0 failed, 0 skipped** in 5m25s on
+Darwin-arm64. Evidence records the same revision, `source_state=unchanged` and `outcome=pass`; its
+SHA-256 is `b2101b475c46e57a07588c4f38b71769e91e91a316f888cd7eb4fa609d460249`. The run used
+disposable synthetic GPG IPC through the approved local path and no owner keyring or GPG
+configuration. `clarity.sh resume --evidence` confirmed matching-revision evidence and kept
+acceptance unestablished. Linux and independent/client acceptance remain open. Subsequent
+evidence-summary commits are not represented as tested source revisions.
 
 ## Canonical suite on the synchronized documentation tip — 2026-12-20
 
