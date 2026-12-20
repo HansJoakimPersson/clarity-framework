@@ -498,3 +498,29 @@ exact SHA, reports `source_state=unchanged`, and has SHA-256
 the revision match. The existing journey report consumed this evidence and showed 13/13 supporting
 checks PASS, while all journey acceptance remained NOT ESTABLISHED. Linux and real-client checks
 remain open; no CI was started.
+
+## Interrupted-process benchmark correction — 2026-12-20
+
+At source `85aa8e1a3adadb99dea85d74d047aac484596c6f`, a disposable inventory marked
+`INTERRUPTED` while retaining the current live shell PID was accepted by `benchmark.sh collect`.
+Commit `bfa5b2da47f172ea38b117a80711ec43756ae912` now checks retained identities for interrupted
+records and blocks a live or ambiguous PID; the benchmark self-test has a matching negative
+regression. The focused `benchmark-test.sh`, ShellCheck across 68 scripts, candidate version check,
+context budgets, shell snippets, starter parity and `git diff --check` passed.
+
+On clean source `bfa5b2da47f172ea38b117a80711ec43756ae912`, the canonical
+`bash framework/scripts/verify-local.sh --evidence <private-file>` run passed **34/34, 0 failed,
+0 skipped** in 5m44s on Darwin arm64. Evidence SHA-256:
+`42131d094cbd796bbcec9c9ac406a4d7be164ea206cbba14892e013e53e723e5`; it records the same source
+SHA and `source_state=unchanged`. The restricted attempt at this exact revision was 33/34 due to
+GnuPG IPC; the complete run used the approved host path and disposable synthetic keys.
+`bash framework/scripts/clarity.sh resume --evidence <private-file>` confirmed the revision and
+left acceptance unestablished. Source and evidence
+summary commits `bfa5b2d` and `aa50342` are signed and published to the authorized branch; remote
+tip was independently observed as `aa50342dfee09a46547acd9125541ad6a95d7320`, and local status was
+clean and synchronized.
+
+This improves deterministic harness-integrity coverage but does not close LD-01 or LD-03 because
+current-candidate Linux verification and contention remain unavailable. AT-10–13 remain explicitly
+unverified; actual-client journeys, effective native controls and independent acceptance remain
+open. No hosted CI was started, and 4.8.0 remains Unreleased.

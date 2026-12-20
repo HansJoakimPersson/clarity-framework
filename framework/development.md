@@ -1815,7 +1815,8 @@ and the same revision; its SHA-256 is
 restricted shell was 33/34 because synthetic GnuPG could not connect to `gpg-agent` IPC. The
 canonical run used the approved host execution path with disposable IPC; all nine OpenPGP
 signature scenarios and the cache/lifecycle regressions passed, with no owner keyring or global
-GnuPG setting involved. `clarity.sh resume --evidence` confirmed the matching revision and kept
-acceptance unestablished. Linux, current-candidate Linux contention, actual-client journeys,
+GnuPG setting involved. The command
+`bash framework/scripts/clarity.sh resume --evidence <private-file>` confirmed the matching revision
+and kept acceptance unestablished. Linux, current-candidate Linux contention, actual-client journeys,
 effective native controls and independent acceptance remain open; no hosted CI was started. Raw
 evidence remains private.
