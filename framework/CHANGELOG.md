@@ -42,6 +42,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Maintainer evidence:** Recheck draft PR #12 at `1eb81f13543c5bb71aa38d41b9b090d2934426b6`;
   it remains open without review or checks. The workflow is manually dispatched only. Current
   source passed local macOS verification; Linux and independent review remain open.
+- **Verification:** Run-442 benchmark and run-443 managed-runtime fixtures also pass individually
+  at their exact historical commits under macOS system Bash 3.2.57. The hosted failures remain
+  unexplained; this does not establish current Linux verification.
 - **Java starter:** Move duplicated Maven/Gradle PMD guidance to the required dependency-policy
   section and increment the starter revision; preserve its optional-use and verification rules.
 - **Verification:** Java starter render/adaptive-context/selector tests, 10-profile parity, context

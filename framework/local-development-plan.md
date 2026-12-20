@@ -541,6 +541,10 @@ CI was started. Read-only logs for historical runs 442/443 are now available: ru
 installed-smoke subprocess without preserving the child's output. Each exact-commit targeted test
 passed once in a local temporary worktree; this does not explain either CI failure. Later harness
 diagnostic improvements and the current exact-tip pass are containment/observability evidence only.
+To check a Bash-version hypothesis, each exact historical regression was also run once from an
+isolated clone at its recorded commit under macOS system Bash 3.2.57, routing nested Bash calls
+through a temporary shim; both passed. This narrows the local reproduction comparison but does not
+reproduce the hosted runner or resolve either root cause.
 LD-03 remains open for Linux contention and failure-recovery evidence, and both historical causes
 remain unresolved.
 

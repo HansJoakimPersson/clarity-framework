@@ -1871,6 +1871,10 @@ the installed-runtime `--smoke yes` subprocess. The child's output had been redi
 being preserved on failure, so its specific failure is unavailable. Each test was then run once in
 a temporary worktree at the exact recorded commit (`689afbf` and `b7fc8e8`, respectively); both
 passed in this local macOS environment. These non-reproductions do not explain the CI failures.
+To check a Bash-version hypothesis, each exact historical test was then run once from an isolated
+clone at its recorded commit under macOS system Bash 3.2.57, with nested `bash` calls routed through
+a temporary shim to the same interpreter; both passed. This does not reproduce the GitHub runner
+environment or identify either cause.
 Later changes added a benchmark failure-line trap and preserved managed-runtime smoke output, and
 the current exact-tip suite passes, but neither establishes the original causes. Keep both runs
 unresolved. No workflow was started or rerun during this review.
