@@ -61,6 +61,9 @@ tag, so an untagged heading is not an installable stable release.
   complete fixtures and assert the specific process-identity diagnostic.
 - **Benchmark integrity:** Reject live process identities in terminal attempt states and reject
   `RUNNING` attempts with an empty PID list; add regressions for both contradictory states.
+- **Benchmark privacy and integrity:** Reject symlinks for allowlisted attempt artifacts and
+  adaptive fixture repositories so the collector does not read or hash files outside the evidence
+  root; add deterministic negative fixtures.
 - **Verification:** The benchmark process-state correction passed the full local suite on source
   `12c94a8ce510861877735fd1fc2fc1058c5dcb79`: 34 passed, zero failed or skipped on Darwin-arm64.
   Evidence SHA-256: `29c343f2dd5946b196d941b20e968c4e9ddbffca554932e5239fcbdd6b0a68b4`.

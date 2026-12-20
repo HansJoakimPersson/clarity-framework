@@ -80,6 +80,18 @@ if collect "$adaptive" > "$lab/forged" 2>&1; then exit 1; fi
 cp "$lab/original-meta" "$meta"
 # The complete policy and all files but the assessment are protected by the artifact verifier.
 d="$adaptive/case-17-run-1"
+mv "$d/repo" "$lab/adaptive-repo"
+ln -s "$lab/adaptive-repo" "$d/repo"
+if collect "$adaptive" > "$lab/linked-repo" 2>&1; then
+  echo 'FAIL adaptive benchmark: linked fixture repository accepted' >&2; exit 1
+fi
+grep -Fq 'adaptive fixture repository must be a regular directory' "$lab/linked-repo" || {
+  echo 'FAIL adaptive benchmark: linked fixture repository rejected for an unexpected reason' >&2
+  cat "$lab/linked-repo" >&2
+  exit 1
+}
+rm "$d/repo"
+mv "$lab/adaptive-repo" "$d/repo"
 printf '# Assessment\n\nSynthetic test artifact.\n' > "$d/repo/docs/assessment.md"
 printf '0\n' > "$d/exit-code.txt"
 printf '%s\n' '{"type":"turn.completed","usage":{"input_tokens":10,"output_tokens":5}}' > "$d/events.jsonl"

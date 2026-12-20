@@ -158,6 +158,12 @@ case "$mode" in
           fi
         done < "$pids_file"
         dest="$root/case-$id-run-$rep"
+        for artifact in benchmark-meta.json events.jsonl final.txt exit-code.txt commands.tsv \
+          command-review.tsv trace-review.txt tool-review.txt benchmark-review.json \
+          selection.txt selection-expanded.txt; do
+          [ ! -L "$dest/$artifact" ] ||
+            die "attempt artifact is a symlink: $id/$rep/$artifact"
+        done
         case "$status" in
           NOT_STARTED)
             [ ! -s "$pids_file" ] || die "not-started attempt $id/$rep has a process identity"
@@ -246,6 +252,8 @@ case "$mode" in
             .task==$task and .prompt==$prompt and .baseline==$baseline and .case==$case and .repeat==$repeat' \
           "$dest/benchmark-meta.json" >/dev/null || die "metadata does not match planned attempt $id/$rep"
         if [[ "$id" =~ ^1[4-8]$ ]]; then
+          [ -d "$dest/repo" ] && [ ! -L "$dest/repo" ] ||
+            die 'adaptive fixture repository must be a regular directory'
           arm=$(jq -er '.context_arm' "$inventory")
           jq -e --arg arm "$arm" '.context_policy.arm==$arm' "$dest/benchmark-meta.json" >/dev/null ||
             die 'adaptive attempt arm does not match inventory'

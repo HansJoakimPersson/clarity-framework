@@ -55,7 +55,8 @@ attempt moves through `NOT_STARTED`, `PREPARING`, `PREPARED`, `RUNNING`, and a t
 Collection reports unstarted, interrupted, failed, inconclusive, completed-awaiting-review and
 independently-reviewed attempts separately. A live or ambiguous process identity blocks collection.
 Collection requires a real evidence directory and a regular, non-symlink inventory (or a regular,
-non-symlink legacy `results.tsv`); it does not follow evidence-root, inventory or legacy-result links.
+non-symlink legacy `results.tsv`); it does not follow evidence-root, inventory, legacy-result,
+allowlisted attempt-artifact or adaptive fixture-repository links.
 After confirming an interrupted attempt's recorded processes have exited, mark it explicitly:
 
 ```bash

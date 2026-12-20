@@ -446,6 +446,22 @@ ln -s "$plan_root/results.tsv" "$lab/legacy-results-link/results.tsv"
 if collect "$lab/legacy-results-link" > /dev/null 2>&1; then
   echo 'FAIL benchmark: symlink legacy results file accepted' >&2; exit 1
 fi
+mkdir -p "$lab/linked-attempt-artifact"
+cp -R "$plan_root"/case-* "$lab/linked-attempt-artifact/"
+cp "$plan_root/attempt-inventory.json" "$lab/linked-attempt-artifact/attempt-inventory.json"
+mv "$lab/linked-attempt-artifact/case-04-run-1/benchmark-meta.json" \
+  "$lab/linked-attempt-meta.json"
+ln -s "$lab/linked-attempt-meta.json" \
+  "$lab/linked-attempt-artifact/case-04-run-1/benchmark-meta.json"
+if collect "$lab/linked-attempt-artifact" > "$lab/linked-attempt-artifact.out" 2>&1; then
+  echo 'FAIL benchmark: symlinked attempt metadata accepted' >&2; exit 1
+fi
+grep -Fq 'attempt artifact is a symlink: 04/1/benchmark-meta.json' \
+  "$lab/linked-attempt-artifact.out" || {
+  echo 'FAIL benchmark: symlinked attempt metadata was rejected for an unexpected reason' >&2
+  cat "$lab/linked-attempt-artifact.out" >&2
+  exit 1
+}
 printf 'external sentinel\n' > "$lab/sentinel"
 ln -s "$lab/sentinel" "$plan_root/attempt-inventory.json.tmp"
 ln -s "$lab/sentinel" "$plan_root/results.tsv.tmp"
