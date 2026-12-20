@@ -445,3 +445,16 @@ open. The historical run 434 contention failure was subsequently diagnosed; the 
 fixture failures in runs 442/443 remain unresolved after exact-revision local non-reproductions.
 Docker is installed but its local socket is not accessible to this session. LD-01 and LD-03 remain
 OPEN pending current-candidate Linux evidence.
+
+## Current exact-revision verification — 2026-12-20
+
+The newer source revision `6d8c7f17174f7202c9c52e1667c3ddadfa56b618` is clean and its canonical
+`verify-local.sh --evidence` run completed on Darwin arm64 with **34 passed, 0 failed, 0 skipped**
+in 4m31s. The private evidence binds that same SHA, reports `source_state=unchanged`, and has
+SHA-256 `00ca1dbc13055eb1271c5a6a085a9fd40ca328656947589f04316fa234fb3bd2`. `clarity.sh resume`
+confirmed the evidence revision. This run used the approved host execution path for synthetic
+OpenPGP IPC; all nine signature scenarios passed with a disposable keyring. It shows the earlier
+GPG failure at `daf88d5` was specific to the restricted execution path, not a reproduced framework
+failure. No persistent permissions or GnuPG settings changed. Current-candidate Linux suite and
+contention checks remain open, so LD-01 and LD-03 are still open. No hosted CI or live-client
+acceptance was run.

@@ -24,6 +24,10 @@ tag, so an untagged heading is not an installable stable release.
   33 passed, 1 failed, 0 skipped. The only failure is synthetic OpenPGP key generation blocked by
   `gpg-agent` IPC in the restricted environment; do not combine this with the earlier revision's
   34/34 result. Linux and independent acceptance remain open.
+- **Verification:** On later exact source `6d8c7f17174f7202c9c52e1667c3ddadfa56b618`, the canonical
+  suite passed 34/34 with no skips on macOS using the approved host execution path. The synthetic
+  OpenPGP fixture used disposable IPC and no owner key; this does not prove that the restricted
+  sandbox supports GPG IPC. Linux and independent acceptance remain open.
 - **Maintainer evidence:** Record that draft PR #12 remains open on the stabilization branch after
   publishing the exact-tip verification disposition; no review decision or CI checks were present.
 - **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system

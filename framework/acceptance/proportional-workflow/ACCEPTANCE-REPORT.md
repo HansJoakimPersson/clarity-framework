@@ -470,3 +470,16 @@ files changed, no commit or publication occurred, and the temporary authenticati
 removed by the harness. No global settings or permissions changed. Raw client state and event
 artifacts remain private. AT-13 remains explicitly unverified; this attempt supersedes neither the
 earlier behavior pass-candidate nor the separate prior service-blocked attempt.
+
+## Follow-up — later exact-revision canonical suite — 2026-12-20
+
+The later clean source revision `6d8c7f17174f7202c9c52e1667c3ddadfa56b618` passed the complete
+`framework/scripts/verify-local.sh --evidence <private-file>` manifest on Darwin arm64: **34
+passed, 0 failed, 0 skipped**, in 4m31s. The revision-bound evidence reports `source_state=unchanged`
+and the same SHA. `clarity.sh resume --evidence` accepted the revision match and left acceptance
+unestablished. The run used the approved host execution path for synthetic GnuPG IPC; all nine
+signature scenarios passed using only disposable keys. It does not show that the restricted
+sandbox can run GPG IPC, and it does not replace the earlier 33/34 run recorded for its distinct
+source revision. No client acceptance scenario was repeated or promoted. AT-10–13 remain explicitly
+unverified; Linux, effective native controls and independent acceptance remain open. Raw evidence
+remains private.

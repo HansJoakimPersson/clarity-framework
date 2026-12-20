@@ -1713,3 +1713,23 @@ in the failure log. The same test at its exact source (`b7fc8e8`) passed locally
 reruns do not establish the original transient cause. The runtime fixture now captures and prints
 the failing child's output, and the benchmark test now reports its failure line. Keep runs 442/443
 unresolved rather than inferring a product defect or treating local non-reproduction as a fix.
+
+### Current exact-tip canonical suite — 2026-12-20
+
+On clean source revision `6d8c7f17174f7202c9c52e1667c3ddadfa56b618` at branch
+`fix/4.8-stabilization`, `bash framework/scripts/verify-local.sh --evidence <new-private-file>`
+completed on Darwin arm64 with **34 passed, 0 failed, 0 skipped** in 4m31s. The evidence reports
+`source_state=unchanged`, `outcome=pass`, and that exact revision. Its sanitized JSON SHA-256 is
+`00ca1dbc13055eb1271c5a6a085a9fd40ca328656947589f04316fa234fb3bd2`; raw evidence remains outside
+the repository. `bash framework/scripts/clarity.sh resume --evidence <private-file>` confirmed the
+same evidence revision and kept acceptance and publication unestablished.
+
+Environment: macOS 27.2.0 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck 0.12.0; GnuPG 2.5.24; jq
+1.8.2; Python 3.15.2; Perl 5.34.1. The run used the approved host execution path so its synthetic
+OpenPGP fixture could use disposable `gpg-agent` IPC. The fixture passed all nine signature
+scenarios and consumer lifecycle checks without using the owner's keyring or changing GnuPG or
+global client configuration. This explains the GPG failure in the earlier restricted run at
+`daf88d5` as an execution-boundary limitation for that invocation; it does not demonstrate that
+the restricted sandbox can run this fixture. No framework source changed after the tested SHA.
+Linux, current-candidate contention on Linux, hosted CI, actual-client journeys, effective native
+controls and independent acceptance remain open. No CI was started.
