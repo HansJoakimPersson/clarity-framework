@@ -2232,3 +2232,22 @@ checks ran in the canonical suite on source `195e88001d46becd3dcaf25885dc7f307b2
 passed 34/34. No additional lifecycle or missing-report defect was reproduced in this source review.
 This does not establish a live benchmark, actual client acceptance, measurement comparability or
 the proposed efficiency targets; those remain open.
+
+## Documentation-only cross-release upgrade correction — 2026-12-21
+
+The signed synthetic upgrade matrix covered empty local-only placement but always declared two
+managed skills. A separate documentation-only consumer with `agents-starter: none` and `skills: none`
+exposed that `runtime-upgrade.sh` still invoked the embedded/local placement verifier, which
+requires a nonempty managed inventory, and unconditionally required `CLAUDE.md` to reference an
+`AGENTS.md` starter. The candidate therefore rejected a supported no-runtime profile before staging.
+
+The upgrade path now skips placement verification only when both managed and local-only inventories
+are empty, rejects a local-only list without a managed inventory, and applies the `CLAUDE.md` starter
+contract only when a starter is recorded. The signed release regression now creates a disposable
+documentation-only Git consumer with no `AGENTS.md`, `CLAUDE.md`, or managed skill copies; it verifies
+authenticated base and target pins, AI Context version/source stamping, preservation of user-owned
+files and the original checkout, and a remote-free candidate.
+`bash framework/scripts/tests/verify-release-source-test.sh` passed with a private synthetic GPG
+keyring after local GPG-agent IPC was allowed. This is deterministic lifecycle evidence, not live
+client or Linux acceptance. Full canonical verification for the exact source revision remains
+pending.

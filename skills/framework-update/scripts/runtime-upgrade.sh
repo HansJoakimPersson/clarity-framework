@@ -60,9 +60,13 @@ head=$(git rev-parse --verify HEAD) || die 'committed project baseline required'
 # index/HEAD ownership and existing ignore rules. It does not write project files.
 metadata="$tools/metadata.sh"
 local_only=$(bash "$metadata" inventory "$ctx" local-only-skills no) || exit 2
-bash "$tools/runtime-placement.sh" --source "$base_repo" --local-only-skills "${local_only:-none}" ||
-  die 'current recorded runtime not verified'
 managed=$(bash "$metadata" inventory "$ctx" skills yes) || exit 2
+if [ -n "$managed" ]; then
+  bash "$tools/runtime-placement.sh" --source "$base_repo" --local-only-skills "${local_only:-none}" ||
+    die 'current recorded runtime not verified'
+elif [ -n "$local_only" ]; then
+  die 'local-only skills require a managed skill inventory'
+fi
 starter=$(bash "$metadata" field "$ctx" agents-starter yes) || exit 2
 [[ "$starter" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die 'invalid starter'
 case "$local_only" in none) local_only='' ;; esac
@@ -87,9 +91,11 @@ if [ "$starter" != none ]; then
   cmp -s AGENTS.md "$lab/base/agents/$starter.md" || die 'project starter differs from base'
   git show HEAD:AGENTS.md | cmp -s - AGENTS.md || die 'starter differs from HEAD'
 fi
-[ -f CLAUDE.md ] && [ ! -L CLAUDE.md ] &&
-  printf '@AGENTS.md\n' | cmp -s - CLAUDE.md || die 'CLAUDE.md requires reconciliation'
-git show HEAD:CLAUDE.md | cmp -s - CLAUDE.md || die 'CLAUDE.md differs from HEAD'
+if [ "$starter" != none ]; then
+  [ -f CLAUDE.md ] && [ ! -L CLAUDE.md ] &&
+    printf '@AGENTS.md\n' | cmp -s - CLAUDE.md || die 'CLAUDE.md requires reconciliation'
+  git show HEAD:CLAUDE.md | cmp -s - CLAUDE.md || die 'CLAUDE.md differs from HEAD'
+fi
 IFS=',' read -r -a skills <<< "$managed"
 for name in "${skills[@]}"; do
   [ -f "$lab/target/skills/$name/SKILL.md" ] || die "managed name missing or renamed: $name"

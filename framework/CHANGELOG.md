@@ -25,6 +25,10 @@ tag, so an untagged heading is not an installable stable release.
   deterministic fixtures retain missing, interrupted, failed and inconclusive attempts and withhold
   incomplete cost totals. No additional lifecycle/reporting defect was reproduced; live benchmark
   measurement and client acceptance remain open.
+- **Documentation-only upgrade:** Allow authenticated cross-release upgrade preparation when a
+  project records no managed skills or agent starter. Preserve its user files and stamp only the
+  active AI Context; signed synthetic-release regression covers the no-runtime path. Live client
+  acceptance remains open.
 - **Verification:** The renderer path correction passed the full canonical suite on exact source
   `195e88001d46becd3dcaf25885dc7f307b231b52`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
   Linux verification and independent client acceptance remain open.

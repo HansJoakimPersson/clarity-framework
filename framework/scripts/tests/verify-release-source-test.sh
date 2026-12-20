@@ -401,6 +401,37 @@ grep -F 'DOCS_REVIEW_REQUIRED:' "$lab/structural-upgrade.out" >/dev/null
 test ! -e "$lab/structural-upgrade"
 test -z "$(git -C "$project" status --porcelain)"
 printf 'PASS upgrade: signed two-release candidates for all profiles, original unchanged, structural and trust guards\n'
+# Documentation-only consumers intentionally have no starter and no managed runtime. A structural
+# upgrade must still stamp their active AI Context and retain the user's independent project files.
+docs_project="$lab/documentation-only"
+mkdir -p "$docs_project/docs"
+git -C "$docs_project" init -q
+git -C "$docs_project" config user.name Fixture
+git -C "$docs_project" config user.email fixture@example.invalid
+printf '/.DS_Store\n' > "$docs_project/.gitignore"
+cat > "$docs_project/docs/00-ai-context.md" <<CTX
+| **Framework version** | Clarity Framework v1.1.0 |
+| **Framework source** | tag=v1.1.0; tag-object=$CLARITY_RELEASE_OBJECT; commit=$runtime_commit; signer=$owner |
+agents-starter: none
+skills: none
+skill-paths: .agents/skills, .claude/skills
+CTX
+printf 'User-owned instructions.\n' > "$docs_project/README.md"
+git -C "$docs_project" add .gitignore docs/00-ai-context.md README.md
+git -C "$docs_project" commit -qm 'documentation-only baseline'
+docs_head=$(git -C "$docs_project" rev-parse HEAD)
+docs_candidate="$lab/documentation-only-upgrade"
+(cd "$docs_project" && bash "$upgrade" --base-source "$repo" --target-source "$repo" \
+  --destination "$docs_candidate")
+test "$(git -C "$docs_candidate" rev-parse HEAD)" = "$docs_head"
+test "$(git -C "$docs_project" rev-parse HEAD)" = "$docs_head"
+test ! -e "$docs_project/AGENTS.md" && test ! -e "$docs_project/CLAUDE.md"
+test ! -e "$docs_candidate/AGENTS.md" && test ! -e "$docs_candidate/CLAUDE.md"
+grep -F 'Clarity Framework v1.2.0' "$docs_candidate/docs/00-ai-context.md" >/dev/null
+grep -F "tag-object=$CLARITY_TARGET_OBJECT;" "$docs_candidate/docs/00-ai-context.md" >/dev/null
+grep -Fx 'User-owned instructions.' "$docs_candidate/README.md" >/dev/null
+test -z "$(git -C "$docs_candidate" remote)"
+printf 'PASS upgrade: documentation-only consumer without starter or managed skills\n'
 # Exercise the common entry point with the real signed fixture, not a stub.
 cli="$root/framework/scripts/clarity.sh"
 # A hybrid clone has authentic files but a staged removal of an embedded path is not a
