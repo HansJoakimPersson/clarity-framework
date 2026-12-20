@@ -1856,3 +1856,14 @@ of Linux behavior or the unresolved historical 442/443 causes.
 A fresh availability check found Docker installed but its local API socket denied access; Podman,
 Colima, Lima and QEMU are unavailable. No permission was broadened and no hosted CI was started.
 Current-candidate Linux suite and contention requirements remain open.
+
+### Historical CI metadata recheck — 2026-12-20
+
+An unauthenticated, read-only GitHub Actions API query identified run 442 as `49392489262` at
+`689afbf68490e6fce9974bd69dc7f61e73abb3a9` and run 443 as `49393087699` at
+`b7fc8e835765c2b04f5865003a779416a4c1c982`. Each reports a macOS `shell-regressions` job failure,
+an Ubuntu job success, and a skipped release-consistency job. The failed step is only identified
+as “Run framework regression tests”; unauthenticated failed-job log downloads returned HTTP 403.
+No failure diagnostic or root cause was obtained. This confirms the historical platform pattern
+and does not change the prior local non-reproduction or unresolved classification. No workflow was
+started and no credentials were used.

@@ -60,6 +60,8 @@ tag, so an untagged heading is not an installable stable release.
   synthetic GnuPG IPC. Linux and real-client acceptance remain open.
 - **Maintainer evidence:** Record current Mission Controller/Runner macOS test continuity and
   confirm Linux remains unavailable because Docker API access is denied and no local VM runtime is installed.
+- **Maintainer evidence:** Recheck public metadata for historical runs 442/443; both had macOS
+  regression failures, Ubuntu passes and skipped release checks. Failed-job log archives remain HTTP 403 without authentication.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight
