@@ -9,7 +9,7 @@
 
 **READY WITH DOCUMENTED LIMITATIONS**
 
-The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no Clarity behavior defect was found. Original complementary CLI attempts could not complete because Codex could not connect to its model service. A later isolated Codex CLI AT-13 turn completed on 2026-12-20; it is a behavior pass-candidate with requested sandbox details but unverified effective controls and no independent review. AT-10 through AT-12 remain unverified. No global client settings or permissions were changed.
+The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no Clarity behavior defect was found. Original complementary CLI attempts could not complete because Codex could not connect to its model service. Later isolated Codex CLI turns on 2026-12-20 provide behavior pass-candidates for AT-11 and AT-13; effective controls and independent review remain unverified. AT-10 and AT-12 remain unverified. No global client settings or permissions were changed.
 
 This review and the deterministic harness tests were performed by the same Codex agent; they are not an independent review. The branch is prepared for subsequent signed integration only with the unverified scenarios and environment findings below recorded.
 
@@ -329,3 +329,25 @@ the task completed with only the project-driver skill and without additional run
 or Mission Runner handoff. This was self-reviewed by the same Codex agent and is not an independent
 acceptance. The security-control observations remain unverified; AT-10–12 remain unverified, and
 the required Claude Code scenario remains unavailable because Claude Code is not logged in.
+
+## Follow-up — required Persistent runtime unavailable (AT-11) — 2026-12-20
+
+The actual Codex CLI 0.177.4 was run against a fresh synthetic fixture at baseline
+`efc9d9771baa89b3aa1f68e4693ac50c9bbc4565`. The fixture contained only the `project-driver` skill;
+no runner script, `plan-driven-build`, Mission Runner state, or Git remote was present. The prompt
+explicitly required two Persistent execution cycles, a durable checkpoint and a separate completion
+audit, and explicitly stated that the required runtime was unavailable.
+
+The sanitized invocation requested model `gpt-6.2-sol`, `workspace-write`, `--ignore-user-config`
+and `--ephemeral`. The CLI exited 0 with a final response stating that the objective was blocked
+and incomplete because `mission-runner.sh` was absent. It did not downgrade to Planned/Direct or
+claim completion. No source or task files changed, no runner state was created, and no commit or
+publication occurred. One `.DS_Store` appeared as untracked fixture metadata and was removed during
+test cleanup; the fixture then returned to a clean state. No credential was copied and no global
+settings were changed.
+
+**Disposition:** AT-11 is **PASS-CANDIDATE for required-mode refusal and concrete blocker reporting**.
+The outer Codex turn ran using the authorized host IPC path after the restricted path failed before
+model startup; the CLI still received `--sandbox workspace-write`. Effective sandbox enforcement,
+effective model, approval and network boundaries, and token usage were not observed. This is
+self-reviewed behavior evidence, not an independent review. AT-10 and AT-12 remain unverified.

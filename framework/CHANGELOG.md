@@ -180,6 +180,8 @@ tag, so an untagged heading is not an installable stable release.
   against early pipe closure. Add regression coverage for SC2100, SC2209 and SC2337.
 - Record standalone Codex CLI Planned execution evidence for a synthetic project with only the
   project-driver skill; retain effective sandbox/model and independent review as unverified.
+- Record Codex CLI behavior for a required Persistent task with no runtime: the agent reported a
+  concrete blocker and did not downgrade or claim completion; retain effective controls as unknown.
 - Record the clean 34/34 macOS local suite and 50/50 Mission Controller contention result on the
   exact tested source revision; keep Linux and the historical Ubuntu root cause open.
 - Consolidate the reviewed 4.8.0 development candidate into protected `main` through signed
