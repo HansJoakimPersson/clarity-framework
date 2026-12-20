@@ -732,3 +732,14 @@ existing 24,576-byte ceiling. `render-starters-test.sh`, `adaptive-context-test.
 snippet checks, candidate version consistency, `git diff --check`, and Maven/Gradle preview
 assertions all passed. This is measured document-byte reduction only; it makes no model-token or
 runtime-efficiency claim.
+
+The exact source commit `b399c0b12f5d2117be9cc365e70840260e26711b` passed the complete local
+canonical suite on Darwin-arm64 with **34 passed, 0 failed, 0 skipped** in 4m31s
+(`2026-12-20T21:35:33Z`–`21:40:04Z`). Revision-bound evidence has `source_state=unchanged`,
+`outcome=pass`, and SHA-256
+`84a3320ac4b2282e4e1d9e84e62fbace3699a70b2051e328c753ef672bba085c`. `clarity.sh resume --evidence`
+confirmed the exact revision match. The user-journey report marked all 13 supporting-check sets
+PASS (supporting checks only), while all 13 journey acceptances remain NOT ESTABLISHED. No live
+client or hosted workflow was invoked. Linux, actual-client acceptance, independent review, effective
+native controls and historical 442/443 causes remain open. This documents the tested source; the
+subsequent evidence-summary commit is not claimed as tested at its own revision.

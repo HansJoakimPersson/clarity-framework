@@ -48,6 +48,10 @@ tag, so an untagged heading is not an installable stable release.
   budgets, snippet safety, version consistency and Maven/Gradle preview policy checks pass. The
   generated starter is 614 bytes smaller than v1.14; this is byte reduction, not a model-token
   measurement.
+- **Verification:** The current 34-command local suite passed on exact Java-starter source
+  `b399c0b12f5d2117be9cc365e70840260e26711b` (Darwin-arm64, 34/34, zero skips); Linux and actual
+  client acceptance remain open. User-journey supporting checks pass without changing journey
+  acceptance from NOT ESTABLISHED.
 - **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system
   Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
   Run 434's old Ubuntu diagnostic mismatch was later diagnosed and corrected; runs 442/443 remain

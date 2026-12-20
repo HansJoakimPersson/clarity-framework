@@ -2065,3 +2065,14 @@ the unchanged limit). Renderer regression, adaptive-context and selector regress
 parity, context budgets, zsh-safe snippet checks, candidate version consistency and
 `git diff --check` passed. Maven and Gradle previews each show the shared PMD policy once. No shell
 implementation changed; this is a starter-content consolidation, not a measured model-token saving.
+
+The exact source commit `b399c0b12f5d2117be9cc365e70840260e26711b` passed the canonical
+`bash framework/scripts/verify-local.sh --evidence <private-file>` suite with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. It ran from `2026-12-20T21:35:33Z` to `2026-12-20T21:40:04Z`
+(4m31s). Evidence records `source_state=unchanged`, `outcome=pass`, and SHA-256
+`84a3320ac4b2282e4e1d9e84e62fbace3699a70b2051e328c753ef672bba085c`. Resume inspection matched
+the evidence to the exact source revision. The user-journey supporting report marked all 13
+supporting sets PASS, while all 13 journey acceptances remain NOT ESTABLISHED. No real client or
+hosted CI was invoked. Linux, independent review, actual-client journeys, effective native controls
+and historical run 442/443 causes remain open; the evidence-summary commit is not claimed as tested
+at its own revision.
