@@ -45,7 +45,7 @@ prepare "$lab/second" > "$lab/second.txt"
 mkdir "$lab/bin"
 cat > "$lab/bin/mkdir" <<'EOF'
 #!/usr/bin/env bash
-if [ "${1:-}" = "${RACE_DEST:-}" ]; then
+if [ "${RACE_MODE:-}" = mkdir ] && [ "${1:-}" = "${RACE_DEST:-}" ]; then
   /bin/mkdir "$RACE_DEST"
   printf 'preserve this file\n' > "$RACE_DEST/owner-note"
 fi
@@ -53,7 +53,7 @@ exec /bin/mkdir "$@"
 EOF
 chmod +x "$lab/bin/mkdir"
 race_dest=$(CDPATH='' cd -- "$lab" && pwd -P)/raced
-if env RACE_DEST="$race_dest" PATH="$lab/bin:$PATH" bash "$here/prepare-offline-snapshot.sh" \
+if env RACE_MODE=mkdir RACE_DEST="$race_dest" PATH="$lab/bin:$PATH" bash "$here/prepare-offline-snapshot.sh" \
   --source "$lab/extracted" --tree "$tree" --destination "$lab/raced" > "$lab/race-output" 2>&1; then
   printf 'destination race unexpectedly succeeded\n' >&2
   exit 1
@@ -61,4 +61,27 @@ fi
 grep -Fq 'destination appeared during verification' "$lab/race-output"
 grep -Fxq 'preserve this file' "$lab/raced/owner-note"
 [ ! -e "$lab/raced/.git" ] && [ ! -e "$lab/raced/repo/.git" ]
+# A failed copy reports and preserves the reserved partial destination for inspection.
+cat > "$lab/bin/cp" <<'EOF'
+#!/usr/bin/env bash
+if [ "${RACE_MODE:-}" = cp ] && [ "${3%/}" = "${RACE_DEST:-}" ]; then
+  /bin/cp "$@"
+  exit 1
+fi
+exec /bin/cp "$@"
+EOF
+chmod +x "$lab/bin/cp"
+partial_dest=$(CDPATH='' cd -- "$lab" && pwd -P)/partial
+if env RACE_MODE=cp RACE_DEST="$partial_dest" PATH="$lab/bin:$PATH" bash "$here/prepare-offline-snapshot.sh" \
+  --source "$lab/extracted" --tree "$tree" --destination "$lab/partial" > "$lab/partial-output" 2>&1; then
+  printf 'failed copy unexpectedly succeeded\n' >&2
+  exit 1
+fi
+grep -Fq 'OFFLINE SNAPSHOT INCOMPLETE: inspect destination before reuse or removal:' "$lab/partial-output" || {
+  cat "$lab/partial-output" >&2
+  exit 1
+}
+grep -Fq "$partial_dest" "$lab/partial-output" || { cat "$lab/partial-output" >&2; exit 1; }
+[ -d "$lab/partial/.git" ]
+grep -Fq 'checkout=' "$lab/partial-output" && exit 1
 printf 'prepare-offline-snapshot-test: ok\n'

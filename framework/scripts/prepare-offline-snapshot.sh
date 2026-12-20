@@ -17,7 +17,17 @@ dest="$parent/$name"
 case "$parent/" in "$source/"*) die 'destination must be outside source';; esac
 umask 077
 lab=$(mktemp -d "$parent/.clarity-offline.XXXXXXXX")
-trap 'rm -rf -- "$lab"' EXIT
+reserved=no
+finish() {
+  local rc=$?
+  trap - EXIT
+  if [ "$rc" -ne 0 ] && [ "$reserved" = yes ]; then
+    printf 'OFFLINE SNAPSHOT INCOMPLETE: inspect destination before reuse or removal: %s\n' "$dest" >&2
+  fi
+  rm -rf -- "$lab"
+  exit "$rc"
+}
+trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' HUP TERM
 mkdir "$lab/home" "$lab/repo"
@@ -60,8 +70,10 @@ git_safe update-ref HEAD "$commit"
 # Reserve the final name atomically. A second writer that creates it after the first check must
 # not turn mv into a successful move nested inside somebody else's directory.
 mkdir "$dest" 2>/dev/null || die 'destination appeared during verification'
+reserved=yes
 cp -pR "$lab/repo/." "$dest/" || die 'cannot publish verified snapshot into reserved destination'
 [ "$(git -C "$dest" rev-parse 'HEAD^{tree}')" = "$expected" ] || die 'published snapshot tree differs'
 [ -z "$(git -C "$dest" status --porcelain --untracked-files=all)" ] || die 'published snapshot is not clean'
+reserved=no
 printf 'source_tree=%s\nsynthetic_revision=%s\ncheckout=%s\n' "$actual" "$commit" "$dest"
 printf '%s\n' 'upstream_history=not-established' 'release_provenance=not-established' 'acceptance=not-established'
