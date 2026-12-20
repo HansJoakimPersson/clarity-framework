@@ -1858,14 +1858,22 @@ Current-candidate Linux suite and contention requirements remain open.
 
 ### Historical CI metadata recheck — 2026-12-20
 
-An unauthenticated, read-only GitHub Actions API query identified run 442 as `49392489262` at
+A read-only GitHub Actions API query identified run 442 as `49392489262` at
 `689afbf68490e6fce9974bd69dc7f61e73abb3a9` and run 443 as `49393087699` at
 `b7fc8e835765c2b04f5865003a779416a4c1c982`. Each reports a macOS `shell-regressions` job failure,
-an Ubuntu job success, and a skipped release-consistency job. The failed step is only identified
-as “Run framework regression tests”; unauthenticated failed-job log downloads returned HTTP 403.
-No failure diagnostic or root cause was obtained. This confirms the historical platform pattern
-and does not change the prior local non-reproduction or unresolved classification. No workflow was
-started and no credentials were used.
+an Ubuntu job success, and a skipped release-consistency job. A subsequent read-only
+`gh run view --log-failed` retrieved the job logs. Run 442's sequence identifies
+`framework/acceptance/proportional-workflow/benchmark-test.sh` as the sole failed command: it
+printed no success marker before the next check, and the runner reported 25 passed, one failed,
+zero skipped. Its old test had no failure-line trap, so the assertion and cause were not recorded.
+Run 443 identifies `skills/framework-update/tests/verify-managed-runtime-test.sh` at its line 39,
+the installed-runtime `--smoke yes` subprocess. The child's output had been redirected without
+being preserved on failure, so its specific failure is unavailable. Each test was then run once in
+a temporary worktree at the exact recorded commit (`689afbf` and `b7fc8e8`, respectively); both
+passed in this local macOS environment. These non-reproductions do not explain the CI failures.
+Later changes added a benchmark failure-line trap and preserved managed-runtime smoke output, and
+the current exact-tip suite passes, but neither establishes the original causes. Keep both runs
+unresolved. No workflow was started or rerun during this review.
 
 Run 445 was separately rechecked read-only with `gh run view`: run ID `49489123341` completed
 successfully for source `c69587c5f1c9866681142fd55768fd929638cfe2`. Both Ubuntu and macOS

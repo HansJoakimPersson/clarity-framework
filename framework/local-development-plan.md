@@ -536,8 +536,13 @@ later documentation-only tip.
 
 A current read-only runtime check found Docker installed but access to its local API socket denied;
 Podman, Colima, Lima and QEMU are unavailable. No security permissions were changed and no hosted
-CI was started. LD-03 remains open for current-candidate Linux contention and failure-recovery
-evidence; historical runs 442/443 also remain unresolved beyond their local non-reproductions.
+CI was started. Read-only logs for historical runs 442/443 are now available: run 442 failed in
+`benchmark-test.sh` without a preserved assertion diagnostic; run 443 failed in the managed-runtime
+installed-smoke subprocess without preserving the child's output. Each exact-commit targeted test
+passed once in a local temporary worktree; this does not explain either CI failure. Later harness
+diagnostic improvements and the current exact-tip pass are containment/observability evidence only.
+LD-03 remains open for Linux contention and failure-recovery evidence, and both historical causes
+remain unresolved.
 
 ## Benchmark process-identity regression correction — 2026-12-20
 
