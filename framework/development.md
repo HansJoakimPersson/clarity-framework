@@ -1952,3 +1952,21 @@ current Linux contention, historical runs 442/443 root cause, actual-client acce
 native controls and independent review remain open. No hosted CI was started. This evidence is
 bound to `0f1f612`; the following documentation-only evidence commit is not claimed as tested at its
 own revision.
+
+## Canonical suite on the synchronized evidence tip — 2026-12-20
+
+The clean published source revision `5b3f7f1b868ac5411fb4bc785255cf4fafe063d2` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. The run started at `2026-12-20T20:35:28Z` and finished at
+`2026-12-20T20:40:51Z` (5m23s). Evidence records the same revision, `source_state=unchanged` and
+`outcome=pass`; its SHA-256 is
+`afc3edcddcadeabd35183430ed14e56703d503e686f880a06ed4d5190a13cf02`. The Mission Controller
+fixture recorded 50 attempts, 50 successful resolutions and 50 rejected contenders. The full run
+includes the synthetic OpenPGP and consumer lifecycle checks using disposable test material; no
+owner keyring or GPG configuration was used. `clarity.sh resume --evidence` confirmed matching
+revision evidence while leaving acceptance unestablished. The matching-evidence user-journey report
+shows all 13 mappings as `PASS (supporting checks only)` and all 13 journey outcomes as
+`NOT ESTABLISHED`. This is local macOS deterministic evidence, not Linux verification, real-client
+acceptance or independent review. Historical runs 442/443 root cause, current Linux contention,
+effective native controls and actual-client acceptance remain open. No hosted CI was started. This
+evidence-summary commit is documentation-only and is not claimed as tested at its own revision.

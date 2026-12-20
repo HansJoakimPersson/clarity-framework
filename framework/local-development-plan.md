@@ -646,3 +646,17 @@ confirmed the relationship and left acceptance unestablished. No hosted CI was s
 current Linux contention, historical 442/443 root cause, real-client acceptance, effective native
 controls and independent review remain open. The evidence-summary commit is documentation-only and
 is not claimed as tested at its own revision.
+
+## Canonical exact-tip verification — 2026-12-20
+
+The published source tip `5b3f7f1b868ac5411fb4bc785255cf4fafe063d2` passed the 34-command
+canonical suite on Darwin-arm64: **34 passed, 0 failed, 0 skipped** in 5m23s. Evidence binds to
+that exact revision with `source_state=unchanged`, `outcome=pass`, and SHA-256
+`afc3edcddcadeabd35183430ed14e56703d503e686f880a06ed4d5190a13cf02`. Mission Controller reports
+50/50 successful resolutions and 50/50 rejected contenders. Synthetic OpenPGP checks passed using
+disposable test material. `clarity.sh resume --evidence` recognized the matching revision but left
+acceptance unestablished. The journey report marked supporting checks PASS and retained all 13
+journey outcomes as NOT ESTABLISHED. Linux verification and contention, historical 442/443 root
+cause, actual-client acceptance, effective native controls and independent review remain open; no
+hosted CI was started. The evidence-summary commit is documentation-only and is not claimed as
+tested at its own revision.
