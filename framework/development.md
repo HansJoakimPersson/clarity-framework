@@ -486,7 +486,8 @@ Preserve unique work and stop the affected synchronization if dirty, ahead, dive
 overlapping owner exists, or trust/permissions are uncertain. A local-ahead result is not a
 successful round trip. Fetch the exact target ref and inspect the downloaded diff. On a clean
 existing development branch, use an explicit `git pull --no-rebase --ff-only --no-autostash origin feature/proportional-workflow-execution`
-for the initial pull and then `bash framework/scripts/sync-local.sh`. Create a local tracking
+for the initial pull and then `bash framework/scripts/sync-local.sh --remote origin --branch feature/proportional-workflow-execution`.
+The sync script requires both explicit arguments and will refuse an implicit target. Create a local tracking
 branch only if absent; do not create another remote development ref. Confirm HEAD, the remote
 tracking ref and the separately observed remote ref agree; the assignment revision must be an
 ancestor. Synchronization must not invoke tests or install dependencies.

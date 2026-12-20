@@ -15,6 +15,8 @@ tag, so an untagged heading is not an installable stable release.
 
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
   smoke-test failures print the captured verifier output for cross-platform investigation.
+- **Maintainer guidance:** Show the required remote and branch arguments in the CF-HANDOFF-01
+  synchronization instructions; verify the existing sync script before relying on its usage.
 
 ### Added
 
