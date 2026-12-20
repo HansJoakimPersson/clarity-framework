@@ -63,6 +63,9 @@ tag, so an untagged heading is not an installable stable release.
   `23a5470745d9232a26edc41af16a748b2f168a30` with macOS system Bash 3.2.57, routing nested Bash
   invocations to the same shell. Both passed; Mission Controller recorded 50/50 resolutions.
   Linux contention and the unrelated historical macOS failures remain open.
+- **Maintainer evidence:** Refresh PR #12 status at `5cb181cccc3b897de43a80a3bc1b7705cc5d1339`:
+  the draft remains open without review or checks. The stabilization branch uses manual workflow
+  dispatch while `main` retains automatic triggers; no workflow was dispatched.
 - **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
   and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
   release and hosted CI remain outside this mandate.

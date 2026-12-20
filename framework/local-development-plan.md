@@ -712,10 +712,13 @@ claimed as tested at its own revision.
 
 ## Current PR and hosted verification status — 2026-12-20
 
-Read-only GitHub inspection after publication found draft PR #12 open from
-`fix/4.8-stabilization` to `main` at `1eb81f13543c5bb71aa38d41b9b090d2934426b6`; no review
-decision or status checks are present. The repository's current workflow is manually dispatched
-only and requires explicit confirmation of local verification. No workflow was started. Historical
+Read-only GitHub inspection after the recent signed updates found draft PR #12 open from
+`fix/4.8-stabilization` to `main` at `5cb181cccc3b897de43a80a3bc1b7705cc5d1339`; no review
+decision or check rollup is present and `gh run list --commit` returned none. In the draft branch,
+the existing workflow was changed from automatic `push`/`pull_request` triggers to manual
+`workflow_dispatch` with a required true local-verification confirmation input. `main` retains its
+automatic triggers. This unmerged trigger change remains for owner review at integration. No
+workflow was started. Historical
 runs 49835840913 and 49835895379 tested older source `0e6fce7`: Ubuntu passed in both, while both
 macOS jobs were cancelled with no steps; the metadata does not establish why. These runs do not
 verify current source `1ae71910`.

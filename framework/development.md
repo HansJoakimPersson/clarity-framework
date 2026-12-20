@@ -2042,10 +2042,13 @@ revision.
 
 ## Current PR and hosted verification status — 2026-12-20
 
-Read-only GitHub inspection after publishing the benchmark correction reports draft PR #12 open to
-`main` at head `1eb81f13543c5bb71aa38d41b9b090d2934426b6`, with no review decision and no status
-checks. The existing `.github/workflows/verify.yml` is `workflow_dispatch` only and requires an
-explicit true local-verification confirmation input; no workflow was dispatched. Historical runs
+Read-only GitHub inspection after the recent signed updates reports draft PR #12 open to `main` at
+head `5cb181cccc3b897de43a80a3bc1b7705cc5d1339`, with no review decision or check rollup; no run
+exists for this head. In the stabilization branch, `.github/workflows/verify.yml` was changed from
+`push`/`pull_request` triggers to `workflow_dispatch` with an explicit true local-verification
+confirmation input. `main` still has automatic `push`/`pull_request` triggers. The trigger change is
+part of the unmerged draft and remains for owner review at integration; no workflow was dispatched.
+Historical runs
 [49835840913](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49835840913) and
 [49835895379](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49835895379) were
 for older source `0e6fce7a6637b8ae0227c940c81c9189817a36ed`: each Ubuntu regression job passed, each
