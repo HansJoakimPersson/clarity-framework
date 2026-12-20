@@ -910,6 +910,28 @@ On 2026-12-14, a read-only GitHub page fetch confirmed the full upstream v7.0.1 
 matches both pins in the cached PR diff. Direct access to this repository's PR page and GitHub API
 still failed in this session, so no claim is made about its current state or checks.
 
+### Dependabot PR #11 authoritative status review — 2026-12-20
+
+Read-only GitHub API inspection now confirms PR #11 is **closed, not merged**, with head
+`79eb1e481020cb0268252085bf11f227282a3f8c`, base `d2e00c68444f7f5113a775f46776aa51fa205f4d`,
+and only `.github/workflows/verify.yml` changed. The commit is authored by `dependabot[bot]` and
+updates both checkout references to `3d3c42e5aac5ba805825da76410c181273ba90b1`; GitHub's upstream
+`actions/checkout` v7.0.1 tag resolves to that exact commit. The pinned action documents Node 24 and
+requires Actions Runner v2.327.1 or later. The recorded PR checks succeeded on GitHub-hosted Ubuntu
+and macOS (`shell-regressions` in runs 47624458201 and 47624454744); release-consistency was skipped
+because this was not a version-tag event. These checks cover the PR's then-current workflow, not
+later workflow policy.
+
+The immutable v7.0.1 pin is already present in both current `origin/main` and the stabilization
+branch. The PR itself remains unmerged. Its old base workflow has automatic `push` and
+`pull_request` triggers; current `main` still has those triggers, while the stabilization branch
+uses the owner-requested manual-only local-first workflow. Therefore the dependency update is
+already represented in source, but PR #11's green checks do not verify the stabilization workflow
+or change its hosted-CI authorization. No PR mutation or integration was performed during this
+review. This read-only status check supersedes the earlier statement that PR state and checks were
+unavailable; it does not constitute independent CF-HANDOFF-01 acceptance or authorize protected
+branch integration.
+
 ### P0 dispatch handoff interruption checkpoint — 2026-12-13
 
 Added a deterministic interruption fixture at the real nohup launch boundary in

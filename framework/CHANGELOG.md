@@ -198,6 +198,9 @@ tag, so an untagged heading is not an installable stable release.
   integration commits; retain the Unreleased version and pending acceptance limitations.
 - Pin GitHub Actions checkout to immutable v7.0.1 after the provenance and runner-compatibility
   review of Dependabot PR #11; keep the version 4.8.0 changelog Unreleased.
+- Record the authoritative status of Dependabot PR #11 as closed and unmerged, with its immutable
+  checkout pin already present in current main and the stabilization branch; distinguish its
+  successful GitHub-hosted checks from the branch's later manual-only CI policy.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical
