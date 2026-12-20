@@ -581,3 +581,11 @@ with disposable synthetic keys, without the owner keyring or a GnuPG configurati
 unestablished. Linux, current Linux contention, historical 442/443 root cause, actual-client
 acceptance, effective native controls and independent review remain open. No hosted CI was started.
 Subsequent evidence-summary commits are not represented as having been tested at their own revision.
+
+## Historical run 445 status recheck — 2026-12-20
+
+Read-only GitHub Actions metadata confirms run `49489123341` completed successfully for source
+`c69587c5f1c9866681142fd55768fd929638cfe2`. Both macOS and Ubuntu `shell-regressions` jobs passed;
+`release-consistency` was skipped for the non-tag push. This closes the earlier unknown-final-status
+note for run 445 only. It is not current-candidate evidence and does not resolve runs 442/443. No
+workflow was started or rerun.

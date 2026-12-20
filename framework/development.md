@@ -1682,9 +1682,8 @@ verification includes the 17 executable regressions, managed-runtime checks, ver
 managed-runtime checks also passed. Historical CI runs 442 and 443 had failures in those test
 processes with no confirmed root cause; cross-platform diagnostics were improved in the source
 branch. Run 444 passed on Ubuntu and macOS for `9f412fb`. Run 445 for `c69587c` was observed in
-progress on macOS at the last query; its Ubuntu regression job passed and release consistency was
-skipped for the non-tag branch push. No final workflow conclusion is recorded here. No workflow was
-manually dispatched.
+progress on macOS at the original query. Its later read-only status check is recorded in the
+historical CI recheck below. No workflow was manually dispatched.
 
 Repository cleanup removed only the local release branch whose tip was already an ancestor of
 main, four stale worktree metadata entries for missing directories, and the Dependabot source branch
@@ -1867,6 +1866,12 @@ as “Run framework regression tests”; unauthenticated failed-job log download
 No failure diagnostic or root cause was obtained. This confirms the historical platform pattern
 and does not change the prior local non-reproduction or unresolved classification. No workflow was
 started and no credentials were used.
+
+Run 445 was separately rechecked read-only with `gh run view`: run ID `49489123341` completed
+successfully for source `c69587c5f1c9866681142fd55768fd929638cfe2`. Both Ubuntu and macOS
+`shell-regressions` jobs passed; `release-consistency` was skipped on the non-tag push. This is
+historical CI evidence for that revision only and neither verifies the current candidate nor
+resolves the distinct failures in runs 442 and 443. No workflow was dispatched or rerun.
 
 ## Canonical suite on the synchronized documentation tip — 2026-12-20
 

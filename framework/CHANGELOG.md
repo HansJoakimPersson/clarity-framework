@@ -67,6 +67,9 @@ tag, so an untagged heading is not an installable stable release.
   confirm Linux remains unavailable because Docker API access is denied and no local VM runtime is installed.
 - **Maintainer evidence:** Recheck public metadata for historical runs 442/443; both had macOS
   regression failures, Ubuntu passes and skipped release checks. Failed-job log archives remain HTTP 403 without authentication.
+- **Maintainer evidence:** Confirm historical workflow run 445 completed with Ubuntu and macOS
+  regression jobs passing; release consistency was skipped on the non-tag push. This does not
+  replace current-candidate verification or resolve runs 442/443.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight
