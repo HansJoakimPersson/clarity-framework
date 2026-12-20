@@ -274,6 +274,17 @@ result was `fail`; it also could not open one local state database for integrity
 database repair, global setting change, credential readout or network workaround was attempted.
 No framework defect is inferred from this local client-health snapshot.
 
+## User-journey supporting report on matching evidence — 2026-12-20
+
+The first attempt to run `framework/acceptance/user-journeys/report.sh` from the later active HEAD
+was correctly rejected because the supplied 33/34 evidence belongs to `fbf8e12`, not the current
+documentation descendant. In a disposable temporary clone checked out exactly at `fbf8e12`, the
+same report accepted the revision-bound evidence and produced all 13 journey rows. Five journeys
+had all mapped deterministic checks pass; eight had a failed supporting check because the
+OpenPGP source test failed. Every journey remained `NOT ESTABLISHED`. The clone was removed. This
+confirms report/evidence revision binding and failure propagation only; it is not acceptance of
+any real-client end-to-end journey.
+
 ## Open pull request inventory — 2026-12-20
 
 Read-only GitHub inspection found one open pull request: draft PR #12, targeting `main`, from

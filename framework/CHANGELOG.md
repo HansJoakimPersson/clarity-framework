@@ -213,6 +213,8 @@ tag, so an untagged heading is not an installable stable release.
   policy; keep effective native filesystem and network enforcement unverified.
 - Record the redacted Codex doctor snapshot without conflating ChatGPT endpoint DNS failure with
   GitHub reachability or treating configuration status as an effective-control test.
+- Verify the journey supporting report against its matching 33/34 evidence revision; retain every
+  end-to-end journey as NOT ESTABLISHED.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical
