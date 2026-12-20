@@ -49,6 +49,9 @@ tag, so an untagged heading is not an installable stable release.
   canonical suite on correction `61a1738` passed 34/34 with no skips on macOS.
 - **Benchmark integrity:** Refuse collection when an `INTERRUPTED` attempt retains a live or
   ambiguous process identity; add a regression for a live PID attached to an interrupted record.
+- **Verification:** The canonical 34-command suite passed on source
+  `bfa5b2da47f172ea38b117a80711ec43756ae912` on Darwin arm64 using the approved host path for
+  synthetic GnuPG IPC. Linux and real-client acceptance remain open.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight

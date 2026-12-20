@@ -517,3 +517,15 @@ for symlinked inventory, evidence root and legacy results. The exact-revision us
 returned supporting PASS for all 13 mappings and NOT ESTABLISHED for all 13 journeys. No model or
 client scenario ran. Linux, native controls and independent acceptance remain open. Raw evidence
 remains private.
+
+## Follow-up — exact-revision suite after interrupted-process correction — 2026-12-20
+
+The clean source revision `bfa5b2da47f172ea38b117a80711ec43756ae912` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin arm64: **34 passed,
+0 failed, 0 skipped** in 5m44s. Evidence reports the same source revision, `source_state=unchanged`,
+and `outcome=pass`; sanitized evidence SHA-256 is
+`42131d094cbd796bbcec9c9ac406a4d7be164ea206cbba14892e013e53e723e5`. The restricted attempt at
+the same revision was 33/34 because GnuPG agent IPC was denied; the successful canonical run used
+the approved host execution path and disposable synthetic keys. This verifies deterministic local
+checks only. AT-10–13 remain explicitly unverified; Linux, effective native controls and independent
+review remain open. No hosted CI was started and raw evidence remains private.

@@ -1802,5 +1802,20 @@ checks process identities for `INTERRUPTED` records as well as `PREPARING` and `
 existing interrupted record with no process IDs remains valid, while a live or ambiguous retained
 identity blocks collection. `benchmark-test.sh` includes the live interrupted-process negative
 case. The focused benchmark test and ShellCheck over 68 scripts passed after the change; the
-canonical full suite for the resulting exact source revision remains to be run. This is a
-deterministic harness-integrity correction, not real-client benchmark evidence.
+canonical full suite is recorded below. This is a deterministic harness-integrity correction, not
+real-client benchmark evidence.
+
+### Canonical suite after interrupted-process correction — 2026-12-20
+
+On clean source revision `bfa5b2da47f172ea38b117a80711ec43756ae912`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** in 5m44s on Darwin arm64. Evidence records `source_state=unchanged`, `outcome=pass`,
+and the same revision; its SHA-256 is
+`42131d094cbd796bbcec9c9ac406a4d7be164ea206cbba14892e013e53e723e5`. The first run in the
+restricted shell was 33/34 because synthetic GnuPG could not connect to `gpg-agent` IPC. The
+canonical run used the approved host execution path with disposable IPC; all nine OpenPGP
+signature scenarios and the cache/lifecycle regressions passed, with no owner keyring or global
+GnuPG setting involved. `clarity.sh resume --evidence` confirmed the matching revision and kept
+acceptance unestablished. Linux, current-candidate Linux contention, actual-client journeys,
+effective native controls and independent acceptance remain open; no hosted CI was started. Raw
+evidence remains private.
