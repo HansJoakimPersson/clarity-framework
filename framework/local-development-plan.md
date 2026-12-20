@@ -590,6 +590,15 @@ Read-only GitHub Actions metadata confirms run `49489123341` completed successfu
 note for run 445 only. It is not current-candidate evidence and does not resolve runs 442/443. No
 workflow was started or rerun.
 
+## Selector ignored-manifest correction — 2026-12-20
+
+A disposable repository with root Maven evidence and a Git-ignored nested Zotero manifest was
+incorrectly reduced to Java-only context. The selector now checks only ignored technology-manifest
+pathspecs and conservatively falls back to all context for nested evidence, while excluding
+`node_modules` package manifests. Its regression covers a newline in the nested path and verifies
+that ignored dependency manifests do not block valid Java selection. The focused selector test and
+ShellCheck pass; canonical exact-revision verification is pending.
+
 ## Current PR and workflow checkpoint — 2026-12-20
 
 Read-only GitHub inspection found draft PR #12 still open from `fix/4.8-stabilization` to

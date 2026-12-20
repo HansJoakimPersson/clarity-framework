@@ -13,6 +13,8 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Selector safety:** Inspect Git-ignored nested technology manifests before narrowing starter
+  context. Ignore package manifests inside `node_modules` so dependency trees do not force fallback.
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
   smoke-test failures print the captured verifier output for cross-platform investigation.
 - **Maintainer guidance:** Show the required remote and branch arguments in the CF-HANDOFF-01

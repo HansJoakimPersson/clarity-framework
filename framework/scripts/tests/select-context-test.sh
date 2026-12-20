@@ -47,6 +47,24 @@ rm pending/module/pom.xml
 expect cli unknown all nested-technology-evidence
 git reset -q HEAD -- pending/module/pom.xml
 rmdir pending/module pending
+# Ignored nested manifests still identify a multi-project boundary, including unusual path bytes.
+fixture ignored-nested
+printf 'nested*/\n' > .gitignore
+printf '<project><modelVersion>4.0.0</modelVersion><artifactId>root</artifactId></project>\n' > pom.xml
+save
+mkdir $'nested\nproject'
+printf '{"applications":{"zotero":{"id":"fixture@example.invalid"}}}\n' > $'nested\nproject/manifest.json'
+git check-ignore -q $'nested\nproject/manifest.json'
+expect cli unknown all nested-technology-evidence
+# Dependency package manifests are not project-root boundaries for this pilot.
+fixture ignored-dependencies
+printf 'node_modules/\n' > .gitignore
+printf '<project><modelVersion>4.0.0</modelVersion><artifactId>root</artifactId></project>\n' > pom.xml
+save
+mkdir -p node_modules/example
+printf '{"name":"example"}\n' > node_modules/example/package.json
+git check-ignore -q node_modules/example/package.json
+expect cli java-application maven,cli explicit-boundaries-and-root-evidence
 # A staged submodule is a boundary even before it is committed.
 git update-index --add --cacheinfo "160000,$(git rev-parse HEAD),pending-submodule"
 expect cli unknown all submodule-scope

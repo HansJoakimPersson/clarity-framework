@@ -66,7 +66,6 @@ while IFS= read -r -d '' entry; do
   esac
 done < "$lab/tree"
 # Include staged and visible untracked paths, even when they are absent from HEAD.
-# Ignored untracked content and dynamic dependencies remain outside this advisory contract.
 git -c core.fsmonitor=false ls-files --stage -z > "$lab/index" || die 'cannot inspect index'
 while IFS= read -r -d '' entry; do
   case "$entry" in '160000 '*) fallback submodule-scope ;; esac
@@ -83,6 +82,21 @@ while IFS= read -r -d '' path; do
       fallback nested-technology-evidence ;;
   esac
 done < "$lab/untracked"
+# Ignored nested technology manifests are still evidence of a multi-project repository. Query
+# only the manifest pathspecs rather than enumerating every ignored build/cache file. Dependency
+# package manifests under node_modules are not project boundaries for this pilot.
+git -c core.fsmonitor=false ls-files --others --ignored --exclude-standard -z -- \
+  ':(glob)**/pom.xml' ':(glob)**/build.gradle' ':(glob)**/build.gradle.kts' \
+  ':(glob)**/settings.gradle' ':(glob)**/settings.gradle.kts' \
+  ':(glob)**/manifest.json' ':(glob)**/package.json' > "$lab/ignored" ||
+  die 'cannot inspect ignored technology manifests'
+while IFS= read -r -d '' path; do
+  case "/$path/" in */node_modules/*) continue ;; esac
+  case "$path" in
+    */pom.xml|*/build.gradle|*/build.gradle.kts|*/settings.gradle|*/settings.gradle.kts|*/manifest.json|*/package.json)
+      fallback nested-technology-evidence ;;
+  esac
+done < "$lab/ignored"
 # A concurrent change of HEAD invalidates the snapshot.
 [ "$(git rev-parse --verify HEAD)" = "$revision" ] || fallback changed-or-unsafe-evidence
 build=''

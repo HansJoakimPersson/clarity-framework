@@ -1878,6 +1878,17 @@ The current draft PR #12 remains open to `main` from `fix/4.8-stabilization` at
 read-only API response. No Actions run exists for that commit. The PR was not modified and remains
 unapproved for integration.
 
+## Selector ignored-manifest boundary — 2026-12-20
+
+A disposable repository with a committed root Maven descriptor and a Git-ignored nested Zotero
+`manifest.json` was previously reduced to Java-only starter context. `select-context.sh` now checks
+only ignored technology-manifest pathspecs and falls back to all context when it finds a nested
+manifest. It excludes package manifests under `node_modules` so ignored dependency trees do not
+force fallback. The focused regression proves both cases, including a newline in the nested
+project path; `select-context-test.sh` and ShellCheck pass. Full canonical exact-revision
+verification remains pending for the corrective commit. The selector remains advisory and does not
+establish trust or installation authority.
+
 ## Canonical suite on the synchronized documentation tip — 2026-12-20
 
 The clean source revision `7e3df81009a543c500d262e464a2bb28f74294c7` passed
