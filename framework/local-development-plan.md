@@ -478,3 +478,13 @@ AI-assisted attribution and sanitized evidence in the existing records. This sup
 statement that consolidation alone did not authorize ongoing publication. Protected `main`, releases,
 hosted CI, force-push, global settings and permission changes remain unauthorized. See the canonical
 owner mandate in [development.md](development.md#branches-and-authority).
+
+## User-journey support report — exact verified revision — 2026-12-20
+
+The existing report consumed the already collected 34/34 evidence in a detached worktree at exact
+source revision `6d8c7f17174f7202c9c52e1667c3ddadfa56b618`. All 13 journey mappings reported
+supporting checks PASS; every journey still reports `NOT ESTABLISHED`. The report command did not
+run tests or clients. An initial run from later source `20f0e1b` was rejected because the evidence
+was bound to `6d8c7f1`; rerunning only the report at that exact revision succeeded. The temporary
+worktree was removed. This validates mapping consumption, not end-to-end client behavior or
+independent acceptance.

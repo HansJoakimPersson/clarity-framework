@@ -1743,6 +1743,17 @@ the restricted sandbox can run this fixture. No framework source changed after t
 Linux, current-candidate contention on Linux, hosted CI, actual-client journeys, effective native
 controls and independent acceptance remain open. No CI was started.
 
+### User-journey supporting evidence for the same revision — 2026-12-20
+
+The existing `framework/acceptance/user-journeys/report.sh` consumed the private 34/34 evidence in
+a clean detached worktree at the exact tested source revision
+`6d8c7f17174f7202c9c52e1667c3ddadfa56b618`. It reported all 13 journeys with
+`PASS (supporting checks only)` and retained `journey_acceptance=NOT ESTABLISHED` for all 13. The
+first attempt from a later documentation revision was correctly rejected by the exact-revision
+guard; no tests were repeated. The temporary worktree was removed. These mapped fixture results
+show deterministic supporting coverage only; actual setup, clients and independent review remain
+open.
+
 ### Current Mission Controller and Runner checks under system Bash — 2026-12-20
 
 At clean source revision `23a5470745d9232a26edc41af16a748b2f168a30`, the existing

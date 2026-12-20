@@ -41,6 +41,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
   and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
   release and hosted CI remain outside this mandate.
+- **Acceptance evidence:** The revision-bound user-journey report consumed existing 34/34 evidence
+  at `6d8c7f17174f7202c9c52e1667c3ddadfa56b618`: 13/13 journeys have supporting checks PASS, while
+  all 13 end-to-end outcomes remain NOT ESTABLISHED. No acceptance scenario was run by this report.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight
