@@ -118,6 +118,25 @@ files). These are targeted results on the current working changes, not exact-rev
 Re-run the complete manifest on the clean committed revision; LD-01 remains OPEN until its required
 clean macOS and Linux evidence is available.
 
+## Revision-bound local verification — 2026-12-20
+
+On clean source commit `a9d15f73a5c30e22227b4ac0c471315ccb1f8e00`, the complete command
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed on macOS 27.2.1,
+arm64, with Bash 5.3.20, Git 2.56.1, ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2
+and Perl 5.34.1. Result: **34 passed, 0 failed, 0 skipped**, 291 seconds; evidence records
+`source_state=unchanged`, `outcome=pass`, and the same exact SHA. The full run includes the
+synthetic OpenPGP and consumer lifecycle suite. The OpenPGP test required the authorized host IPC
+path so its temporary test keyring's `gpg-agent` could start; it passed there without using the
+owner keyring or changing GnuPG configuration.
+
+`bash framework/acceptance/user-journeys/report.sh --evidence <private-file>` and
+`bash framework/scripts/clarity.sh resume --evidence <private-file>` both accepted the evidence
+as matching-revision; resume reports acceptance as not established. The journey report marks
+supporting checks as passing only and keeps all 13 end-to-end journey outcomes NOT ESTABLISHED.
+Raw evidence remains private. This is self-executed local evidence, not Linux, hosted CI, actual
+client acceptance, or independent review. LD-01 remains OPEN pending supported Linux evidence and
+other explicitly required independent checks.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
