@@ -484,6 +484,16 @@ source revision. No client acceptance scenario was repeated or promoted. AT-10�
 unverified; Linux, effective native controls and independent acceptance remain open. Raw evidence
 remains private.
 
+## Follow-up — interrupted process identity in benchmark collection — 2026-12-20
+
+A synthetic inventory marked `INTERRUPTED` while retaining the current live shell PID was accepted
+by `benchmark.sh collect` before correction. The collector now applies its process-identity check
+to interrupted records too; retained live or ambiguous PIDs block collection. A deterministic
+negative regression covers this case. The focused `benchmark-test.sh` passed, and ShellCheck passed
+all 68 tracked scripts. The canonical suite has not yet been run on the corrected source revision;
+this harness result is not real-client acceptance. AT-10–13 remain explicitly unverified. Linux,
+effective native controls and independent review remain open.
+
 ## Follow-up — benchmark collector symlink inputs — 2026-12-20
 
 Review found that `benchmark.sh collect` followed a symlinked `attempt-inventory.json`; a minimal

@@ -171,8 +171,10 @@ case "$mode" in
               >> "$lab/rows"
             continue
             ;;
-          PREPARING|RUNNING)
-            [ -s "$pids_file" ] || die "active attempt $id/$rep has no process identity; explicit review required"
+          PREPARING|RUNNING|INTERRUPTED)
+            if [ "$status" != INTERRUPTED ] && [ ! -s "$pids_file" ]; then
+              die "active attempt $id/$rep has no process identity; explicit review required"
+            fi
             while IFS= read -r pid; do
               [ -n "$pid" ] || continue
               if kill -0 "$pid" 2>/dev/null; then

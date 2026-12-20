@@ -529,6 +529,16 @@ cp "$plan_root/results.tsv" "$lab/active/results.tsv"
 if bash "$here/benchmark.sh" collect "$lab/active" > /dev/null 2>&1; then
   echo 'FAIL benchmark: live attempt accepted for collection' >&2; exit 1
 fi
+cp "$plan_root/attempt-inventory.json" "$lab/interrupted-live-inventory.json"
+jq --argjson pid "$$" '(.attempts[]|select(.case=="08")) |= (.pids=[$pid])' \
+  "$lab/interrupted-live-inventory.json" > "$lab/interrupted-live-inventory.tmp"
+mv "$lab/interrupted-live-inventory.tmp" "$lab/interrupted-live-inventory.json"
+mkdir -p "$lab/interrupted-live"
+cp "$lab/interrupted-live-inventory.json" "$lab/interrupted-live/attempt-inventory.json"
+cp "$plan_root/results.tsv" "$lab/interrupted-live/results.tsv"
+if bash "$here/benchmark.sh" collect "$lab/interrupted-live" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: live process in an INTERRUPTED attempt accepted' >&2; exit 1
+fi
 cp "$plan_root/attempt-inventory.json" "$lab/lost-inventory.json"
 jq '.attempts|=map(select(.case!="02"))' "$lab/lost-inventory.json" > "$lab/lost-inventory.tmp"
 mv "$lab/lost-inventory.tmp" "$lab/lost-inventory.json"

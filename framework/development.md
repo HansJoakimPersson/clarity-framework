@@ -1793,3 +1793,14 @@ revision-bound journey report gives supporting-check PASS for all 13 mappings an
 journey outcomes NOT ESTABLISHED. Raw evidence remains private. Linux, current-candidate Linux
 contention, actual-client journeys, effective native controls and independent acceptance remain
 open; no hosted CI was started.
+
+### Benchmark collector interrupted-process identity — 2026-12-20
+
+While reviewing collection-state invariants, a synthetic inventory marked `INTERRUPTED` but
+retaining the current live shell PID was accepted by `benchmark.sh collect`. The collector now
+checks process identities for `INTERRUPTED` records as well as `PREPARING` and `RUNNING`; an
+existing interrupted record with no process IDs remains valid, while a live or ambiguous retained
+identity blocks collection. `benchmark-test.sh` includes the live interrupted-process negative
+case. The focused benchmark test and ShellCheck over 68 scripts passed after the change; the
+canonical full suite for the resulting exact source revision remains to be run. This is a
+deterministic harness-integrity correction, not real-client benchmark evidence.
