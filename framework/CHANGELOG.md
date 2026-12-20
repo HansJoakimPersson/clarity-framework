@@ -42,6 +42,12 @@ tag, so an untagged heading is not an installable stable release.
 - **Maintainer evidence:** Recheck draft PR #12 at `1eb81f13543c5bb71aa38d41b9b090d2934426b6`;
   it remains open without review or checks. The workflow is manually dispatched only. Current
   source passed local macOS verification; Linux and independent review remain open.
+- **Java starter:** Move duplicated Maven/Gradle PMD guidance to the required dependency-policy
+  section and increment the starter revision; preserve its optional-use and verification rules.
+- **Verification:** Java starter render/adaptive-context/selector tests, 10-profile parity, context
+  budgets, snippet safety, version consistency and Maven/Gradle preview policy checks pass. The
+  generated starter is 614 bytes smaller than v1.14; this is byte reduction, not a model-token
+  measurement.
 - **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system
   Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
   Run 434's old Ubuntu diagnostic mismatch was later diagnosed and corrected; runs 442/443 remain

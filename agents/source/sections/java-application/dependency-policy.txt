@@ -10,4 +10,8 @@
   security surface, and transitive dependencies for runtime additions.
 - Explain why each new dependency is needed, and remove unused dependencies when the same change
   makes them obsolete.
+- Keep PMD optional. When the project uses it, run its configured checks through normal verification
+  and preserve their failure policy; do not add or bind PMD solely because this starter mentions it.
+  Use focused rules and keep noisy or advisory performance findings non-blocking unless the project
+  explicitly requires otherwise.
 

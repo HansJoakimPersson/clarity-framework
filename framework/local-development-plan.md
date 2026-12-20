@@ -720,3 +720,15 @@ Docker is installed locally, but the Docker API socket denies access. Podman, Co
 are unavailable. No permission was broadened. Linux verification and current-candidate contention
 remain open. The local macOS canonical suite passed 34/34 on source `1ae71910`; independent review,
 actual-client acceptance and historical run 442/443 causes remain open.
+
+## Java starter PMD guidance consolidation — 2026-12-20
+
+Maven and Gradle repeated the same PMD guidance in the generated Java starter. Moved the optional-use,
+normal-verification, focused-rule and advisory-finding policy into its required dependency-policy
+section; retained the Maven/Gradle-specific build details and incremented the Java starter from v1.14
+to v1.15. Rendered size fell from 24,426 to 23,812 bytes (614 bytes), leaving 764 bytes below the
+existing 24,576-byte ceiling. `render-starters-test.sh`, `adaptive-context-test.sh`,
+`select-context-test.sh`, renderer parity for all ten starters, context-budget checks, zsh-safe
+snippet checks, candidate version consistency, `git diff --check`, and Maven/Gradle preview
+assertions all passed. This is measured document-byte reduction only; it makes no model-token or
+runtime-efficiency claim.

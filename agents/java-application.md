@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.14
+# AGENTS.md - Java Application v1.15
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -160,11 +160,6 @@ Apply when `pom.xml` exists.
 - Add dependencies in the owning module only; use managed versions rather than overriding a platform,
   and use correct scopes (`test`, `provided`, `runtime`, or compile).
 - Do not add repositories or plugin repositories without a task-driven reason.
-- If the project uses PMD, run its configured checks with the normal verification command and
-  preserve their failure policy. Do not add PMD or bind a new analysis plugin solely because this
-  starter mentions it; adopt static-analysis tooling when project requirements justify the cost.
-- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
-  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Gradle
 
@@ -183,11 +178,6 @@ Apply when `build.gradle[.kts]` exists.
 - Use the narrow task first, then the project's normal `check`/build gate.
 - Do not bypass dependency locking, verification metadata, or configured quality tasks, and do not
   make the build depend on IDE-only behavior.
-- If the project applies Gradle's `pmd` plugin, run its configured checks through the normal
-  verification lifecycle and preserve their failure policy. Do not apply PMD solely because this
-  starter mentions it; add analysis tooling when project requirements justify the cost.
-- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
-  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Lombok
 
@@ -275,6 +265,10 @@ to remove a few accessors.
   security surface, and transitive dependencies for runtime additions.
 - Explain why each new dependency is needed, and remove unused dependencies when the same change
   makes them obsolete.
+- Keep PMD optional. When the project uses it, run its configured checks through normal verification
+  and preserve their failure policy; do not add or bind PMD solely because this starter mentions it.
+  Use focused rules and keep noisy or advisory performance findings non-blocking unless the project
+  explicitly requires otherwise.
 
 ## Profile: Web Frontend
 

@@ -2054,3 +2054,14 @@ Podman, Colima, Lima and QEMU are absent. No permission was broadened. Current-c
 regressions and 50-attempt contention therefore remain unverified. The current local macOS suite
 passed 34/34 on source `1ae71910`; independent review, actual-client acceptance and the historical
 442/443 causes remain open. No remote CI was initiated and PR #12 was not changed.
+
+## Java starter PMD guidance consolidation — 2026-12-20
+
+The generated Java starter was 24,426 bytes, 150 bytes below its existing 24,576-byte limit. Maven and
+Gradle profiles repeated the same PMD policy. Moved that rule to the required dependency-policy
+section, kept Maven/Gradle-specific build instructions intact, and incremented the starter revision
+from v1.14 to v1.15. The generated starter is now 23,812 bytes (614 bytes smaller; 764 bytes below
+the unchanged limit). Renderer regression, adaptive-context and selector regressions, all-ten-starter
+parity, context budgets, zsh-safe snippet checks, candidate version consistency and
+`git diff --check` passed. Maven and Gradle previews each show the shared PMD policy once. No shell
+implementation changed; this is a starter-content consolidation, not a measured model-token saving.
