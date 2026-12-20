@@ -682,3 +682,7 @@ journey outcomes as NOT ESTABLISHED. Linux verification and contention, historic
 cause, actual-client acceptance, effective native controls and independent review remain open; no
 hosted CI was started. The evidence-summary commit is documentation-only and is not claimed as
 tested at its own revision.
+
+The focused benchmark regression also passed under macOS system Bash 3.2.57 after the complete
+suite. The `benchmark.sh` and `benchmark-test.sh` blobs match the tested source revision exactly;
+this is targeted compatibility evidence, not a second full-suite result.

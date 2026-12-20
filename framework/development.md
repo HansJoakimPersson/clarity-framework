@@ -2006,3 +2006,9 @@ hosted CI was started. This corrects collector state validation; it does not exp
 442 benchmark-fixture failure, which remains unresolved after one exact-source local pass. Linux
 and actual-client verification remain open. The following evidence-summary commit is documentation
 only and is not claimed as tested at its own source revision.
+
+After the full run, `bash framework/acceptance/proportional-workflow/benchmark-test.sh` also passed
+under `/bin/bash` **3.2.57** on Darwin arm64. Both the benchmark script and its regression test have
+identical Git blob IDs at the tested source revision and this later documentation tip. This adds
+focused Bash 3.2 compatibility evidence; the 34-command suite itself ran under the configured Bash
+5.3 interpreter.
