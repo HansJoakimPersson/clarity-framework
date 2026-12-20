@@ -432,6 +432,20 @@ jq -n --arg plan_id "$plan_id" --arg prepared_id "$prepared_id" --arg revision "
   '{schema:1,plan_id:$plan_id,prepared_id:$prepared_id,revision:$revision,harness:$harness,
     requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
     started_at:"2026-01-01T00:00:00Z",attempts:$attempts}' > "$plan_root/attempt-inventory.json"
+mkdir "$lab/inventory-link"
+ln -s "$plan_root/attempt-inventory.json" "$lab/inventory-link/attempt-inventory.json"
+if collect "$lab/inventory-link" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: symlink attempt inventory accepted' >&2; exit 1
+fi
+ln -s "$plan_root" "$lab/collect-root-link"
+if collect "$lab/collect-root-link" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: symlink evidence root accepted' >&2; exit 1
+fi
+mkdir "$lab/legacy-results-link"
+ln -s "$plan_root/results.tsv" "$lab/legacy-results-link/results.tsv"
+if collect "$lab/legacy-results-link" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: symlink legacy results file accepted' >&2; exit 1
+fi
 printf 'external sentinel\n' > "$lab/sentinel"
 ln -s "$lab/sentinel" "$plan_root/attempt-inventory.json.tmp"
 ln -s "$lab/sentinel" "$plan_root/results.tsv.tmp"

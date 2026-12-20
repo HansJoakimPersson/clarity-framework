@@ -1766,3 +1766,16 @@ its lifecycle and interruption checks; its expected unresolved-cycle diagnostic 
 ownership remains for explicit recovery. This supplements the Bash 5.3.20 passes in the 34/34
 canonical run at the preceding source revision. It is macOS shell compatibility evidence, not
 current-candidate Linux contention evidence or independent review.
+
+### Benchmark collector symlink boundary — 2026-12-20
+
+Review of `benchmark.sh collect` found it followed a symlinked `attempt-inventory.json`, although
+the recovery path already rejected that form. A minimal synthetic inventory outside the evidence
+directory was linked into the directory; the pre-fix collector accepted it and emitted a planned
+`NOT_STARTED` attempt. The collector now requires a non-symlink evidence directory and a regular,
+readable inventory or legacy `results.tsv`. The benchmark regression rejects a linked inventory,
+evidence root and legacy results file. The focused benchmark test passed after the change, direct
+negative probes returned `BENCHMARK BLOCKED` with exit 2, all 68 ShellCheck targets passed, and
+candidate version consistency passed. These checks cover collector input integrity; they do not
+establish real benchmark or client acceptance. Canonical full-suite verification on the committed
+correction is still required.

@@ -84,7 +84,14 @@ case "$mode" in
     [ "$#" -eq 2 ] || die 'usage: benchmark.sh collect EVIDENCE_DIR'
     root=$2
     inventory="$root/attempt-inventory.json"
-    [ -r "$inventory" ] || [ -r "$root/results.tsv" ] || die 'attempt inventory or results.tsv missing'
+    [ -d "$root" ] && [ ! -L "$root" ] || die 'evidence root must be a regular directory'
+    if [ -e "$inventory" ] || [ -L "$inventory" ]; then
+      [ -f "$inventory" ] && [ -r "$inventory" ] && [ ! -L "$inventory" ] ||
+        die 'attempt inventory must be a readable regular file'
+    else
+      [ -f "$root/results.tsv" ] && [ -r "$root/results.tsv" ] && [ ! -L "$root/results.tsv" ] ||
+        die 'attempt inventory or results.tsv missing or not a regular file'
+    fi
     lab=$(mktemp -d)
     trap 'rm -rf -- "$lab"' EXIT
     : > "$lab/rows"

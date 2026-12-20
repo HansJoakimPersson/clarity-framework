@@ -54,6 +54,8 @@ The inventory is the authoritative attempt list; `results.tsv` is a readable pro
 attempt moves through `NOT_STARTED`, `PREPARING`, `PREPARED`, `RUNNING`, and a terminal outcome.
 Collection reports unstarted, interrupted, failed, inconclusive, completed-awaiting-review and
 independently-reviewed attempts separately. A live or ambiguous process identity blocks collection.
+Collection requires a real evidence directory and a regular, non-symlink inventory (or a regular,
+non-symlink legacy `results.tsv`); it does not follow evidence-root, inventory or legacy-result links.
 After confirming an interrupted attempt's recorded processes have exited, mark it explicitly:
 
 ```bash

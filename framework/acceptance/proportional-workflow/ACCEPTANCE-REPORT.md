@@ -483,3 +483,14 @@ sandbox can run GPG IPC, and it does not replace the earlier 33/34 run recorded 
 source revision. No client acceptance scenario was repeated or promoted. AT-10–13 remain explicitly
 unverified; Linux, effective native controls and independent acceptance remain open. Raw evidence
 remains private.
+
+## Follow-up — benchmark collector symlink inputs — 2026-12-20
+
+Review found that `benchmark.sh collect` followed a symlinked `attempt-inventory.json`; a minimal
+external synthetic inventory was accepted as one planned `NOT_STARTED` attempt before correction.
+The collector now rejects symlinked evidence roots, inventory files and legacy `results.tsv`. The
+deterministic benchmark regression covers all three. After the change, `benchmark-test.sh` passed,
+direct probes for the inventory and root returned `BENCHMARK BLOCKED`/exit 2, ShellCheck passed for
+all 68 scripts, and candidate version consistency passed. The correction does not change benchmark
+outcomes or promote any model attempt. Canonical revision-bound full-suite verification will be
+recorded separately after the source commit.
