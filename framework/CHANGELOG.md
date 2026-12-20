@@ -28,7 +28,8 @@ tag, so an untagged heading is not an installable stable release.
   publishing the exact-tip verification disposition; no review decision or CI checks were present.
 - **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system
   Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
-  Linux behavior and the historical Ubuntu timing root cause remain open.
+  Run 434's old Ubuntu diagnostic mismatch was later diagnosed and corrected; runs 442/443 remain
+  unresolved after local non-reproductions, and current-candidate Linux verification remains open.
 - **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
   remained inaccessible and no hosted CI was started. Linux verification remains open.
 - **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight

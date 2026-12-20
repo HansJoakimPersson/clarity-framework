@@ -1688,3 +1688,28 @@ any owner-authorized new task branch.
 CF-HANDOFF-01 remains **AWAITING REVIEW / NOT ACCEPTED**. AT-10–13 and actual-client SYNC-AT01–16
 remain unverified. The consolidation is not independent acceptance, and 4.8.0 is not declared
 release-ready.
+
+### Historical concurrency and runtime-fixture triage — 2026-12-20
+
+Read-only review of [run 434](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49007556894),
+[run 435](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49007829503) and
+[run 436](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49008687007) established the
+cause of the run 434 gate-resolution failure. Ubuntu reported that `ln` could not create the decision
+hard link because the destination already existed; the resolver returned its then-generic safe
+refusal, which the contention fixture's
+diagnostic whitelist did not accept. This was an intermittent harness classification failure in
+the no-replacement competing-resolution path, not evidence that a decision was overwritten. Commit
+[`93a90d6c45a11d09d4a13d59f08ca6f24b11f048`](https://github.com/HansJoakimPersson/clarity-framework/commit/93a90d6c45a11d09d4a13d59f08ca6f24b11f048)
+later validates a complete existing decision and reports
+`resolution already published`, with a regression for that case. Runs 435 and 436 passed their
+Ubuntu regression jobs after that correction. Current macOS contention tests still pass 50/50 under
+Bash 5.3 and Bash 3.2.57; current-candidate Linux verification remains open.
+
+Runs 442 and 443 are separate macOS-only full-suite failures. Run 442's logs do not identify its
+single failing command; the benchmark fixture at its exact source (`689afbf`) passed when rerun in
+a disposable local checkout. Run 443 identifies `verify-managed-runtime-test.sh`'s installed-smoke
+subprocess at the old fixture line 39, but the old harness did not preserve the child's stdout/stderr
+in the failure log. The same test at its exact source (`b7fc8e8`) passed locally on macOS. These
+reruns do not establish the original transient cause. The runtime fixture now captures and prints
+the failing child's output, and the benchmark test now reports its failure line. Keep runs 442/443
+unresolved rather than inferring a product defect or treating local non-reproduction as a fix.

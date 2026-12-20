@@ -311,8 +311,9 @@ Runner regression tests passed with every `bash` invocation routed to macOS `/bi
 (arm64). Mission Controller reported 50 competing resolutions, 50 winners and 50 rejected
 contenders. Mission Runner completed its lifecycle and interruption checks. The expected unresolved
 cycle diagnostic was emitted while the test verified that ownership remains for explicit recovery.
-These are targeted local macOS shell-compatibility results; they do not establish Linux behavior or
-resolve the historical Ubuntu timing root cause. No product files changed during the tests.
+These are targeted local macOS shell-compatibility results; they do not establish Linux behavior.
+Historical CI log analysis is recorded in [development.md](development.md#historical-concurrency-and-runtime-fixture-triage--2026-12-20).
+No product files changed during the tests.
 
 ## Linux execution availability — 2026-12-20
 
@@ -439,7 +440,8 @@ configuration was changed. Environment: macOS 27.2.0 arm64; Bash 5.3.20; Git 2.5
 
 This rerun replaces the prior statement that the current tip lacked fresh full-suite evidence.
 The earlier 34/34 result on `911dd880...` remains valid for that different source revision only.
-Linux execution, effective native controls, actual-client journeys, independent review and the
-historical Ubuntu contention root cause remain open. Docker is installed but its local socket is
-not accessible to this session. Next, preserve the current limitation and pursue independent
-verification that does not require changing permissions; LD-01 remains OPEN.
+Linux execution, effective native controls, actual-client journeys and independent review remain
+open. The historical run 434 contention failure was subsequently diagnosed; the separate macOS
+fixture failures in runs 442/443 remain unresolved after exact-revision local non-reproductions.
+Docker is installed but its local socket is not accessible to this session. LD-01 and LD-03 remain
+OPEN pending current-candidate Linux evidence.
