@@ -2249,5 +2249,19 @@ authenticated base and target pins, AI Context version/source stamping, preserva
 files and the original checkout, and a remote-free candidate.
 `bash framework/scripts/tests/verify-release-source-test.sh` passed with a private synthetic GPG
 keyring after local GPG-agent IPC was allowed. This is deterministic lifecycle evidence, not live
-client or Linux acceptance. Full canonical verification for the exact source revision remains
-pending.
+client or Linux acceptance.
+
+## Documentation-only upgrade correction — exact-tip verification — 2026-12-21
+
+The clean source commit `3295948e65da8ad8a20371d3c7ededf6812b8269` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with **34 passed,
+0 failed, 0 skipped**, from `2026-12-20T23:20:41Z` to `2026-12-20T23:25:29Z` (4m48s UTC). The private
+evidence file records that exact revision, `source_state=unchanged`, `outcome=pass`, and SHA-256
+`9cbca59662d9c2ef64f64295662b5de3f98a334aec5eceb0071114668dbe68e1`. `clarity.sh resume --evidence`
+confirmed the matching local and evidence revision and retained acceptance as unestablished. The
+suite included the signed release-source regression with the documentation-only upgrade case,
+context budgets, zsh-safe snippets, ShellCheck over 68 scripts, generated starter parity, benchmark
+and continuity fixtures, and 50/50 synthetic Mission Controller contention. This is local
+deterministic evidence only; Linux, actual client acceptance, effective native controls, remote
+evidence publication and independent review remain open. The evidence report is separate from the
+tested source commit.

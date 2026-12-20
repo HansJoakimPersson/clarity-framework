@@ -29,6 +29,9 @@ tag, so an untagged heading is not an installable stable release.
   project records no managed skills or agent starter. Preserve its user files and stamp only the
   active AI Context; signed synthetic-release regression covers the no-runtime path. Live client
   acceptance remains open.
+- **Verification:** Exact source `3295948e65da8ad8a20371d3c7ededf6812b8269` passed the complete
+  local manifest on Darwin-arm64: 34 passed, 0 failed, 0 skipped. The no-runtime upgrade case is
+  deterministic signed-fixture evidence; Linux and live-client acceptance remain open.
 - **Verification:** The renderer path correction passed the full canonical suite on exact source
   `195e88001d46becd3dcaf25885dc7f307b231b52`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
   Linux verification and independent client acceptance remain open.
