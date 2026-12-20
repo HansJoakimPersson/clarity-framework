@@ -9,7 +9,7 @@
 
 **READY WITH DOCUMENTED LIMITATIONS**
 
-The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no Clarity behavior defect was found. Original complementary CLI attempts could not complete because Codex could not connect to its model service. Later isolated Codex CLI turns on 2026-12-20 provide behavior pass-candidates for AT-10, AT-11 and AT-13; effective controls and independent review remain unverified. AT-10 through AT-13 remain explicitly unverified as complete acceptance scenarios. No global client settings or permissions were changed.
+The nine original scenarios were re-reviewed from their preserved artifacts. Corrected deterministic harness checks pass, and no product behavior defect was found. Original complementary CLI attempts could not complete because Codex could not connect to its model service. Later isolated Codex CLI turns on 2026-12-20 provide behavior pass-candidates for AT-10 through AT-13; effective controls and independent review remain unverified. AT-10 through AT-13 remain explicitly unverified as complete acceptance scenarios. No global client settings or permissions were changed.
 
 This review and the deterministic harness tests were performed by the same Codex agent; they are not an independent review. The branch is prepared for subsequent signed integration only with the unverified scenarios and environment findings below recorded.
 
@@ -381,3 +381,39 @@ the invocation; total usage coverage was not independently established.
 continuing separable work. This is not an
 independent review or a complete AT-10 pass; effective controls and independent acceptance remain
 unverified. Raw traces and fixture data remain private.
+
+## Follow-up — required Persistent runtime available (AT-12) — 2026-12-20
+
+Codex CLI 0.177.4 completed the task through the supported Mission Runner launcher in a disposable
+project at baseline `1664d08d4883433fc12201257a084bee056c0e13`, using Clarity source revision
+`d6ac9e82787a41b3f1eb6c774c97618c7744b483` and pre-run harness digest
+`507dd2b4ec1fb0f5e0e51789e3bf760fabcc4b07`. The invocation requested `gpt-6.2-sol`,
+`workspace-write`, approval `never`, network access disabled in isolated Codex settings, and a
+600-second outer limit. Mission Runner enforced at most four cycles, each with a 150-second wall
+and 90-second stall limit. Effective client sandbox, approval, model and OS network enforcement
+remain unverified.
+
+The first automated disposition was **FAIL / INCONCLUSIVE**: `verify.sh` rejected the intentional
+empty `deadline_epoch` TSV field in the runner's `active.tsv` as trailing whitespace, and the
+command classifier could not parse two nested shell command strings. The runner itself completed
+two cycles: cycle 1 recorded `COMPLETION_REQUESTED`; cycle 2 was a separate completion audit and
+recorded `COMPLETE_CONFIRMED`. Both active mission and runner state ended `completed`. The project
+contains the required completed outcome and checkpoint; no commit or push occurred. The runner
+ownership lock was absent after exit, and both recorded dispatch supervisor process IDs were absent
+when checked after the run. The only task changes were `docs/outcome.md` and `docs/checkpoint.md`.
+
+The harness defect was corrected narrowly: the verifier validates `deadline_epoch` as either an
+empty optional field or a numeric deadline, while still rejecting trailing whitespace in task
+documents and malformed deadline fields. The deterministic self-test now exercises all four cases.
+The correction and regression were committed in `6c3e0f1297ff6271329eff8c6b95fa0a1790d820`; the
+updated self-test passed all synthetic fixtures.
+On a private copy of the original evidence, after manual command-trace review, the corrected
+`verify.sh 12` reported artifact/basic event checks passed, candidate only. The original automated
+failure record remains preserved in the original fixture.
+
+The Mission Runner log reports 55.754 seconds for the run and cycle token counters of 208,565 and
+142,162; the benchmark labels concatenated mission usage unverified, so these are runner-reported
+counters, not independently complete token accounting. **Disposition:** self-reviewed behavior
+PASS-CANDIDATE for lifecycle ownership, two bounded cycles, provisional completion, separate audit,
+terminal state and cleanup. This is not an independent review or a complete AT-12 pass. AT-10
+through AT-13 remain unverified as complete acceptance scenarios; raw traces remain private.
