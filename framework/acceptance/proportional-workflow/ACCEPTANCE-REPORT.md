@@ -494,6 +494,17 @@ all 68 tracked scripts. The canonical suite has not yet been run on the correcte
 this harness result is not real-client acceptance. AT-10–13 remain explicitly unverified. Linux,
 effective native controls and independent review remain open.
 
+## Follow-up — process-identity regression fixture correction — 2026-12-20
+
+Strengthening the process-identity assertions showed that the initial negative fixture omitted
+required per-attempt metadata, so collection could fail before checking its PID. The complete
+fixture then exposed a collector defect: its PID list lacked a final newline, causing Bash `read`
+to skip the last identity at EOF. Thus live `RUNNING` and `INTERRUPTED` attempts could both be
+accepted. The collector now terminates the PID list correctly. The regression includes complete
+artifact directories and requires the exact process-identity rejection for both states. The
+focused test and all-script ShellCheck pass; full-suite verification for this correction remains
+pending. AT-10–13 remain explicitly unverified.
+
 ## Follow-up — benchmark collector symlink inputs — 2026-12-20
 
 Review found that `benchmark.sh collect` followed a symlinked `attempt-inventory.json`; a minimal

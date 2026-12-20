@@ -1800,10 +1800,13 @@ While reviewing collection-state invariants, a synthetic inventory marked `INTER
 retaining the current live shell PID was accepted by `benchmark.sh collect`. The collector now
 checks process identities for `INTERRUPTED` records as well as `PREPARING` and `RUNNING`; an
 existing interrupted record with no process IDs remains valid, while a live or ambiguous retained
-identity blocks collection. `benchmark-test.sh` includes the live interrupted-process negative
-case. The focused benchmark test and ShellCheck over 68 scripts passed after the change; the
-canonical full suite is recorded below. This is a deterministic harness-integrity correction, not
-real-client benchmark evidence.
+identity blocks collection. A later exact-diagnostic regression exposed that the fixture itself
+lacked required attempt metadata and could fail before reaching the process check. When made
+complete, it also exposed that the collector wrote the final PID without a newline, so Bash `read`
+skipped that record at EOF. The collector now terminates the PID list with a newline; complete
+`RUNNING` and `INTERRUPTED` fixtures assert the process-specific rejection. The focused benchmark
+test and ShellCheck over 68 scripts passed after this correction; its canonical full suite remains
+to be recorded. This is deterministic harness-integrity evidence, not real-client benchmark evidence.
 
 ### Canonical suite after interrupted-process correction — 2026-12-20
 

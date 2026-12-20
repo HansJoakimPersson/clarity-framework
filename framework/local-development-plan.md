@@ -538,3 +538,15 @@ A current read-only runtime check found Docker installed but access to its local
 Podman, Colima, Lima and QEMU are unavailable. No security permissions were changed and no hosted
 CI was started. LD-03 remains open for current-candidate Linux contention and failure-recovery
 evidence; historical runs 442/443 also remain unresolved beyond their local non-reproductions.
+
+## Benchmark process-identity regression correction — 2026-12-20
+
+The focused test now asserts the exact live-process diagnostic for complete `RUNNING` and
+`INTERRUPTED` fixtures. This exposed two test/code gaps: the previous fixture omitted required
+attempt artifacts, and the collector wrote its PID list without a final newline. Bash `read`
+therefore skipped the final PID at EOF, allowing live identities through. The collector now prints
+a newline before translating the PID list; both complete fixtures require the process-specific
+rejection. The focused benchmark test and ShellCheck over 68 scripts passed after the change. The
+exact-source canonical suite remains to be run. This correction supersedes the earlier assumption
+that the first interrupted-PID regression proved the process check. Raw test fixtures remain
+temporary.

@@ -47,8 +47,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Benchmark integrity:** Reject symlinked evidence roots and attempt inventories in `collect`,
   and reject symlinked legacy results files; add negative regressions for all three inputs. The
   canonical suite on correction `61a1738` passed 34/34 with no skips on macOS.
-- **Benchmark integrity:** Refuse collection when an `INTERRUPTED` attempt retains a live or
-  ambiguous process identity; add a regression for a live PID attached to an interrupted record.
+- **Benchmark integrity:** Terminate collector PID input with a newline so Bash reads the final
+  process identity. Reject live/ambiguous PIDs in `RUNNING` and `INTERRUPTED` attempts; exercise
+  complete fixtures and assert the specific process-identity diagnostic.
 - **Verification:** The canonical 34-command suite passed on source
   `bfa5b2da47f172ea38b117a80711ec43756ae912` on Darwin arm64 using the approved host path for
   synthetic GnuPG IPC. Linux and real-client acceptance remain open.

@@ -146,7 +146,7 @@ case "$mode" in
       done
       while IFS=$'\t' read -r id rep status phase pid_list; do
         pids_file="$lab/pids"
-        printf '%s' "$pid_list" | tr ',' '\n' > "$pids_file"
+        printf '%s\n' "$pid_list" | tr ',' '\n' > "$pids_file"
         dest="$root/case-$id-run-$rep"
         case "$status" in
           NOT_STARTED)
