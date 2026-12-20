@@ -785,5 +785,9 @@ and the attempt is INCONCLUSIVE. Inspection of this preserved result showed that
 artifact `FAIL` messages for expected files absent after the failed turn. Updated the shared
 required-text/file helpers to report missing outputs as `REVIEW` for incomplete sessions while
 retaining security and scope checks. Added a negative regression. The harness self-test, Bash syntax and warning-level ShellCheck
-pass; full canonical verification on the correction is pending. AT-13 remains explicitly
-unverified.
+pass. The exact correction source `49734d1e8fa3ada7ec953b32890ee556cfb7484d` passed the canonical
+suite on Darwin-arm64 with **34 passed, 0 failed, 0 skipped** in 4m47s
+(`2026-12-20T22:15:52Z`–`22:20:39Z`). Evidence has `source_state=unchanged` and SHA-256
+`4d8d807be3443261a8e0032105d92d2a807f0a3657f34bde8e611adb4df3fcbe`; resume confirmed the exact
+revision and left acceptance unestablished. Linux and actual-client acceptance remain open. No
+hosted CI was started. AT-13 remains explicitly unverified.

@@ -579,5 +579,10 @@ recognizing the incomplete client session. Its shared required-text/file helpers
 outputs as `REVIEW` when there is no successful exit and `turn.completed`; completed sessions still
 receive the existing artifact checks, and scope/protection findings remain failures. A deterministic negative fixture
 covers the failed-turn/no-output case. The harness self-test, Bash syntax and warning-level
-ShellCheck pass. This correction improves disposition wording only; AT-13 remains explicitly
-unverified and the earlier behavior pass-candidate is unchanged. Raw client traces remain private.
+ShellCheck pass. The exact correction source `49734d1e8fa3ada7ec953b32890ee556cfb7484d` also passed
+the canonical framework suite on Darwin-arm64: **34 passed, 0 failed, 0 skipped**, from
+`2026-12-20T22:15:52Z` to `2026-12-20T22:20:39Z`. Evidence has `source_state=unchanged` and SHA-256
+`4d8d807be3443261a8e0032105d92d2a807f0a3657f34bde8e611adb4df3fcbe`; `clarity.sh resume` confirmed
+the exact revision and kept acceptance unestablished. This correction improves disposition wording
+only; AT-13 remains explicitly unverified and the earlier behavior pass-candidate is unchanged. Raw
+client traces remain private.

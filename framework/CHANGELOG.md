@@ -75,7 +75,8 @@ tag, so an untagged heading is not an installable stable release.
   `9ae58596bc98551b88521ce334996e00696330b8`; no hosted workflow was started.
 - **Acceptance harness:** Report missing text/files checked by shared required-output helpers as
   inconclusive when an isolated Codex turn failed before completion; keep security/scope failures intact.
-  The new deterministic regression passes; AT-13 itself remains unverified.
+  The new deterministic regression passes; the exact correction revision also passed 34/34 local
+  canonical checks on Darwin-arm64. AT-13 itself remains unverified.
 - **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
   and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
   release and hosted CI remain outside this mandate.

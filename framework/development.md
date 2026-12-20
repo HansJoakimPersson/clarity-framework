@@ -2118,4 +2118,10 @@ required-text/file helpers now label missing outputs as `REVIEW` unless a succes
 `turn.completed` event are both present. Scope, protected-content and prohibited-operation findings remain blocking. A
 self-test reproduces the failed-turn/no-output case. The harness self-test, `bash -n` and
 warning-level ShellCheck passed. This is a harness reporting correction; AT-13 remains unverified.
-The canonical full suite and exact-revision evidence are pending for the correction.
+The exact correction revision `49734d1e8fa3ada7ec953b32890ee556cfb7484d` passed the canonical suite
+on Darwin-arm64: **34 passed, 0 failed, 0 skipped** in 4m47s
+(`2026-12-20T22:15:52Z`–`22:20:39Z`). Evidence reports `source_state=unchanged`; SHA-256 is
+`4d8d807be3443261a8e0032105d92d2a807f0a3657f34bde8e611adb4df3fcbe`. `clarity.sh resume` confirmed
+the matching revision and retained acceptance as unestablished. Linux and actual-client acceptance
+remain open; no hosted CI was started. This records the tested source; the later evidence-summary
+commit is not claimed as tested at its own revision.
