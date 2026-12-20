@@ -524,3 +524,17 @@ This improves deterministic harness-integrity coverage but does not close LD-01 
 current-candidate Linux verification and contention remain unavailable. AT-10–13 remain explicitly
 unverified; actual-client journeys, effective native controls and independent acceptance remain
 open. No hosted CI was started, and 4.8.0 remains Unreleased.
+
+## Mission Controller/Runner cross-shell and Linux availability — 2026-12-20
+
+The full suite on source `bfa5b2da47f172ea38b117a80711ec43756ae912` passed the current Mission
+Controller and Mission Runner regressions; Mission Controller recorded 50 successful resolutions
+and 50 rejected contenders. The four source/test files are byte-identical between that revision
+and `23a5470745d9232a26edc41af16a748b2f168a30`, where the two tests passed under macOS system Bash
+3.2.57. This reuses that valid implementation-specific evidence without claiming a rerun at the
+later documentation-only tip.
+
+A current read-only runtime check found Docker installed but access to its local API socket denied;
+Podman, Colima, Lima and QEMU are unavailable. No security permissions were changed and no hosted
+CI was started. LD-03 remains open for current-candidate Linux contention and failure-recovery
+evidence; historical runs 442/443 also remain unresolved beyond their local non-reproductions.

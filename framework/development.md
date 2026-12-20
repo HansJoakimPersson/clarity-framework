@@ -1820,3 +1820,17 @@ GnuPG setting involved. The command
 and kept acceptance unestablished. Linux, current-candidate Linux contention, actual-client journeys,
 effective native controls and independent acceptance remain open; no hosted CI was started. Raw
 evidence remains private.
+
+### Current Mission Controller/Runner verification boundary — 2026-12-20
+
+The canonical 34/34 run on source `bfa5b2da47f172ea38b117a80711ec43756ae912` includes passing
+Mission Controller and Mission Runner tests; Mission Controller reports 50 attempts, 50 successful
+resolutions and 50 rejected contenders. The corresponding script and test blobs are identical to
+those at `23a5470745d9232a26edc41af16a748b2f168a30`, where both tests passed under macOS system Bash
+3.2.57. Thus the recorded Bash 3.2.57 result covers the current runner code and tests, although it
+was not rerun at the later documentation-only HEAD. This remains macOS fixture evidence, not proof
+of Linux behavior or the unresolved historical 442/443 causes.
+
+A fresh availability check found Docker installed but its local API socket denied access; Podman,
+Colima, Lima and QEMU are unavailable. No permission was broadened and no hosted CI was started.
+Current-candidate Linux suite and contention requirements remain open.
