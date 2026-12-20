@@ -68,7 +68,9 @@ tag, so an untagged heading is not an installable stable release.
   dispatch while `main` retains automatic triggers; no workflow was dispatched.
 - **Verification:** The exact `9ae58596bc98551b88521ce334996e00696330b8` source passed the
   canonical suite on Darwin-arm64: 34/34 with no skips. Disposable OpenPGP checks needed the
-  authorized local IPC path; Linux, current-client acceptance and independent review remain open.
+  authorized local IPC path. A revision-matched supporting-check report marked all 13 journey
+  support sets PASS; all 13 journey acceptances remain NOT ESTABLISHED. Linux and independent review
+  remain open.
 - **Maintainer evidence:** PR #12 remained draft with no review or check rollup when inspected at
   `9ae58596bc98551b88521ce334996e00696330b8`; no hosted workflow was started.
 - **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits

@@ -766,3 +766,12 @@ recognized the exact matching revision and preserved acceptance as unestablished
 review, actual-client acceptance, effective native controls, and historical run 442/443 causes remain
 open; no hosted CI was started. Raw evidence remains private, and this section records tested source
 `9ae5859`, not the later documentation commit.
+
+## User-journey supporting report for exact-tip verification — 2026-12-20
+
+The existing user-journey report was run in a disposable checkout at exact tested source
+`9ae58596bc98551b88521ce334996e00696330b8`; it correctly refused the later documentation HEAD.
+Against the matching 34/34 evidence, all 13 mapped supporting-check sets were PASS. All 13
+end-to-end journey outcomes remain `NOT ESTABLISHED`, and no journey or client was executed by this
+report. This derived result does not replace independent review. Raw evidence and the temporary
+checkout remain private.

@@ -2097,3 +2097,13 @@ confirmed the matching evidence revision and kept acceptance unestablished. Linu
 review, actual-client acceptance, effective native controls and historical run 442/443 causes remain
 open; no hosted CI was started. This evidence binds to the tested source; the follow-up documentation
 commit is not claimed as tested at its own revision.
+
+## User-journey supporting report for exact-tip verification — 2026-12-20
+
+The existing `framework/acceptance/user-journeys/report.sh --evidence <private-file>` was run in a
+disposable checkout at exact tested source `9ae58596bc98551b88521ce334996e00696330b8`, because
+it correctly rejects evidence when the active checkout has advanced. It accepted the matching
+34/34 evidence and marked all 13 mapped supporting-check sets PASS. All 13 end-to-end journey
+outcomes remain `NOT ESTABLISHED`; their actual-client and review requirements are unchanged. This
+is a derived report, not a journey execution or independent review. The temporary checkout and raw
+evidence remain private.
