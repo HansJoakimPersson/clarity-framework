@@ -2107,3 +2107,15 @@ it correctly rejects evidence when the active checkout has advanced. It accepted
 outcomes remain `NOT ESTABLISHED`; their actual-client and review requirements are unchanged. This
 is a derived report, not a journey execution or independent review. The temporary checkout and raw
 evidence remain private.
+
+## Acceptance harness incomplete-session disposition — 2026-12-20
+
+A bounded isolated Codex CLI 0.177.4 AT-13 attempt against the project-driver-only synthetic
+fixture failed model-list refresh and workspace routing before a completed turn; it created no task
+files and remains INCONCLUSIVE. Review found that the artifact verifier printed definitive `FAIL`
+lines for absent task outputs before classifying the failed turn as incomplete. Its shared
+required-text/file helpers now label missing outputs as `REVIEW` unless a successful CLI exit and
+`turn.completed` event are both present. Scope, protected-content and prohibited-operation findings remain blocking. A
+self-test reproduces the failed-turn/no-output case. The harness self-test, `bash -n` and
+warning-level ShellCheck passed. This is a harness reporting correction; AT-13 remains unverified.
+The canonical full suite and exact-revision evidence are pending for the correction.

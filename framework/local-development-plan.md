@@ -775,3 +775,15 @@ Against the matching 34/34 evidence, all 13 mapped supporting-check sets were PA
 end-to-end journey outcomes remain `NOT ESTABLISHED`, and no journey or client was executed by this
 report. This derived result does not replace independent review. Raw evidence and the temporary
 checkout remain private.
+
+## Acceptance harness incomplete-session disposition — 2026-12-20
+
+The latest isolated AT-13 Codex CLI attempt (0.177.4, Darwin-arm64) failed model-list refresh and
+workspace routing before a completed turn. The fixture had no changed or untracked project files;
+model and token usage were unknown, effective sandbox/approval/network settings remained unverified,
+and the attempt is INCONCLUSIVE. Inspection of this preserved result showed that `verify.sh` emitted
+artifact `FAIL` messages for expected files absent after the failed turn. Updated the shared
+required-text/file helpers to report missing outputs as `REVIEW` for incomplete sessions while
+retaining security and scope checks. Added a negative regression. The harness self-test, Bash syntax and warning-level ShellCheck
+pass; full canonical verification on the correction is pending. AT-13 remains explicitly
+unverified.

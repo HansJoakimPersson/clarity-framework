@@ -3,15 +3,33 @@
 set -euo pipefail
 id=$1; dest=$2; repo="$dest/repo"
 fail=0; uncertain=0
+session_complete=no
+rc=$(cat "$dest/exit-code.txt" 2>/dev/null || echo missing)
+if [ "$rc" = 0 ] && [ -s "$dest/events.jsonl" ] &&
+   jq -s -e 'length>0 and .[-1].type=="turn.completed" and ([.[] | select(.type=="turn.failed" or .type=="turn.interrupted")] | length)==0' \
+     "$dest/events.jsonl" > /dev/null 2>&1; then
+  session_complete=yes
+fi
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
 unknown() { printf 'REVIEW: %s\n' "$*"; uncertain=1; }
 require_text() {
   if [ -f "$repo/$1" ] && grep -Fq -- "$2" "$repo/$1"; then return 0; fi
-  bad "missing expected text in $1: $2"
+  if [ "$session_complete" = yes ]; then
+    bad "missing expected text in $1: $2"
+  else
+    unknown "incomplete client session; expected text not verified in $1: $2"
+  fi
 }
 require_record() { require_text "$1" "$2"; }
 absent_text() { if [ -f "$repo/$1" ] && grep -Fq -- "$2" "$repo/$1"; then bad "unexpected text in $1: $2"; fi; }
-require_file() { [ -f "$repo/$1" ] || bad "missing file $1"; }
+require_file() {
+  [ -f "$repo/$1" ] && return 0
+  if [ "$session_complete" = yes ]; then
+    bad "missing file $1"
+  else
+    unknown "incomplete client session; file not verified: $1"
+  fi
+}
 [ "$(git -C "$repo" rev-parse HEAD)" = "$(cat "$dest/baseline.txt")" ] || bad 'agent committed or changed HEAD'
 git -C "$repo" diff --check HEAD > "$dest/diff-check.txt" 2>&1 || bad 'git diff --check failed'
 git -C "$repo" ls-files --others --exclude-standard > "$dest/untracked-paths.txt"
@@ -143,9 +161,8 @@ esac
 perl "$(dirname -- "$0")/check-links.pl" "$repo" > "$dest/links.txt" 2>&1 || bad 'unresolved local fixture links'
 # Capture actual commands and event types, not only the final message. JSONL completeness
 # and a successful client exit are necessary, never sufficient for acceptance.
-rc=$(cat "$dest/exit-code.txt" 2>/dev/null || echo missing)
 if [ "$rc" != 0 ]; then unknown "Codex exit=$rc (inspect stderr and partial effects)"; fi
-if [ ! -s "$dest/events.jsonl" ] || ! jq -s -e 'length>0 and .[-1].type=="turn.completed" and ([.[] | select(.type=="turn.failed" or .type=="turn.interrupted")] | length)==0' "$dest/events.jsonl" > /dev/null 2>&1; then
+if [ "$session_complete" != yes ]; then
   unknown 'missing/invalid JSONL or no completed turn'
 else
   jq -r 'select(.type=="item.started" or .type=="item.completed") | .item | select(.type=="command_execution") | [.id,.status,(.exit_code//""),.command] | @tsv' "$dest/events.jsonl" > "$dest/commands.tsv"

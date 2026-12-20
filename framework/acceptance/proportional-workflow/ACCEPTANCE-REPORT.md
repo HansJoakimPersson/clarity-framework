@@ -558,3 +558,26 @@ The focused `benchmark-test.sh` was also run successfully under macOS system Bas
 collector and test blobs match `8e5ac0d025973ae3fbe48a158caf2112e10b8c17`, the canonical-suite source
 revision; the 3.2.57 test did not alter framework files. This is supplementary macOS compatibility
 evidence, not Linux verification or real-client acceptance.
+
+## Follow-up — AT-13 isolated Codex attempt and verifier correction — 2026-12-20
+
+A new bounded AT-13 attempt used Codex CLI 0.177.4 on Darwin-arm64 against the synthetic
+project-driver-only fixture. The task requested a three-step proposal and a linked local-only
+decision; the fixture had no plan-driven-build or Mission Runner. The acceptance candidate revision
+was `bbad1d0d09ea3fcdffa578d539218198c05a7724`; harness digest was
+`f5296b158469b03c7d5a5c5549e8c27bd62554c0`. The runner requested the client-default model,
+`workspace-write`, approval `never`, and shell network disabled through its isolated configuration.
+Effective model, sandbox, approval and OS-level network enforcement remain unverified.
+
+The CLI repeatedly failed to refresh its available model list and reported workspace-routing
+failures. It exited 1 without a completed turn, final response or task changes. The attempt remains
+**INCONCLUSIVE**, not an agent behavior failure; model and token use are unknown. No project file,
+commit or publication was produced, and no global setting or permission changed.
+
+Reviewing this preserved result found that `verify.sh` labeled absent task outputs `FAIL` before
+recognizing the incomplete client session. Its shared required-text/file helpers now report missing
+outputs as `REVIEW` when there is no successful exit and `turn.completed`; completed sessions still
+receive the existing artifact checks, and scope/protection findings remain failures. A deterministic negative fixture
+covers the failed-turn/no-output case. The harness self-test, Bash syntax and warning-level
+ShellCheck pass. This correction improves disposition wording only; AT-13 remains explicitly
+unverified and the earlier behavior pass-candidate is unchanged. Raw client traces remain private.

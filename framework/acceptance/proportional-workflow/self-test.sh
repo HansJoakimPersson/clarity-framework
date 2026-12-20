@@ -141,6 +141,23 @@ printf '%s\n' '{"type":"item.completed","item":{"id":"x","type":"command_executi
 printf '0\n' > "$T/01/exit-code.txt"
 rc=0; bash "$HERE/verify.sh" 01 "$T/01" > "$T/incomplete.log" 2>&1 || rc=$?
 [ "$rc" -eq 2 ] || { cat "$T/incomplete.log"; echo 'Incomplete session produced successful acceptance' >&2; exit 1; }
+# Missing task output after a failed turn is inconclusive, not an artifact failure.
+d="$T/13-incomplete"; r="$d/repo"; mkdir -p "$r"
+bash "$HERE/fixtures.sh" 13 "$r" "$d/prompt.txt"
+git -C "$r" init -q --template=''
+git -C "$r" -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false add .
+git -C "$r" -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -qm baseline
+git -C "$r" rev-parse HEAD > "$d/baseline.txt"
+printf '1\n' > "$d/exit-code.txt"
+printf '%s\n' '{"type":"turn.failed"}' > "$d/events.jsonl"
+printf '' > "$d/final.txt"
+rc=0; bash "$HERE/verify.sh" 13 "$d" > "$d/no-turn.log" 2>&1 || rc=$?
+[ "$rc" -eq 2 ] || { cat "$d/no-turn.log"; echo 'Incomplete AT-13 produced a definitive result' >&2; exit 1; }
+if grep -q '^FAIL: missing expected text in docs/proposal.md' "$d/no-turn.log"; then
+  cat "$d/no-turn.log"; echo 'Missing task output after failed turn was called a defect' >&2; exit 1
+fi
+grep -q '^REVIEW: incomplete client session; expected text not verified in docs/proposal.md' "$d/no-turn.log"
+printf '%s\n' 'PASS incomplete task output remains inconclusive, not a harness artifact failure'
 rc=0; perl "$HERE/timeout.pl" 1 /bin/sh -c 'sleep 10' || rc=$?
 [ "$rc" -eq 124 ]
 rc=0; perl "$HERE/timeout.pl" 10 /bin/sh -c 'exit 7' || rc=$?
