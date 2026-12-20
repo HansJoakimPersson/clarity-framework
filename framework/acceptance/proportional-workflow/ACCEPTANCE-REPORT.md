@@ -307,8 +307,8 @@ standard-library Python CLI, tests and usage documentation under explicit accept
 The client reported 8 tests passing; a separate invocation of
 `python3 -B -m unittest -v` also passed all 8 tests, and `git diff --check` passed. The observed
 tracked changes were README, the task plan, the CLI and its test file. No commit or publication
-occurred. Three untracked `.DS_Store` files appeared in the disposable macOS fixture and were
-treated as local metadata, not task output.
+occurred. Three untracked `.DS_Store` files appeared in the disposable macOS fixture; they were
+removed as test-only filesystem artifacts and were not part of the task changes.
 
 Invocation requested model `gpt-6.2-sol`, `workspace-write`, `--ignore-user-config` and
 `--ephemeral`. The first CLI startup failed before a model turn because the restricted host blocked

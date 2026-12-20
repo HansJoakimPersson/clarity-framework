@@ -129,6 +129,12 @@ synthetic OpenPGP and consumer lifecycle suite. The OpenPGP test required the au
 path so its temporary test keyring's `gpg-agent` could start; it passed there without using the
 owner keyring or changing GnuPG configuration.
 
+The same run's Mission Controller test recorded **50 attempts, 50 successful resolutions and 50
+rejected contenders**. Its fixture synchronizes contenders at a barrier and checks that the gate,
+winning decision and prior evidence agree, with no remaining decision staging files. This is
+macOS fixture evidence for containment. The historical Ubuntu timing root cause and Linux behavior
+remain unverified; do not describe the old intermittent cause as resolved.
+
 `bash framework/acceptance/user-journeys/report.sh --evidence <private-file>` and
 `bash framework/scripts/clarity.sh resume --evidence <private-file>` both accepted the evidence
 as matching-revision; resume reports acceptance as not established. The journey report marks
