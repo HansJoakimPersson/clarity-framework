@@ -367,9 +367,9 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 ### Specific review hypotheses before modifying implementation
 
 Inspect actual source and reproduce rather than mechanically applying speculative fixes:
-selector starter-record syntax and evidence parsing (staged/ignored/nested paths); generated
-renderer path portability; adaptive benchmark lifecycle metadata and missing
-reports; document-only updater preservation and add-skill inventory; offline helper clean
+selector starter-record syntax and evidence parsing (staged/ignored/nested paths); adaptive
+benchmark lifecycle metadata and missing reports; document-only updater preservation and add-skill
+inventory; offline helper clean
 status/error handling and destination collision; shell portability and GnuPG IPC.
 Review recent instruction compaction, CLI intent routing and the supporting-evidence report
 against the exact manifest. Preserve fallback and all required controls. Treat the connector

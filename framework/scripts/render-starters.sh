@@ -81,7 +81,8 @@ while IFS= read -r name; do
   fi
   if [ "$mode" = preview ] && [ ! -d "$section_dir" ]; then die 'adaptive preview not supported for this starter'; fi
   # Fixed common and section markers only; never evaluate content or resolve nested includes.
-  awk -v common="$source_dir/common" -v sections="$section_dir" -v selection="$selection" '
+  CLARITY_COMMON_DIR="$source_dir/common" CLARITY_SECTIONS_DIR="$section_dir" \
+  awk -v selection="$selection" '
     function include(file, line, rc) {
       while ((rc=(getline line < file)) > 0) {
         if (line ~ /^@@/) exit 2
@@ -96,6 +97,9 @@ while IFS= read -r name; do
       include(common "/" part ".txt"); next
     }
     BEGIN {
+      common=ENVIRON["CLARITY_COMMON_DIR"]
+      sections=ENVIRON["CLARITY_SECTIONS_DIR"]
+      if (common=="" || sections=="") exit 2
       if (selection!="all" && selection!="core") {
         n=split(selection, ids, ",")
         for(i=1;i<=n;i++) wanted[ids[i]]=1

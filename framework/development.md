@@ -2185,3 +2185,15 @@ journey acceptances remain NOT ESTABLISHED. Linux verification and contention, a
 acceptance, effective native controls and independent review remain open; no hosted CI or real
 client was invoked. Raw evidence remains private; this documents tested source `f921958`, not the
 later evidence-summary commit.
+
+## Starter renderer path escaping correction — 2026-12-20
+
+A copied trusted renderer and source tree under a temporary path containing a literal backslash-n
+sequence and spaces failed before rendering the first profile. The source and marker files were
+valid; the path arrived through `awk -v`, which interpreted its backslash as an escape. The renderer
+now passes fixed common and section directories through the process environment and reads them from
+`ENVIRON`, preserving the path bytes without evaluating source content. The renderer regression now
+repeats `--check` from a copied checkout whose path contains both characters. Before correction it
+failed with `invalid profile source: electron-desktop`; after correction the regression, all-profile
+parity, adaptive preview, Bash syntax and targeted ShellCheck passed. Full canonical verification is
+pending on the clean committed source revision.

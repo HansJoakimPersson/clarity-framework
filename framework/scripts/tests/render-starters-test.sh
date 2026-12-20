@@ -16,6 +16,12 @@ if render --check; then exit 1; fi
 render --write
 render --check
 cmp "$root/agents/java-application.md" "$lab/agents/java-application.md"
+odd_root="$lab/renderer\\npath with spaces"
+mkdir -p "$odd_root/framework/scripts" "$odd_root/agents"
+cp "$root/framework/scripts/render-starters.sh" "$odd_root/framework/scripts/"
+cp -R "$root/agents/source" "$odd_root/agents/"
+cp "$root/agents/"*.md "$odd_root/agents/"
+bash "$odd_root/framework/scripts/render-starters.sh" --check >/dev/null
 printf '\n@@identity@@\n' >> "$lab/agents/source/profiles/java-application.txt"
 if render --write; then exit 1; fi
 cmp "$root/agents/java-application.md" "$lab/agents/java-application.md"

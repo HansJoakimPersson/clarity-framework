@@ -18,6 +18,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Selector safety:** Reject duplicate JSON object keys in a Zotero manifest before using `jq`;
   parsers that normalize duplicate keys could otherwise select a starter context from ambiguous
   project evidence. The new selector regression covers this fallback.
+- **Renderer portability:** Pass common and section source paths to `awk` through the environment;
+  an `awk -v` assignment interpreted a backslash sequence in a valid checkout path as an escape and
+  stopped starter rendering.
 - **Verification:** The selector duplicate-key correction passed the exact-tip canonical suite on
   source `f92195845bb70309cf6eb614a7c9215f1e263295`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
   Linux verification, real-client acceptance and independent review remain open.
