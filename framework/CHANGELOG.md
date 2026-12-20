@@ -201,6 +201,8 @@ tag, so an untagged heading is not an installable stable release.
 - Record the authoritative status of Dependabot PR #11 as closed and unmerged, with its immutable
   checkout pin already present in current main and the stabilization branch; distinguish its
   successful GitHub-hosted checks from the branch's later manual-only CI policy.
+- Record the current deterministic benchmark-inventory regression as passing while keeping actual
+  client efficiency, Linux execution and exact-tip complete-suite coverage distinct.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical

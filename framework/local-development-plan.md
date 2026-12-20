@@ -193,6 +193,30 @@ Code was not logged in. The AT-12 verifier fix is
 `6c3e0f1297ff6271329eff8c6b95fa0a1790d820`; its positive/negative self-test passed. LD-06 remains
 OPEN.
 
+## Continuation and benchmark inventory check — 2026-12-20
+
+The current checkout was synchronized on `fix/4.8-stabilization`; local HEAD, the fetched
+tracking ref and a separate `git ls-remote` observation agreed at
+`9009e50a5d01f9c23ef1198177547340863dbab9`. The worktree was clean after publication. A
+restricted sync attempt could not write `.git/FETCH_HEAD`; the existing sync script then
+succeeded with authorized host access. No build, test or dependency install was launched by sync.
+
+Dependabot PR #11 was reviewed against live GitHub metadata and the upstream action repository.
+It is closed and unmerged; the exact v7.0.1 commit pin is already present in current `main` and
+the stabilization branch. Its two recorded Ubuntu/macOS shell-regression checks passed, while the
+release check was skipped. The PR's old workflow had automatic push and pull-request triggers;
+its green checks do not verify the stabilization branch's later manual-only workflow. The full
+review is recorded in `development.md`.
+
+On current HEAD `9009e50a5d01f9c23ef1198177547340863dbab9`,
+`bash framework/acceptance/proportional-workflow/benchmark-test.sh` passed. This deterministic
+synthetic test confirms complete planned-attempt inventory accounting, recovery-state visibility,
+duplicate/missing/unplanned attempt rejection, partial preparation handling, and refusal to count
+cost for unstarted attempts. It is not a real-client benchmark or efficiency result. The latest
+complete framework suite remains 34/34 on source `911dd880fb112706f6454186b0d9cbc25634094b`;
+the commits after it are documentation-only. Do not call the exact current HEAD fully verified
+until the canonical suite is run again.
+
 ## Remaining work, in dependency order
 
 All items below are OPEN unless their stated acceptance evidence exists on the relevant revision.
@@ -273,7 +297,9 @@ changing the benchmark. See [adaptive evaluation](acceptance/user-journeys/adapt
    authority. Reconcile next step and blockers; repeat until release gates and long-term
    acceptance criteria are met.
 
-The next concrete action is LD-01, not another feature. The remote review environment could
-read/write through the GitHub connector, but direct Git transport failed DNS resolution.
-Root cause is unconfirmed. This does not establish a defect in the owner's local network,
-and no complete local execution has been observed on the current head.
+The next concrete action is LD-01, not another feature. Direct Git transport now succeeds through
+the authorized host path; the earlier restricted-session DNS/API failures are environmental and
+not a persistent remote-unavailability finding. The complete local suite is verified on
+`911dd880fb112706f6454186b0d9cbc25634094b`; the current tip is a documentation-only descendant
+and has not had a fresh complete-suite run. Linux coverage and the historical Ubuntu contention
+root cause remain open.
