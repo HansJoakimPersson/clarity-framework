@@ -143,6 +143,21 @@ Raw evidence remains private. This is self-executed local evidence, not Linux, h
 client acceptance, or independent review. LD-01 remains OPEN pending supported Linux evidence and
 other explicitly required independent checks.
 
+## Follow-up full verification — 2026-12-20
+
+On clean source commit `d6ac9e82787a41b3f1eb6c774c97618c7744b483`, the canonical command
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** in 307 seconds. Evidence reports `source_state=unchanged`, `outcome=pass`,
+and the same exact SHA. The first attempt in the restricted process was 33/34 because its isolated
+synthetic GnuPG agent could not start over IPC; the complete run used the approved host IPC path,
+and all nine signature scenarios passed. `bash framework/scripts/clarity.sh resume --evidence
+<private-file>` recognized matching-revision evidence and correctly left acceptance unestablished.
+
+Environment: macOS 27.2.1 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck 0.12.0; GnuPG 2.5.24;
+jq 1.8.2; Python 3.15.2; Perl 5.34.1; Codex CLI 0.177.4; Claude Code 2.1.332. This is local
+self-executed evidence only. Linux and effective native security controls remain unverified, no
+hosted CI was started, and LD-01 remains OPEN.
+
 ## Standalone Codex CLI behavior observation — 2026-12-20
 
 AT-13 completed in a disposable project using only the installed `project-driver` skill; AT-11
