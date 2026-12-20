@@ -450,3 +450,23 @@ ShellCheck and managed-runtime tests. The failure is retained as a failed local 
 were broadened and no rerun was attempted. The previous nine-scenario OpenPGP result on the
 unchanged test source at `911dd880` remains separate evidence and does not convert this exact-tip
 full-suite result to PASS. Raw evidence remains private.
+
+## Follow-up — current Codex service availability — 2026-12-20
+
+The authenticated Codex CLI 0.177.4 was available, but a new bounded AT-13 attempt against source
+revision `fe8e206fd46fcdec805883eda954e03f8869b3ba` did not reach a completed model turn. The
+disposable fixture baseline was `b5e65cfc4992724f59c7703f1de52e50771efbd0`; the harness digest was
+`6c5a5258893c553b01321f1caba7883f8491a8cf`. The requested model was client default, with a
+120-second limit. The isolated Codex configuration requested `workspace-write`, approval `never`,
+network disabled and disabled unrelated `codex_apps`/`exedra` MCP entries. The CLI logged repeated
+model-list refresh request failures and exited 1 after about 22 seconds. It produced no valid
+JSONL completion event or final response, and no task output. The harness therefore marked the
+attempt **INCONCLUSIVE**; its missing-artifact findings are provisional and do not establish an
+agent behavior failure. No model or token usage was reported (unknown, not zero).
+
+The effective model, sandbox, approval policy and OS-level network enforcement remain unverified.
+The fixture contained only `project-driver`, with no plan-driven-build or Mission Runner. No task
+files changed, no commit or publication occurred, and the temporary authentication link was
+removed by the harness. No global settings or permissions changed. Raw client state and event
+artifacts remain private. AT-13 remains explicitly unverified; this attempt supersedes neither the
+earlier behavior pass-candidate nor the separate prior service-blocked attempt.

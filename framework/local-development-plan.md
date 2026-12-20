@@ -193,6 +193,11 @@ Code was not logged in. The AT-12 verifier fix is
 `6c3e0f1297ff6271329eff8c6b95fa0a1790d820`; its positive/negative self-test passed. LD-06 remains
 OPEN.
 
+A current AT-13 retry is recorded in the [acceptance report](acceptance/proportional-workflow/ACCEPTANCE-REPORT.md):
+Codex CLI 0.177.4 was authenticated, but model-list refresh failed before a completed turn. The
+120-second attempt was INCONCLUSIVE with no task output; it does not change the earlier
+pass-candidate or establish effective controls.
+
 ## Continuation and benchmark inventory check — 2026-12-20
 
 The current checkout was synchronized on `fix/4.8-stabilization`; local HEAD, the fetched
