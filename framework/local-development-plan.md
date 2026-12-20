@@ -261,10 +261,23 @@ change was attempted. This is an environmental limitation, not evidence that the
 policy failed. Effective native controls remain unverified. The CLI's sandbox command and test use
 are documented in [OpenAI's sandbox guide](https://openai.com/index/inside-the-codex-sandbox/).
 
+## Codex CLI diagnostic snapshot — 2026-12-20
+
+`codex doctor --json` ran without a model turn on CLI 0.177.4. Its redacted report showed the
+client authenticated, no configured MCP servers, default model selection, `OnRequest` approval,
+and restricted filesystem/network settings. It explicitly did not inspect active thread overrides;
+these baseline settings therefore do not establish the effective controls for prior isolated
+acceptance runs. The diagnostic itself reported its required ChatGPT inference endpoint
+unreachable and a WebSocket DNS lookup failure in this CLI environment. This is not a finding that
+GitHub is globally unavailable: approved host-side Git operations succeeded. The overall doctor
+result was `fail`; it also could not open one local state database for integrity inspection. No
+database repair, global setting change, credential readout or network workaround was attempted.
+No framework defect is inferred from this local client-health snapshot.
+
 ## Open pull request inventory — 2026-12-20
 
 Read-only GitHub inspection found one open pull request: draft PR #12, targeting `main`, from
-`fix/4.8-stabilization` at `f7321c2da8f46a567ae88e04330a63356bcb01db`. It has no recorded review
+`fix/4.8-stabilization` at `234992bb5bc2283525b32dbfa84264ac47ee834e`. It has no recorded review
 decision and no status checks in the current GitHub response. Preserve the owner's draft; no PR
 state was changed and no hosted workflow was dispatched. This is a status snapshot, not an
 integration or review approval.
