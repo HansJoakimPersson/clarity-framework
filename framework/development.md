@@ -2218,3 +2218,17 @@ The focused renderer regression was also rerun after the canonical suite with ma
 3.2.57, using only `/bin` and `/usr/bin` tools; it passed, including the path containing literal
 backslash-n and spaces. This is supplementary shell compatibility evidence, not a second full-suite
 run.
+
+## Benchmark attempt-reporting audit — 2026-12-21
+
+Reviewed `framework/acceptance/proportional-workflow/benchmark.sh`, `benchmark-compare.jq`,
+`benchmark-test.sh`, and the benchmark lifecycle contract. The runner writes its revision-bound
+planned-attempt inventory before invocation; preparation inventories all 26 attempts before any
+client call. Existing fixtures exercise not-started, prepared, interrupted (including incomplete
+fixture preparation), failed, inconclusive, completed-awaiting-review and independently-reviewed
+states. The comparator retains a missing counterpart as `missing-attempt`, suppresses deltas for
+incomplete inventories, and rejects fabricated execution costs on `NOT_STARTED` attempts. These
+checks ran in the canonical suite on source `195e88001d46becd3dcaf25885dc7f307b231b52`, which
+passed 34/34. No additional lifecycle or missing-report defect was reproduced in this source review.
+This does not establish a live benchmark, actual client acceptance, measurement comparability or
+the proposed efficiency targets; those remain open.
