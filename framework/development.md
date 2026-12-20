@@ -1978,3 +1978,31 @@ shows all 13 mappings as `PASS (supporting checks only)` and all 13 journey outc
 acceptance or independent review. Historical runs 442/443 root cause, current Linux contention,
 effective native controls and actual-client acceptance remain open. No hosted CI was started. This
 evidence-summary commit is documentation-only and is not claimed as tested at its own revision.
+
+## Benchmark collector process-state consistency — 2026-12-20
+
+A new deterministic negative fixture reproduced a collector defect: an attempt marked `FAILED`
+with the current test process PID was accepted and emitted as failed evidence while that process
+was still running. Review also found that the collector wrote a newline into the PID scratch file
+for an empty PID list, so the existing non-empty check did not detect a `RUNNING` attempt without
+process identity. The collector now writes a genuinely empty file for an empty list, rejects any
+live or ambiguous listed PID before state-specific processing, rejects PID-bearing `NOT_STARTED`
+records, and requires process identity for `PREPARING`/`RUNNING`. Regressions cover live PID in a
+`FAILED` attempt and missing PID in a `RUNNING` attempt; the prior live `RUNNING` and `INTERRUPTED`
+checks also pass. Before correction, the new FAILED fixture failed because collection accepted it;
+after correction, `benchmark-test.sh` passed. Targeted `shellcheck -S warning`, `bash -n`, and
+`git diff --check` passed. The ordinary ShellCheck invocation reported two existing informational
+SC2015 notes in unchanged selector-evidence predicates; repository `lint-shell.sh` passed in the
+canonical run.
+
+Clean source revision `12c94a8ce510861877735fd1fc2fc1058c5dcb79` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64 in 5m26s. The run started at `2026-12-20T20:53:08Z` and finished at
+`2026-12-20T20:58:34Z`. Evidence records the same revision, `source_state=unchanged`, and
+`outcome=pass`; its SHA-256 is
+`29c343f2dd5946b196d941b20e968c4e9ddbffca554932e5239fcbdd6b0a68b4`. `clarity.sh resume --evidence`
+confirmed the matching revision and left acceptance unestablished. No model was invoked and no
+hosted CI was started. This corrects collector state validation; it does not explain the old run
+442 benchmark-fixture failure, which remains unresolved after one exact-source local pass. Linux
+and actual-client verification remain open. The following evidence-summary commit is documentation
+only and is not claimed as tested at its own source revision.

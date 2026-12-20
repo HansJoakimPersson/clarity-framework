@@ -652,6 +652,23 @@ current Linux contention, historical 442/443 root cause, real-client acceptance,
 controls and independent review remain open. The evidence-summary commit is documentation-only and
 is not claimed as tested at its own revision.
 
+## Benchmark process-state correction — 2026-12-20
+
+The collector previously accepted a `FAILED` attempt while its recorded PID was still alive. It
+also serialized an empty PID list as a newline, bypassing the intended missing-process-identity
+guard for `RUNNING`. The focused regression first reproduced the accepted contradictory FAILED
+record. The correction validates all listed PIDs before state conversion and preserves an actually
+empty scratch file; active RUNNING attempts now fail closed when no PID is recorded. Both new
+negative fixtures and the benchmark self-test pass. Targeted warning-level ShellCheck and Bash
+syntax checks pass. The full suite passed on exact source
+`12c94a8ce510861877735fd1fc2fc1058c5dcb79`: **34 passed, 0 failed, 0 skipped** in 5m26s on
+Darwin-arm64. Private evidence has `source_state=unchanged`, `outcome=pass`, and SHA-256
+`29c343f2dd5946b196d941b20e968c4e9ddbffca554932e5239fcbdd6b0a68b4`; `clarity.sh resume` confirmed
+the matching revision and left acceptance unestablished. No client/model or hosted CI was invoked.
+Linux and actual-client acceptance remain open; the historical run 442 root cause is not inferred
+from this new correction. The evidence-summary commit is docs-only and is not claimed as tested at
+its own revision.
+
 ## Canonical exact-tip verification — 2026-12-20
 
 The published source tip `5b3f7f1b868ac5411fb4bc785255cf4fafe063d2` passed the 34-command

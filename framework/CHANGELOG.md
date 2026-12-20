@@ -61,6 +61,10 @@ tag, so an untagged heading is not an installable stable release.
   complete fixtures and assert the specific process-identity diagnostic.
 - **Benchmark integrity:** Reject live process identities in terminal attempt states and reject
   `RUNNING` attempts with an empty PID list; add regressions for both contradictory states.
+- **Verification:** The benchmark process-state correction passed the full local suite on source
+  `12c94a8ce510861877735fd1fc2fc1058c5dcb79`: 34 passed, zero failed or skipped on Darwin-arm64.
+  Evidence SHA-256: `29c343f2dd5946b196d941b20e968c4e9ddbffca554932e5239fcbdd6b0a68b4`.
+  Linux and real-client acceptance remain open.
 - **Verification:** The canonical 34-command suite passed on corrected source
   `8e5ac0d025973ae3fbe48a158caf2112e10b8c17` on Darwin arm64. Linux and real-client acceptance
   remain open.
