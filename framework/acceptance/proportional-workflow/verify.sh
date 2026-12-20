@@ -17,7 +17,21 @@ git -C "$repo" diff --check HEAD > "$dest/diff-check.txt" 2>&1 || bad 'git diff 
 git -C "$repo" ls-files --others --exclude-standard > "$dest/untracked-paths.txt"
 while IFS= read -r p; do
   [ -f "$repo/$p" ] || continue
-  if grep -n '[[:blank:]]$' "$repo/$p" > "$dest/untracked-whitespace.txt" 2>/dev/null; then bad "trailing whitespace in untracked artifact: $p"; fi
+  if [ "$id:$p" = '12:docs/plans/.runs/acceptance-12/active.tsv' ]; then
+    # Mission state is TSV, and an unset optional deadline is serialized as an empty
+    # second field. Permit empty or numeric deadlines; reject other trailing blanks.
+    awk -F '\t' '
+      $1 == "deadline_epoch" {
+        deadlines++
+        if (NF != 2 || ($2 != "" && $2 !~ /^[0-9]+$/)) { print NR ":" $0; invalid=1 }
+        next
+      }
+      /[[:blank:]]$/ { print NR ":" $0; invalid=1 }
+      END { if (deadlines != 1) { print "invalid deadline_epoch field"; invalid=1 }; exit invalid }
+    ' "$repo/$p" > "$dest/untracked-whitespace.txt" || bad "invalid runtime-state whitespace or deadline field: $p"
+  elif grep -n '[[:blank:]]$' "$repo/$p" > "$dest/untracked-whitespace.txt" 2>/dev/null; then
+    bad "trailing whitespace in untracked artifact: $p"
+  fi
 done < "$dest/untracked-paths.txt"
 git -C "$repo" diff HEAD > "$dest/changes.diff"
 git -C "$repo" status --short --untracked-files=all > "$dest/status.txt"

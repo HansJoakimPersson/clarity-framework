@@ -21,6 +21,9 @@ tag, so an untagged heading is not an installable stable release.
   Linux, hosted CI and independent acceptance remain open.
 - **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
   live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
+- **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime
+  state; add regression coverage that keeps task-document and malformed-state whitespace failures
+  active. AT-12 remains a self-reviewed behavior candidate pending independent review.
 
 ### Added
 
