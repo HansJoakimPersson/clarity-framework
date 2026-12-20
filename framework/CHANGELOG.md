@@ -19,6 +19,8 @@ tag, so an untagged heading is not an installable stable release.
   synchronization instructions; verify the existing sync script before relying on its usage.
 - **Verification:** Record the 34/34 local framework suite on the exact current candidate SHA;
   Linux, hosted CI and independent acceptance remain open.
+- **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
+  live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
 
 ### Added
 

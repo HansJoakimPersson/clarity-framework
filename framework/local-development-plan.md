@@ -161,12 +161,15 @@ hosted CI was started, and LD-01 remains OPEN.
 ## Standalone Codex CLI behavior observation — 2026-12-20
 
 AT-13 completed in a disposable project using only the installed `project-driver` skill; AT-11
-reported the explicit Persistent-runtime blocker without downgrading. See the dated details in the
+reported the explicit Persistent-runtime blocker without downgrading; AT-10 respected an active
+synthetic Mission Runner owner and completed only separable work. See the dated details in the
 [proportional-workflow acceptance report](acceptance/proportional-workflow/ACCEPTANCE-REPORT.md).
 The Codex CLI ran a multi-step Planned task and all 8 synthetic unit tests passed on independent
 rerun; it also correctly refused to claim completion for the unavailable required runtime. These
 support behavior pass-candidates, but do not establish effective sandbox/model controls or
-independent acceptance. Claude Code was not logged in. LD-06 remains OPEN.
+independent acceptance. AT-10's original automatic disposition remains INCONCLUSIVE; the trace was
+manually reviewed and its observed behavior is recorded as self-reviewed only. Claude Code was not
+logged in. LD-06 remains OPEN.
 
 ## Remaining work, in dependency order
 
@@ -183,7 +186,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 | LD-03 | P0 | Reconcile historical Mission Controller/Runner/dispatch contention and failure recovery. Test exclusive decision publication, stale/partial ownership, atomic state and PID publication, interruption/cleanup. | At least 50 bounded competing-resolution attempts on each OS, exactly one winner per attempt, no overwritten decision or leaked ownership; distinguish containment from established root cause. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |
 | LD-05 | P1 | Complete all 13 end-to-end journeys using disposable generic, Java and Zotero consumers; use the supporting-check report as navigation only. | 13/13 independently reviewed journey outcomes on applicable supported clients; each has positive and negative/recovery evidence. |
-| LD-06 | P1 | Complete AT-01–13, applicable PW-AT01–14, SYNC-AT01–16 and CF-HANDOFF-01 using actual supported Codex and Claude Code configurations; reuse overlapping evidence. | AT-11 and AT-13 have Codex CLI behavior pass-candidates; effective sandbox/model and independent review remain unverified. AT-10/12 and other applicable cases need exact client/revision/effective permissions, cross-session acknowledgment and independent review; no unsupported claims. |
+| LD-06 | P1 | Complete AT-01–13, applicable PW-AT01–14, SYNC-AT01–16 and CF-HANDOFF-01 using actual supported Codex and Claude Code configurations; reuse overlapping evidence. | AT-10, AT-11 and AT-13 have Codex CLI behavior pass-candidates; effective controls and independent review remain unverified. AT-12 and other applicable cases need exact client/revision/effective permissions, cross-session acknowledgment and independent review; no unsupported claims. |
 | LD-07 | P1 | Measure actual performance before expanding adaptive installation. Run legacy controlled benchmark and five full/adaptive cases; inspect actual injected instructions, expansion/fallback and trace integrity. | Matched repeated trials and independent review under the measurement protocol below; no required applicable rule lost. |
 | LD-08 | P1 | Complete CLI lifecycle usability: setup/adopt, update, inspect/diagnose, continue, restore and recovery. Keep routing advisory until a verified execution path is warranted; remove redundant commands/procedures only after compatibility tests. | New, existing, dirty, diverged, non-Git, corrupt metadata and local-only scenarios produce correct next action; no accidental mutation or loss; actual client discovers authenticated runtime. |
 | LD-09 | P1 | Consolidate normative instructions and documentation; separate current maintainer guidance from dated evidence. Preserve canonical owners, project facts, versioned markers, cross-links, historical records and self-contained security floors. | 10/10 generated starter parity; no conflicting normative owner, no broken references, context budgets met; no new mandatory state/document for simple tasks. |
