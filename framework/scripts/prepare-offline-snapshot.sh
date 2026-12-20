@@ -57,7 +57,11 @@ commit=$(printf 'Offline source snapshot (synthetic; not upstream provenance)\n'
     git -C "$lab/repo" -c commit.gpgsign=false commit-tree "$actual")
 git_safe update-ref HEAD "$commit"
 [ -z "$(git_safe status --porcelain --untracked-files=all)" ] || die 'materialized worktree differs'
-[ ! -e "$dest" ] && [ ! -L "$dest" ] || die 'destination appeared during verification'
-mv -- "$lab/repo" "$dest"
+# Reserve the final name atomically. A second writer that creates it after the first check must
+# not turn mv into a successful move nested inside somebody else's directory.
+mkdir "$dest" 2>/dev/null || die 'destination appeared during verification'
+cp -pR "$lab/repo/." "$dest/" || die 'cannot publish verified snapshot into reserved destination'
+[ "$(git -C "$dest" rev-parse 'HEAD^{tree}')" = "$expected" ] || die 'published snapshot tree differs'
+[ -z "$(git -C "$dest" status --porcelain --untracked-files=all)" ] || die 'published snapshot is not clean'
 printf 'source_tree=%s\nsynthetic_revision=%s\ncheckout=%s\n' "$actual" "$commit" "$dest"
 printf '%s\n' 'upstream_history=not-established' 'release_provenance=not-established' 'acceptance=not-established'

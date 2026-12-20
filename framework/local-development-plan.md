@@ -614,3 +614,12 @@ Read-only GitHub inspection found draft PR #12 still open from `fix/4.8-stabiliz
 and no status checks. `gh run list --commit 1b104630a12d6b2965d6ac564ea7bee03362b9c2` returned no
 workflow runs. No PR state or workflow was changed. The PR remains a draft and this observation
 does not authorize integration.
+
+## Offline snapshot destination race correction — 2026-12-20
+
+A deterministic race injection showed `prepare-offline-snapshot.sh` could return success and nest
+its checkout inside a destination created between the absence check and final `mv`. Destination
+publication now first reserves the path with `mkdir`, copies the verified checkout into that
+reservation, and rechecks the synthetic tree and clean state. The negative regression proves a
+competing destination is rejected and its owner note preserved. Focused test and ShellCheck pass;
+canonical exact-revision verification is pending.

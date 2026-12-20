@@ -1896,6 +1896,17 @@ unestablished. Linux and real-client acceptance remain open. The selector remain
 not establish trust or installation authority. Subsequent evidence-summary commits are not
 represented as tested at their own source revision.
 
+## Offline snapshot destination race — 2026-12-20
+
+A deterministic injected-race reproduction created the requested destination after its initial
+absence check but before the final `mv`. The helper returned success while placing the checkout
+inside that newly created directory, leaving the intended destination without a Git root. The
+helper now reserves the destination with an atomic `mkdir` and copies the already verified
+temporary checkout into that reserved directory, then verifies its tree and clean state. The
+regression injects a competing destination with an owner note; the helper rejects it and preserves
+the note without nesting a checkout. Focused offline-snapshot test and ShellCheck pass. Full
+canonical exact-revision verification remains pending for this correction.
+
 ## Canonical suite on the synchronized documentation tip — 2026-12-20
 
 The clean source revision `7e3df81009a543c500d262e464a2bb28f74294c7` passed

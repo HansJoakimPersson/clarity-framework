@@ -15,6 +15,8 @@ tag, so an untagged heading is not an installable stable release.
 
 - **Selector safety:** Inspect Git-ignored nested technology manifests before narrowing starter
   context. Ignore package manifests inside `node_modules` so dependency trees do not force fallback.
+- **Offline snapshot safety:** Atomically reserve the destination directory so a concurrent
+  destination creator cannot receive a falsely successful nested checkout.
 - **Verification:** The selector correction passed the exact-tip canonical suite on Darwin-arm64:
   34 passed, zero failed or skipped; Linux and real-client acceptance remain open.
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime

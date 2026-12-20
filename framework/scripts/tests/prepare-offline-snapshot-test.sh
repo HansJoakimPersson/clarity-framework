@@ -41,4 +41,24 @@ rmdir "$lab/extracted/.git"
 reject "$lab/extracted/inside"; test ! -e "$lab/extracted/inside"
 prepare "$lab/second" > "$lab/second.txt"
 [ "$(git -C "$lab/result" rev-parse HEAD)" = "$(git -C "$lab/second" rev-parse HEAD)" ]
+# A destination created after the initial absence check must not receive a nested checkout.
+mkdir "$lab/bin"
+cat > "$lab/bin/mkdir" <<'EOF'
+#!/usr/bin/env bash
+if [ "${1:-}" = "${RACE_DEST:-}" ]; then
+  /bin/mkdir "$RACE_DEST"
+  printf 'preserve this file\n' > "$RACE_DEST/owner-note"
+fi
+exec /bin/mkdir "$@"
+EOF
+chmod +x "$lab/bin/mkdir"
+race_dest=$(CDPATH='' cd -- "$lab" && pwd -P)/raced
+if env RACE_DEST="$race_dest" PATH="$lab/bin:$PATH" bash "$here/prepare-offline-snapshot.sh" \
+  --source "$lab/extracted" --tree "$tree" --destination "$lab/raced" > "$lab/race-output" 2>&1; then
+  printf 'destination race unexpectedly succeeded\n' >&2
+  exit 1
+fi
+grep -Fq 'destination appeared during verification' "$lab/race-output"
+grep -Fxq 'preserve this file' "$lab/raced/owner-note"
+[ ! -e "$lab/raced/.git" ] && [ ! -e "$lab/raced/repo/.git" ]
 printf 'prepare-offline-snapshot-test: ok\n'
