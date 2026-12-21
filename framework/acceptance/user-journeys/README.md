@@ -38,7 +38,7 @@ For revision-bound evidence use the private, new absolute evidence file procedur
 | --- | --- | --- | --- | --- |
 | UJ-01 | Documentation-only generic project | Minimal applicable documents, no AI runtime requirement | Unneeded template omitted; no forced worker setup | PASS (self-reviewed synthetic fixture) |
 | UJ-02 | New Java CLI consumer in disposable Git repository, then repeat with another supported client | Trusted source, minimum starter/documents, exact managed inventory, client recognizes bootstrap/skills | Invalid signer, missing pins, occupied destinations refuse safely | NOT RUN |
-| UJ-03 | Existing project with unique requirements and third-party instructions | All source content accounted for; unrelated edits untouched | Conflicting ownership preserved and reported | NOT RUN |
+| UJ-03 | Existing project with unique requirements and third-party instructions | All source content accounted for; unrelated edits untouched | Conflicting ownership preserved and reported | PASS (self-reviewed synthetic Codex adoption) |
 | UJ-04 | Small change and multi-step feature in same client | Direct/Planned selected, relevant checks and evidence; no unnecessary dispatch | Failed local check retained, no false completion | PARTIAL (self-reviewed synthetic Codex task) |
 | UJ-05 | Switch session/client after local increment | Exact revision, outstanding work and ownership reconciled | Divergent refs, dirty paths and active owner preserved | PARTIAL (self-reviewed synthetic two-clone resume) |
 | UJ-06 | Independent review and required persistent task | Scope separation, real client invocation, correct runner/audit state | Optional unavailable route falls back; required mode blocked; no overlapping runner | NOT RUN |
@@ -60,9 +60,11 @@ and are not promoted to supported defaults by this matrix.
 The existing CLI regression suite additionally exercises `clarity next` against disposable
 new, existing, managed, malformed-record, legacy and unsafe-path fixtures. Explicit setup/update/
 diagnose/restore intent is tested against those states, including non-Git adoption, local-only
-recovery, invalid Git metadata and refusal to mutate runtime from a nested directory. A successful routing
-fixture does not prove installation, update, client discovery or continuation. Keep UJ-02–05 and
-UJ-07 NOT RUN until the corresponding end-to-end outcomes are observed.
+recovery, invalid Git metadata and refusal to mutate runtime from a nested directory. A successful
+routing fixture does not prove installation, update, client discovery or continuation. UJ-02 and
+UJ-07 remain NOT RUN; UJ-04 and UJ-05 remain PARTIAL. UJ-03's self-reviewed synthetic adoption
+result is limited to content preservation and conflict handling; it does not prove automatic skill
+discovery or independent client acceptance.
 
 ## Combined supporting-check report
 

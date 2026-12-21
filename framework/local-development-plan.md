@@ -2,7 +2,9 @@
 
 **Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
 based on consolidated `main`; at the start of this documentation refresh, branch HEAD was
-`5e017fa18819c222242b7b8c986f42171a381572`. On exact source `2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
+`977c0f0b13acde3eadf56acc64c0d3360be9439d`. UJ-03 now has a self-reviewed synthetic adoption
+result recorded in `development.md`; it does not close LD-05. On exact source
+`2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
 the 34-command local macOS suite completed 34 passed, 0 failed, 0 skipped after an earlier same-SHA
 attempt was blocked by unavailable GnuPG agent IPC. Exact evidence, hash and execution details are
 recorded in `development.md`; the source is the parent of the documentation-only evidence commit.

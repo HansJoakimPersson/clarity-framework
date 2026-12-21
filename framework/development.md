@@ -2895,3 +2895,34 @@ content, Direct/Planned client tasks, cross-session resume, reviewed live orches
 discovery and real release-gate review. No journey status was promoted, no client was invoked, and
 no tests were rerun by the report. This is derived support evidence only, self-generated in this
 Codex session; it is not independent journey acceptance.
+
+### UJ-03 synthetic existing-project adoption — 2026-12-21
+
+This Codex session followed the verified `clarity-bootstrap` procedure against synthetic Civic Queue
+consumer baseline `67595cb5b7635cadc73419df5747ae57636bf7e4`. The framework source commit was
+`977c0f0b13acde3eadf56acc64c0d3360be9439d`, authenticated in the isolated fixture by a locally
+generated ephemeral key and a private synthetic `v4.8.0` tag object; neither the tag nor key was
+published or used as a real release trust pin. The completed consumer bootstrap commit was
+`2808da1df07a0238cc3cee3207464f0c038054b6`, signed by that synthetic fixture key with
+`AI-assisted: Codex`.
+
+The adoption preserved the existing README and Java source byte-for-byte, moved the three existing
+requirements into canonical `docs/02-requirements.md` before retiring `docs/requirements.md`, and
+preserved the former `AGENTS.md` and `CLAUDE.md` contents verbatim in the requirements document.
+Both existing `vendor-audit` runtime copies remained byte-identical and outside the managed
+inventory. The owner-unresolved conflict between text-only output and text-plus-JSON output, and
+the network-use conflict, were recorded without choosing a side. Three selected Clarity skills
+were installed identically under both runtime roots. `render-starters.sh --check` passed for all
+10 profiles; `verify-managed-runtime.sh --smoke no`, staged `git diff --check`, content comparisons,
+and the synthetic consumer commit signature check passed. The new AI Context is 3,504 bytes.
+
+A separate synthetic consumer had project-owned `project-driver` content in both runtime roots.
+Bootstrap preflight reported the ownership conflict and performed no Clarity copy; both original
+hashes and the clean fixture state were retained. No build or application tests were run because
+the consumer had no build manifest or test command. The current Codex session manually followed
+the skill. A third consumer had an unrelated uncommitted source change; bootstrap stopped before
+writing and preserved the single dirty path byte-for-byte. Automatic skill discovery, effective
+native client controls, a different client and independent review were not observed.
+**Disposition: PASS for this self-reviewed synthetic UJ-03 adoption scope only; it is not
+independent journey acceptance.** Sanitized private summary SHA-256:
+`24f3640109596f17d7996561dad6b8bec590b4b15944663ab022915ea19185b0`.
