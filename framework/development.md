@@ -1488,3 +1488,29 @@ this repository's current GitHub-hosted workflow. See the upstream
 current branch also succeeds while GitHub reports that its existing checkout v4 pin is forced to
 Node.js 24, though it emits a deprecation warning. The PR is a scoped, technically compatible
 dependency update; this review records no merge or integration authorization.
+
+### Revision-bound benchmark metadata verification — 2026-12-21
+
+On the published development branch, commit
+`8e2ddfa7af2aa371b61611be8fc3d605acc0a42c` binds the benchmark UTC start timestamp into its plan
+fingerprint and validates lifecycle phase labels in collection and comparison. Its regression
+includes private path-like timestamp/phase inputs, stale timestamp fingerprints and comparator
+diagnostic privacy. `bash framework/acceptance/proportional-workflow/benchmark-test.sh` passed, as
+did Bash syntax checks, ShellCheck for the three changed shell scripts, and `git diff --check`.
+
+From a clean checkout at that exact SHA, `bash framework/scripts/verify-local.sh --evidence
+<private-temp>/verification.json` completed on Darwin-arm64 (Bash 5.3.20, GnuPG 2.5.24, jq 1.8.2,
+ShellCheck 0.12.0) with **25 passed, 1 failed, 0 skipped** and `source_state=unchanged`. The sole
+failure was `framework/scripts/tests/verify-release-source-test.sh`: synthetic OpenPGP key
+generation could not connect to `gpg-agent` (`IPC connect call failed`, `No agent running`). This
+matches the previously observed sandbox IPC limitation; no agent, permission, GnuPG configuration
+or repository security control was changed. The other 25 commands passed, including all 17
+executable regression tests, 54-script ShellCheck, version/context checks, managed-runtime,
+benchmark, sync, CLI and continuity checks. The Mission Controller test recorded 50 successful and
+50 rejected contenders. No checks were skipped.
+
+`bash framework/scripts/clarity.sh resume --evidence <private-temp>/verification.json` reported
+the same tested revision and `worktree=clean`. The raw JSON remains private and is self-reported
+local verification, not independent review. This run does not resolve the GnuPG sandbox limitation,
+provide Linux verification, or establish real-client acceptance. The source revision tested above
+is distinct from this subsequent documentation commit.
