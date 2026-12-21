@@ -13,6 +13,10 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Safety:** Constrain `context-pack.sh` output to internal relative paths and reject symlinked
+  output components before publishing the pack. Regression coverage includes directory and leaf
+  symlinks and parent traversal; the prior reproduced case wrote through a symlink outside the
+  synthetic repository.
 - **Verification:** On exact current source `466376ad28e11ae674ca8ee421578e3988bc74ca`,
   the macOS canonical manifest recorded 33 passed, 1 failed, 0 skipped in 271 seconds. The
   sole failure was synthetic OpenPGP key generation: the restricted execution could not connect

@@ -30,6 +30,24 @@ esac
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die 'context-pack.sh: run from a Git repository'
 cd "$ROOT"
 [ -r "$PLAN" ] || die "context-pack.sh: plan not readable: $PLAN"
+case "$OUT" in
+  ''|/*|.|..|./*|../*|*/./*|*/.|*/../*|*/..|*//*|*/)
+    die "context-pack.sh: unsafe output path: $OUT" ;;
+esac
+OUT_PARENT=${OUT%/*}
+[ "$OUT_PARENT" != "$OUT" ] || OUT_PARENT=.
+validate_output_path() {
+  check_path=$OUT_PARENT
+  while [ "$check_path" != . ]; do
+    [ ! -L "$check_path" ] || die "context-pack.sh: symbolic link in output path: $OUT"
+    check_path=$(dirname -- "$check_path")
+  done
+  [ ! -L "$OUT" ] || die "context-pack.sh: symbolic link output is forbidden: $OUT"
+  [ ! -e "$OUT" ] || [ -f "$OUT" ] || die "context-pack.sh: output is not a regular file: $OUT"
+}
+validate_output_path
+mkdir -p "$OUT_PARENT" || die "context-pack.sh: cannot create output directory: $OUT_PARENT"
+validate_output_path
 
 TMP_ROOT=$(mktemp -d)
 trap 'rm -rf "$TMP_ROOT"' EXIT HUP INT TERM
@@ -193,7 +211,7 @@ done < "$REFS"
 
 [ "$ref_count" -gt 0 ] || die 'context-pack.sh: all context references were runtime instructions; add project context references'
 
-mkdir -p "$(dirname "$OUT")"
+validate_output_path
 mv "$PACK" "$OUT"
 bytes=$(wc -c < "$OUT" | tr -d ' ')
 printf 'CONTEXT_PACK refs=%s bytes=%s max=%s out=%s\n' "$ref_count" "$bytes" "$MAX_BYTES" "$OUT"
