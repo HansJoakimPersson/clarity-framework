@@ -1,20 +1,29 @@
 # Local development plan and completion criteria
 
-**Handoff refreshed: 2026-12-21.** Development branch:
-`feature/clarity-4.8-development`, based on consolidated `main`. The current published and fetched
-branch tip at the latest verification was `13f7a9406be5c496cf2aefd797279952b910fcc4`; local HEAD
-and fetched upstream matched it with a clean worktree. The exact-tip macOS canonical manifest passed
-34/34 with no failures or skips on that source. This verification summary is being recorded in a
-subsequent documentation-only change; it is not represented as the tested source. Its evidence
-digest and details are recorded below in `development.md`. Earlier exact-tip evidence on `a062480`
-is retained there as well. The prior `2d0eca3` run initially
-recorded 33/34 because its temporary synthetic GnuPG agent could not connect over IPC; the complete
-rerun used the established host IPC path without the owner keyring or configuration changes.
-Linux full-suite evidence is on earlier source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a Git
-path comparison confirms all intervening changes are documentation-only, so the code/test tree is
-identical, but the exact current revision has not been run on Linux. Actual client acceptance and
-effective native controls remain open. The latest Codex and Claude AT-13 startup attempts ended
-before task execution; neither provides behavior evidence.
+**Handoff refreshed: 2026-12-21.** Authoritative branch:
+`feature/clarity-4.8-development`, based on consolidated `main`. Current local HEAD, fetched upstream
+and separately queried GitHub ref match `fab4eb0a24b1d38730274939aee02a8843632ef1`; the worktree is
+clean. The canonical macOS manifest passed **34/34, 0 failed, 0 skipped** on exact source
+`48d1fe67467b740528721235d63fb8a1a02ec1bc` in 287 seconds, with unchanged source. Evidence SHA-256
+is `8846a35825dea5d449018b02be7743bbc3dfab008d004b4ff053c546d54aa324`; the private evidence and
+raw log remain outside Git. Later commits through `fab4eb0` are documentation-only. Candidate
+version consistency and shell-snippet checks passed on `fab4eb0`.
+
+Linux full-suite evidence is 34/34 on `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`. A complete
+tree comparison to current source found only five changed Markdown records and no implementation,
+test, manifest, template or agent-starter changes. This supports code/test file parity, not an
+exact-tip Linux result; Markdown-dependent checks may consume changed documents. Docker API access
+is denied in this environment, no permission was widened, and no hosted workflow was started.
+
+The latest AT-13 CLI attempt on framework revision `848c50c3ad09d12a8862336693de55db7d99fddd`
+used Codex CLI 0.177.4 after a logged-in status query. It ended INCONCLUSIVE after repeated model
+refresh connection errors, with no completed turn, unknown usage and no fixture changes. No DNS
+cause is established. AT-10–13 remain explicitly unverified; AT-10–12 were not repeated. Current
+session UJ-01 documentation-only and UJ-04 Direct/Planned tasks are self-reviewed synthetic
+evidence only. The 13 journey supporting-check sets pass on mapped deterministic checks, but no
+end-to-end journey acceptance is established. Actual Codex/Claude journeys, effective native
+controls, independent review and efficiency measurements remain open. PR #11 is closed without
+merge and its change is already integrated separately; no open PRs were observed.
 
 On exact source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`, the canonical 34-command manifest
 passed on macOS arm64 (**34/34, 0 failed, 0 skipped**) in 4m53s with unchanged source. Its
@@ -394,12 +403,12 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `13f7a9406be5c496cf2aefd797279952b910fcc4`: Darwin-arm64 34/34, 0 failed/skipped. Revision-bound evidence digest and runtime details are in `development.md`. Linux-aarch64 34/34 applies to code/test-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; the intervening tree changes are documentation-only. No workflow dispatched. |
+| LD-01 | P0 | Canonical suite passed on macOS at the exact tested source; exact-tip Linux remains open. | Source `48d1fe67467b740528721235d63fb8a1a02ec1bc`: Darwin-arm64 34/34, 0 failed/skipped. Evidence SHA-256 and runtime details are in `development.md`. Linux-aarch64 34/34 applies to `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a current tree comparison found only documentation changes and no implementation/test/manifest/template/starter changes, but exact-tip Linux is not claimed. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |
 | LD-05 | P1 | Complete all 13 end-to-end journeys using disposable generic, Java and Zotero consumers; use the supporting-check report as navigation only. | 13/13 independently reviewed journey outcomes on applicable supported clients; each has positive and negative/recovery evidence. |
-| LD-06 | P1 | Complete AT-01–13, applicable PW-AT01–14, SYNC-AT01–16 and CF-HANDOFF-01 using actual supported Codex and Claude Code configurations; reuse overlapping evidence. | AT-10–13 have Codex CLI behavior pass-candidates; effective controls and independent review remain unverified. Other applicable cases need exact client/revision/effective permissions, cross-session acknowledgment and independent review; no unsupported claims. |
+| LD-06 | P1 | Complete AT-01–13, applicable PW-AT01–14, SYNC-AT01–16 and CF-HANDOFF-01 using actual supported Codex and Claude Code configurations; reuse overlapping evidence. | AT-10–13 remain explicitly unverified as complete scenarios; latest AT-13 ended before task execution. Effective controls and independent review remain unverified. Other applicable cases need exact client/revision/effective permissions, cross-session acknowledgment and independent review; no unsupported claims. |
 | LD-07 | P1 | Measure actual performance before expanding adaptive installation. Run legacy controlled benchmark and five full/adaptive cases; inspect actual injected instructions, expansion/fallback and trace integrity. | Matched repeated trials and independent review under the measurement protocol below; no required applicable rule lost. |
 | LD-08 | P1 | Complete CLI lifecycle usability: setup/adopt, update, inspect/diagnose, continue, restore and recovery. Keep routing advisory until a verified execution path is warranted; remove redundant commands/procedures only after compatibility tests. | New, existing, dirty, diverged, non-Git, corrupt metadata and local-only scenarios produce correct next action; no accidental mutation or loss; actual client discovers authenticated runtime. |
 | LD-09 | P1 | Consolidate normative instructions and documentation; separate current maintainer guidance from dated evidence. Preserve canonical owners, project facts, versioned markers, cross-links, historical records and self-contained security floors. | 10/10 generated starter parity; no conflicting normative owner, no broken references, context budgets met; no new mandatory state/document for simple tasks. |
