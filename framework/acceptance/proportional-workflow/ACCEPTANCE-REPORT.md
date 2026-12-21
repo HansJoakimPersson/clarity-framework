@@ -689,3 +689,29 @@ was **33/34 PASS, 1 FAIL, 0 SKIP**; the sole failure is synthetic OpenPGP key ge
 sandbox IPC. Evidence SHA-256 is recorded in `framework/development.md`. No release or CI dispatch
 was started. AT-10 through AT-13 remain explicitly **unverified**, and this integration does not
 establish CF-HANDOFF-01 acceptance or release readiness.
+
+## Follow-up — exact-current-revision AT-13 attempt — 2026-12-21
+
+The standalone runner was invoked once against current source revision
+`aff4f70adecc0efd7154bfec5d1f922cf62795fc`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision aff4f70adecc0efd7154bfec5d1f922cf62795fc --case 13 --timeout 90
+```
+
+Codex CLI `0.177.4` was authenticated before execution. The Darwin-arm64 runner prepared one
+synthetic project-driver-only attempt with fixture baseline
+`cdfa28c45d91a3c1bd4236ffba0cf8300c75c771` and harness digest
+`78e0d4a05da9128f4f4a7d8c7d5c57cedbec7904`. It requested the client-default model, `workspace-write`,
+approval `never`, disabled network access for agent shell commands, and no additional writable roots.
+Its isolated MCP inventory showed `codex_apps` and `exedra` disabled. Effective model, sandbox,
+approval, and OS-level network enforcement remain unverified.
+
+The attempt exited 1 after approximately 21.7 seconds. Codex logged repeated available-model refresh
+request failures (`Connection failed: error sending request`); no completed turn, final response or
+task output was produced. The fixture had no tracked, untracked or ignored task changes. The
+collector classified the sole intended attempt **INCONCLUSIVE**; usage and effective model are
+unknown, not zero or client-default. Sanitized event-stream SHA-256:
+`421e0781107c467ce580f85ea87e8698178f54dd133006e7e7d8f8a69154102b`. Raw traces and private fixture
+remain local. This is exact-revision startup evidence, not AT-13 behavior acceptance. AT-13 remains
+explicitly unverified; AT-10–12 were not repeated and remain explicitly unverified.

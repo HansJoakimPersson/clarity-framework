@@ -2643,3 +2643,18 @@ the same source revision, clean worktree and failed outcome. This local run does
 full-suite pass, Linux verification, real-client acceptance or release readiness. The report and
 changelog update are documentation-only follow-up changes and were not part of the tested source
 revision.
+
+### Current-source AT-13 client startup attempt — 2026-12-21
+
+Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13
+invocation used Codex CLI 0.177.4, fixture baseline `cdfa28c45d91a3c1bd4236ffba0cf8300c75c771`,
+and harness digest `78e0d4a05da9128f4f4a7d8c7d5c57cedbec7904`. The isolated invocation requested the
+client-default model, `workspace-write`, approval `never`, disabled network access for agent shell
+commands, and no extra writable roots. `codex_apps` and `exedra` MCP entries were disabled. No
+completed turn or final response was produced; Codex exited 1 after about 21.7 seconds following
+available-model refresh request failures. The synthetic fixture had no tracked, untracked or
+ignored changes. The single intended attempt is **INCONCLUSIVE**, usage and effective model unknown,
+and effective sandbox, approval and OS-level network enforcement unverified. Event-stream SHA-256:
+`421e0781107c467ce580f85ea87e8698178f54dd133006e7e7d8f8a69154102b`. This is not behavior
+acceptance; AT-13 remains unverified, AT-10–12 were not repeated, and no client permissions were
+changed.
