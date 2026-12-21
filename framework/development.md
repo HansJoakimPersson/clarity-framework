@@ -1532,3 +1532,14 @@ Docker CLI 29.10.1 is installed, but its API socket returned `permission denied`
 and Lima were unavailable. No container daemon was started and no access controls were changed.
 Linux verification therefore remains outstanding, and these checks do not replace the required
 platform runs or actual-client acceptance.
+
+### Dependabot PR #11 current state — 2026-12-21
+
+A read-only GitHub API observation reports PR #11 as **closed without merge**: `mergedAt` and
+`mergeCommit` are null. Its head remains `79eb1e481020cb0268252085bf11f227282a3f8c` on
+`refs/pull/11/head`; the normal `dependabot/github_actions/actions/checkout-7.0.1` branch is no
+longer advertised under `refs/heads/`, and no local branch of that name exists. The recorded PR
+checks are successful but date from 2026-12-06. Remote and local `main` both remain at
+`7b00d33a655db97cf97277411e65cd8708739aec` at this observation. No branch was recreated, and no
+commit was merged or deleted. The previously documented provenance and runner compatibility review
+remains historical; the owner may decide whether the closed proposal needs any follow-up.
