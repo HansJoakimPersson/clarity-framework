@@ -3587,6 +3587,29 @@ The sanitized summary was published separately in documentation-only commit
 `cbf5418365f9a14002b4347522df7ab8f5e14401`. The full suite was not rerun on that report commit;
 the result above applies specifically to source `a062480`.
 
+## Exact-tip deterministic verification — 2026-12-21, latest synchronized source
+
+Before testing, local HEAD and `origin/feature/clarity-4.8-development` matched clean source
+`13f7a9406be5c496cf2aefd797279952b910fcc4`. On that exact revision,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed from
+`2026-12-21T09:23:52Z` to `09:28:37Z`: **34 passed, 0 failed, 0 skipped**. Evidence reports
+`source_state=unchanged`, `outcome=pass`, and the same exact SHA. Evidence JSON SHA-256:
+`78a48999ac0a37d4619ce7c27255ffdd318d7d9cc428791c1e61b4711cc60cae`. The private evidence and
+raw log remain outside the repository. Mission Controller recorded 50 attempts, 50 successful
+resolutions and 50 rejected contenders. The full manifest includes nine synthetic OpenPGP
+signature scenarios, runtime lifecycle fixtures, 68-script ShellCheck lint, context budgets,
+starter parity, CLI, benchmark, continuity and journey-report checks.
+
+The run used macOS 27.2.1 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck 0.12.0; GnuPG 2.5.24; jq
+1.8.2; Python 3.15.2; Perl 5.34.1; Codex CLI 0.177.4; and Claude Code 2.1.332. Host IPC access
+was used only for the disposable synthetic GnuPG agent; no owner keyring or GnuPG configuration
+was accessed or changed. `clarity.sh resume --evidence` confirmed the matching revision and left
+acceptance, review and evidence publication unestablished.
+
+The summary above is a subsequent documentation-only change and was not part of the tested source.
+Exact-tip Linux, actual-client acceptance, effective native controls and independent review remain
+open. No hosted workflow was started.
+
 This is local self-executed Darwin-arm64 evidence only. The Linux 34/34 result remains on
 code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, not this exact revision;
 the local Docker socket is inaccessible to this session. Actual-client acceptance, effective

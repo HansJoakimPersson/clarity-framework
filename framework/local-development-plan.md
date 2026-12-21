@@ -2,12 +2,12 @@
 
 **Handoff refreshed: 2026-12-21.** Development branch:
 `feature/clarity-4.8-development`, based on consolidated `main`. The current published and fetched
-branch tip is `cbf5418365f9a14002b4347522df7ab8f5e14401`; local HEAD and a separate read-only
-GitHub ref query matched it, with a clean worktree. The exact-tip macOS canonical manifest passed
-34/34 with no failures or skips on source `a062480708ceec92ad5e83693ce039993d5a4ded`. Its evidence
-summary was published afterward in documentation-only commit `cbf5418`; that report commit was not
-rerun and is not represented as the tested source. The evidence digest and details are recorded
-below in `development.md`. The prior `2d0eca3` run initially
+branch tip at the latest verification was `13f7a9406be5c496cf2aefd797279952b910fcc4`; local HEAD
+and fetched upstream matched it with a clean worktree. The exact-tip macOS canonical manifest passed
+34/34 with no failures or skips on that source. This verification summary is being recorded in a
+subsequent documentation-only change; it is not represented as the tested source. Its evidence
+digest and details are recorded below in `development.md`. Earlier exact-tip evidence on `a062480`
+is retained there as well. The prior `2d0eca3` run initially
 recorded 33/34 because its temporary synthetic GnuPG agent could not connect over IPC; the complete
 rerun used the established host IPC path without the owner keyring or configuration changes.
 Linux full-suite evidence is on earlier source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a Git
@@ -394,7 +394,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `a062480708ceec92ad5e83693ce039993d5a4ded`: Darwin-arm64 34/34, 0 failed/skipped. Revision-bound evidence digest and runtime details are in `development.md`. Linux-aarch64 34/34 applies to code/test-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; the intervening tree changes are documentation-only. No workflow dispatched. |
+| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `13f7a9406be5c496cf2aefd797279952b910fcc4`: Darwin-arm64 34/34, 0 failed/skipped. Revision-bound evidence digest and runtime details are in `development.md`. Linux-aarch64 34/34 applies to code/test-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; the intervening tree changes are documentation-only. No workflow dispatched. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |
