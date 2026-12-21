@@ -2663,3 +2663,17 @@ The deterministic `framework/acceptance/proportional-workflow/self-test.sh` pass
 harness at `d367b6b2efbe2a2045391c08b344adca9c543000`. It passed fixture groups for no-op, positive,
 blocked, failed-exit and flagged-trace cases, plus persistent lifecycle validation, incomplete task
 output, timeout and exit status. It invoked no model and is not actual AT-13 acceptance evidence.
+
+### Current Mission Controller contention evidence — 2026-12-21
+
+On synchronized source `01f5d7bd1fc1a02b45c76c84ad60ea342d0f8e95` on macOS, the focused
+`bash skills/project-driver/tests/mission-control-test.sh` passed with **50 attempts, 50 successful
+resolutions and 50 rejected contenders**. Each pair starts at a barrier; the fixture checks that the
+closed gate and retained winning decision agree, prior evidence remains, no decision staging files
+remain, and the rejected contender did not claim success. The Linux/aarch64 run at source
+`3295948e65da8ad8a20371d3c7ededf6812b8269` recorded the same 50/50 result. Current source has the
+same controller blob `c12e8e5646f23bfd31edc00ffd8e179d1b21fa5d` and test blob
+`73c8239097beeabda6a5df277a4d62fdfd3a7b1e` as that Linux run. The explicit two-OS contention-count
+target therefore applies to the current controller/test pair. This is not a full Linux suite or
+verification of Mission Runner/dispatch on Linux; the historical 442/443 transient causes also
+remain unknown.

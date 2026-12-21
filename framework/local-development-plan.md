@@ -368,6 +368,13 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 | LD-11 | P2 | Consider a typed execution core or central runtime only if measured maintenance/usability benefit warrants an ADR and incremental compatible migration. | Comparative prototype and approved ADR; shell/CLI and signed distribution contracts preserved or explicitly migrated. |
 | LD-12 | Gate | Prepare signed integration and release decision after required checks and independent review, clean worktree and explicit owner approval. | Signed squash to protected main, verified attribution and exact resulting tree, rerun required checks on integration revision; signed release tag only with separate release mandate. |
 
+LD-03's bounded contention-count subcriterion is now demonstrated for the current Mission Controller
+and test blobs: macOS recorded 50 successful resolutions and 50 rejected contenders at `01f5d7b`;
+the Linux/aarch64 run at `3295948` recorded the same, and both files have identical Git blob IDs
+across those revisions. LD-03 remains open for the broader runner/dispatch interruption and
+recovery checks and the unresolved historical run 442/443 causes. LD-01 also remains open because
+the full current Linux manifest is unavailable in this host environment.
+
 ### Specific review hypotheses before modifying implementation
 
 Inspect actual source and reproduce rather than mechanically applying speculative fixes:
