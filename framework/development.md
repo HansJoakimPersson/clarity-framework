@@ -2613,7 +2613,13 @@ Existing hosted results for older revisions do not establish this combined commi
 current-candidate hosted run was initiated.
 
 The local and remote `feature/proportional-workflow-execution` and `fix/4.8-stabilization` refs
-were equal before integration and remain preserved for their historical provenance and open review
-references. Their relevant source and evidence are present in the signed `main` snapshot. No branch
-or stash was deleted. AT-10 through AT-13 remain unverified; this consolidation does not accept
-CF-HANDOFF-01, declare release readiness, or start the next functional phase.
+were equal before integration and remain preserved for their historical provenance. Their relevant
+source and evidence are present in the signed `main` snapshot. No branch or stash was deleted. AT-10
+through AT-13 remain unverified; this consolidation does not accept CF-HANDOFF-01, declare release
+readiness, or start the next functional phase.
+
+### Post-consolidation pull request status — 2026-12-21
+
+After the signed source and evidence commits reached `main`, draft PR #12 from
+`fix/4.8-stabilization` was closed because its contents were already integrated. Its source branch
+and commits remain preserved as historical refs; no branch history was rewritten or deleted.
