@@ -2926,3 +2926,80 @@ native client controls, a different client and independent review were not obser
 **Disposition: PASS for this self-reviewed synthetic UJ-03 adoption scope only; it is not
 independent journey acceptance.** Sanitized private summary SHA-256:
 `24f3640109596f17d7996561dad6b8bec590b4b15944663ab022915ea19185b0`.
+
+### UJ-07 synthetic signed embedded update — 2026-12-21
+
+On macOS Darwin-arm64, this Codex session updated a disposable Civic Queue Git repository from
+synthetic signed source `v4.7.0` to synthetic signed target `v4.8.0`. The authenticated prior
+source tag object was `36f27ba9558d235dbcacea16fb707a9818180e97`, resolving to commit
+`d2e00c68444f7f5113a775f46776aa51fa205f4d`. The target tag object was
+`d3a4577e82c983881ee78603851771ae8959337f`, resolving to current framework source
+`a4c3bdeecc2a75adad211c80a2846c44299c2b6b`. Both were verified with the exact pins and the
+fixture-only ephemeral signer `15B93F00BB1FC62F9C419C3BA53F17A69B5084A6`; these local synthetic
+tags are not Clarity releases and were not published.
+
+The consumer began at commit `e83ff804500acae521b7cf2190acf41f54c9034a`. Target `README.md`
+ownership and update instructions were followed. `render-starters.sh --check` passed for all ten
+profiles. `check-update-scope.sh` allowed zero unrelated dirty paths, and `inspect-project.sh`
+reported zero decisions and eight notes for new optional skills. Only the exact `generic` starter,
+the two already-managed skills and active standard documents were in scope. `framework-update` and
+`project-driver` in both runtime roots matched the authenticated target byte-for-byte, were not
+ignored, and passed the target runtime verifier with `--smoke yes`; its authority, workflow,
+50-attempt Mission Controller and Mission Runner regression output completed successfully. The
+eight newly shipped optional skills were not installed automatically.
+
+The update commit is `e4122192db42b719a20ffe2621f614f1e9abd878`, produced by the target
+`render-update-commit.sh` for exactly `AGENTS.md` and `docs/00-ai-context.md`,
+`docs/01-vision-scope.md`, and `docs/02-requirements.md`. It has the synthetic fixture owner's Git
+identity and `AI-assisted: Codex` trailer. Its signature status is unsigned (`N`); this fixture
+does not establish signed consumer-commit behavior. The updated AI Context records exact target
+source provenance and a `not-authorized` synchronization mandate. Existing project statements,
+scope bullets and three requirements were retained; no story IDs, roles, statuses or acceptance
+criteria were invented. The Java source hash remained
+`1e3035a46470321ff164fc76727f8ecaf97a1657524fb3eb52748d92e2ad800c`, and the third-party
+`vendor-audit` skill hash remained `24d0bf881833a77a9fb50e934344ca8ff47f12d0384cce00b8663a4e43200e89`.
+All active document markers identify v4.8.0 and `git diff --check` passed before the rendered
+commit; the consumer worktree is clean after it.
+
+Negative checks returned the expected safe refusals: `inspect-project.sh` exited 3 with
+`DECISION ahead` for a consumer recording v4.9.0; it exited 3 with `DECISION local-edit` for a modified
+managed `project-driver` file against its authenticated v4.7.0 base. A separate consumer with no
+comparison base exited 3 with `DECISION unknown-base` after managed `framework-update` drift; its
+pre/post file hash matched. `check-update-scope.sh` exited 2 for a dirty requirements file, whose
+pre/post hash matched. These checks were run in separate disposable clones and did not alter the
+positive fixture.
+
+Executed commands, from the framework checkout or the disposable project root as indicated:
+
+```bash
+export GNUPGHOME="$FIXTURE_GNUPGHOME"
+export CLARITY_RELEASE_SIGNER=15B93F00BB1FC62F9C419C3BA53F17A69B5084A6
+CLARITY_RELEASE_OBJECT=36f27ba9558d235dbcacea16fb707a9818180e97 \
+  sh framework/scripts/verify-release-source.sh "$SOURCE" v4.7.0
+CLARITY_RELEASE_OBJECT=d3a4577e82c983881ee78603851771ae8959337f \
+  sh framework/scripts/verify-release-source.sh "$SOURCE" v4.8.0
+bash "$SOURCE/framework/scripts/render-starters.sh" --check
+cd "$PROJECT"
+bash "$SOURCE/skills/framework-update/scripts/check-update-scope.sh" \
+  --framework-skills "$FRAMEWORK_SKILLS" --managed-skills framework-update,project-driver
+bash "$SOURCE/skills/framework-update/scripts/inspect-project.sh" \
+  --target-root "$SOURCE" --target-version 4.8.0 --base-root "$BASE"
+bash "$SOURCE/skills/framework-update/scripts/verify-managed-runtime.sh" \
+  --target-root "$SOURCE" --managed-skills framework-update,project-driver --smoke yes
+bash "$SOURCE/skills/framework-update/scripts/render-update-commit.sh" \
+  --version 4.8.0 --path AGENTS.md --path docs/00-ai-context.md \
+  --path docs/01-vision-scope.md --path docs/02-requirements.md
+git diff --check
+```
+
+The update-scope, inspection, runtime-verifier and diff commands exited 0 in the positive case;
+the downgrade, known-base local-edit and unknown-base drift inspections exited 3, and dirty-surface
+check exited 2 as specified.
+The source verifier returned the exact commits listed above. The rendered path set was inspected
+and its script passed `bash -n` before the consumer update commit.
+
+Tools observed: Bash 5.3.20, Git 2.56.1, Python 3.15.2 and GnuPG 2.5.24. No application build or
+test command was available in the synthetic project. No Codex or Claude skill-discovery test,
+effective client-permission test, separate client session, or independent review occurred. The
+positive and negative results are self-reviewed synthetic evidence only.
+**Disposition: PARTIAL for UJ-07; client discovery and independent acceptance remain unverified.**

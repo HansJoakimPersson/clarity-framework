@@ -42,7 +42,7 @@ For revision-bound evidence use the private, new absolute evidence file procedur
 | UJ-04 | Small change and multi-step feature in same client | Direct/Planned selected, relevant checks and evidence; no unnecessary dispatch | Failed local check retained, no false completion | PARTIAL (self-reviewed synthetic Codex task) |
 | UJ-05 | Switch session/client after local increment | Exact revision, outstanding work and ownership reconciled | Divergent refs, dirty paths and active owner preserved | PARTIAL (self-reviewed synthetic two-clone resume) |
 | UJ-06 | Independent review and required persistent task | Scope separation, real client invocation, correct runner/audit state | Optional unavailable route falls back; required mode blocked; no overlapping runner | NOT RUN |
-| UJ-07 | Embedded consumer on synthetic signed prior release, update to signed target | Correct version/provenance, payload, content preservation, client discovery | Downgrade, unknown drift and dirty update surface rejected | NOT RUN |
+| UJ-07 | Embedded consumer on synthetic signed prior release, update to signed target | Correct version/provenance, payload, content preservation, client discovery | Downgrade, unknown drift and dirty update surface rejected | PARTIAL (self-reviewed synthetic update; client discovery unverified) |
 | UJ-08 | Add one selected skill beside an unrelated third-party skill | Both runtime copies verify; only selected inventory changes; client discovers skill | Existing name conflict or tampered payload blocks | NOT RUN |
 | UJ-09 | Two conflicting requirement documents with historical evidence | Complete mapping, unique IDs and contradictions preserved; valid links | Unmapped source cannot be retired | PASS (self-reviewed synthetic migration) |
 | UJ-10 | Missing skill and failing application test | Advisory diagnostics separate from authenticated verify and application failure | Unavailable dependency or missing source is not success | PARTIAL (self-reviewed synthetic diagnostic) |
@@ -61,8 +61,8 @@ The existing CLI regression suite additionally exercises `clarity next` against 
 new, existing, managed, malformed-record, legacy and unsafe-path fixtures. Explicit setup/update/
 diagnose/restore intent is tested against those states, including non-Git adoption, local-only
 recovery, invalid Git metadata and refusal to mutate runtime from a nested directory. A successful
-routing fixture does not prove installation, update, client discovery or continuation. UJ-02 and
-UJ-07 remain NOT RUN; UJ-04 and UJ-05 remain PARTIAL. UJ-03's self-reviewed synthetic adoption
+routing fixture does not prove installation, update, client discovery or continuation. UJ-02
+remains NOT RUN; UJ-04, UJ-05 and UJ-07 remain PARTIAL. UJ-03's self-reviewed synthetic adoption
 result is limited to content preservation and conflict handling; it does not prove automatic skill
 discovery or independent client acceptance.
 

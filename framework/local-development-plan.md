@@ -913,3 +913,19 @@ fetch. The tested-source blobs for the verifier, preparer, and test are unchange
 `4896d14222a2b5484c6b42d20c1970119d2bb15d`. The 34/34 canonical run at `5ec9e3d` includes this
 test. No additional defect was reproduced; this does not establish native security or client
 acceptance, and LD-04 remains open.
+
+## UJ-07 synthetic signed embedded update — 2026-12-21
+
+On synchronized framework source `a4c3bdeecc2a75adad211c80a2846c44299c2b6b`, a disposable Civic
+Queue consumer was updated from authenticated synthetic v4.7.0 pins to an authenticated synthetic
+v4.8.0 target. `render-starters.sh --check` passed 10/10; the target update-scope check found no
+unrelated dirty paths; inspection reported zero decisions. The framework-owned starter and two
+managed skills matched the target, and `verify-managed-runtime.sh --smoke yes` passed. The rendered
+consumer update commit was `e4122192db42b719a20ffe2621f614f1e9abd878`; Java source and third-party
+skill hashes were unchanged. Separate disposable negative cases refused downgrade, a known-base
+local edit, unknown-base managed-skill drift and dirty documentation before writes. The consumer
+had no build manifest or application test command. Actual-client discovery, effective controls,
+signed consumer-commit behavior and independent review remain unverified. Full evidence and precise
+source pins are recorded in `development.md`.
+UJ-07 is **PARTIAL**, not accepted; resume with the remaining real-client journey work (UJ-02 and
+the applicable LD-06 scenarios) when those clients are available.

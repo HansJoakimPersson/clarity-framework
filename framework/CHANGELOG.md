@@ -50,6 +50,11 @@ tag, so an untagged heading is not an installable stable release.
   conflict blocked before writes, and unrelated dirty source was left untouched after bootstrap
   stopped. The synthetic release tag was private and fixture-only; live skill discovery and
   independent client acceptance remain unverified.
+- **Acceptance:** UJ-07 is partial after a self-reviewed synthetic signed-source update from v4.7.0
+  to v4.8.0. Exact provenance, managed runtime payloads, content preservation, rendered update paths,
+  and downgrade/drift/dirty-surface refusals were checked. Client discovery, effective permissions,
+  signed consumer-commit behavior and independent acceptance remain unverified; fixture tags were
+  not published.
 - **Acceptance:** UJ-01 passed as a self-reviewed synthetic documentation-only project: two owned
   documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
   bounded scope and fixture revision are recorded in `framework/development.md`; this does not
