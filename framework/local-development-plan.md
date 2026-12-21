@@ -357,7 +357,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 | --- | --- | --- | --- |
 | LD-01 | P0 | Synchronize actual branch history, check dependencies, signing and clean baseline; run the canonical suite with evidence. | 34/34, zero failures/skips on the reviewed manifest, exact clean SHA, macOS and Linux; no new CI. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
-| LD-03 | P0 | Reconcile historical Mission Controller/Runner/dispatch contention and failure recovery. Test exclusive decision publication, stale/partial ownership, atomic state and PID publication, interruption/cleanup. | At least 50 bounded competing-resolution attempts on each OS, exactly one winner per attempt, no overwritten decision or leaked ownership; distinguish containment from established root cause. |
+| LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |
 | LD-05 | P1 | Complete all 13 end-to-end journeys using disposable generic, Java and Zotero consumers; use the supporting-check report as navigation only. | 13/13 independently reviewed journey outcomes on applicable supported clients; each has positive and negative/recovery evidence. |
 | LD-06 | P1 | Complete AT-01–13, applicable PW-AT01–14, SYNC-AT01–16 and CF-HANDOFF-01 using actual supported Codex and Claude Code configurations; reuse overlapping evidence. | AT-10–13 have Codex CLI behavior pass-candidates; effective controls and independent review remain unverified. Other applicable cases need exact client/revision/effective permissions, cross-session acknowledgment and independent review; no unsupported claims. |
@@ -368,12 +368,16 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 | LD-11 | P2 | Consider a typed execution core or central runtime only if measured maintenance/usability benefit warrants an ADR and incremental compatible migration. | Comparative prototype and approved ADR; shell/CLI and signed distribution contracts preserved or explicitly migrated. |
 | LD-12 | Gate | Prepare signed integration and release decision after required checks and independent review, clean worktree and explicit owner approval. | Signed squash to protected main, verified attribution and exact resulting tree, rerun required checks on integration revision; signed release tag only with separate release mandate. |
 
-LD-03's bounded contention-count subcriterion is now demonstrated for the current Mission Controller
-and test blobs: macOS recorded 50 successful resolutions and 50 rejected contenders at `01f5d7b`;
-the Linux/aarch64 run at `3295948` recorded the same, and both files have identical Git blob IDs
-across those revisions. LD-03 remains open for the broader runner/dispatch interruption and
-recovery checks and the unresolved historical run 442/443 causes. LD-01 also remains open because
-the full current Linux manifest is unavailable in this host environment.
+LD-03 containment is verified across supported OS families at the file level. The current macOS
+Mission Controller run recorded 50 successful resolutions and 50 rejected contenders at `01f5d7b`;
+the Linux/aarch64 run at `3295948` recorded the same with identical controller/test blobs. Current
+macOS dispatch and Mission Runner interruption fixtures also passed at `1778e89`; their five
+implementation/test blobs match the Linux run at `3295948`, where those targeted checks passed.
+The associated tests cover stale/partial ownership, replacement, interruption, retained winning
+decisions and cleanup. Runs 442/443 still have no established underlying cause: their exact-revision
+tests passed on one later local macOS attempt and current component fixtures pass. Do not equate
+containment with root-cause resolution. LD-01 remains open because the full current Linux manifest
+is unavailable in this host environment.
 
 ### Specific review hypotheses before modifying implementation
 

@@ -25,6 +25,10 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** Six targeted Linux regressions from `3295948` cover source/test files identical
   to the current branch: signed-source, Mission Controller, dispatch, Mission Runner, runtime
   replacement and update-scope. This is component-level evidence, not a current full-suite pass.
+- **Verification:** Current macOS dispatch and Mission Runner interruption fixtures passed at
+  `1778e89`; their five relevant implementation/test blobs match the Linux run at `3295948`. The
+  targeted two-OS containment criteria are met; the unresolved run 442/443 causes and full Linux
+  manifest remain open.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.

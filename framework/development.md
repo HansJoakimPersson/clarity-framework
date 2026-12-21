@@ -2664,6 +2664,19 @@ harness at `d367b6b2efbe2a2045391c08b344adca9c543000`. It passed fixture groups 
 blocked, failed-exit and flagged-trace cases, plus persistent lifecycle validation, incomplete task
 output, timeout and exit status. It invoked no model and is not actual AT-13 acceptance evidence.
 
+### Current dispatch and Mission Runner interruption fixtures — 2026-12-21
+
+On synchronized source `1778e89c384216c631215e965314187c82da9b38` on macOS, both
+`bash skills/plan-driven-build/tests/dispatch-test.sh` and
+`bash skills/project-driver/tests/mission-runner-test.sh` passed. Dispatch reported its synthetic
+hook-assignment preflight failure before client launch, then completed the fixture successfully.
+Mission Runner reported the expected unresolved-cycle diagnostic that preserves its ownership
+marker, then completed its lifecycle/interruption fixture successfully. The five directly relevant
+dispatcher, supervisor and Mission Runner implementation/test blobs match Linux/aarch64 source
+`3295948e65da8ad8a20371d3c7ededf6812b8269`, where the same targeted tests passed. This gives
+file-identical targeted evidence on both OS families; it is not full Linux-suite evidence and does
+not establish the unknown causes of historical runs 442 and 443.
+
 ### Reused macOS OpenPGP regression evidence — 2026-12-21
 
 The exact current `verify-release-source-test.sh` blob at `d99527fc059a0800345a9d389686b6637d4acf56`
