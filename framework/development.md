@@ -461,6 +461,10 @@ candidate SHA, evidence, remaining blockers and owner decisions.
 
 **Disposition: ASSIGNED / NOT ACCEPTED.** The owner has restored access to the local development
 environment and requested a verified collaboration round trip before longer-term development.
+This is the historical CF-HANDOFF-01 assignment record. Its original branch and publication steps
+below do not govern current development: the later owner mandate at the top of this guide scopes
+ongoing work to `feature/clarity-4.8-development`. Preserve the handoff's status and evidence; the
+branch-scope change does not constitute its missing independent-review round trip or acceptance.
 Use this repository and the single existing development branch, not a new consumer installation.
 The pre-handover source revision is `93a90d6c45a11d09d4a13d59f08ca6f24b11f048`.
 The actual assignment revision is the commit adding this section; record the exact revision
