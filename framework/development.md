@@ -3374,6 +3374,13 @@ The failures were both test portability issues. Debian's ShellCheck 0.9.0 predat
 test now always requires SC2100 and SC2209 and requires SC2337 only on ShellCheck 0.12 or newer.
 `verify-local.sh` sets `umask 077`; `prepare-offline-snapshot-test.sh` used implicit `chmod +x/-x`,
 whose affected classes vary with umask. It now sets its intended restrictive umask and uses explicit
-`a+x/a-x`. Both focused regressions pass on local macOS Bash/ShellCheck. The full Linux manifest
-must be rerun against the corrected committed revision. No framework implementation defect was
-identified in this run; actual Linux status remains unverified until that rerun passes.
+`a+x/a-x`. Both focused regressions passed locally. Clean source commit
+`5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` then passed the complete manifest on Darwin-arm64
+(34/34, 0 failed, 0 skipped; 2026-12-21 07:46:55Z–07:51:41Z; evidence SHA-256
+`1709ba16a601bdf9cdac6fded7255e387c2e4cc7229e9006e074902985f21724`) and Linux-aarch64
+(34/34, 0 failed, 0 skipped; 2026-12-21 07:52:07Z–07:55:03Z; evidence SHA-256
+`cd862c0f6cda436fa4f94d0085914f498184277309208cbee3e7b159ffdf4c69`). The Linux run used Debian
+12, Bash 5.2.15, Git 2.39.5, GnuPG 2.2.40, jq 1.6, ShellCheck 0.9.0, Python 3.11.2 and Perl 5.36.0
+in a disposable arm64 container. No framework implementation defect was identified in this run.
+The current candidate now has deterministic macOS and Linux suite evidence; live-client behavior,
+effective native controls and independent acceptance remain open.

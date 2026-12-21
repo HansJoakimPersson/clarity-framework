@@ -966,3 +966,33 @@ a unique occupied destination were refused before loss or partial copies. Produc
 third-party skill hashes remained unchanged. This is self-reviewed lifecycle evidence only; live
 owner contention, interruption recovery, actual client discovery and independent review remain
 open. UJ-11 is **PARTIAL**; exact pins and observations are recorded in `development.md`.
+
+## Linux verification and current handoff — 2026-12-21
+
+The signed source revision `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` passes the complete local
+manifest on both supported OS families: **34/34 Darwin-arm64** and **34/34 Linux-aarch64**, with
+zero failures and skips. Revision-bound evidence digests, timestamps, runtime versions and the
+initial Linux portability failures/corrections are recorded in `framework/development.md`. Linux
+verification used an ephemeral Debian 12 arm64 container and a detached copy of the exact source;
+the host checkout was not mounted. The container and test dependencies were disposable. This closes
+the full-suite OS verification target for the current candidate only; it does not establish client
+behavior or native security acceptance.
+
+The corrected AT-11/AT-13 fixture now declares only `project-driver`, matching the installed
+payload. The deterministic preparation regression passes, but AT-10 through AT-13 remain explicitly
+unverified as complete real-client scenarios. Codex CLI 0.177.4 and Claude Code 2.1.332 are installed;
+previous AT-13 CLI starts ended before a completed turn, and Claude was previously observed logged
+out. No authentication or global client configuration was changed. Verify current client access
+before any further real-client attempt; preserve the distinction between startup failures and
+behavior evidence.
+
+Read-only GitHub status at this handoff refresh showed no open PRs. The five latest observed
+successful `Verify framework` runs were on older commits; the latest was run 50713084775 for
+`34def014202de60203e9d53b3df77a25c5bc98ba`. No hosted workflow was started. Keep local verification
+evidence outside Git and publish only its sanitized digest and revision mapping.
+
+At the start of this handoff refresh, local source `5dfae43` was one signed commit ahead of
+`origin/feature/clarity-4.8-development` at `a6f103e362fbbc6b71561abdb1e7d4b8cac8e634`; the source
+commit, regression fixes and test evidence summary are ready for normal non-force publication. Do
+not alter `main`, create a release tag, or infer release readiness from the green deterministic
+manifest.
