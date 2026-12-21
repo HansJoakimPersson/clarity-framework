@@ -1,11 +1,12 @@
 # Local development plan and completion criteria
 
 **Handoff refreshed: 2026-12-21.** Authoritative branch:
-`feature/clarity-4.8-development`, based on consolidated `main`. Current local HEAD, fetched upstream
-and separately queried GitHub ref match `7730bc56358edf38c763ff80d08fe5fe3c957ab6`; the worktree is
-clean. The canonical macOS manifest passed **34/34, 0 failed, 0 skipped** on exact source
+`feature/clarity-4.8-development`, based on consolidated `main`. The last complete macOS suite is
+bound to source `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`; later commits are documentation-only
+evidence and handoff updates.
+The canonical macOS manifest passed **34/34, 0 failed, 0 skipped** on exact source
 `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9` in 291 seconds, with unchanged source. This test source
-is the parent of the subsequent documentation-only evidence commit `7730bc5`. Evidence SHA-256 is
+the parent of documentation-only evidence commits `7730bc5` and `06acb7e`. Evidence SHA-256 is
 `2691180e279c8a752a1de016182b9e96df342eb02256be3dabd1df8721df023e`; the private evidence and raw
 log remain outside Git. The run used the approved local IPC path for the disposable synthetic GnuPG
 agent; the owner's keyring and configuration were not used or changed. `clarity.sh resume` confirmed
@@ -15,11 +16,15 @@ shell-snippet checks passed on the same source.
 Linux full-suite evidence is 34/34 on `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`. A complete
 tree comparison to current source found only five changed Markdown records and no implementation,
 test, manifest, template or agent-starter changes. This supports code/test file parity, not an
-exact-tip Linux result; Markdown-dependent checks may consume changed documents. Docker API access
-is denied from the normal restricted shell. A separately approved read-only daemon inspection found
-the cached generic Ubuntu/Maven image lacks jq, Python 3 and ShellCheck; no suitable generic Linux
-image is currently established. No image was pulled, no package was installed and no hosted workflow
-was started. Exact-tip Linux remains open.
+exact-tip Linux result; Markdown-dependent checks may consume changed documents. The exact-source
+Linux attempt on `06acb7e` in the cached Ubuntu 24.04.4 arm64 Maven image recorded 28 passed, 5
+failed and 1 skipped. All five failures were attributed to missing jq in targeted follow-ups;
+ShellCheck was unavailable and the lint check skipped. With Docker `--init`, dispatch passed rather
+than reporting zombie children. The run produced no revision-bound JSON evidence because jq is
+required to create it. The image ID, exact command outcomes and limitations are in `development.md`.
+Normal restricted-shell access to Docker is denied; the run used a separately approved isolated
+container with no network, no host bind mount and a temporary local clone. No image was pulled, no
+package was installed and no hosted workflow was started. Exact-tip Linux remains open.
 
 The latest AT-13 CLI attempt on framework revision `848c50c3ad09d12a8862336693de55db7d99fddd`
 used Codex CLI 0.177.4 after a logged-in status query. It ended INCONCLUSIVE after repeated model
@@ -409,7 +414,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Canonical suite passed on macOS at the exact tested source; exact-tip Linux remains open. | Source `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`: Darwin-arm64 34/34, 0 failed/skipped, 291 seconds. Evidence SHA-256 and runtime details are in `development.md`. Linux-aarch64 34/34 applies to `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a current tree comparison found only documentation changes and no implementation/test/manifest/template/starter changes, but exact-tip Linux is not claimed. |
+| LD-01 | P0 | Canonical suite passed on macOS at the exact tested source; exact-tip Linux remains open. | Source `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`: Darwin-arm64 34/34, 0 failed/skipped, 291 seconds. Evidence SHA-256 and runtime details are in `development.md`. Linux-aarch64 34/34 applies to `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; exact-source attempt on `06acb7e` reached 28/34 with five jq-dependent failures and one ShellCheck skip. No Linux PASS is claimed until required tools and revision-bound evidence are available. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |

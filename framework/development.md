@@ -59,6 +59,35 @@ as `not-established`. That tool output is recorded as a diagnostic, not as the s
 owner's explicit publication mandate or as client acceptance. Linux exact-tip, real-client and
 effective native-control acceptance remain open. No hosted workflow was started.
 
+## Linux verification attempt — 2026-12-21
+
+The exact-source manifest was attempted on `06acb7e00e3b9b9742984f94b971c046f9032e59` in a
+disposable `linux/arm64` container from the cached image
+`maven:3.9-eclipse-temurin-21`, image ID
+`sha256:52ccc14841f74717481b69c5b201aae99f6eeb5164e8aaa2a6134e371ba4cd23`. The image reports Ubuntu
+24.04.4, Bash 5.2.21, Git 2.43.0, GnuPG 2.4.4 and Perl 5.38.2; jq, Python 3 and ShellCheck are
+absent. The corrected run used Docker `--init` and no network, copied a clean local clone into the
+disposable container, and left the source clone unchanged. `bash framework/scripts/verify-local.sh`
+reported **28 passed, 5 failed, 1 skipped**. It could not emit revision-bound JSON evidence because
+`verify-local.sh --evidence` requires jq.
+
+Targeted follow-up confirmed four explicit jq prerequisite failures: the proportional benchmark
+test, continuity test, adaptive benchmark test and user-journey report test. The fifth was
+`select-context-test.sh`'s positive Zotero-manifest case: with jq unavailable, the selector correctly
+fell back to `manifest-parser-unavailable`, while the test requires the selected Zotero context.
+This is an unavailable-prerequisite result, not a reproduced selector defect. The lint check skipped
+because ShellCheck is absent. With `--init`, the dispatch process-group regression passed; Mission
+Controller reported 50/50 contention wins, and the synthetic signed-source regression passed. The
+context-budget, version, snippet, starter-render, adaptive-context and offline-snapshot targeted
+checks also passed. An earlier no-init attempt was excluded because PID 1 did not reap exited
+children, making `kill -0` report zombies as alive.
+
+This is a partial Linux run, not 34/34 platform evidence. Normal restricted-shell Docker socket
+access is denied. The run required a separately approved Docker invocation, used no host bind mount,
+pulled no image, installed no package and changed no host configuration. The five failures and one
+skip remain unresolved until a suitable Linux image containing the required tools is available.
+No hosted workflow was started.
+
 ## Local quick start
 
 **Current handoff (2026-12-21):** use the [local development plan](local-development-plan.md)
