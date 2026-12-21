@@ -2680,6 +2680,28 @@ install the unreleased framework into a consumer.
 synthetic and contains no personal project data. This does not claim independent review, a live
 client session, bootstrap acceptance, or owner approval. UJ-02–UJ-13 remain unestablished.
 
+### UJ-09 synthetic documentation migration — 2026-12-21
+
+At framework source `3709dac5c10226601a47f6ddbe73446aa213c683`, the current Codex session applied
+the documentation-migration procedure to a disposable local repository. The pre-migration
+requirements baseline was `b3ab3ea7b0c56bc829dc070b33a5bb4fbd0f8699`; the complete source inventory
+tip was `4f547484daf9740f63795bfa60f0d6916ac08a2b`, and the committed migration result was
+`a820d0b4b24b98988b222b289909e774e07d124e`.
+
+The migration map covered README orientation, current requirements, a historical requirements
+snapshot, the verification log and its evidence. Automated fixture assertions confirmed the exact
+six-ID set (`DEC-07`, `NFR-01`, `REQ-01`, `REQ-02`, `REQ-03`, `TC-07`), statuses, both contradictory
+REQ-01 criteria, the tested baseline revision, and byte-identical TC-07 evidence. DEC-07 remained
+unresolved; no criterion was selected. The old requirements and test-log paths were retired only
+after mapping, with original content recoverable from the fixture's Git history. The README was
+repointed, local Markdown links passed the existing checker, `git diff --check` passed, and the
+fixture ended clean after its local migration commit.
+
+**Disposition: PASS for this bounded synthetic UJ-09 migration; self-reviewed in the current Codex
+session.** The fixture contains no personal or product data. Exact Codex model and effective client
+controls were not observed; this does not establish independent review, cross-client acceptance or
+general migration acceptance.
+
 ### Current-source AT-13 client startup attempt — 2026-12-21
 
 Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13

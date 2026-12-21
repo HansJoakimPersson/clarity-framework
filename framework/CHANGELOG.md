@@ -38,6 +38,10 @@ tag, so an untagged heading is not an installable stable release.
   documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
   bounded scope and fixture revision are recorded in `framework/development.md`; this does not
   establish bootstrap or actual-client acceptance.
+- **Acceptance:** UJ-09 passed in a self-reviewed synthetic documentation migration. All IDs,
+  statuses, contradictory criteria and historical failed-test evidence were preserved; the
+  unresolved owner decision remains open. The fixture and exact verification scope are recorded
+  in `framework/development.md`.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.
