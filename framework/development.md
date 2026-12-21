@@ -3134,6 +3134,22 @@ normal/global Codex configuration, authentication material, permissions or sourc
 changed. This is startup/environment evidence, not a Direct behavior result; it does not change
 any acceptance scenario disposition. Raw events, auth link and fixture were cleaned.
 
+## Observed parent Codex workspace-write boundary — 2026-12-21
+
+On source revision `96cfc333089eb51173e9cc5ada2b3ce5c93474f8`, a temporary empty-file creation
+was attempted through the active Codex shell-tool path in a sibling directory outside the declared
+workspace root. No permission escalation was requested. `mktemp` exited 1 with `Operation not
+permitted`; a post-check confirmed no marker file was created. The temporary error record under
+`/private/tmp` was removed. Normal in-workspace documentation edits and writes under the explicitly
+allowed private temp root succeeded during the same session.
+
+This is direct evidence that the current parent shell-tool path enforced one out-of-workspace write
+restriction under the configured workspace-write environment. The current top-level session build
+and exact effective native policy metadata were not exposed, so the installed Codex CLI version is
+not attributed to this path. This probe does not establish read restrictions, network denial, hook
+or non-shell-tool behavior, child-worker permissions, GUI/application controls, Claude Code, or
+protected-branch enforcement. It does not pass the broader native security acceptance checks.
+
 ## Benchmark inventory integrity review — 2026-12-21
 
 The current benchmark harness was reviewed against the attempt-accounting requirements. `run.sh`

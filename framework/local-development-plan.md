@@ -20,7 +20,8 @@ before execution, with deterministic coverage for interruption, missing attempts
 unknown counters and review lifecycle. No real-client efficiency measurements exist. Linux full-suite
 verification remains unverified; the available Docker CLI cannot access its local daemon socket.
 Do not broaden permissions to run it. Continue with independent work and preserve the pending client
-and cross-platform limitations.
+and cross-platform limitations. One parent Codex shell-tool probe did deny an out-of-workspace
+write; this is a narrow observation and does not establish the other native controls.
 
 ## Objective
 

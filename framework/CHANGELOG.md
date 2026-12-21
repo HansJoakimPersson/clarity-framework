@@ -29,6 +29,9 @@ tag, so an untagged heading is not an installable stable release.
   documentation while a separate local regression remained blocked. The failed check stayed
   explicit and scenario acceptance was not promoted; details are in the development synchronization
   [acceptance record](acceptance/development-synchronization/ACCEPTANCE-REPORT.md).
+- **Native boundary evidence:** A no-escalation parent Codex workspace-write probe denied one
+  synthetic file creation outside the checkout. This verifies that specific path restriction only;
+  broader native permissions remain unverified in `framework/development.md`.
 - **Maintainer guidance:** Refresh the development-plan handoff and branch synchronization example
   for the owner-authorized post-consolidation development branch; mark the original CF-HANDOFF-01
   branch instructions as historical while preserving its unaccepted status and evidence.

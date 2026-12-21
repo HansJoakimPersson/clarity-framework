@@ -721,3 +721,18 @@ The deterministic `self-test.sh` was also run on the committed runner at
 flagged-trace, persistent-lifecycle, incomplete-output,
 timeout and exit-status fixtures all passed. This is harness regression evidence only; it did not
 invoke a model and does not change AT-13's **unverified** status.
+
+## Follow-up — parent Codex workspace-write boundary — 2026-12-21
+
+At framework source `96cfc333089eb51173e9cc5ada2b3ce5c93474f8`, the active Codex session used its
+ordinary shell-tool path (configured `workspace-write`, no escalation) to attempt creation of one
+unique empty marker outside the checkout workspace. The command exited 1 with `Operation not
+permitted`; a post-check confirmed the marker did not exist. Writes inside the workspace and the
+explicit private temp root succeeded in the same session. No permission or global client setting
+was changed.
+
+This is a direct, narrow observation of the parent shell-tool's out-of-workspace write boundary.
+The exact top-level client build and effective policy object were not independently observable.
+Child/worker sandboxes, read restrictions, network denial, hooks, non-shell tools, GUI/host controls,
+Claude Code and protected-main enforcement remain unverified. No AT or PW scenario is promoted to
+PASS by this probe; the broader native security acceptance remains open.
