@@ -3294,3 +3294,20 @@ sets PASS**, while keeping **13/13 journey acceptances NOT ESTABLISHED**. The re
 SHA-256 is `f92dcf12de775cf93f12defeaedb8b82df2cf97d2ef3474b487cb448ea187b00` and remains in
 private storage outside the repository. This reports mapped deterministic support only; it does not
 promote client discovery, lifecycle, independent review or release acceptance.
+
+## UJ-13 synthetic release-gate mechanics — 2026-12-21
+
+In a disposable local clone of exact source `046af070c654b228c08e3efffbbc8f5f3e2e6fa1`, the
+strict `check-version-consistency.sh` mode rejected the candidate while its 4.8.0 changelog heading
+was still `Unreleased`. Candidate mode passed as preparation only and no tag was created. With an
+explicit fixture-only approval, the disposable changelog was dated, strict checks passed, and a
+local synthetic v4.8.0 annotated tag was signed with an ephemeral GPG key and verified using
+`git tag -v`. The source checkout, real tag namespace and GitHub were not written; no push, hosted
+workflow, real signing key or official release was used. The fixture result summary SHA-256 is
+`eb707a5e22d44c43dc59bb9755d49937d8cca1a16b6330c7161ae4cf2716468f`; its disposable keyring and
+raw fixture remain private.
+
+This verifies the candidate-versus-strict consistency gate, fixture-scoped approval and local
+signature mechanics only. It does not satisfy all Clarity 4.8 release gates. UJ-13 is **PARTIAL**;
+Linux full-suite evidence, applicable actual-client acceptance, effective native controls and
+independent review remain open.

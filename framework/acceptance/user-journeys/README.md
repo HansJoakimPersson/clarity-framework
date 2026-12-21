@@ -48,7 +48,7 @@ For revision-bound evidence use the private, new absolute evidence file procedur
 | UJ-10 | Missing skill and failing application test | Advisory diagnostics separate from authenticated verify and application failure | Unavailable dependency or missing source is not success | PARTIAL (self-reviewed synthetic diagnostic) |
 | UJ-11 | Fresh checkout with missing local-only runtime, then conflicting existing file | Exact-source restoration and verified payload; preserve existing differences | Invalid source, collision or live owner stops affected operation | PARTIAL (self-reviewed synthetic restore; live-owner/client recovery unverified) |
 | UJ-12 | Two local clones with disposable bare Git remote | Exact source/evidence publication and retrieval, receiving acknowledgment | No mandate, diverged history, signing failure or unavailable remote never silently bypassed | PARTIAL (self-reviewed local bare-remote fixture) |
-| UJ-13 | Synthetic signed release candidate with pending then satisfied checks | Required gates separate from release, signed tag verified after explicit fixture approval | Unreleased or failed gate remains hold; no real release/publication | NOT RUN |
+| UJ-13 | Synthetic signed release candidate with pending then satisfied checks | Required gates separate from release, signed tag verified after explicit fixture approval | Unreleased or failed gate remains hold; no real release/publication | PARTIAL (synthetic strict/candidate/signature mechanics; full candidate release gates remain open) |
 
 Use the [proportional workflow scenarios](../proportional-workflow/README.md),
 [synchronization acceptance record](../development-synchronization/ACCEPTANCE-REPORT.md) and

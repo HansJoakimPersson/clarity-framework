@@ -42,6 +42,10 @@ tag, so an untagged heading is not an installable stable release.
 - **Acceptance evidence:** The revision-bound user-journey report consumed the exact 34/34 manifest
   evidence and marked all 13 mapped supporting-check sets PASS, while leaving every end-to-end
   journey NOT ESTABLISHED. The report and its private-output digest are recorded in `framework/development.md`.
+- **Acceptance evidence:** UJ-13's synthetic fixture confirmed that strict release checks reject an
+  `Unreleased` candidate, candidate mode creates no tag, and a fixture-approved local synthetic
+  annotated tag verifies after strict checks pass. No real tag or release was published. UJ-13 is
+  partial because full candidate release gates remain open; evidence is in `framework/development.md`.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
   confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,
   lifecycle validation and interruption collection are implemented and covered by deterministic
