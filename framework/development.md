@@ -1543,3 +1543,14 @@ checks are successful but date from 2026-12-06. Remote and local `main` both rem
 `7b00d33a655db97cf97277411e65cd8708739aec` at this observation. No branch was recreated, and no
 commit was merged or deleted. The previously documented provenance and runner compatibility review
 remains historical; the owner may decide whether the closed proposal needs any follow-up.
+
+### Cross-platform candidate CI — 2026-12-21
+
+The push-triggered, not manually dispatched, GitHub Actions run 50707341716 verified exact
+revision `82c7dfdec024fde41858411a04270c123b82a505`. The Ubuntu job completed in 3m37s and the
+macOS job in 6m33s. Both reported **26 passed, 0 failed, 0 skipped**, including the synthetic
+OpenPGP release-source regression and ShellCheck across 54 scripts. The release-consistency job
+was skipped for the ordinary branch push; version consistency candidate mode passed as part of the
+26-command suite. This closes the Linux and macOS deterministic-suite gap for that exact candidate
+revision. It does not establish real-client acceptance or integration/release approval. This
+summary is in a later documentation commit and does not change the tested source SHA.
