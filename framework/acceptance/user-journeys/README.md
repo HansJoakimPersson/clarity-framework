@@ -157,3 +157,13 @@ do not add a competing mandatory runtime state file.
 Local acceptance is not permission to publish, integrate, release or invoke hosted workflows.
 The release owner decides the applicable gate set and holds the release if required evidence
 is missing.
+
+## Exact-tip supporting-check observation — 2026-12-21
+
+At source `48d1fe67467b740528721235d63fb8a1a02ec1bc` on
+`feature/clarity-4.8-development`, the revision-bound canonical manifest passed 34/34 commands
+with no skips and unchanged source. `report.sh --evidence` mapped each of the 13 journeys'
+supporting-check sets to PASS (supporting checks only); the report kept every journey's end-to-end
+acceptance NOT ESTABLISHED. Evidence digest, environment and the initial failed run plus successful
+follow-up disposition are recorded in [development.md](../../development.md). This does not verify
+actual client discovery, interaction or acceptance.

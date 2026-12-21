@@ -3614,3 +3614,33 @@ This is local self-executed Darwin-arm64 evidence only. The Linux 34/34 result r
 code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, not this exact revision;
 the local Docker socket is inaccessible to this session. Actual-client acceptance, effective
 native controls and independent review remain open. No hosted workflow was started.
+
+## Exact-tip deterministic verification — 2026-12-21, synchronized source `48d1fe6`
+
+Before testing, clean local HEAD, the fetched upstream and a separate read-only `git ls-remote`
+query all matched `48d1fe67467b740528721235d63fb8a1a02ec1bc` on
+`feature/clarity-4.8-development`. The canonical command
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed from
+`2026-12-21T09:39:31Z` to `09:44:18Z`: **34 passed, 0 failed, 0 skipped**. Evidence reports
+`source_state=unchanged`, `outcome=pass`, and the same exact source revision. Evidence JSON
+SHA-256: `8846a35825dea5d449018b02be7743bbc3dfab008d004b4ff053c546d54aa324`; the private evidence
+and raw log remain outside the repository. Mission Controller recorded 50 attempts, 50 successful
+resolutions and 50 rejected contenders. The manifest includes all 17 executable regressions,
+ShellCheck, version/context checks, starter parity, benchmark/accounting, continuity, CLI and
+journey-support checks.
+
+The first default-context full run at the same revision recorded 32 passed and 2 failed. The
+managed-runtime regression then passed in an isolated run; the nine synthetic OpenPGP cases and
+consumer fixtures passed in a separate run with host IPC access for the temporary GnuPG agent.
+The complete manifest was rerun with that same test-only IPC availability and passed 34/34. No
+owner keyring or GnuPG configuration was accessed or changed. Environment: macOS 27.2.1 arm64,
+Bash 5.3.20, Git 2.56.1, ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2 and Perl
+5.34.1.
+
+`framework/acceptance/user-journeys/report.sh --evidence <private-file>` mapped all 13 journeys'
+supporting-check sets to PASS (supporting checks only), while leaving journey acceptance NOT
+ESTABLISHED. `clarity.sh resume --evidence <private-file>` confirmed the matching revision and
+reported acceptance and review unestablished. This is self-executed local deterministic evidence,
+not independent review, live client behavior or release acceptance. Exact-tip Linux, actual Codex
+and Claude journey acceptance, effective native controls and independent review remain open. No
+hosted workflow was started.
