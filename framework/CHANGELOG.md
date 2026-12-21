@@ -26,6 +26,11 @@ tag, so an untagged heading is not an installable stable release.
   lifecycle validation and interruption collection are implemented and covered by deterministic
   fixtures. No real-client efficiency comparison
   or Linux suite was performed; both remain open.
+- **Verification:** On source `5ccbbaf4900b3cf3996ec3373adf3dfa0fa3a2b1`, the embedded and standalone
+  OpenPGP verifier blocks are byte-identical and pass POSIX-shell syntax checks. Their explicit Git
+  configuration pins the OpenPGP executable name despite repository-local Git settings. The
+  exact-tip malicious-executable regression remains unexecuted because synthetic key generation
+  failed before that fixture; details are in `framework/development.md`.
 - **Synchronization evidence:** Record an observed Codex-session closeout that published scoped
   documentation while a separate local regression remained blocked. The failed check stayed
   explicit and scenario acceptance was not promoted; details are in the development synchronization

@@ -3188,3 +3188,17 @@ check; acceptance remained unestablished. Raw evidence remains outside the repos
 confirms current-tip macOS results only; the full Linux manifest, actual-client acceptance,
 effective native controls and independent review remain open. The earlier 34/34 result belongs to
 its recorded older source revision and is not substituted for this exact-tip result.
+
+## OpenPGP verifier source parity review — 2026-12-21
+
+At source revision `5ccbbaf4900b3cf3996ec3373adf3dfa0fa3a2b1`, the embedded verifier blocks in
+`clarity-bootstrap` and `framework-update` were extracted and compared with each other and
+`framework/scripts/verify-release-source.sh`. All three were byte-identical and passed `sh -n`.
+Source inspection confirmed that the shared verifier invokes Git with explicit
+`gpg.format=openpgp`, `gpg.program=gpg` and `gpg.openpgp.program=gpg`, overriding repository-local
+Git configuration. The synthetic signed-tag regression contains a malicious repository-local
+executable fixture, but the latest full-suite run stopped at synthetic key creation before that
+fixture executed. This review therefore establishes source parity and the explicit configuration,
+not an exact-tip execution of the malicious override regression. No implementation defect was
+found; no verifier was changed. Effective `PATH` trust and native security behavior remain governed
+by the owner environment and are not established by this source review.
