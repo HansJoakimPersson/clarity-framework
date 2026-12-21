@@ -1,10 +1,14 @@
 # Local development plan and completion criteria
 
-**Handoff: 2026-12-18.** Reviewed source: `b2c45163ebaeef6d49d2a8567d83a7ed73f2cf1c` (tree `9e9e4ccfea7a2cde16b79a81ad7d3253db670c75`),
-on `fix/4.8-stabilization`, [draft PR #12](https://github.com/HansJoakimPersson/clarity-framework/pull/12).
-Use the actual synchronized HEAD for execution and evidence, not this historical review pin.
-The 4.8.0 candidate is unreleased. The owner requested a local development cycle; this is
-a prioritized work queue, not evidence of acceptance or authorization to integrate/release.
+**Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
+based on consolidated `main`; synchronized HEAD is `8eff5b50f834d7695566d4a0175b7fae2999b4d1`.
+Use the actual synchronized HEAD for execution and evidence, not this handoff pin. The latest
+34-command local run against parent source `d99527fc059a0800345a9d389686b6637d4acf56` recorded
+33 passed, 1 failed, 0 skipped because the restricted environment could not reach `gpg-agent` IPC
+for disposable synthetic OpenPGP key generation. That failure and its evidence identity are
+recorded in `development.md`. Linux full-suite verification, independent client acceptance and
+release readiness remain open. The 4.8.0 candidate is unreleased; this is a prioritized work queue,
+not evidence of acceptance or authorization to integrate/release.
 
 ## Objective
 
@@ -35,13 +39,13 @@ git stash list
   set -e
   test -z "$(git status --porcelain --untracked-files=all)"
   git fetch --tags origin
-  if git show-ref --verify --quiet refs/heads/fix/4.8-stabilization; then
-    git switch fix/4.8-stabilization
+  if git show-ref --verify --quiet refs/heads/feature/clarity-4.8-development; then
+    git switch feature/clarity-4.8-development
   else
-    git switch --track origin/fix/4.8-stabilization
+    git switch --track origin/feature/clarity-4.8-development
   fi
-  git merge --ff-only origin/fix/4.8-stabilization
-  test "$(git rev-parse HEAD)" = "$(git rev-parse origin/fix/4.8-stabilization)"
+  git merge --ff-only origin/feature/clarity-4.8-development
+  test "$(git rev-parse HEAD)" = "$(git rev-parse origin/feature/clarity-4.8-development)"
   git log -1 --oneline
 )
 ```

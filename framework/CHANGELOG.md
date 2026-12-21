@@ -13,6 +13,8 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Maintainer guidance:** Refresh the development-plan handoff and branch synchronization example
+  for the owner-authorized post-consolidation development branch.
 - **Verification:** On clean source `d99527fc059a0800345a9d389686b6637d4acf56`, the Darwin-arm64
   canonical suite recorded 33 passed, 1 failed, 0 skipped. The only failure was the synthetic
   OpenPGP key-generation regression: `gpg-agent` IPC was unavailable in the restricted environment.
