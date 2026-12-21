@@ -2664,6 +2664,20 @@ harness at `d367b6b2efbe2a2045391c08b344adca9c543000`. It passed fixture groups 
 blocked, failed-exit and flagged-trace cases, plus persistent lifecycle validation, incomplete task
 output, timeout and exit status. It invoked no model and is not actual AT-13 acceptance evidence.
 
+### Reused macOS OpenPGP regression evidence — 2026-12-21
+
+The exact current `verify-release-source-test.sh` blob at `d99527fc059a0800345a9d389686b6637d4acf56`
+(`4896d14222a2b5484c6b42d20c1970119d2bb15d`) and its verifier
+(`125476b8c54206c9775500ed50f3c03a1d076066`) and preparer
+(`a119d50dd9cd8aacc3ab360a07d92767a801f262`) are byte-identical to source
+`5ec9e3dcca869e8a8b0356156677ae967915e863`, whose complete macOS manifest run recorded 34/34 PASS.
+The ordered 34-command manifest is also identical. The current exact-revision run at `d99527f`
+recorded 33 passes and one environment failure because local GnuPG IPC was unavailable. Thus the
+OpenPGP command itself has a successful compatible macOS run on the identical test and helper files,
+and the other 33 commands passed at `d99527f`. This supplies per-command macOS pass evidence across
+recorded executions; it does not change the exact `d99527f` evidence outcome from `fail` or claim a
+single full-suite pass on that revision. Full current Linux manifest verification remains open.
+
 ### Linux targeted regression applicability to current source — 2026-12-21
 
 The six targeted Linux checks recorded at `3295948e65da8ad8a20371d3c7ededf6812b8269` are
