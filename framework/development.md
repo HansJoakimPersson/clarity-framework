@@ -3360,3 +3360,20 @@ manifest attempt recorded 33/34 because synthetic OpenPGP key generation could n
 `gpg-agent`; the isolated OpenPGP test and complete manifest passed with authorized host IPC access.
 AT-13 behavior has not been rerun and remains unverified; AT-10–12 also remain unverified. No model
 was invoked to discover or correct this fixture issue.
+
+## Linux regression-test portability corrections — 2026-12-21
+
+The Docker daemon became available during this session. A complete isolated Linux-aarch64 manifest
+on `a6f103e362fbbc6b71561abdb1e7d4b8cac8e634` recorded **32 passed, 2 failed, 0 skipped**. Evidence
+SHA-256: `c9bab5b5280a4cd75780300501538bf86111978f765c9643b3fcfd9c2b933f56`. The source was copied
+from an exact detached commit into an ephemeral Debian 12 container; no host worktree was mounted.
+Only `jq` and ShellCheck were installed inside the disposable container.
+
+The failures were both test portability issues. Debian's ShellCheck 0.9.0 predates SC2337 (added in
+0.12), so `lint-shell-test.sh` incorrectly required a diagnostic unavailable in that version. The
+test now always requires SC2100 and SC2209 and requires SC2337 only on ShellCheck 0.12 or newer.
+`verify-local.sh` sets `umask 077`; `prepare-offline-snapshot-test.sh` used implicit `chmod +x/-x`,
+whose affected classes vary with umask. It now sets its intended restrictive umask and uses explicit
+`a+x/a-x`. Both focused regressions pass on local macOS Bash/ShellCheck. The full Linux manifest
+must be rerun against the corrected committed revision. No framework implementation defect was
+identified in this run; actual Linux status remains unverified until that rerun passes.

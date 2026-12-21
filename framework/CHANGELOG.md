@@ -80,6 +80,10 @@ tag, so an untagged heading is not an installable stable release.
   cases. Benchmark and self-tests passed; the complete Darwin-arm64 local manifest passed 34/34 on
   source `a155dd0`. This fixes a fixture contract mismatch and does not change framework behavior or
   AT-13's unverified disposition.
+- **Verification:** Make the ShellCheck regression account for SC2337 being introduced in 0.12,
+  while retaining its SC2100/SC2209 checks on older supported versions; make the offline-snapshot
+  executable-bit fixture explicit under a restrictive umask. Both issues were exposed by Linux
+  aarch64 verification and are test portability corrections.
 - **Verification:** The current Mission Controller contention fixture passed 50/50 on macOS at
   `01f5d7b`; the Linux/aarch64 50/50 result applies to the identical controller and test blobs at
   `3295948`. The full Linux manifest and other Linux lifecycle checks remain unverified.

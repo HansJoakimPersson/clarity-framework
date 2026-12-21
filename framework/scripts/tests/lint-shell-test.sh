@@ -104,7 +104,15 @@ if (cd "$warning_repo" && PATH="$SHELLCHECK_BIN:$BASE_BIN" "$LINTER" > "$TEST_RO
   printf '%s\n' 'expected ShellCheck to flag the three stabilization warning classes' >&2
   exit 1
 fi
-for code in SC2100 SC2209 SC2337; do
+expected_codes='SC2100 SC2209'
+shellcheck_version=$(shellcheck --version | sed -n 's/^version: //p')
+shellcheck_major=${shellcheck_version%%.*}
+shellcheck_rest=${shellcheck_version#*.}
+shellcheck_minor=${shellcheck_rest%%.*}
+if [ "$shellcheck_major" -gt 0 ] || { [ "$shellcheck_major" -eq 0 ] && [ "$shellcheck_minor" -ge 12 ]; }; then
+  expected_codes="$expected_codes SC2337"
+fi
+for code in $expected_codes; do
   grep -qF "$code" "$TEST_ROOT/warnings.out" || {
     printf 'expected %s in ShellCheck regression output\n' "$code" >&2
     exit 1
