@@ -2,20 +2,24 @@
 
 **Handoff refreshed: 2026-12-21.** Authoritative branch:
 `feature/clarity-4.8-development`, based on consolidated `main`. Current local HEAD, fetched upstream
-and separately queried GitHub ref match `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`; the worktree is
+and separately queried GitHub ref match `7730bc56358edf38c763ff80d08fe5fe3c957ab6`; the worktree is
 clean. The canonical macOS manifest passed **34/34, 0 failed, 0 skipped** on exact source
-`b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9` in 291 seconds, with unchanged source. Evidence SHA-256
-is `2691180e279c8a752a1de016182b9e96df342eb02256be3dabd1df8721df023e`; the private evidence and
-raw log remain outside Git. The run used the approved local IPC path for the disposable synthetic
-GnuPG agent; the owner's keyring and configuration were not used or changed. `clarity.sh resume`
-confirmed the evidence revision and reported acceptance unestablished. Candidate version consistency
-and shell-snippet checks passed on the same source.
+`b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9` in 291 seconds, with unchanged source. This test source
+is the parent of the subsequent documentation-only evidence commit `7730bc5`. Evidence SHA-256 is
+`2691180e279c8a752a1de016182b9e96df342eb02256be3dabd1df8721df023e`; the private evidence and raw
+log remain outside Git. The run used the approved local IPC path for the disposable synthetic GnuPG
+agent; the owner's keyring and configuration were not used or changed. `clarity.sh resume` confirmed
+the evidence revision and reported acceptance unestablished. Candidate version consistency and
+shell-snippet checks passed on the same source.
 
 Linux full-suite evidence is 34/34 on `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`. A complete
 tree comparison to current source found only five changed Markdown records and no implementation,
 test, manifest, template or agent-starter changes. This supports code/test file parity, not an
 exact-tip Linux result; Markdown-dependent checks may consume changed documents. Docker API access
-is denied in this environment, no permission was widened, and no hosted workflow was started.
+is denied from the normal restricted shell. A separately approved read-only daemon inspection found
+the cached generic Ubuntu/Maven image lacks jq, Python 3 and ShellCheck; no suitable generic Linux
+image is currently established. No image was pulled, no package was installed and no hosted workflow
+was started. Exact-tip Linux remains open.
 
 The latest AT-13 CLI attempt on framework revision `848c50c3ad09d12a8862336693de55db7d99fddd`
 used Codex CLI 0.177.4 after a logged-in status query. It ended INCONCLUSIVE after repeated model
