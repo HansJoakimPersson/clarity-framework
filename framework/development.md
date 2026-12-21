@@ -2749,6 +2749,28 @@ round trip use the corrected revisions. Neither touched the Clarity worktree or 
 No signing behavior, no-mandate push enforcement, real GitHub publication, hosted CI or independent
 review was tested. **Disposition: PARTIAL for this self-reviewed local UJ-12 scenario.**
 
+### UJ-05 synthetic two-clone resumption — 2026-12-21
+
+At framework source `eb2f49b4e43e35ab49a574a8b1449da41cb3e1f2`, a disposable writer repository
+committed a synthetic owner-maintained mandate and objective snapshot on
+`feature/continuity` at `a887855dc2a051b7ddc8f4c0a5cfaa24d778a128`. The fixture check
+`bash tests/verify.sh` passed in the writer and in a second clone. There, the CLI command
+`clarity resume --remote origin --ref refs/heads/feature/continuity --observe-remote` reported
+local, cached and observed remote SHA equality at that exact revision, a clean worktree, zero local
+owner markers, and `mandate_record_state=matches-head`.
+
+The helper classified the synthetic record as `recorded-authorized-review-required` and continued
+to report `publication_authority=not-established` and `ownership=not-established`. It correctly
+required mandate provenance/scope review and noted that no verification evidence record was
+supplied to the helper. The checked-out status document retained the current objective, next action
+and release-source blocker. The synthetic authority did not grant real publication rights, and no
+push was performed from the receiving clone.
+
+**Disposition: PARTIAL for this self-reviewed synthetic UJ-05 resumption.** It verifies durable
+context retrieval and exact revision observation in a second clone using the current Codex session.
+It does not demonstrate a different agent/session, establish that no remote owner exists, satisfy
+independent review, or validate real-client effective permissions.
+
 ### Current-source AT-13 client startup attempt — 2026-12-21
 
 Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13
