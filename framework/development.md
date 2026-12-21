@@ -3284,3 +3284,13 @@ and reported the verification outcome as pass while keeping acceptance unestabli
 self-reported local deterministic run, not independent review or real-client acceptance. Linux full
 manifest verification, actual-client journeys, effective native controls and independent review
 remain open. The subsequent evidence-summary commit is not claimed as tested at its own revision.
+
+## User-journey supporting-check report — 2026-12-21
+
+The existing `framework/acceptance/user-journeys/report.sh --evidence` was run against a temporary
+local clone checked out at exact source `046af070c654b228c08e3efffbbc8f5f3e2e6fa1`, consuming the
+matching full-suite evidence without executing tests again. It reported **13/13 supporting-check
+sets PASS**, while keeping **13/13 journey acceptances NOT ESTABLISHED**. The report output's
+SHA-256 is `f92dcf12de775cf93f12defeaedb8b82df2cf97d2ef3474b487cb448ea187b00` and remains in
+private storage outside the repository. This reports mapped deterministic support only; it does not
+promote client discovery, lifecycle, independent review or release acceptance.
