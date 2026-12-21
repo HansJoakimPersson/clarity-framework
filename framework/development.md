@@ -3266,3 +3266,21 @@ revision and reported the failed check while keeping acceptance unestablished. R
 outside the repository. This confirms current-tip macOS results only; the full Linux manifest,
 actual-client acceptance, effective native controls and independent review remain open. The later
 evidence-summary commit is not claimed as tested at its own revision.
+
+## Exact-tip full-suite rerun with synthetic GnuPG IPC — 2026-12-21
+
+On clean source revision `046af070c654b228c08e3efffbbc8f5f3e2e6fa1` in
+`feature/clarity-4.8-development`, `bash framework/scripts/verify-local.sh --evidence
+<new-private-file>` completed on Darwin arm64 in 290 seconds with **34 passed, 0 failed, 0
+skipped**. The private evidence records `source_state=unchanged`, that exact revision and outcome
+`pass`; its SHA-256 is
+`48451a751c375bb128cc26aabdec9cacedcf9d6559d5d8024d13341d30726042`. The previously blocked
+OpenPGP regression passed all nine signature scenarios and the additional authenticated cache,
+consumer-placement, update and CLI fixtures after the synthetic GnuPG agent could use host IPC.
+No owner keyring, credentials or signing key were used; no GnuPG or sandbox configuration changed.
+
+`bash framework/scripts/clarity.sh resume --evidence <private-file>` matched the evidence revision
+and reported the verification outcome as pass while keeping acceptance unestablished. This is a
+self-reported local deterministic run, not independent review or real-client acceptance. Linux full
+manifest verification, actual-client journeys, effective native controls and independent review
+remain open. The subsequent evidence-summary commit is not claimed as tested at its own revision.

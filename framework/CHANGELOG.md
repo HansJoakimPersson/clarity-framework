@@ -31,6 +31,10 @@ tag, so an untagged heading is not an installable stable release.
   canonical manifest recorded 33 passed, 1 failed, 0 skipped. The context-pack safety regressions
   passed; the sole failure was synthetic OpenPGP key generation blocked by unavailable temporary
   `gpg-agent` IPC. Revision-bound evidence and its digest are recorded in `framework/development.md`.
+- **Verification:** The exact current source `046af070c654b228c08e3efffbbc8f5f3e2e6fa1` passed the
+  complete macOS manifest with 34 passed, 0 failed, 0 skipped. The synthetic OpenPGP and signed
+  consumer fixtures passed when run with host IPC access; no user key material or configuration was
+  used. Linux and independent/client acceptance remain open; exact evidence is in `framework/development.md`.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
   confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,
   lifecycle validation and interruption collection are implemented and covered by deterministic
