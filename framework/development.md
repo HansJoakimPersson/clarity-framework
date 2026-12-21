@@ -3565,3 +3565,25 @@ This was a bounded source review, not a complete Markdown parser or browser-rend
 does not check external URLs, raw HTML links, link behavior in every Markdown extension, or rendered
 client navigation. No broken local target was identified. LD-09 remains open pending the broader
 normative-document consistency review and applicable rendered/client acceptance.
+
+## Exact-tip deterministic verification — 2026-12-21, current published tip
+
+On clean source commit `a062480708ceec92ad5e83693ce039993d5a4ded` on
+`feature/clarity-4.8-development`, `bash framework/scripts/verify-local.sh --evidence <private-file>`
+completed from `2026-12-21T09:12:53Z` to `09:17:45Z` with **34 passed, 0 failed, 0 skipped**.
+Evidence reports `source_state=unchanged`, `outcome=pass`, and the same exact revision. Its
+SHA-256 is `c117a204ef8e910ef3da0cd323116e3d01a0306cb7b6f09c8642a71f78f72270`; evidence and raw
+logs remain outside the repository. Mission Controller recorded 50 attempts, 50 successful
+resolutions and 50 rejected contenders. The full manifest includes synthetic signature and
+consumer lifecycle coverage.
+
+Environment: macOS 27.2.1 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck 0.12.0; GnuPG 2.5.24; jq
+1.8.2; Python 3.15.2; Perl 5.34.1; Codex CLI 0.177.4; Claude Code 2.1.332. Host IPC access was
+used only so the disposable synthetic GnuPG agent could run; no owner keyring or GnuPG
+configuration was accessed or changed. `clarity.sh resume --evidence` confirmed the matching
+revision and left acceptance, review and evidence publication unestablished.
+
+This is local self-executed Darwin-arm64 evidence only. The Linux 34/34 result remains on
+code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, not this exact revision;
+the local Docker socket is inaccessible to this session. Actual-client acceptance, effective
+native controls and independent review remain open. No hosted workflow was started.

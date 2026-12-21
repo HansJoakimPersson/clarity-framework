@@ -13,6 +13,7 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Verification:** On exact source `a062480708ceec92ad5e83693ce039993d5a4ded`, the complete macOS manifest passed **34/34, 0 failed, 0 skipped** in 292 seconds with unchanged source. Exact evidence digest and environment are recorded in `framework/development.md`; `clarity.sh resume` confirmed the revision and left acceptance unestablished. Linux remains evidenced on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, not this exact documentation revision. No hosted workflow was started.
 - **Documentation verification:** A local-only sweep resolved 156 relative Markdown links across 56 tracked Markdown files, including fragment candidates against target headings and explicit IDs. No missing targets were found; external URLs, raw HTML links and full Markdown parser conformance were outside this check, so LD-09 remains open.
 - **Documentation:** Correct the handoff plan's stale statement that its historical verification update was awaiting publication; distinguish that earlier snapshot from the current published branch state.
 - **Verification evidence:** Refine the historical macOS run 442/443 record from the retrieved job logs: run 442 stopped in the benchmark test without a diagnostic; run 443 failed in the positive managed-runtime smoke invocation, whose output was suppressed. The original causes remain unestablished.
