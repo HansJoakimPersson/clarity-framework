@@ -1,14 +1,14 @@
 # Local development plan and completion criteria
 
 **Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
-based on consolidated `main`; synchronized HEAD is `8eff5b50f834d7695566d4a0175b7fae2999b4d1`.
-Use the actual synchronized HEAD for execution and evidence, not this handoff pin. The latest
-34-command local run against parent source `d99527fc059a0800345a9d389686b6637d4acf56` recorded
-33 passed, 1 failed, 0 skipped because the restricted environment could not reach `gpg-agent` IPC
-for disposable synthetic OpenPGP key generation. That failure and its evidence identity are
-recorded in `development.md`. Linux full-suite verification, independent client acceptance and
-release readiness remain open. The 4.8.0 candidate is unreleased; this is a prioritized work queue,
-not evidence of acceptance or authorization to integrate/release.
+based on consolidated `main`; last synchronized HEAD is
+`ebd5b4835661aec44be5a3fc8ffab4ea629abeb9`. On exact source `2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
+the 34-command local macOS suite completed 34 passed, 0 failed, 0 skipped after an earlier same-SHA
+attempt was blocked by unavailable GnuPG agent IPC. Exact evidence, hash and execution details are
+recorded in `development.md`; the source is the parent of the documentation-only evidence commit.
+Linux full-suite verification, independent client acceptance and release readiness remain open. The
+4.8.0 candidate is unreleased; this is a prioritized work queue, not evidence of acceptance or
+authorization to integrate/release.
 
 ## Objective
 
@@ -883,6 +883,16 @@ observed head `e624f594bfc0292f07dd8c4ea516ed94802f737e` it had no review and no
 recent listed CI runs 49835895379 and 49835840913 tested older source
 `0e6fce7a6637b8ae0227c940c81c9189817a36ed`, not this candidate. No CI was started. Independent
 review, current hosted checks and actual Claude acceptance remain open.
+
+## Handoff refresh after exact-revision suite — 2026-12-21
+
+The current branch tip is `ebd5b4835661aec44be5a3fc8ffab4ea629abeb9`, a signed documentation commit
+that records the preceding source's exact macOS 34/34 result. The tested implementation source is
+`2369dc1c52e8637af62312810f3ae4e8b777f7e2`; the report commit itself was not covered by that suite.
+The full suite has not been run on Linux, and no supported Linux execution environment is available
+in the current host session. Do not mark LD-01 complete or infer cross-platform acceptance from the
+macOS result. The workspace was clean and local HEAD matched the separately fetched development
+branch before this handoff update.
 
 ## Signed source verification and cache audit — 2026-12-21
 

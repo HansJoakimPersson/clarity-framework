@@ -39,6 +39,9 @@ tag, so an untagged heading is not an installable stable release.
   host IPC needed by its isolated synthetic GnuPG agent. Evidence is revision-matched and its
   digest and limitations are recorded in `framework/development.md`; Linux and independent/client
   acceptance remain open.
+- **Maintainer guidance:** Refresh the development-plan handoff to identify the published evidence
+  commit and distinguish it from the exact source revision covered by the 34/34 macOS run. Linux
+  verification and independent/client acceptance remain open.
 - **Acceptance:** UJ-01 passed as a self-reviewed synthetic documentation-only project: two owned
   documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
   bounded scope and fixture revision are recorded in `framework/development.md`; this does not
