@@ -112,6 +112,7 @@ if [ -z "$evidence" ]; then printf 'verification_evidence=not-supplied\n'
 else
   command -v jq >/dev/null || die 'jq required for evidence inspection'
   [ -f "$evidence" ] && [ ! -L "$evidence" ] || die 'regular evidence file required'
+  command -v python3 >/dev/null || die 'Python 3 required for duplicate-key evidence validation'
   # jq keeps one value when an object repeats a key. Reject ambiguous evidence before jq
   # validates its schema or reports a revision relationship.
   python3 - "$evidence" <<'PY' || die 'invalid deterministic evidence contract'
