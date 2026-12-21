@@ -3245,3 +3245,24 @@ Evidence records `source_state=unchanged` and SHA-256
 confirmed the exact revision and kept acceptance unestablished. Raw evidence remains outside the
 repository. Linux, real-client acceptance, effective native controls and independent review remain
 open. The post-test report commit is not claimed as tested at its own revision.
+
+## Exact current-tip framework verification — 2026-12-21
+
+On clean source revision `f7dbffadd30bd6abb37221884b8ff64c274c1825` in
+`feature/clarity-4.8-development`, `bash framework/scripts/verify-local.sh --evidence
+<new-private-file>` completed on Darwin arm64 in 276 seconds with **33 passed, 1 failed, 0
+skipped**. The private evidence records `source_state=unchanged`, the exact revision and outcome
+`fail`; its SHA-256 is
+`c34b8b0b23ad8618cd2618ef14eb5350bc019b7d981a8d034408d4f985f67118`. The sole failed command was
+`bash framework/scripts/tests/verify-release-source-test.sh`: its disposable synthetic-key
+generation could not connect to `gpg-agent` IPC (`No agent running`). No owner's keyring or
+signing key was used, and no GnuPG or sandbox configuration was changed.
+
+All other manifest commands passed, including the context-pack traversal, symlink and collision
+regressions; 50/50 Mission Controller resolutions; both benchmark inventory suites; managed-runtime
+replacement; starter parity; continuity; CLI; ShellCheck (68 scripts); context budgets; and shell
+snippets. `bash framework/scripts/clarity.sh resume --evidence <private-file>` matched the evidence
+revision and reported the failed check while keeping acceptance unestablished. Raw evidence remains
+outside the repository. This confirms current-tip macOS results only; the full Linux manifest,
+actual-client acceptance, effective native controls and independent review remain open. The later
+evidence-summary commit is not claimed as tested at its own revision.

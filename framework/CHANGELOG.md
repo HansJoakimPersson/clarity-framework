@@ -27,6 +27,10 @@ tag, so an untagged heading is not an installable stable release.
   probe could not complete a model turn; effective client controls remain unverified. Details and
   evidence digest are
   in `framework/development.md`.
+- **Verification:** On clean current source `f7dbffadd30bd6abb37221884b8ff64c274c1825`, the macOS
+  canonical manifest recorded 33 passed, 1 failed, 0 skipped. The context-pack safety regressions
+  passed; the sole failure was synthetic OpenPGP key generation blocked by unavailable temporary
+  `gpg-agent` IPC. Revision-bound evidence and its digest are recorded in `framework/development.md`.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
   confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,
   lifecycle validation and interruption collection are implemented and covered by deterministic
