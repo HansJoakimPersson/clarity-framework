@@ -36,7 +36,7 @@ For revision-bound evidence use the private, new absolute evidence file procedur
 
 | ID | Representative local scenario | Required observable outcome | Negative / recovery case | Status |
 | --- | --- | --- | --- | --- |
-| UJ-01 | Documentation-only generic project | Minimal applicable documents, no AI runtime requirement | Unneeded template omitted; no forced worker setup | PASS (self-reviewed synthetic fixture) |
+| UJ-01 | Documentation-only generic project | Minimal applicable documents, no AI runtime requirement | Unneeded template omitted; no forced worker setup | PASS (self-reviewed current-session synthetic consumer: README and requirements only; no runtime, skill, dispatcher or CLI) |
 | UJ-02 | New Java CLI consumer in disposable Git repository, then repeat with another supported client | Trusted source, minimum starter/documents, exact managed inventory, client recognizes bootstrap/skills | Invalid signer, missing pins, occupied destinations refuse safely | NOT RUN |
 | UJ-03 | Existing project with unique requirements and third-party instructions | All source content accounted for; unrelated edits untouched | Conflicting ownership preserved and reported | PASS (self-reviewed synthetic Codex adoption) |
 | UJ-04 | Small change and multi-step feature in same client | Direct/Planned selected, relevant checks and evidence; no unnecessary dispatch | Failed local check retained, no false completion | PARTIAL (self-reviewed current-session Codex task in a disposable consumer: Planned JSON-output feature and Direct help correction, 6/6 tests; effective controls and independent review unverified) |
@@ -177,3 +177,11 @@ integer quantity, byte-for-byte default output, non-zero invalid-input status an
 fixture and dirty-source identities, exact framework revision, and limits of this self-review are
 recorded in [development.md](../../development.md). UJ-04 remains PARTIAL because no independent
 review or effective client-control observation was available.
+
+## Current-session documentation-only setup — 2026-12-21
+
+The current Codex conversation created a minimal synthetic consumer with a README and one
+requirements document. Owners, roles, product scope, local-only data constraints and first
+acceptance criteria are explicit. No project runtime, agent instructions, skill, dispatcher or
+CLI was installed or required. The fixture used no product code; the owner-review decision remains
+unobserved. Artifact digests and evidence limits are recorded in [development.md](../../development.md).

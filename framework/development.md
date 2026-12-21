@@ -3701,3 +3701,20 @@ run is **INCONCLUSIVE**, not a behavior failure or pass. Event-stream SHA-256:
 `004d5958fb1a064feb83099399c61a23167bca6539936456978d9529869853fb`. Raw traces and isolated
 client state remain private. No specific DNS cause is inferred; no credentials, global settings or
 permissions were changed. AT-13 remains unverified, and AT-10–12 were not repeated.
+
+## Current-session UJ-01 documentation-only consumer — 2026-12-21
+
+At framework source `848c50c3ad09d12a8862336693de55db7d99fddd`, this Codex conversation completed
+a self-designed synthetic UJ-01 objective in an empty local Git repository. It produced only
+`README.md` and `docs/requirements.md`, recording a synthetic owner, two roles, purpose, scope,
+local-data constraints and four observable first acceptance criteria. The README links to the
+requirements document. Placeholder scan was clean. The repository has no `.agents`, `.claude`,
+`.aimux`, `.codex`, `skills/` or `scripts/` project runtime content; no framework installation or
+CLI was invoked. Artifact SHA-256 values are `4ebd24fb70b2de2676be9f7c7c5a40f2ff5cfe1c5558a94e3c9c1032e7456db3`
+for the README and `7866e7b5ad0e6cfff3e6a4c1a9f7d73e91a4ddacff8fe5ddff4d26fbcd79088c` for
+requirements.
+
+This verifies the narrow synthetic outcome that the project can be documented without installing
+an AI runtime. It is not independent review or actual project-owner acceptance. The client/model
+version and effective environment controls were not independently observed. UJ-01 remains
+self-reviewed synthetic acceptance only; no broader release or client claim follows.
