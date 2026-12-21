@@ -2723,6 +2723,32 @@ any restore. No independent review or real-client permissions check occurred.
 separation of an advisory installation finding from a distinct application-test failure. It does
 not establish authenticated installation health or independent acceptance.
 
+### UJ-12 local bare-remote handoff — 2026-12-21
+
+At framework source `e92584adefb2c6b42231c40f251d3308ad61d6e2`, two disposable clones exchanged
+source and sanitized evidence through a local bare remote under a synthetic, exact-target mandate.
+The source commit was `75ff1b9bbedb41d195f0b85635a485529fa89974`; `bash tests/verify.sh` passed one
+fixture criterion. Evidence commit `71366d3a5fb79f756b8d6204da5a9434192fc521` records that exact source
+revision, the observed command result and sanitized provenance. A second clone retrieved both
+commits, checked the evidence binding, and published receipt
+`38fe7e6eca32c1648627a9fd74c7c39b84602d53`. The writer fetched and observed that exact remote tip.
+The receipt was created in another checkout by this same Codex session; it is not an independent
+review or a separate agent acknowledgment.
+
+Negative Git behavior was also exercised. A synthetic pre-receive hook rejected a push with exit 1;
+local commit `1ea765e0374e68bdefbfb1f67b1191d8dc0a8c1f` remained available and the target ref was
+absent. On a separate branch, local commit `2035d50a20e8f40c8706dfa6e3167b794e491ff8` and remote
+commit `96f02ca91f8d33a7a5bf238e287449b25d5fe614` diverged; `git merge --ff-only` returned 128 and
+both objects and their distinct files remained intact. The evidence JSON contains no local path or
+credential material.
+
+Two initial fixture issues were excluded from the disposition and corrected in follow-up fixture
+revisions: a shell heredoc expanded commit identifiers and an application check was first invoked
+outside the fixture root. Both remain in temporary test history; the final evidence binding and
+round trip use the corrected revisions. Neither touched the Clarity worktree or a non-fixture remote.
+No signing behavior, no-mandate push enforcement, real GitHub publication, hosted CI or independent
+review was tested. **Disposition: PARTIAL for this self-reviewed local UJ-12 scenario.**
+
 ### Current-source AT-13 client startup attempt — 2026-12-21
 
 Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13

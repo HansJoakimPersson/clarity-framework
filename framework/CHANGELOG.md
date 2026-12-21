@@ -47,6 +47,10 @@ tag, so an untagged heading is not an installable stable release.
   expected. Authenticated payload verification was not attempted because the fixture has no trusted
   release source; the remaining safe action is recorded without treating either result as a
   product defect.
+- **Acceptance:** UJ-12 is partial after a two-clone local bare-remote fixture published an exact
+  source revision and sanitized evidence, observed a receiving acknowledgment, retained work after
+  a rejected push, and preserved both sides of a divergent branch. This does not establish a real
+  GitHub exchange, signed publication, or independent reviewer round trip.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.
