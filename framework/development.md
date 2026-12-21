@@ -1514,3 +1514,21 @@ the same tested revision and `worktree=clean`. The raw JSON remains private and 
 local verification, not independent review. This run does not resolve the GnuPG sandbox limitation,
 provide Linux verification, or establish real-client acceptance. The source revision tested above
 is distinct from this subsequent documentation commit.
+
+### Legacy Bash lifecycle spot checks and Linux availability — 2026-12-21
+
+At branch revision `14de3da6b44b32c9f4589cc654816674901fc9cb`, the focused benchmark regression,
+Mission Controller contention regression and Mission Runner regression were each run using
+macOS `/bin/bash` 3.2.57. A temporary `bash` symlink at the front of `PATH` ensured nested Bash
+invocations also selected the system Bash. All three commands passed:
+
+- `framework/acceptance/proportional-workflow/benchmark-test.sh` — pass.
+- `skills/project-driver/tests/mission-control-test.sh` — pass; 50 successful and 50 rejected
+  contenders.
+- `skills/project-driver/tests/mission-runner-test.sh` — pass.
+
+These are focused macOS shell-compatibility results, not a second full-suite run or Linux evidence.
+Docker CLI 29.10.1 is installed, but its API socket returned `permission denied`; Podman, Colima
+and Lima were unavailable. No container daemon was started and no access controls were changed.
+Linux verification therefore remains outstanding, and these checks do not replace the required
+platform runs or actual-client acceptance.
