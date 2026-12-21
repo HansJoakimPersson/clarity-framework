@@ -831,3 +831,16 @@ The existing user-journey supporting report also ran in a temporary detached wor
 source `eb0f4f780f852dadc093ac217c0fae3dbe3043ce`: matching-revision evidence, **13/13 supporting
 sets PASS**, and **13/13 journey acceptances NOT ESTABLISHED**. This derived report did not execute
 clients or complete journeys; the temporary worktree was removed.
+
+## Explicit evidence-parser prerequisite — 2026-12-21
+
+Reproduced the no-Python path using a controlled PATH: evidence inspection now reports the exact
+missing Python 3 prerequisite instead of calling valid evidence malformed, and ordinary `resume`
+without evidence succeeds in the same environment. The continuity regression, syntax, ShellCheck
+and candidate-version checks pass. Clean signed source `5ec9e3dcca869e8a8b0356156677ae967915e863`
+passed the canonical suite on Darwin-arm64 (**34 passed, 0 failed, 0 skipped**). Private evidence
+records `source_state=unchanged`, `outcome=pass`, 34 checks, and SHA-256
+`2504ac4d12657f4b934db2986b50c18012375af7e28ce3e4f3b83ee595da29cc`; resume matched the exact
+revision and kept acceptance unestablished. The missing-Python behavior is fail-closed for evidence
+only and does not add a requirement for ordinary resume. Linux and actual-client acceptance remain
+open; evidence remains private.

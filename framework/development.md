@@ -2346,6 +2346,23 @@ It retained all **13/13 journey acceptance outcomes as `NOT ESTABLISHED`**. This
 deterministic suite results to journey prerequisites; no end-to-end journey or actual client ran.
 The temporary worktree was removed and the private evidence remains outside Git.
 
+## Explicit evidence-parser prerequisite — 2026-12-21
+
+With Python 3 removed from a controlled `PATH`, `continuity.sh --evidence` previously emitted a
+misleading invalid-evidence result when duplicate-key validation could not start. It now reports
+`Python 3 required for duplicate-key evidence validation`. A synthetic regression proves the
+specific diagnostic and confirms that ordinary `clarity resume` without evidence still works
+without Python in `PATH`.
+
+Clean source commit `5ec9e3dcca869e8a8b0356156677ae967915e863` passed the canonical manifest on
+Darwin-arm64 with **34 passed, 0 failed, 0 skipped**. Revision-bound evidence has
+`source_state=unchanged`, `outcome=pass`, 34 checks and SHA-256
+`2504ac4d12657f4b934db2986b50c18012375af7e28ce3e4f3b83ee595da29cc`. `clarity resume --evidence`
+confirmed the exact revision and kept acceptance unestablished. Versions: Bash 5.3.20, Git 2.56.1,
+ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2 and Perl 5.34.1. The raw evidence
+remains private; Linux, client acceptance, native-control verification and independent review
+remain open.
+
 ## Linux Mission Controller result applicability — 2026-12-21
 
 The offline Linux/aarch64 run at source `3295948e65da8ad8a20371d3c7ededf6812b8269` recorded 50
