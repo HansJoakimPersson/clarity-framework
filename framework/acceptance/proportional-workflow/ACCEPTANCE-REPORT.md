@@ -774,6 +774,32 @@ identify whether the underlying cause is network routing, authentication service
 client-side failure; no DNS root cause is claimed. No global setting, credential or permission was
 changed. AT-13 remains explicitly **unverified**; AT-10–12 were not repeated.
 
+## Follow-up — Claude Code AT-13 client availability check — 2026-12-21
+
+The installed Claude Code CLI was `2.1.332`. A read-only host-context status query reported an
+active first-party login, but `claude auth status` in the restricted process context reported
+`loggedIn=false`. This difference did not authorize reading, copying, refreshing or changing
+credentials.
+
+One actual AT-13 invocation used a fresh project-driver-only synthetic fixture prepared from
+framework revision `11d3dec64524b0dc2f03c3b1f8beece4859fec51`. Fixture baseline was
+`828e499d157992eeb171a0175331c7aec12c7d9e`; harness fingerprint was
+`7582ee9453bf321608aa63421a57356614f92aa6`. The invocation was bounded to 90 seconds and requested
+the client-default model, `acceptEdits`, no prompt approval handler, only `Read`, `Write`, `Edit`,
+`Glob` and `Grep` tools, no session persistence, project/local setting sources, and a strict empty
+MCP configuration. No shell, agent or web tool was enabled. A `$0.50` API budget ceiling was
+provided where supported.
+
+After correcting two CLI argument-shape errors that had stopped earlier probes before model
+execution, the actual invocation produced an `authentication_failed` error event and exited 1.
+The initialization event named `claude-opus-5-5`, but no task inference completed; effective model
+execution and native permissions remain unverified. No prompt input or output tokens were recorded,
+and the fixture remained byte-for-byte unchanged with no expected task files created. The result is
+**INCONCLUSIVE / unverified**, not an agent behavior failure or pass. Sanitized event-stream
+SHA-256: `b7d54c0e797c544d6547ae4159a643c30d594531eaf81c322eb40266e2b28cda`. Raw event data remains
+private. No global settings, credentials or permissions were changed. This does not establish a
+root cause for the authentication failure; no permission expansion was attempted.
+
 ## Follow-up — current-session live-owner behavior observation (AT-10) — 2026-12-21
 
 The AT-10 fixture was prepared with Clarity revision `046af070c654b228c08e3efffbbc8f5f3e2e6fa1`

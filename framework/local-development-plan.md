@@ -3,10 +3,13 @@
 **Handoff refreshed: 2026-12-21.** Development branch:
 `feature/clarity-4.8-development`, based on consolidated `main`. Before this evidence update, local
 HEAD and the fetched and directly queried GitHub branch tip matched the owner-signed commit
-`67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b`, and the worktree was clean. The latest AT-13 attempt
-used explicit model `gpt-6.2-sol` on that revision and still stopped during model refresh. The full
-macOS suite was run on source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`; later commits through
-`67ecb26` change documentation only.
+`67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b`, and the worktree was clean. The latest AT-13 Codex
+attempt used explicit model `gpt-6.2-sol` on that revision and still stopped during model refresh.
+A subsequent Claude Code 2.1.332 test against `11d3dec` returned `authentication_failed` in the
+restricted context, although a host-context status query reported a login. Neither invocation
+completed task work. The full macOS suite was run on source
+`10f3a940bc7d5e9f96f31a9db15279e6b240890b`; later commits through `11d3dec` change documentation
+only.
 
 On exact source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`, the canonical 34-command manifest
 passed on macOS arm64 (**34/34, 0 failed, 0 skipped**) in 4m53s with unchanged source. Its
@@ -20,11 +23,12 @@ effective-native-control and independent acceptance remain unestablished.
 The AT-11/AT-13 fixture declares only `project-driver`, matching the installed synthetic payload.
 The latest exact-source AT-13 Codex CLI attempt at `67ecb26`, with explicit model `gpt-6.2-sol`,
 exited 1 after model-refresh request failures, before a completed turn; the fixture remained
-unchanged and the collector marked it **INCONCLUSIVE**. AT-10 through AT-13 remain explicitly
-unverified as complete scenarios. Codex CLI 0.177.4 reports an active ChatGPT login; Claude Code
-2.1.332 was previously observed logged out. Effective client controls, actual-client journeys,
-independent review and efficiency measurements remain open. Do not widen permissions to retry
-client startup.
+unchanged and the collector marked it **INCONCLUSIVE**. A Claude Code 2.1.332 attempt at `11d3dec`
+also failed before task execution with `authentication_failed`; the restricted process context
+reported `loggedIn=false`. Both client runs provide no behavior evidence. AT-10 through AT-13
+remain explicitly unverified as complete scenarios. Effective client controls, actual-client
+journeys, independent review and efficiency measurements remain open. Do not widen permissions or
+access credentials to retry client startup.
 
 Read-only GitHub status found no open PRs. The latest observed successful `Verify framework`
 workflow was run 50713084775 on older source `34def014202de60203e9d53b3df77a25c5bc98ba`; no
@@ -385,7 +389,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`: Darwin-arm64 34/34, 0 failed/skipped. Branch commits through `67ecb26` are documentation-only. Linux-aarch64 34/34 applies to code-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; Docker socket is unavailable here. No workflow dispatched. |
+| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`: Darwin-arm64 34/34, 0 failed/skipped. Branch commits through `11d3dec` are documentation-only. Linux-aarch64 34/34 applies to code-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; Docker socket is unavailable here. No workflow dispatched. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |

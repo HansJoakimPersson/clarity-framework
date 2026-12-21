@@ -122,6 +122,10 @@ tag, so an untagged heading is not an installable stable release.
   `67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b` did not avoid three model-refresh request failures.
   The Codex CLI exited before a completed turn, with no fixture changes; AT-13 remains
   **INCONCLUSIVE / unverified**. No DNS cause, effective permission or agent behavior is inferred.
+- **Acceptance evidence:** A Claude Code 2.1.332 AT-13 attempt against `11d3dec` failed with
+  `authentication_failed` in the restricted process context before task work. The fixture remained
+  unchanged. A host-context login status did not establish usable credentials in the test context;
+  no credential access or permission expansion was attempted. Claude behavior remains unverified.
 - **Maintainer guidance:** Refresh the development-plan handoff to identify the published evidence
   commit and distinguish it from the exact source revision covered by the 34/34 macOS run. Linux
   verification and independent/client acceptance remain open.

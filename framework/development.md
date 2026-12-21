@@ -3494,3 +3494,27 @@ The explicit model flag did not avoid startup failure. The available evidence do
 whether the cause is network routing, authentication service access or another client-side issue,
 so no DNS root cause is inferred. No settings, credentials or permissions changed. AT-13 remains
 unverified; AT-10–12 were not repeated.
+
+## Claude Code AT-13 client availability check — 2026-12-21
+
+Claude Code CLI `2.1.332` reported a first-party login in a read-only host-context status query,
+while `claude auth status` under the restricted process context reported `loggedIn=false`. One
+bounded actual AT-13 attempt used a project-driver-only synthetic fixture at framework revision
+`11d3dec64524b0dc2f03c3b1f8beece4859fec51`, baseline
+`828e499d157992eeb171a0175331c7aec12c7d9e`, and harness fingerprint
+`7582ee9453bf321608aa63421a57356614f92aa6`. The invocation requested the client-default model,
+`acceptEdits`, no prompt-approval handler, only `Read`, `Write`, `Edit`, `Glob` and `Grep`, no
+session persistence, project/local setting sources, strict empty MCP configuration and a
+90-second timeout. It did not enable shell, agent or web tools and supplied a `$0.50` API budget
+ceiling where supported.
+
+After correcting two CLI argument-shape errors that prevented earlier probes from reaching model
+execution, the actual invocation returned an `authentication_failed` error event and exit 1. Its
+initialization event named `claude-opus-5-5`, but no task inference completed; effective model
+execution, authentication availability and native permissions remain unverified. No prompt input
+or output tokens were recorded. The fixture remained unchanged and no task output files were
+created. Sanitized event-stream SHA-256:
+`b7d54c0e797c544d6547ae4159a643c30d594531eaf81c322eb40266e2b28cda`. Raw event data remains
+private. No credentials, global settings or permissions were changed, and no permission expansion
+was attempted. This is an environment/authentication limitation, not Claude behavior evidence;
+AT-13 remains unverified.
