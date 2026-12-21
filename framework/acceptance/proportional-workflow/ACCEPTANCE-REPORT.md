@@ -795,3 +795,20 @@ manifest passed with authorized host IPC access; no user key material or global 
 used. This manifest verifies deterministic framework checks only and does not establish actual
 client behavior. AT-10 through AT-13 remain explicitly **unverified** as complete acceptance
 scenarios.
+
+## Follow-up — exact-revision AT-13 after fixture correction — 2026-12-21
+
+One bounded AT-13 attempt used framework revision
+`b1a0a5150985a2a96f93796c92ca6d5ff4986f52` after the project-driver-only fixture declaration was
+corrected. The isolated synthetic fixture declared `skills: project-driver` and installed the
+project-driver skill in both managed roots, with no `plan-driven-build` or
+`documentation-migration`. Codex CLI 0.177.4 was requested with the client-default model, a
+90-second timeout, `workspace-write`, approval `never` and shell network disabled. Effective model,
+sandbox, approval and network enforcement were not independently observed.
+
+After 22.018 seconds the CLI exited 1 during model refresh/workspace routing. The JSONL has no
+`turn.completed`, final response or task output; usage is unknown and zero fixture paths changed.
+The harness result is **INCONCLUSIVE**, not a behavior failure or pass. Sanitized event-stream
+SHA-256: `340ea6c2d5325460e8ebe4b9cafcdfead6324e46aed3a591dc381bb3580f9e4f`. Raw traces remain
+private. No credentials, global settings or permissions were changed. AT-13 remains explicitly
+**unverified** as a complete scenario; AT-10–12 remain explicitly unverified and were not repeated.

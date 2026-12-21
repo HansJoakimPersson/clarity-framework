@@ -980,19 +980,22 @@ behavior or native security acceptance.
 
 The corrected AT-11/AT-13 fixture now declares only `project-driver`, matching the installed
 payload. The deterministic preparation regression passes, but AT-10 through AT-13 remain explicitly
-unverified as complete real-client scenarios. Codex CLI 0.177.4 and Claude Code 2.1.332 are installed;
-previous AT-13 CLI starts ended before a completed turn, and Claude was previously observed logged
-out. No authentication or global client configuration was changed. Verify current client access
-before any further real-client attempt; preserve the distinction between startup failures and
-behavior evidence.
+unverified as complete real-client scenarios. Codex CLI 0.177.4 reports an active ChatGPT login; a
+bounded exact-revision AT-13 attempt against `b1a0a51` still ended before a completed turn after
+`workspace routing discovery failed` during model refresh. It changed zero fixture paths and records
+unknown usage. Claude Code 2.1.332 was previously observed logged out. No authentication or global
+client configuration was changed. Treat this as a startup limitation, not behavior evidence, and
+preserve the distinction in any follow-up.
 
 Read-only GitHub status at this handoff refresh showed no open PRs. The five latest observed
 successful `Verify framework` runs were on older commits; the latest was run 50713084775 for
 `34def014202de60203e9d53b3df77a25c5bc98ba`. No hosted workflow was started. Keep local verification
 evidence outside Git and publish only its sanitized digest and revision mapping.
 
-At the start of this handoff refresh, local source `5dfae43` was one signed commit ahead of
-`origin/feature/clarity-4.8-development` at `a6f103e362fbbc6b71561abdb1e7d4b8cac8e634`; the source
-commit, regression fixes and test evidence summary are ready for normal non-force publication. Do
-not alter `main`, create a release tag, or infer release readiness from the green deterministic
-manifest.
+During the source-verification handoff, local source `5dfae43` was one signed commit ahead of
+`origin/feature/clarity-4.8-development` at `a6f103e362fbbc6b71561abdb1e7d4b8cac8e634`. A normal
+non-force push published the source and evidence updates; a direct GitHub query then confirmed
+`b1a0a5150985a2a96f93796c92ca6d5ff4986f52` as both local HEAD and remote branch tip with a clean
+worktree. The subsequent bounded AT-13 startup attempt and its sanitized disposition are recorded
+above and in the acceptance report. Do not alter `main`, create a release tag, or infer release
+readiness from the green deterministic manifest.

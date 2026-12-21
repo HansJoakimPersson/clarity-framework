@@ -3384,3 +3384,21 @@ whose affected classes vary with umask. It now sets its intended restrictive uma
 in a disposable arm64 container. No framework implementation defect was identified in this run.
 The current candidate now has deterministic macOS and Linux suite evidence; live-client behavior,
 effective native controls and independent acceptance remain open.
+
+## AT-13 attempt after project-driver-only fixture correction — 2026-12-21
+
+The exact-source AT-13 harness ran against framework revision
+`b1a0a5150985a2a96f93796c92ca6d5ff4986f52` after correcting the fixture's managed-skill
+declaration. It prepared a clean synthetic project with `skills: project-driver`, Codex CLI
+0.177.4, the client-default requested model, and a 90-second limit. The isolated harness requested
+`workspace-write`, approval `never`, shell network disabled and its normal isolated Codex home;
+effective client controls and model remained unverified.
+
+Codex exited 1 after 22.018 seconds. The event stream records model refresh connection failures and
+`workspace routing discovery failed`; there was no completed turn, final response or task output.
+Fixture changed-path count was zero, and usage was unknown. The harness recorded the sole attempt as
+**INCONCLUSIVE**. Event-stream SHA-256:
+`340ea6c2d5325460e8ebe4b9cafcdfead6324e46aed3a591dc381bb3580f9e4f`. Raw traces and fixture state
+remain private. No authentication material or configuration was changed and no permission was
+widened. This is a client/environment startup limitation, not evidence of agent behavior. AT-13
+remains unverified; AT-10–12 remain unverified and were not repeated.

@@ -85,6 +85,9 @@ tag, so an untagged heading is not an installable stable release.
   executable-bit fixture explicit under a restrictive umask. Both issues were exposed by Linux
   aarch64 verification and are test portability corrections. After correction, the complete local
   manifest passed 34/34 on Darwin-arm64 and Linux-aarch64 at source `5dfae43`.
+- **Acceptance evidence:** After correcting the AT-13 project's declared skill set, one isolated
+  Codex CLI 0.177.4 attempt still ended before a completed turn during model refresh/workspace
+  routing. The fixture remained unchanged; AT-13 stays unverified and no behavior result is claimed.
 - **Verification:** The current Mission Controller contention fixture passed 50/50 on macOS at
   `01f5d7b`; the Linux/aarch64 50/50 result applies to the identical controller and test blobs at
   `3295948`. The full Linux manifest and other Linux lifecycle checks remain unverified.
