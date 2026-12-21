@@ -2,12 +2,14 @@
 
 **Handoff refreshed: 2026-12-21.** Authoritative branch:
 `feature/clarity-4.8-development`, based on consolidated `main`. Current local HEAD, fetched upstream
-and separately queried GitHub ref match `fab4eb0a24b1d38730274939aee02a8843632ef1`; the worktree is
+and separately queried GitHub ref match `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`; the worktree is
 clean. The canonical macOS manifest passed **34/34, 0 failed, 0 skipped** on exact source
-`48d1fe67467b740528721235d63fb8a1a02ec1bc` in 287 seconds, with unchanged source. Evidence SHA-256
-is `8846a35825dea5d449018b02be7743bbc3dfab008d004b4ff053c546d54aa324`; the private evidence and
-raw log remain outside Git. Later commits through `fab4eb0` are documentation-only. Candidate
-version consistency and shell-snippet checks passed on `fab4eb0`.
+`b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9` in 291 seconds, with unchanged source. Evidence SHA-256
+is `2691180e279c8a752a1de016182b9e96df342eb02256be3dabd1df8721df023e`; the private evidence and
+raw log remain outside Git. The run used the approved local IPC path for the disposable synthetic
+GnuPG agent; the owner's keyring and configuration were not used or changed. `clarity.sh resume`
+confirmed the evidence revision and reported acceptance unestablished. Candidate version consistency
+and shell-snippet checks passed on the same source.
 
 Linux full-suite evidence is 34/34 on `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`. A complete
 tree comparison to current source found only five changed Markdown records and no implementation,
@@ -403,7 +405,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Canonical suite passed on macOS at the exact tested source; exact-tip Linux remains open. | Source `48d1fe67467b740528721235d63fb8a1a02ec1bc`: Darwin-arm64 34/34, 0 failed/skipped. Evidence SHA-256 and runtime details are in `development.md`. Linux-aarch64 34/34 applies to `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a current tree comparison found only documentation changes and no implementation/test/manifest/template/starter changes, but exact-tip Linux is not claimed. |
+| LD-01 | P0 | Canonical suite passed on macOS at the exact tested source; exact-tip Linux remains open. | Source `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`: Darwin-arm64 34/34, 0 failed/skipped, 291 seconds. Evidence SHA-256 and runtime details are in `development.md`. Linux-aarch64 34/34 applies to `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a current tree comparison found only documentation changes and no implementation/test/manifest/template/starter changes, but exact-tip Linux is not claimed. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |

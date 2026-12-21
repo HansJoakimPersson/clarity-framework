@@ -38,6 +38,27 @@ that branch scope for the next development phase by establishing
 authorizes protected-main integration or release, or alters configured identity, signature,
 attribution or branch-protection requirements.
 
+## Current exact-revision verification — 2026-12-21
+
+The canonical command `bash framework/scripts/verify-local.sh --evidence <private-file>` completed
+on exact source `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9` with **34 passed, 0 failed, 0 skipped**
+in 291 seconds. The private evidence reports the same revision, `source_state=unchanged`, and
+`outcome=pass`; its SHA-256 is
+`2691180e279c8a752a1de016182b9e96df342eb02256be3dabd1df8721df023e`. Runtime: macOS 27.2.1,
+Darwin arm64, Bash 5.3.20, Git 2.56.1, ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2
+and Perl 5.34.1. The raw evidence and log remain in a private temporary directory outside Git.
+
+The first restricted invocation on the same clean revision returned 33/34 because its isolated
+synthetic GnuPG agent could not connect over IPC. The exact OpenPGP regression then passed all nine
+signature scenarios using the approved local IPC path; a full manifest rerun on the same source
+passed 34/34. The test uses an ephemeral synthetic keyring and disables global Git configuration;
+the owner's keyring and GnuPG settings were not read or changed. No source changed during either
+manifest run. `bash framework/scripts/clarity.sh resume --evidence <private-file>` confirmed the
+matching evidence revision, reported acceptance unestablished and returned `publication_authority`
+as `not-established`. That tool output is recorded as a diagnostic, not as the source of the
+owner's explicit publication mandate or as client acceptance. Linux exact-tip, real-client and
+effective native-control acceptance remain open. No hosted workflow was started.
+
 ## Local quick start
 
 **Current handoff (2026-12-21):** use the [local development plan](local-development-plan.md)
