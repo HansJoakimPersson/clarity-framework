@@ -3409,19 +3409,24 @@ Read-only GitHub API queries mapped workflow run numbers to exact records:
 
 - Run 442: ID `49392489262`, source `689afbf68490e6fce9974bd69dc7f61e73abb3a9`, failure in the
   macOS `Run framework regression tests` step; the Ubuntu regression job passed. The manifest
-  reported 25 passed, 1 failed, 0 skipped. The failed command was
-  `framework/acceptance/proportional-workflow/benchmark-test.sh`, but that revision's log did not
-  include the failing assertion or stderr.
+  reported 25 passed, 1 failed, 0 skipped. Inspection of the complete failed-step log confirms
+  `framework/acceptance/proportional-workflow/benchmark-test.sh` was the failed command. It emitted
+  no success or failure diagnostic before the next manifest command; the underlying assertion and
+  stderr are not present in the hosted log.
 - Run 443: ID `49393087699`, source `b7fc8e835765c2b04f5865003a779416a4c1c982`, failure in the
   macOS regression step; the Ubuntu regression job passed. The manifest reported 25 passed, 1
-  failed, 0 skipped. `skills/framework-update/tests/verify-managed-runtime-test.sh` failed during
-  its smoke-verification command (line 39 in that revision); the command's output was redirected
-  into a temporary file that the failure trap did not print, so the underlying verifier diagnostic
-  is absent from the job log.
+  failed, 0 skipped. The log reports `runtime fixture: unexpected failure at line 39` in
+  `skills/framework-update/tests/verify-managed-runtime-test.sh`. At that revision, line 39 invoked
+  the positive managed-runtime verifier with `--smoke yes`; stdout was redirected to a temporary
+  file and the failure trap did not print that file. The hosted log therefore establishes the
+  failing invocation but not the verifier diagnostic or underlying cause. The current test prints
+  captured stdout and stderr when that positive invocation fails, improving future diagnostics;
+  this does not retroactively identify run 443's cause.
 
 Both exact historical test commands passed when reproduced on Darwin-arm64 from separate detached
 clones of their corresponding full source revisions. This demonstrates that the failures did not
-recur in those bounded reruns; it does not identify their original causes. Current full-manifest
+recur in those bounded reruns; it does not identify their original causes. The benchmark test now
+has a failure-line trap, but it has not reproduced the run 442 transient. Current full-manifest
 evidence is 34/34 on Darwin-arm64 and Linux-aarch64 at source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`.
 **Disposition:** containment and current cross-platform suite health are verified; root causes of
 runs 442 and 443 remain unresolved. No hosted workflow was started during this investigation.
