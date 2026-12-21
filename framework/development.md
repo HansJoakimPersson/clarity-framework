@@ -3223,3 +3223,25 @@ passed within the suite. Evidence records `source_state=unchanged` and SHA-256
 confirmed the exact revision and kept acceptance unestablished. Raw evidence remains outside the
 repository. Linux, real-client acceptance, effective native controls and independent review remain
 open. The post-test report commit is not claimed as tested at its own revision.
+
+## Context-pack input collision follow-up — 2026-12-21
+
+At source revision `2116dcc42f09d35cdff224a0af680cbd193c50a0`, a disposable repository fixture
+confirmed that setting `--out` equal to `--plan` replaced the original plan with the generated
+pack. The follow-up in `context-pack.sh` now resolves the plan's physical parent, rejects a plan
+outside the repository or a symlinked plan, refuses output aliases of the plan, rejects every
+tracked output path, and only replaces an existing regular file whose first line identifies a
+previous generated context pack. `context-pack-test.sh` asserts preservation of the plan, a tracked
+context source and an existing untracked user document. Focused test, POSIX-shell syntax, ShellCheck
+and candidate version checks passed before commit.
+
+On clean source commit `ff378b827faea366dee88b8dc70b92cfa55a9ee5`, the full macOS manifest ran on
+Darwin arm64 in 276 seconds with **33 passed, 1 failed, 0 skipped**. The context-pack symlink,
+traversal, plan-collision, tracked-destination and untracked-document tests all passed. The sole
+failed command remained `bash framework/scripts/tests/verify-release-source-test.sh`: its
+disposable synthetic-key generation could not connect to `gpg-agent` IPC (`No agent running`).
+Evidence records `source_state=unchanged` and SHA-256
+`f9057e9ce892d0a66c474f5b53e0d9358c62bb73f725ce9d79aa593ef5ee4574`; `clarity.sh resume --evidence`
+confirmed the exact revision and kept acceptance unestablished. Raw evidence remains outside the
+repository. Linux, real-client acceptance, effective native controls and independent review remain
+open. The post-test report commit is not claimed as tested at its own revision.
