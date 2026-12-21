@@ -2605,7 +2605,7 @@ Evidence SHA-256: `c7553fad106c680dd65b2956832ec55b7648fc56eff71b33bbbaf5d1a7753
 was `framework/scripts/tests/verify-release-source-test.sh`: its disposable synthetic key could
 not be generated because `gpg-agent` IPC was unavailable in the restricted environment. The test
 uses a temporary keyring, not the owner's keyring. No GPG configuration or sandbox permissions were
-changed. The other 33 manifest commands passed, including all 17 executable framework regressions,
+changed. The other 33 manifest commands passed, including 16 of 17 executable framework regressions,
 50/50 Mission Controller contention, adaptive benchmark accounting, starter parity, managed runtime,
 ShellCheck, context budgets, snippets and candidate version checks. `clarity.sh resume --evidence`
 reported the same commit and the failed outcome. This is local verification, not independent review.
