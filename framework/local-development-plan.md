@@ -1,8 +1,8 @@
 # Local development plan and completion criteria
 
 **Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
-based on consolidated `main`; last synchronized HEAD is
-`ebd5b4835661aec44be5a3fc8ffab4ea629abeb9`. On exact source `2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
+based on consolidated `main`; at the start of this documentation refresh, branch HEAD was
+`5e017fa18819c222242b7b8c986f42171a381572`. On exact source `2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
 the 34-command local macOS suite completed 34 passed, 0 failed, 0 skipped after an earlier same-SHA
 attempt was blocked by unavailable GnuPG agent IPC. Exact evidence, hash and execution details are
 recorded in `development.md`; the source is the parent of the documentation-only evidence commit.
@@ -886,13 +886,19 @@ review, current hosted checks and actual Claude acceptance remain open.
 
 ## Handoff refresh after exact-revision suite — 2026-12-21
 
-The current branch tip is `ebd5b4835661aec44be5a3fc8ffab4ea629abeb9`, a signed documentation commit
-that records the preceding source's exact macOS 34/34 result. The tested implementation source is
+The branch tip at the start of this documentation refresh was
+`5e017fa18819c222242b7b8c986f42171a381572`, a signed documentation commit that records the
+preceding source's exact macOS 34/34 result. The tested implementation source is
 `2369dc1c52e8637af62312810f3ae4e8b777f7e2`; the report commit itself was not covered by that suite.
 The full suite has not been run on Linux, and no supported Linux execution environment is available
 in the current host session. Do not mark LD-01 complete or infer cross-platform acceptance from the
 macOS result. The workspace was clean and local HEAD matched the separately fetched development
 branch before this handoff update.
+
+The exact-source user-journey supporting report also passed all 13 mapped check sets while keeping
+all 13 end-to-end journey outcomes `NOT ESTABLISHED`. It consumed the 34/34 evidence without
+rerunning tests and is recorded in `development.md`. This does not close LD-05 or establish client
+behavior, independent review or owner acceptance.
 
 ## Signed source verification and cache audit — 2026-12-21
 

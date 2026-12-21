@@ -2883,3 +2883,15 @@ confirmed the matching revision and reported acceptance as not established. This
 self-executed macOS deterministic evidence, not independent review, real-client acceptance or full
 Linux verification. Linux manifest checks, effective native controls and actual client journeys
 remain open.
+
+### User-journey supporting report on exact-revision evidence — 2026-12-21
+
+Ran `bash framework/acceptance/user-journeys/report.sh --evidence <private-file>` in a clean
+detached checkout of exact verified source `2369dc1c52e8637af62312810f3ae4e8b777f7e2`, consuming
+the matching 34/34 canonical evidence above. The report marked all 13 mapped supporting-check sets
+PASS and kept every journey's `journey_acceptance` as `NOT ESTABLISHED`. The remaining actions
+include actual authenticated bootstrap/update and client discovery, adoption with conflicting
+content, Direct/Planned client tasks, cross-session resume, reviewed live orchestration, add-skill
+discovery and real release-gate review. No journey status was promoted, no client was invoked, and
+no tests were rerun by the report. This is derived support evidence only, self-generated in this
+Codex session; it is not independent journey acceptance.

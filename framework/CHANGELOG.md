@@ -42,6 +42,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Maintainer guidance:** Refresh the development-plan handoff to identify the published evidence
   commit and distinguish it from the exact source revision covered by the 34/34 macOS run. Linux
   verification and independent/client acceptance remain open.
+- **Acceptance evidence:** The user-journey supporting report consumed the exact-source 34/34
+  evidence and marked all 13 mapped check sets as passing. It kept all end-to-end journey outcomes
+  NOT ESTABLISHED; no actual client or independent acceptance was claimed.
 - **Acceptance:** UJ-01 passed as a self-reviewed synthetic documentation-only project: two owned
   documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
   bounded scope and fixture revision are recorded in `framework/development.md`; this does not
