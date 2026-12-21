@@ -3645,6 +3645,27 @@ not independent review, live client behavior or release acceptance. Exact-tip Li
 and Claude journey acceptance, effective native controls and independent review remain open. No
 hosted workflow was started.
 
+## Current-session Direct and Planned consumer task — 2026-12-21
+
+At framework source `6f0fe8d6b95cd531ba521c519412de37030769b2` on
+`feature/clarity-4.8-development`, this current Codex conversation worked in a disposable Python
+consumer under `/private/tmp`. The corrected clean fixture baseline was
+`803eeebb41edc8fc19b5b60c388dc45121aab847`. The Planned increment added optional JSON output
+while preserving the existing plain-text output and invalid-quantity failure. A separate Direct
+follow-up added a CSV-input description to CLI help. The command
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` passed **6/6 tests**;
+`git diff --check` passed. The fixture's post-test working changes comprise `docs/plan.md`,
+`docs/requirements.md`, `src/inventory.py` and `tests/test_inventory.py`; binary diff SHA-256:
+`498413d6e445e91cf81d9c8454d65ed9a9ddbdce60fd1403ac4ec071080c82d9`.
+
+No worker, dispatcher, supervisor or persistent runner was invoked. This was an actual task in
+the active Codex conversation, not an external Codex CLI process. The client/model version and
+effective approval controls were not independently observed, and no independent reviewer checked
+the result. This is self-reviewed behavior evidence only; UJ-04 remains PARTIAL and no broader
+client or permission acceptance is claimed. The initial fixture setup contained literal newline
+escapes and its two-test baseline failed; the fixture was corrected and the clean baseline then
+passed before the task. This setup error was not a Clarity framework defect.
+
 ## Dependabot PR #11 review — 2026-12-21
 
 Read-only GitHub review found Dependabot PR #11 (`79eb1e481020cb0268252085bf11f227282a3f8c`),

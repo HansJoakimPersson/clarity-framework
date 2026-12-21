@@ -39,7 +39,7 @@ For revision-bound evidence use the private, new absolute evidence file procedur
 | UJ-01 | Documentation-only generic project | Minimal applicable documents, no AI runtime requirement | Unneeded template omitted; no forced worker setup | PASS (self-reviewed synthetic fixture) |
 | UJ-02 | New Java CLI consumer in disposable Git repository, then repeat with another supported client | Trusted source, minimum starter/documents, exact managed inventory, client recognizes bootstrap/skills | Invalid signer, missing pins, occupied destinations refuse safely | NOT RUN |
 | UJ-03 | Existing project with unique requirements and third-party instructions | All source content accounted for; unrelated edits untouched | Conflicting ownership preserved and reported | PASS (self-reviewed synthetic Codex adoption) |
-| UJ-04 | Small change and multi-step feature in same client | Direct/Planned selected, relevant checks and evidence; no unnecessary dispatch | Failed local check retained, no false completion | PARTIAL (current-session Direct/Planned behavior pass-candidate; effective controls and independent review unverified) |
+| UJ-04 | Small change and multi-step feature in same client | Direct/Planned selected, relevant checks and evidence; no unnecessary dispatch | Failed local check retained, no false completion | PARTIAL (self-reviewed current-session Codex task in a disposable consumer: Planned JSON-output feature and Direct help correction, 6/6 tests; effective controls and independent review unverified) |
 | UJ-05 | Switch session/client after local increment | Exact revision, outstanding work and ownership reconciled | Divergent refs, dirty paths and active owner preserved | PARTIAL (self-reviewed synthetic two-clone resume) |
 | UJ-06 | Independent review and required persistent task | Scope separation, real client invocation, correct runner/audit state | Optional unavailable route falls back; required mode blocked; no overlapping runner | NOT RUN |
 | UJ-07 | Embedded consumer on synthetic signed prior release, update to signed target | Correct version/provenance, payload, content preservation, client discovery | Downgrade, unknown drift and dirty update surface rejected | PARTIAL (self-reviewed synthetic update; client discovery unverified) |
@@ -167,3 +167,13 @@ supporting-check sets to PASS (supporting checks only); the report kept every jo
 acceptance NOT ESTABLISHED. Evidence digest, environment and the initial failed run plus successful
 follow-up disposition are recorded in [development.md](../../development.md). This does not verify
 actual client discovery, interaction or acceptance.
+
+## Current-session Direct and Planned task — 2026-12-21
+
+In a disposable Python consumer, the current Codex conversation executed a three-step Planned
+increment adding optional JSON output while preserving default output, then a separate bounded
+Direct correction to the CLI help text. The six local tests passed, including JSON shape and
+integer quantity, byte-for-byte default output, non-zero invalid-input status and CLI help. The
+fixture and dirty-source identities, exact framework revision, and limits of this self-review are
+recorded in [development.md](../../development.md). UJ-04 remains PARTIAL because no independent
+review or effective client-control observation was available.
