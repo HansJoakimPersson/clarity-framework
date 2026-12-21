@@ -2377,6 +2377,16 @@ remains unverified. Sanitized event SHA-256:
 `51438c74393d960307f8b1bc96d087fa5622550027d66748118bc57164d54ce4`. No credentials were copied,
 and global settings or permissions were unchanged; raw traces remain private.
 
+## Current client and hosted-review availability — 2026-12-21
+
+Read-only Claude Code 2.1.332 auth status reported `loggedIn=false`, `authMethod=none`; no Claude
+scenario was run and no authentication was changed. Draft PR #12 remains open to `main`. At the
+status check, head `e624f594bfc0292f07dd8c4ea516ed94802f737e` had zero reviews and zero check runs.
+The latest listed hosted runs 49835895379 and 49835840913 tested older revision
+`0e6fce7a6637b8ae0227c940c81c9189817a36ed` and are not evidence for the current candidate. No
+workflow was started. These facts leave Claude acceptance, independent review and current hosted
+verification open.
+
 ## Linux Mission Controller result applicability — 2026-12-21
 
 The offline Linux/aarch64 run at source `3295948e65da8ad8a20371d3c7ededf6812b8269` recorded 50

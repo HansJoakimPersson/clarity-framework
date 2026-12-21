@@ -856,3 +856,12 @@ failures led to `turn.failed`, exit 1, no final response or completed turn, no f
 unknown usage. Result is **INCONCLUSIVE**; effective controls and AT-13 behavior remain unverified.
 Event SHA-256 `51438c74393d960307f8b1bc96d087fa5622550027d66748118bc57164d54ce4`. No credentials were
 copied or permissions widened; raw traces remain private.
+
+## Client and PR checkpoint — 2026-12-21
+
+Claude Code 2.1.332 is installed but its read-only auth status reports logged out (`authMethod=none`);
+no Claude run or authentication change occurred. Draft PR #12 is still open to `main`; at the
+observed head `e624f594bfc0292f07dd8c4ea516ed94802f737e` it had no review and no check runs. The most
+recent listed CI runs 49835895379 and 49835840913 tested older source
+`0e6fce7a6637b8ae0227c940c81c9189817a36ed`, not this candidate. No CI was started. Independent
+review, current hosted checks and actual Claude acceptance remain open.

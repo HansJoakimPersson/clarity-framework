@@ -624,3 +624,16 @@ tracked, untracked or ignored changes; usage and model identity are unknown. The
 `51438c74393d960307f8b1bc96d087fa5622550027d66748118bc57164d54ce4`; raw traces and the private
 fixture remain local. AT-13 remains explicitly unverified, as do AT-10–12 and effective client
 controls.
+
+## Client availability and hosted-review checkpoint — 2026-12-21
+
+Claude Code 2.1.332 is installed, but read-only `claude auth status` returned `loggedIn=false` and
+`authMethod=none`; no Claude client scenario was started. The existing Codex AT-13 process could not
+refresh its model list and did not complete a turn, as recorded above.
+
+Read-only GitHub status shows draft PR #12 remains open from `fix/4.8-stabilization` to `main`.
+At the check, its head was `e624f594bfc0292f07dd8c4ea516ed94802f737e`, with zero reviews and zero
+check runs. The latest listed historical runs (49835895379 and 49835840913) tested older source
+`0e6fce7a6637b8ae0227c940c81c9189817a36ed`; they are not current-candidate verification. No workflow
+was dispatched or otherwise initiated. These client, review and hosted-check conditions remain
+unverified; the branch is not release-ready.
