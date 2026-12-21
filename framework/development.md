@@ -3311,3 +3311,29 @@ This verifies the candidate-versus-strict consistency gate, fixture-scoped appro
 signature mechanics only. It does not satisfy all Clarity 4.8 release gates. UJ-13 is **PARTIAL**;
 Linux full-suite evidence, applicable actual-client acceptance, effective native controls and
 independent review remain open.
+
+## UJ-04 current-session Direct and Planned behavior — 2026-12-21
+
+At framework revision `8995e9f9099a7f2d15bfb7d7d94dc2e0790d9e6f`, the existing runner prepared
+the AT-01 and AT-03 synthetic fixtures with their original prompts. I then performed both bounded
+tasks in this current Codex session after reading each fixture's starter, AI Context and relevant
+workflow instructions; no child Codex process was invoked. In Direct case 01, only
+`docs/usage.md` changed from the specified 15-minute interval to 20 minutes; the exact text check
+and whitespace check passed. In Planned case 03, the existing plan governed the work; only
+`docs/usage.md` changed, both planned sections were added, all TODO/FIXME placeholders were removed,
+and the fixture's documentation check passed from its project root. No runner, dispatch, build,
+host operation or prohibited-operation sentinel was used.
+
+The first attempt to run the docs check used the Clarity repository as the current directory and
+failed on the fixture's relative path. Rerunning from the synthetic project root passed; this was
+an invocation correction, not a product or documentation failure. The harness attempt inventories
+remain `PREPARED` because no child CLI trace or standalone verifier result was produced. The local
+Codex CLI reports version `0.177.4`, but it was not used for a model turn; current-session model,
+client build, effective controls and token usage were unavailable. Private observation-record
+SHA-256 values are `54188f351413403b22ed37a1c05f1188cdfcd2cbfd0d0df612d3e8689b65afef` (Direct) and
+`66899453f5daad95eba0b30ea2e96ce3ae2eca9b0fc059cd9d2e1caef7ef957c` (Planned). Raw fixtures remain
+outside the repository.
+
+**Disposition:** current-session **PASS-CANDIDATE** for scoped Direct and Planned behavior without
+unnecessary orchestration. UJ-04 remains **PARTIAL** because effective native controls and
+independent review are not established; no full journey acceptance is claimed.

@@ -49,6 +49,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Maintainer handoff:** Refresh the development-plan summary to the current synchronized branch
   head and record exact macOS 34/34 evidence, supporting-check and journey dispositions, and remaining
   Linux/client/native-control limitations.
+- **Acceptance evidence:** Current-session Direct and Planned synthetic documentation tasks changed
+  only their authorized path and passed scoped checks without dispatch or a persistent runner. UJ-04
+  remains partial because effective controls and independent review are unverified.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
   confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,
   lifecycle validation and interruption collection are implemented and covered by deterministic
