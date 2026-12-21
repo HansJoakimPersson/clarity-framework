@@ -23,7 +23,8 @@ tag, so an untagged heading is not an installable stable release.
   the run-443 managed-runtime regression once; the original intermittent causes remain unknown.
 - **Acceptance:** An isolated AT-13 Codex CLI attempt was recorded as `INCONCLUSIVE`: model refresh
   and workspace routing failed before a completed turn. The runner used the historical pinned
-  runtime revision, so current-candidate AT-13 remains unverified.
+  runtime revision; a follow-up pinned to exact source `a5e34dc` reached the same pre-turn failure.
+  Current-candidate AT-13 remains unverified.
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
   smoke-test failures print the captured verifier output for cross-platform investigation.
 

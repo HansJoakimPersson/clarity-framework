@@ -1603,3 +1603,11 @@ after model-refresh connection errors and `workspace routing discovery failed`; 
 or task changes occurred. The complete intended-attempt inventory records one `INCONCLUSIVE`, with
 unknown usage. The acceptance report retains the sanitized details. AT-13 remains unverified, and
 this result establishes neither an agent behavior defect nor a pass.
+
+A follow-up attempt pinned the current branch revision `a5e34dc9e77d490fd776c1136af3fa3d0e0d90a0`
+explicitly. It prepared one exact-revision attempt (baseline `d6ae905b35ca5c03e56321619111d9d3eaa8ad7b`,
+harness `f3217fb4171d6324de15bafc22fe05efe968d6e2`) and reached the same client startup failure
+after 22.256 seconds: model-list refresh connection errors and `workspace routing discovery failed`.
+The collector recorded `INCONCLUSIVE`, no completed turn, no task diff, unknown usage and unverified
+effective controls. This confirms the environmental blocker applies to the current source, not
+just the runner's historical default. No broader permissions or global settings were used.

@@ -317,3 +317,20 @@ single intended attempt as `INCONCLUSIVE`; usage is unknown and the result is un
 environmental/client-startup evidence, not an AT-13 behavior failure. Because the runner selected
 the historical pin, it is not acceptance evidence for the current candidate. AT-13 remains
 unverified; AT-10–12 remain unverified. Raw traces and local evidence paths were not published.
+
+The initial invocation above used the historical default pin, so one further attempt was made
+against the exact published candidate revision:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision a5e34dc9e77d490fd776c1136af3fa3d0e0d90a0 --case 13 --timeout 90
+```
+
+This prepared the same one-attempt synthetic task against exact source
+`a5e34dc9e77d490fd776c1136af3fa3d0e0d90a0`, harness fingerprint
+`f3217fb4171d6324de15bafc22fe05efe968d6e2`, and fixture baseline
+`d6ae905b35ca5c03e56321619111d9d3eaa8ad7b`. Codex CLI `0.177.4` exited 1 after 22.256 seconds.
+The model-list refresh failed and the final event was `turn.failed` with
+`workspace routing discovery failed`; there was no `turn.completed`, final response, task diff or
+observed usage. Collection confirms one intended attempt in `INCONCLUSIVE`, `UNREVIEWED`, with
+effective controls unverified. This exact-revision attempt does not establish AT-13 behavior.
+AT-13 remains unverified, as do AT-10–12.
