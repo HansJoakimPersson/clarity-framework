@@ -1016,6 +1016,7 @@ During the source-verification handoff, source `5dfae43` was published first, fo
 cross-platform evidence commit `b1a0a51` and the AT-13 startup disposition `be34d16`. Before this
 handoff refresh, local HEAD and the directly queried GitHub branch tip both matched
 `be34d16441e7a6374cc9c2470b1ee42f55aa83a8` with a clean worktree. This handoff refresh records
-the historical macOS run 442/443 findings and updates the current plan; its changes are pending
-publication. Do not alter `main`, create a release tag, or infer release readiness from the green
-deterministic manifest.
+the historical macOS run 442/443 findings and updates the current plan. That historical update was
+published; the current branch and later exact-tip verification are summarized at the top of this
+file and in the latest `development.md` record. Do not alter `main`, create a release tag, or infer
+release readiness from the green deterministic manifest.

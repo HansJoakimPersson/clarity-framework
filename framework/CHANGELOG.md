@@ -13,6 +13,7 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Documentation:** Correct the handoff plan's stale statement that its historical verification update was awaiting publication; distinguish that earlier snapshot from the current published branch state.
 - **Verification:** On exact source `2d0eca3b55660a46d0828f7f9adef6f3191c3d9a`, the macOS canonical manifest passed **34/34, 0 failed, 0 skipped** in 280 seconds. The first restricted run was 33/34 because its disposable synthetic GnuPG agent could not connect over IPC; the complete rerun used the existing host IPC path, with no owner keyring or GnuPG configuration access. Mission Controller recorded 50 successful resolutions and 50 rejected contenders. Exact revision-bound evidence and its digest are recorded in `framework/development.md`. Linux full-suite evidence remains on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; actual-client acceptance and effective native controls remain open.
 - **Safety:** Constrain `context-pack.sh` output to internal relative paths; reject symlinked paths,
   tracked destinations, plan collisions and overwriting an existing non-pack file. Regression
