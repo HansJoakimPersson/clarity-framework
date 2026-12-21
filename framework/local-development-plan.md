@@ -819,3 +819,8 @@ with normal local IPC, without the owner keyring or configuration changes. This 
 evidence-parser hypothesis on macOS; Linux, client acceptance, native controls, and independent
 review remain open. The evidence file remains private, and this section is a separate summary,
 not part of the tested source revision.
+
+The existing user-journey supporting report also ran in a temporary detached worktree at exact
+source `eb0f4f780f852dadc093ac217c0fae3dbe3043ce`: matching-revision evidence, **13/13 supporting
+sets PASS**, and **13/13 journey acceptances NOT ESTABLISHED**. This derived report did not execute
+clients or complete journeys; the temporary worktree was removed.

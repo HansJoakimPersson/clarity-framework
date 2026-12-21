@@ -2336,3 +2336,12 @@ macOS Darwin-arm64, Bash 5.3.20, Git 2.56.1, ShellCheck 0.12.0, GnuPG 2.5.24, jq
 3.15.2 and Perl 5.34.1. This is local deterministic evidence, not Linux verification, actual-client
 acceptance, effective native-control verification or independent review. The private evidence
 file is not committed; this sanitized summary is separate from the tested source commit.
+
+## User-journey supporting report for duplicate-key correction — 2026-12-21
+
+Ran `bash framework/acceptance/user-journeys/report.sh --evidence <private-file>` in a temporary
+detached worktree at the exact tested source `eb0f4f780f852dadc093ac217c0fae3dbe3043ce`. The
+report identified matching-revision evidence and returned **13/13 supporting-check sets PASS**.
+It retained all **13/13 journey acceptance outcomes as `NOT ESTABLISHED`**. This report only maps
+deterministic suite results to journey prerequisites; no end-to-end journey or actual client ran.
+The temporary worktree was removed and the private evidence remains outside Git.
