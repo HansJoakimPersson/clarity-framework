@@ -865,3 +865,15 @@ observed head `e624f594bfc0292f07dd8c4ea516ed94802f737e` it had no review and no
 recent listed CI runs 49835895379 and 49835840913 tested older source
 `0e6fce7a6637b8ae0227c940c81c9189817a36ed`, not this candidate. No CI was started. Independent
 review, current hosted checks and actual Claude acceptance remain open.
+
+## Signed source verification and cache audit — 2026-12-21
+
+Reviewed the trusted tag verifier, source preparer, and existing synthetic release-source matrix.
+Exact pins and signer identity are checked; the verifier overrides repo-local GPG executable
+settings. Cache entries are reauthenticated on reuse and no-replacement published after verified
+fetch. The tested-source blobs for the verifier, preparer, and test are unchanged at current HEAD:
+`125476b8c54206c9775500ed50f3c03a1d076066`,
+`a119d50dd9cd8aacc3ab360a07d92767a801f262`, and
+`4896d14222a2b5484c6b42d20c1970119d2bb15d`. The 34/34 canonical run at `5ec9e3d` includes this
+test. No additional defect was reproduced; this does not establish native security or client
+acceptance, and LD-04 remains open.

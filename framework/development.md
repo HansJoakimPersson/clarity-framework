@@ -2398,3 +2398,22 @@ and `skills/project-driver/tests/mission-control-test.sh`
 applies to the current controller implementation and test fixture. It does not establish a full
 Linux manifest run or Linux behavior for other components; Docker socket access remains denied in
 the current host environment.
+
+## Signed source verification and cache audit — 2026-12-21
+
+Reviewed `verify-release-source.sh`, `prepare-release-source.sh`, and their synthetic release-source
+test. The verifier pins the annotated tag-object, direct commit target, embedded tag name, and exact
+enrolled primary-key fingerprint, and explicitly selects `gpg` rather than trusting a project
+repository's GPG executable configuration. Source preparation fetches only the pinned tag, validates
+it before output, and accepts cached bundles only after the same authenticated verification. Cache
+publication uses a no-replacement hard link; corrupt and symlink entries fail closed.
+
+The exact source and test blobs at tested source `5ec9e3dcca869e8a8b0356156677ae967915e863` are
+unchanged at current HEAD: verifier `125476b8c54206c9775500ed50f3c03a1d076066`, preparer
+`a119d50dd9cd8aacc3ab360a07d92767a801f262`, and test
+`4896d14222a2b5484c6b42d20c1970119d2bb15d`. The canonical suite passed that source 34/34. Its
+fixture covers trusted signatures, wrong/missing signers and pins, unsigned/lightweight/moved/alias
+tags, tampered signed data, malicious repository GPG config, authenticated cache fill/offline reuse,
+and corrupt/symlinked cache rejection. No additional defect was reproduced. This is static review
+plus synthetic local regression evidence; native host security and live client acceptance remain
+unverified, so LD-04 stays open.
