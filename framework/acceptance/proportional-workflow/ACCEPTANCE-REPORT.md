@@ -715,3 +715,9 @@ unknown, not zero or client-default. Sanitized event-stream SHA-256:
 `421e0781107c467ce580f85ea87e8698178f54dd133006e7e7d8f8a69154102b`. Raw traces and private fixture
 remain local. This is exact-revision startup evidence, not AT-13 behavior acceptance. AT-13 remains
 explicitly unverified; AT-10–12 were not repeated and remain explicitly unverified.
+
+The deterministic `self-test.sh` was also run on the committed runner at
+`d367b6b2efbe2a2045391c08b344adca9c543000`. Its no-op, positive, blocked, failed-exit,
+flagged-trace, persistent-lifecycle, incomplete-output,
+timeout and exit-status fixtures all passed. This is harness regression evidence only; it did not
+invoke a model and does not change AT-13's **unverified** status.

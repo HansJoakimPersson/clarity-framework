@@ -2658,3 +2658,8 @@ and effective sandbox, approval and OS-level network enforcement unverified. Eve
 `421e0781107c467ce580f85ea87e8698178f54dd133006e7e7d8f8a69154102b`. This is not behavior
 acceptance; AT-13 remains unverified, AT-10–12 were not repeated, and no client permissions were
 changed.
+
+The deterministic `framework/acceptance/proportional-workflow/self-test.sh` passed on the committed
+harness at `d367b6b2efbe2a2045391c08b344adca9c543000`. It passed fixture groups for no-op, positive,
+blocked, failed-exit and flagged-trace cases, plus persistent lifecycle validation, incomplete task
+output, timeout and exit status. It invoked no model and is not actual AT-13 acceptance evidence.

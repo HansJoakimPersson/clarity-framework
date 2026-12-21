@@ -17,7 +17,8 @@ tag, so an untagged heading is not an installable stable release.
   for the owner-authorized post-consolidation development branch; mark the original CF-HANDOFF-01
   branch instructions as historical while preserving its unaccepted status and evidence.
 - **Acceptance evidence:** Record an exact-current-revision AT-13 Codex CLI startup attempt as
-  inconclusive after model-list refresh failures; no turn completed, so AT-13 remains unverified.
+  inconclusive after model-list refresh failures; its deterministic harness self-test passed, but no
+  client turn completed, so AT-13 remains unverified.
 - **Verification:** On clean source `d99527fc059a0800345a9d389686b6637d4acf56`, the Darwin-arm64
   canonical suite recorded 33 passed, 1 failed, 0 skipped. The only failure was the synthetic
   OpenPGP key-generation regression: `gpg-agent` IPC was unavailable in the restricted environment.
