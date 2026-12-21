@@ -28,6 +28,8 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.
+- **Maintainer guidance:** Mark the 2026-12-20 publication mandate as historical after the owner
+  superseded its branch scope, and avoid directing maintainers to preserve a closed PR.
 - **Verification:** On clean source `d99527fc059a0800345a9d389686b6637d4acf56`, the Darwin-arm64
   canonical suite recorded 33 passed, 1 failed, 0 skipped. The only failure was the synthetic
   OpenPGP key-generation regression: `gpg-agent` IPC was unavailable in the restricted environment.

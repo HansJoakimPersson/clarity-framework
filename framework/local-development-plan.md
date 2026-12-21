@@ -440,7 +440,8 @@ changing the benchmark. See [adaptive evaluation](acceptance/user-journeys/adapt
    approved local clients, permissions and cost. Store sanitized evidence in existing reports,
    raw logs outside Git. Never confuse supporting checks with actual journey acceptance.
 5. Publish only to the scoped owner-authorized task branch after checking the diff, unique
-   local work, remote revision, author/trailer and signature. Preserve the draft PR. Do not
+   local work, remote revision, author/trailer and signature. Inspect any open related PR and
+   preserve its review state; do not infer integration or release authority from it. Do not
    reset, force-push, merge to main, delete branches, dispatch CI or release without separate
    authority. Reconcile next step and blockers; repeat until release gates and long-term
    acceptance criteria are met.
@@ -493,15 +494,17 @@ interruption checks, including the expected diagnostic that an unresolved cycle 
 for explicit recovery. The canonical 34/34 verification at preceding source `6d8c7f1` used Bash
 5.3.20. Both results are local macOS evidence; LD-03's Linux contention requirement remains OPEN.
 
-## Current publication mandate — 2026-12-20
+## Historical publication mandate — 2026-12-20 (superseded branch scope)
 
-The owner authorized continued development and synchronization for this repository. The persistent
-scope is `HansJoakimPersson/clarity-framework`, remote `origin`, ref
-`refs/heads/fix/4.8-stabilization`, with coherent signed commits under configured human identity,
-AI-assisted attribution and sanitized evidence in the existing records. This supersedes the earlier
-statement that consolidation alone did not authorize ongoing publication. Protected `main`, releases,
-hosted CI, force-push, global settings and permission changes remain unauthorized. See the canonical
-owner mandate in [development.md](development.md#branches-and-authority).
+On 2026-12-20 the owner authorized continued development and synchronization for this repository,
+scoped to `HansJoakimPersson/clarity-framework`, remote `origin`, and
+`refs/heads/fix/4.8-stabilization`. That mandate superseded the earlier statement that consolidation
+alone did not authorize ongoing publication. On 2026-12-21, after consolidating the candidate into
+`main`, the owner authorized the next development phase on
+`refs/heads/feature/clarity-4.8-development`; this later instruction supersedes only the prior branch
+scope. The current authority and preserved restrictions are in the canonical
+[owner mandate](development.md#branches-and-authority). Protected `main`, releases, hosted CI,
+force-push, global settings and permission changes remain unauthorized.
 
 ## User-journey support report — exact verified revision — 2026-12-20
 
