@@ -3109,6 +3109,10 @@ The suite's private evidence digest is
 the repository. The earlier exact 34/34 evidence at `2369dc1c52e8637af62312810f3ae4e8b777f7e2`
 remains recorded, but the latest exact-revision run is not a full pass. Linux full-suite results,
 the historical Ubuntu contention cause, native controls and independent acceptance remain open.
+`clarity.sh resume --evidence <private-file>` was then run at documentation-only head
+`c86824d17cbbd75784c14d7adb8327668e5aa718`; it reported evidence revision `d802e268`, outcome
+`fail`, `verification_evidence=other-revision` and `acceptance=not-established`. The evidence
+therefore remains explicitly bound to its tested source and is not attributed to later commits.
 
 ## Isolated Codex Direct startup probe — 2026-12-21
 
