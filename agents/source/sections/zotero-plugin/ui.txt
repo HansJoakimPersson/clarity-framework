@@ -1,0 +1,14 @@
+## User Interface
+
+- Make plugin UI behave as part of Zotero: use supported pane, menu, reader, preference, and toolbar
+  extension points. Choose the surface that matches the task; preferences are for configuration,
+  not a substitute for a primary workspace. Do not invent host APIs for custom tabs or sidebars.
+- Follow host conventions for keyboard navigation, focus restoration, tab order, menus, selection,
+  context actions, light/dark themes, scaling, and accessibility. Scope CSS, IDs, Fluent keys and
+  commands to the plugin; avoid changing host-wide styles or overriding standard shortcuts.
+- Respect the owning document and HTML/XUL namespace; mount/unmount per context. Use supported
+  Fluent/localization mechanisms, avoid concatenated translations, and verify long labels.
+- Make long-running tasks visibly cancellable where appropriate. Provide actionable failures,
+  progress, empty/loading states, and a recovery path. Do not block normal library or reader use.
+- Verify real user journeys with keyboard and mouse, theme and size changes, and relevant host
+  contexts. Recheck that disable/unload restores the host without duplicate or orphaned UI.

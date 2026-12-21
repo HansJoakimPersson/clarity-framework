@@ -41,7 +41,7 @@ Everything below exists to keep **your** context small. Per round you may read:
 
 | Artifact | Ceiling |
 | --- | --- |
-| `docs/00-ai-context.md` | 1 page, once |
+| `docs/00-ai-context.md` | One-page overview once; read applicable AI workflow fields and authority/mandate before acting |
 | Context pack | Generated mechanically; do not read unless diagnosing a pack failure |
 | The plan | Once, after step 1 |
 | Critique report | 40 lines |
@@ -270,7 +270,9 @@ sh "$SKILLDIR/context-pack.sh" --plan "$PLAN" --out "$CONTEXT_PACK" \
 A pack failure is a planning defect, not permission to raise the ceiling: narrow an oversized
 whole-file reference to an exact heading, remove irrelevant context, or split the increment. A
 heading reference matches the heading text as written, without backticks, or any unique part of
-it; an ID is enough (`#FR-017`). Record the byte count and `git hash-object "$CONTEXT_PACK"` in
+it; an ID is enough (`#FR-017`). Ambiguous headings, hidden paths and untracked/non-Markdown
+references are rejected; review and stage any new context document first. Never pack secrets.
+Record the byte count and `git hash-object "$CONTEXT_PACK"` in
 the journal. The pack is local run state and never a new source of truth.
 
 Now choose the path (see **Choose the path**) and record it. On the short path, skip to step 3a.

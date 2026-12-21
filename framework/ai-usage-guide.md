@@ -83,10 +83,19 @@ content. Keep project fields and required policy locally available; omit unused 
 `plan-driven-build/project-health.sh` reports when either limit is passed. Update it when Vision & Scope changes, an ADR is approved, an NFR changes, the
 project phase changes, or technical debt is added or removed.
 
-It is also useful as onboarding material for a human team member. It should state the current status,
-architecture, key NFRs, boundaries, open decisions, and the project's runtime contract.
+It is also onboarding material for a human team member. Keep one owner for each kind of
+instruction: the standalone starter owns always-applicable behavior and technical defaults;
+AI Context owns project facts, selected runtime configuration, authority additions and the
+owner's publication mandate; invoked skills own execution procedures. Retain the local
+mandatory authority floor and native-control reminders even if repeated, so they remain
+available without optional skills or network access. Link to owning documents rather than
+copying procedures into AI Context. Unused dispatch configuration stays unconfigured.
+Do not reduce context by omitting applicable security or verification requirements.
 
 ## 4. Practical workflows
+
+Choose the user-facing [journey](user-journeys.md) first; this guide defines the associated
+agent execution rules. Starting or resuming normal development does not require worker orchestration.
 
 ### Solo developer with agents
 

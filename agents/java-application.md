@@ -1,4 +1,4 @@
-# AGENTS.md - Java Application v1.12
+# AGENTS.md - Java Application v1.15
 
 For Java applications, including Spring Boot, CLI, REST, persistence, web, packaging and MCP.
 
@@ -13,10 +13,11 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 
 ### Operating principles
 
-- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
-  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
-  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
-  history without approval; verify attribution after push.
+- Use authorized human Git identity; add `AI-assisted: Tool (Model)` (omit unknown model;
+  repeat for distinct contributors). Sign commits when available and official release tags always
+  unless explicitly exempted. Never spoof identity or rewrite published history without approval;
+  verify attribution after push.
+
 - Deliver the complete requested behavior.
 - Stay in scope; avoid unrelated refactors, renames, formatting or dependency churn.
 - Do not introduce new dependencies unless the task explicitly requires them.
@@ -25,9 +26,12 @@ For Java applications, including Spring Boot, CLI, REST, persistence, web, packa
 - Prefer standard Java/JDK/framework facilities over custom infrastructure.
 - Never commit credentials, tokens, personal data, private paths or secrets.
 - Do not weaken security, validation, tests, or quality gates to make a change pass.
-- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
-  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
-- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Resolve Delegated work; route Escalation to the orchestrator first. Reserved actions require
+  explicit authority; publication requires a scoped owner mandate. Project decisions override
+  stack defaults, not Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
+
 
 ### Workflow
 
@@ -158,11 +162,6 @@ Apply when `pom.xml` exists.
 - Add dependencies in the owning module only; use managed versions rather than overriding a platform,
   and use correct scopes (`test`, `provided`, `runtime`, or compile).
 - Do not add repositories or plugin repositories without a task-driven reason.
-- If the project uses PMD, run its configured checks with the normal verification command and
-  preserve their failure policy. Do not add PMD or bind a new analysis plugin solely because this
-  starter mentions it; adopt static-analysis tooling when project requirements justify the cost.
-- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
-  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Gradle
 
@@ -181,11 +180,6 @@ Apply when `build.gradle[.kts]` exists.
 - Use the narrow task first, then the project's normal `check`/build gate.
 - Do not bypass dependency locking, verification metadata, or configured quality tasks, and do not
   make the build depend on IDE-only behavior.
-- If the project applies Gradle's `pmd` plugin, run its configured checks through the normal
-  verification lifecycle and preserve their failure policy. Do not apply PMD solely because this
-  starter mentions it; add analysis tooling when project requirements justify the cost.
-- When a project adopts PMD, configure focused rules appropriate to its codebase. Keep noisy or
-  advisory performance findings non-blocking unless the project explicitly requires otherwise.
 
 ## Profile: Lombok
 
@@ -273,6 +267,10 @@ to remove a few accessors.
   security surface, and transitive dependencies for runtime additions.
 - Explain why each new dependency is needed, and remove unused dependencies when the same change
   makes them obsolete.
+- Keep PMD optional. When the project uses it, run its configured checks through normal verification
+  and preserve their failure policy; do not add or bind PMD solely because this starter mentions it.
+  Use focused rules and keep noisy or advisory performance findings non-blocking unless the project
+  explicitly requires otherwise.
 
 ## Profile: Web Frontend
 
@@ -387,6 +385,7 @@ of it.
   invoke tools through the server for registration, parameter binding, serialization, and error
   handling — invalid/missing/out-of-range input included — plus, for HTTP transport, a server-start
   and list-tools round trip.
+
 
 ---
 

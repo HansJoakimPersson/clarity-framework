@@ -1,0 +1,15 @@
+## Packaging and Distribution
+
+- Preserve the established plugin ID and manifest format. Set minimum/maximum Zotero versions
+  from the project's support policy and verified compatibility, not speculative future versions.
+  Check the relevant version-specific developer guide before widening compatibility.
+- Produce the XPI using the existing local release build. Inspect its root layout, manifest,
+  entry points, localization, resources, version and dependency artifacts. Ensure credentials,
+  developer paths, fixtures with private data and local configuration are not packaged.
+- Verify installation and load from the actual XPI in a disposable profile when package or runtime
+  wiring changes; verify upgrade from a supported preceding release when state or migrations change.
+  A development proxy load is not proof of an installable release artifact.
+- Keep update metadata, download locations, manifest compatibility and version consistent. Do not
+  publish, tag, change update channels, enable CI, or release artifacts without the project's
+  authorized workflow. Release-ready artifacts and required gates must be reproducible locally;
+  authorized remote CI may supplement them but must not be required for verification.

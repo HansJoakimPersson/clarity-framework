@@ -1,0 +1,30 @@
+## Profile: Web Frontend
+
+Apply when Java serves or packages a browser frontend.
+
+- Determine the run model first. **Embedded** (most common): the Java process serves a built static
+  frontend — build with `npm run build`; for hot reload, proxy the frontend dev server to the backend
+  and enable `spring-boot-devtools`/LiveReload. **Standalone**: a separately deployed frontend with
+  its own server — requires `docs/03-sad.md` documentation of CORS and ports. Never infer the model
+  from `package.json` alone; if undocumented, ask.
+- Use the frontend's own package-manager lockfile and scripts; do not invent a parallel toolchain or
+  add frontend dependencies to Java build files.
+- Follow `docs/09-visual-profile.md` and its design tokens for all visual values; never hardcode hex
+  colors, pixel values, or font names when tokens are available, and do not invent tokens.
+- Keep API base URLs and environment differences in configuration, not hardcoded source; treat the
+  canonical OpenAPI file referenced by `docs/04-data-model-api.md` as the source of truth.
+- Verify the actual rendered experience at supported viewports/states in addition to automated tests;
+  cover keyboard navigation, focus, semantics, contrast, loading, empty, error, and disabled states.
+- Use Playwright for browser-level and end-to-end tests unless an equivalent framework is already
+  established, preferring its built-in locators (`getByRole`, `getByLabel`, `getByText`) over CSS
+  selectors and XPath; mock backend/network calls unless the test is explicitly a live integration
+  test.
+- Keep frontend build artifacts out of Git unless the project explicitly versions them.
+
+### Accessibility Testing
+
+- Run `@axe-core/playwright` against every major view and significant UI state in the Playwright
+  suite, at WCAG 2.2 Level AA unless the project documents a different target.
+- Treat every violation as a test failure; suppress only with explicit approval and a documented
+  reason (`exclude()` for third-party embeds or unfixable platform constraints). Axe covers
+  structural/attribute issues only — it does not replace manual keyboard or screen-reader testing.

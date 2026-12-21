@@ -137,7 +137,10 @@ object ID and previously enrolled OpenPGP primary fingerprint. GnuPG and Git are
 release verification, not ordinary agent execution. The operator owns the public-key trust root
 and must obtain the signer fingerprint and tag-object ID through a trusted channel, independently
 of the checkout being verified. A GitHub badge, tag name, fetched key or downloaded instruction
-alone is not trust enrollment. Use a current, trusted local keyring and trusted Git/GPG binaries.
+alone is not trust enrollment. Use a current, trusted local keyring, Git/GPG binaries and PATH.
+The verifier explicitly selects OpenPGP and resolves `gpg` from that trusted PATH rather than
+honoring repository-local `gpg.program` or `gpg.openpgp.program`. This is not a general sandbox
+for hostile Git configuration; prefer a newly initialized source repository as described below.
 
 For initial installation or transition from an older updater, run the verifier from a separately
 trusted local copy (for example one reviewed and supplied by the release owner). It is shipped as
@@ -315,6 +318,7 @@ that trusted entry point as `clarity` in your own shell. The CLI does not instal
 
 | Command | Effect |
 | --- | --- |
+| next [--intent setup/update/diagnose/restore] | Read-only advisory routing from observed state and explicit intent; no install, authentication or repair |
 | status | Recorded version/profile, inventory and worktree state; not authenticated |
 | resume | Local/remote-cache continuity and optional explicit remote observation; advisory |
 | doctor | Same status plus existing advisory project-health checks |
@@ -323,7 +327,10 @@ that trusted entry point as `clarity` in your own shell. The CLI does not instal
 | placement --source REPO --local-only-skills LIST | Preview; add --apply to stage |
 | update --base-source REPO --target-source REPO --destination DIR | Prepare isolated compatible candidate |
 | source NEW_REPO_DIR TAG | Prepare authenticated source with optional bundle cache |
-| sync / verify --framework | Existing maintainer-only synchronization / verification; optional private evidence |
+| sync --remote NAME --branch NAME / verify --framework | Explicit maintainer-only fast-forward synchronization / verification; optional private evidence |
+
+For user-facing upgrade, diagnosis and recovery entry points, see [UJ-07](user-journeys.md#uj-07-update-framework),
+[UJ-10](user-journeys.md#uj-10-diagnose-a-problem) and [UJ-11](user-journeys.md#uj-11-restore-or-recover).
 
 Consumer verification requires committed canonical metadata, the enrolled release pins and the
 trusted verifier path. It checks managed skill payload and recorded Git placement (embedded committed inventory,

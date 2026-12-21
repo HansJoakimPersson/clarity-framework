@@ -126,6 +126,12 @@ for skill in ${SKILLS[@]+"${SKILLS[@]}"}; do
     die "RUNTIME-VERIFY: managed skill '$skill' is missing or not a regular directory"
   check_regular_tree "$source"
   [ -f "$source/SKILL.md" ] || die "RUNTIME-VERIFY: target skill missing SKILL.md: $skill"
+  # A release whose updater declares the shared metadata reader must actually include it.
+  # Older authenticated payloads remain valid without a helper they never declared.
+  if [ "$skill" = framework-update ] && grep -Fq 'scripts/metadata.sh' "$source/SKILL.md"; then
+    [ -f "$source/scripts/metadata.sh" ] && [ -x "$source/scripts/metadata.sh" ] ||
+      die 'RUNTIME-VERIFY: declared metadata reader missing or non-executable'
+  fi
   list_payload "$source"
 
   for runtime_root in .agents/skills .claude/skills; do

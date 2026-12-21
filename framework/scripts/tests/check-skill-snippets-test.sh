@@ -97,4 +97,13 @@ MD
 )
 (cd "$exempt" && bash "$CHECKER" > /dev/null)
 
+# The two shipped lifecycle procedures must verify the inventory they actually stamped, not
+# a stale/undefined temporary source or silently selected first record. These static assertions
+# cover instruction contracts; they are not evidence of live bootstrap/update behavior.
+bootstrap="$SCRIPT_DIR/../../skills/clarity-bootstrap/SKILL.md"
+updater="$SCRIPT_DIR/../../skills/framework-update/SKILL.md"
+grep -F 'BOOTSTRAP_VERIFY="$BOOTSTRAP_TMP/cf/skills/framework-update/scripts/verify-managed-runtime.sh"' "$bootstrap" >/dev/null
+grep -F -- '--target-root "$BOOTSTRAP_TMP/cf"' "$bootstrap" >/dev/null
+grep -F 'inventory docs/00-ai-context.md skills yes' "$bootstrap" >/dev/null
+grep -F 'docs/00-ai-context.md skills yes) || exit 2' "$updater" >/dev/null
 printf 'check-skill-snippets-test: ok\n'

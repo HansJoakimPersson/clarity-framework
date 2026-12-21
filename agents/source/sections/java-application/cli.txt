@@ -1,0 +1,14 @@
+## Profile: CLI
+
+- Prefer Picocli for non-trivial CLI applications — subcommands, typed options, validation, generated
+  help, exit codes, or shell completion; hand-written parsing is fine only for tiny tools with one or
+  two flags and no expected growth.
+- Keep command classes thin: parse input, call application/domain services, format output, return an
+  exit code. Do not hide business logic inside command classes.
+- Preserve backward compatibility for flags, positional arguments, output formats, and exit codes;
+  validate arguments before side effects, send errors to stderr and normal output to stdout, and
+  avoid stack traces on fatal user errors by default.
+- Treat file paths as untrusted input; use `Path`/`Files` APIs and atomic writes for replacing
+  important files.
+- Test parsing, exit status, stdin/stdout/stderr, filesystem failure (with `@TempDir`, never the
+  project tree or global `/tmp`), and cancellation paths.

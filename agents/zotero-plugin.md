@@ -1,4 +1,4 @@
-# AGENTS.md - Zotero Plugin v1.4
+# AGENTS.md - Zotero Plugin v1.6
 
 Guidance for agents developing plugins for the Zotero desktop application. A Zotero plugin is
 privileged code running inside somebody else's application and library, not a browser extension,
@@ -8,10 +8,9 @@ responsiveness of the application as part of every change.
 ## Clarity Documents
 
 - Framework-owned; replaced on update. Preserve project-owned content in `docs/`.
-- Documents are named here by canonical template name. When the project names one differently,
-  the "Where is more context?" table in `docs/00-ai-context.md` gives its path.
-- Change a document in the section that owns the fact. Do not append dated notes or progress logs,
-  and give a new ADR the highest existing number plus one.
+- Resolve canonical document names via the "Where is more context?" table in `docs/00-ai-context.md`.
+- Update the owning section, not dated notes or progress logs. New ADRs use the next highest ID.
+
 
 ## How To Use This Guide
 
@@ -24,13 +23,17 @@ responsiveness of the application as part of every change.
 
 ### Operating Principles
 
-- Use the authorized human Git identity for AI-assisted commits; add `AI-assisted: Tool (Model)`
-  (omit unknown model; repeat for distinct contributors). Sign commits when available and official
-  release tags always, unless explicitly exempted. Never spoof identities or rewrite published
-  history without approval; verify attribution after push.
-- Resolve Delegated work; route Escalation to the orchestrator first. Require explicit authority
-  for Reserved actions and a scoped owner mandate for publication. Native controls remain binding.
-- Project decisions override stack defaults, not mandatory Reserved floors, required checks or native controls.
+- Use authorized human Git identity; add `AI-assisted: Tool (Model)` (omit unknown model;
+  repeat for distinct contributors). Sign commits when available and official release tags always
+  unless explicitly exempted. Never spoof identity or rewrite published history without approval;
+  verify attribution after push.
+
+- Resolve Delegated work; route Escalation to the orchestrator first. Reserved actions require
+  explicit authority; publication requires a scoped owner mandate. Project decisions override
+  stack defaults, not Reserved floors, required checks or native controls.
+- Resume the existing objective: reconcile revision, work and owners; select the next unmet
+  acceptance criterion. Report outcome, evidence, blockers and next action.
+
 - Deliver the complete scope, not a skeleton or mock-only substitute. Avoid unrelated refactors,
   formatting, and dependency churn. Preserve host behavior, library integrity and public contracts.
 - Never weaken safeguards. Isolate host access behind narrow adapters; keep domain logic testable

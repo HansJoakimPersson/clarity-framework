@@ -1,0 +1,22 @@
+## Profile: Persistence
+
+- Follow the documented database and migration tool. Do not swap database engines in tests when SQL
+  dialect, locking, constraints, or migration behavior matters. SQLite suits small local-first,
+  desktop, CLI, and embedded deployments; PostgreSQL (or another server database) is usually the
+  better default for multi-user, concurrent-write, production services.
+- Schema changes require versioned migrations (Flyway by default unless the project uses another
+  tool). Never edit an applied production migration — add a new forward one instead. Versions are
+  strictly ordered and never reused; destructive changes (`DROP`, `TRUNCATE`, column removal) require
+  explicit approval and a rollback plan.
+- Keep transaction boundaries in services/use cases, not scattered through controllers. Prefer lazy
+  relationships by default and fetch explicitly for use cases that need related data; avoid N+1
+  queries, accidental eager loading, unbounded queries, and serialization of lazy proxies. Keep
+  `equals`/`hashCode`/`toString` safe for proxies, lazy collections, and bidirectional relationships.
+- Use explicit indexes/constraints for real integrity and query needs; keep business logic out of
+  repositories.
+- Immutable/audit records should reference mutable entities by durable identifiers, not foreign
+  keys, for lifecycle independence.
+- Test against the same database family as production when dialect/migrations matter (SQLite
+  projects against SQLite, not H2); prefer Testcontainers for PostgreSQL/MySQL-style behavior.
+- Persistence tests must isolate state. With shared Testcontainers/database instances, each test
+  truncates/rolls back what it changes and never depends on execution order.

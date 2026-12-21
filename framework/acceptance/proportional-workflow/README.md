@@ -19,6 +19,22 @@ Cases `01`–`09` preserve the original acceptance prompts. Cases `10`–`13` co
 
 The runner records the requested model, client version, candidate revision, synthetic baseline, and invocation. It records effective model/sandbox/approval/network values only when independently observable; otherwise it writes `unverified`. A `PASS-CANDIDATE` still needs trace and artifact review. `FAIL` is an artifact/control failure; `INCONCLUSIVE` means the Codex session or trace was incomplete or needs review.
 
+## Adaptive-context comparison (opt-in)
+
+The historical `--case all` remains cases 01–13. Explicitly select `--case adaptive` (14–18)
+or one of 14–18, and `--context-arm full|adaptive`, with the same exact candidate revision.
+The cases cover Java CLI, Spring Boot REST/data, Zotero UI/data, scope expansion and uncertain
+scope fallback. Both arms run the selected revision's advisory selector on a shared committed
+fixture parent, then retain the full policy under .clarity-evaluation. Report hashes and the
+parent revision are bound to benchmark metadata. Manual-selection historical evidence is not
+comparable with selector-backed attempts. Client wall time excludes selection/preparation.
+They are assessment-only probes, not consumer installations or real host acceptance.
+See [adaptive evaluation](../user-journeys/adaptive-context.md) for preparation, local
+execution, comparison and review criteria. The collector binds arm and policy hashes; a
+different baseline commit is permitted only for an explicitly matched full/adaptive pair on the
+same revision, task, prompt, reference policy and reviewed environment. Legacy comparisons retain
+the exact-baseline requirement.
+
 ## Controlled efficiency benchmark
 
 The historical default runtime revision remains pinned for reproducing this report. For new
@@ -33,11 +49,16 @@ accounting yet. Do not compare unlike cases as competing execution forms.
 
 Before any task invocation, the runner writes the complete selected case/repetition plan to
 `attempt-inventory.json`, materializes every fixture, and binds the plan to the runtime revision,
-harness digest, task and prompt identities, fixture baseline, requested model, platform and timeout.
+harness digest, task and prompt identities, fixture baseline, requested model, platform, timeout and
+UTC start timestamp. The collector accepts only known lifecycle phases and the timestamp format, so
+private path-like metadata cannot enter the exported summary.
 The inventory is the authoritative attempt list; `results.tsv` is a readable projection. Each
 attempt moves through `NOT_STARTED`, `PREPARING`, `PREPARED`, `RUNNING`, and a terminal outcome.
 Collection reports unstarted, interrupted, failed, inconclusive, completed-awaiting-review and
 independently-reviewed attempts separately. A live or ambiguous process identity blocks collection.
+Collection requires a real evidence directory and a regular, non-symlink inventory (or a regular,
+non-symlink legacy `results.tsv`); it does not follow evidence-root, inventory, legacy-result,
+allowlisted attempt-artifact or adaptive fixture-repository links.
 After confirming an interrupted attempt's recorded processes have exited, mark it explicitly:
 
 ```bash

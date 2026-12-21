@@ -84,7 +84,14 @@ case "$mode" in
     [ "$#" -eq 2 ] || die 'usage: benchmark.sh collect EVIDENCE_DIR'
     root=$2
     inventory="$root/attempt-inventory.json"
-    [ -r "$inventory" ] || [ -r "$root/results.tsv" ] || die 'attempt inventory or results.tsv missing'
+    [ -d "$root" ] && [ ! -L "$root" ] || die 'evidence root must be a regular directory'
+    if [ -e "$inventory" ] || [ -L "$inventory" ]; then
+      [ -f "$inventory" ] && [ -r "$inventory" ] && [ ! -L "$inventory" ] ||
+        die 'attempt inventory must be a readable regular file'
+    else
+      [ -f "$root/results.tsv" ] && [ -r "$root/results.tsv" ] && [ ! -L "$root/results.tsv" ] ||
+        die 'attempt inventory or results.tsv missing or not a regular file'
+    fi
     lab=$(mktemp -d)
     trap 'rm -rf -- "$lab"' EXIT
     : > "$lab/rows"
@@ -93,21 +100,28 @@ case "$mode" in
         def sha: type=="string" and test("^[0-9a-f]{40}$");
         .schema==1 and (.plan_id|sha) and (.revision|sha) and (.harness|sha) and
         (.prepared_id==null or (.prepared_id|sha)) and
+        (.started_at|type)=="string" and
+        (.started_at|test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
         (.requested_model|type)=="string" and (.platform|type)=="string" and
         (.timeout_seconds|type)=="number" and (.attempts|type)=="array" and
         (.attempts|length)>0 and
-        all(.attempts[]; (.case|test("^(0[1-9]|1[0-3])$")) and
+        (if .context_arm==null then all(.attempts[]; (.case|test("^(0[1-9]|1[0-3])$")))
+         else (.context_arm|IN("full","adaptive")) and all(.attempts[]; (.case|test("^1[4-8]$"))) end) and
+        all(.attempts[]; (.case|test("^(0[1-9]|1[0-8])$")) and
           (.repeat|type)=="number" and .repeat>=1 and .repeat<=3 and (.repeat|floor)==.repeat and
           (.state|IN("NOT_STARTED","PREPARING","PREPARED","RUNNING","INTERRUPTED",
             "COMPLETED_AWAITING_REVIEW","FAILED","INCONCLUSIVE")) and
+          (.phase|IN("not-started","fixture","prepared","owner-setup","execution",
+            "owner-and-execution","persistent-execution","verification","complete",
+            "recovered-after-process-exit","legacy")) and
           (.pids|type)=="array" and all(.pids[];.>=1 and floor==.) and
           (.task==null or (.task|sha)) and (.prompt==null or (.prompt|sha)) and
           (.baseline==null or (.baseline|sha)) and
           (.metadata_sha==null or (.metadata_sha|sha))) and
         ([.attempts[]|[.case,.repeat]]|group_by(.)|all(length==1))
       ' "$inventory" >/dev/null || die 'invalid attempt inventory'
-      identity=$(jq -cS '{schema,revision,harness,requested_model,platform,timeout_seconds,
-        attempts:[.attempts[]|{case,repeat}]}' "$inventory") || die 'cannot read plan identity'
+      identity=$(jq -cS '{schema,revision,harness,started_at,requested_model,platform,timeout_seconds,
+        attempts:[.attempts[]|{case,repeat}]} + (if .context_arm==null then {} else {context_arm} end)' "$inventory") || die 'cannot read plan identity'
       actual_plan_id=$(printf '%s\n' "$identity" | git hash-object --stdin) || die 'cannot fingerprint plan'
       expected_plan_id=$(jq -r '.plan_id' "$inventory")
       [ "$actual_plan_id" = "$expected_plan_id" ] || die 'attempt inventory plan fingerprint mismatch'
@@ -127,7 +141,7 @@ case "$mode" in
         [ -d "$attempt_dir" ] && [ ! -L "$attempt_dir" ] ||
           die 'attempt artifact entry is not a regular directory'
         attempt_name=${attempt_dir##*/}
-        [[ "$attempt_name" =~ ^case-(0[1-9]|1[0-3])-run-([1-3])$ ]] ||
+        [[ "$attempt_name" =~ ^case-(0[1-9]|1[0-8])-run-([1-3])$ ]] ||
           die "unrecognized attempt artifact directory: $attempt_name"
         attempt_case=${BASH_REMATCH[1]}
         attempt_repeat=${BASH_REMATCH[2]}
@@ -137,10 +151,27 @@ case "$mode" in
       done
       while IFS=$'\t' read -r id rep status phase pid_list; do
         pids_file="$lab/pids"
-        printf '%s' "$pid_list" | tr ',' '\n' > "$pids_file"
+        if [ -n "$pid_list" ]; then
+          printf '%s\n' "$pid_list" | tr ',' '\n' > "$pids_file"
+        else
+          : > "$pids_file"
+        fi
+        while IFS= read -r pid; do
+          [ -n "$pid" ] || continue
+          if kill -0 "$pid" 2>/dev/null; then
+            die "attempt $id/$rep still has process $pid or an ambiguous reused identity"
+          fi
+        done < "$pids_file"
         dest="$root/case-$id-run-$rep"
+        for artifact in benchmark-meta.json events.jsonl final.txt exit-code.txt commands.tsv \
+          command-review.tsv trace-review.txt tool-review.txt benchmark-review.json \
+          selection.txt selection-expanded.txt; do
+          [ ! -L "$dest/$artifact" ] ||
+            die "attempt artifact is a symlink: $id/$rep/$artifact"
+        done
         case "$status" in
           NOT_STARTED)
+            [ ! -s "$pids_file" ] || die "not-started attempt $id/$rep has a process identity"
             [ ! -e "$dest" ] && [ ! -L "$dest" ] ||
               die "not-started attempt $id/$rep has fixture artifacts"
             jq -cn --arg case "$id" --argjson repeat "$rep" \
@@ -162,14 +193,10 @@ case "$mode" in
               >> "$lab/rows"
             continue
             ;;
-          PREPARING|RUNNING)
-            [ -s "$pids_file" ] || die "active attempt $id/$rep has no process identity; explicit review required"
-            while IFS= read -r pid; do
-              [ -n "$pid" ] || continue
-              if kill -0 "$pid" 2>/dev/null; then
-                die "attempt $id/$rep still has process $pid or an ambiguous reused identity"
-              fi
-            done < "$pids_file"
+          PREPARING|RUNNING|INTERRUPTED)
+            if [ "$status" != INTERRUPTED ] && [ ! -s "$pids_file" ]; then
+              die "active attempt $id/$rep has no process identity; explicit review required"
+            fi
             status=INTERRUPTED
             ;;
         esac
@@ -213,9 +240,13 @@ case "$mode" in
         fi
         meta_sha=$(git hash-object "$dest/benchmark-meta.json") || die 'cannot fingerprint attempt metadata'
         [ "$meta_sha" = "$expected_meta_sha" ] || die "attempt metadata changed or mismatched for $id/$rep"
-        task=$(jq -r '.task' "$dest/benchmark-meta.json")
-        prompt=$(jq -r '.prompt' "$dest/benchmark-meta.json")
-        baseline=$(jq -r '.baseline' "$dest/benchmark-meta.json")
+        # Bind the actual metadata to the independently fingerprinted prepared inventory,
+        # rather than comparing its fields against values read from the same metadata.
+        planned=$(jq -ce --arg case "$id" --argjson repeat "$rep" \
+          '.attempts[]|select(.case==$case and .repeat==$repeat)' "$inventory")
+        task=$(printf '%s\n' "$planned" | jq -r '.task')
+        prompt=$(printf '%s\n' "$planned" | jq -r '.prompt')
+        baseline=$(printf '%s\n' "$planned" | jq -r '.baseline')
         jq -e --arg plan_id "$expected_plan_id" --arg prepared_id "$expected_prepared_id" \
           --arg revision "$(jq -r '.revision' "$inventory")" \
           --arg harness "$(jq -r '.harness' "$inventory")" --arg task "$task" \
@@ -225,6 +256,44 @@ case "$mode" in
             .revision==$revision and .harness==$harness and
             .task==$task and .prompt==$prompt and .baseline==$baseline and .case==$case and .repeat==$repeat' \
           "$dest/benchmark-meta.json" >/dev/null || die "metadata does not match planned attempt $id/$rep"
+        if [[ "$id" =~ ^1[4-8]$ ]]; then
+          [ -d "$dest/repo" ] && [ ! -L "$dest/repo" ] ||
+            die 'adaptive fixture repository must be a regular directory'
+          arm=$(jq -er '.context_arm' "$inventory")
+          jq -e --arg arm "$arm" '.context_policy.arm==$arm' "$dest/benchmark-meta.json" >/dev/null ||
+            die 'adaptive attempt arm does not match inventory'
+          # Check immutable fixture objects, not a possibly edited working tree.
+          [ "$(git -C "$dest/repo" rev-parse "$baseline:AGENTS.md")" = "$(jq -er '.context_policy.installed_hash' "$dest/benchmark-meta.json")" ] &&
+            [ "$(git -C "$dest/repo" rev-parse "$baseline:.clarity-evaluation/full-starter.md")" = "$(jq -er '.context_policy.full_hash' "$dest/benchmark-meta.json")" ] ||
+            die 'adaptive fixture policy identity mismatch'
+          # For selector-backed attempts, bind both the common parent and exact selector output.
+          selector_revision=$(jq -r '.context_policy.selector.evidence_revision // empty' "$dest/benchmark-meta.json")
+          if [ -n "$selector_revision" ]; then
+            [ "$(git -C "$dest/repo" rev-parse "$baseline^")" = "$selector_revision" ] ||
+              die 'selector evidence revision mismatch'
+            [ -f "$dest/selection.txt" ] && [ ! -L "$dest/selection.txt" ] &&
+              [ "$(git hash-object --no-filters "$dest/selection.txt")" = "$(jq -er '.context_policy.selector.report_hash' "$dest/benchmark-meta.json")" ] ||
+              die 'selector report identity mismatch'
+            grep -Fxq "revision=$selector_revision" "$dest/selection.txt" &&
+              grep -Fxq "profiles=$(jq -er '.context_policy.selection' "$dest/benchmark-meta.json")" "$dest/selection.txt" &&
+              grep -Fxq "starter=$(jq -er '.context_policy.selector.starter' "$dest/benchmark-meta.json")" "$dest/selection.txt" &&
+              grep -Fxq "reason=$(jq -er '.context_policy.selector.reason' "$dest/benchmark-meta.json")" "$dest/selection.txt" ||
+              die 'selector report content mismatch'
+            # The only change after selection may be adding the initial injected AGENTS.md.
+            [ "$(git -C "$dest/repo" diff-tree --no-commit-id --name-status -r "$selector_revision" "$baseline")" = "$(printf 'A\tAGENTS.md')" ] ||
+              die 'fixture changed after context selection'
+            if [ "$id" = 17 ]; then
+              [ -f "$dest/selection-expanded.txt" ] && [ ! -L "$dest/selection-expanded.txt" ] &&
+                [ "$(git hash-object --no-filters "$dest/selection-expanded.txt")" = "$(jq -er '.context_policy.selector.expanded.report_hash' "$dest/benchmark-meta.json")" ] &&
+                grep -Fxq "revision=$selector_revision" "$dest/selection-expanded.txt" &&
+                grep -Fxq 'profiles=maven,cli,mcp' "$dest/selection-expanded.txt" ||
+                die 'expanded selector evidence mismatch'
+            fi
+          fi
+          actual_task=$(git -C "$dest/repo" ls-tree -r "$baseline" | awk -F '\t' '$2!="AGENTS.md" && $2!="CLAUDE.md" && $2 !~ /^\.agents\/skills\// && $2 !~ /^\.claude\/skills\// {print}' | git hash-object --stdin)
+          [ "$actual_task" = "$task" ] && [ "$(git hash-object "$dest/prompt.txt")" = "$prompt" ] ||
+            die 'adaptive task or prompt identity mismatch'
+        fi
         append_attempt_row "$root" "$lab" "$id" "$rep" "$automatic" "$expected_plan_id" "$phase"
       done < <(jq -r '.attempts[]|[.case,(.repeat|tostring),.state,.phase,([.pids[]|tostring]|join(","))]|@tsv' "$inventory")
     else
@@ -243,7 +312,7 @@ case "$mode" in
     inventory_summary=null
     if [ -f "$inventory" ]; then
       inventory_summary=$(jq -c --slurpfile rows "$lab/rows" \
-        '{plan_id,prepared_id,revision,harness,requested_model,platform,timeout_seconds,started_at,
+        '{plan_id,prepared_id,revision,harness,requested_model,platform,timeout_seconds,started_at,context_arm,
           intended_attempt_count:(.attempts|length),
           planned_attempts:($rows|map({case,repeat,state,phase,task,prompt,baseline})),
           state_counts:($rows|group_by(.state)|map({state:.[0].state,count:length}))}' "$inventory")

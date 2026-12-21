@@ -35,30 +35,21 @@ git rev-parse --verify HEAD >/dev/null || die 'committed project baseline requir
 export GIT_NO_REPLACE_OBJECTS=1
 commit=$(sh "$auth" "$source_repo" "$tag") || die 'source authentication failed'
 expected="| **Framework source** | tag=$tag; tag-object=$oid; commit=$commit; signer=$signer |"
-[ "$(grep -cF '| **Framework source** |' "$ctx" || true)" = 1 ] &&
-  grep -Fx -- "$expected" "$ctx" >/dev/null || die 'recorded source does not match authenticated release'
-grep -Fx -- "| **Framework version** | Clarity Framework v${tag#v} |" "$ctx" >/dev/null ||
-  die 'recorded framework version differs from authenticated tag'
-read_field() {
-  local name=$1 count
-  count=$(awk -v key="$name:" 'index($0,key)==1 {n++} END {print n+0}' "$ctx")
-  [ "$count" -le 1 ] || die "ambiguous $name"
-  sed -n "s/^$name:[[:space:]]*//p" "$ctx" | tr -d '[:blank:]'
-}
-managed=$(read_field skills) || die 'invalid inventory'
-old=$(read_field local-only-skills) || die 'invalid placement inventory'
-valid_csv() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]*(,[a-z0-9][a-z0-9-]*)*$ ]]; }
-normalize() { case "$1" in none|'') printf '' ;; *) valid_csv "$1" || die 'invalid skill list'; printf '%s' "$1" ;; esac; }
-managed=$(normalize "$managed") || exit 2
-old=$(normalize "$old") || exit 2
+metadata="$tool_root/metadata.sh"
+recorded_source=$(bash "$metadata" source "$ctx") || die 'recorded source does not match authenticated release'
+[ "$recorded_source" = "$expected" ] || die 'recorded source does not match authenticated release'
+version=$(bash "$metadata" version "$ctx") || exit 2
+[ "$version" = "$tag" ] || die 'recorded framework version differs from authenticated tag'
+managed=$(bash "$metadata" inventory "$ctx" skills yes) || die 'invalid inventory'
+old=$(bash "$metadata" inventory "$ctx" local-only-skills no) || die 'invalid placement inventory'
 [ -n "$managed" ] || die 'no managed skill inventory'
-[ "$(read_field skill-paths)" = .agents/skills,.claude/skills ] || die 'unexpected runtime roots'
+[ "$(bash "$metadata" field "$ctx" skill-paths yes)" = .agents/skills,.claude/skills ] || die 'unexpected runtime roots'
 if [ "$mode" = restore ] || [ "$mode" = verify ]; then
   [ "$desired_set" = no ] || die 'verification/restoration uses the recorded placement'
   desired=$old
 else
   [ "$desired_set" = yes ] || die '--local-only-skills LIST or none required'
-  desired=$(normalize "$desired") || exit 2
+  desired=$(bash "$metadata" csv "$desired") || exit 2
 fi
 contains() { case ",$1," in *",$2,"*) return 0 ;; *) return 1 ;; esac; }
 validate_list() {

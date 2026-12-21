@@ -14,7 +14,9 @@ generate application code.
 - Work in the project root. Preserve all existing source code and project-authored documentation.
 - If Clarity version markers already exist in the project's documents, stop and invoke `framework-update` instead.
 - If this is a Git repository and the tree has unrelated uncommitted changes, report them and stop
-  before writing.
+  before writing. Do not stash, commit, reset or overwrite them to clear the precondition. A
+  newly copied bootstrap skill used only for this invocation is not unrelated work; inspect its
+  ownership and exact authenticated payload before treating it as part of the setup.
 - If the directory is not under version control, infer initialization as the default Delegated
   choice and initialize in step 5 unless evidence makes repository ownership an Escalation decision.
   Never initialize a directory that already sits inside another repository — that would nest one
@@ -98,7 +100,7 @@ clarity_verified_commit() (
   [ "$(printf '%s\n' "$raw" | sed -n '2p')" = 'type commit' ] || reject 'direct commit required'
   [ "$(printf '%s\n' "$raw" | sed -n '3p')" = "tag $tag" ] || reject 'embedded tag name differs'
   [ "$(git -C "$repo" cat-file -t "$commit")" = commit ] || reject 'commit missing'
-  status=$(git -C "$repo" -c gpg.format=openpgp verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
+  status=$(git -C "$repo" -c gpg.format=openpgp -c gpg.program=gpg -c gpg.openpgp.program=gpg verify-tag --raw "$oid" 2>&1) || reject 'signature invalid or key unavailable'
   printf '%s\n' "$status" | awk -v expected="$signer" '
     $1=="[GNUPG:]" && $2 ~ /^(BADSIG|ERRSIG|NO_PUBKEY|REVKEYSIG|EXPKEYSIG|EXPSIG|KEYEXPIRED|SIGEXPIRED|FAILURE)$/ { bad=1 }
     $1=="[GNUPG:]" && $2=="VALIDSIG" {
@@ -154,10 +156,16 @@ Apply these conditions:
 | `docs/08-change-management.md` | Releases or changes need traceability across people or environments |
 | `docs/09-visual-profile.md` | Any visual UI will be implemented |
 
-Choose exactly one matching starter from `agents/`. Use `generic.md` when no specialized starter
-matches. Never combine starters silently.
+For AI-assisted projects, choose exactly one matching starter from `agents/`. Use `generic.md`
+when no specialized starter matches. Never combine starters silently. When the authenticated release ships `framework/scripts/render-starters.sh`,
+run `bash "$BOOTSTRAP_TMP/cf/framework/scripts/render-starters.sh" --check` before copying a
+starter. It validates all distributed outputs against their source without writing files. A
+failure blocks installation; older authenticated releases without the renderer retain their
+original exact-copy procedure. Never generate from consumer-owned fragments. For documentation-only
+projects, select no agent starter, no AI Context and no managed runtime skills; preserve existing
+agent instructions if present. The invocation method does not decide the project's future AI use.
 
-Select skills separately:
+For AI-assisted projects, select skills separately:
 
 - `clarity-bootstrap`: keep it installed so the setup remains reproducible.
 - `framework-update`: select by default for managed projects.
@@ -196,11 +204,11 @@ When the resolved setup has no outstanding Escalation/Reserved decision:
 4. Never overwrite an existing project document. Merge the selected template structure around its
    content. Resolve straightforward mappings from headings and semantics; escalate only when
    alternative mappings would materially change meaning or ownership.
-5. If `AGENTS.md` or `CLAUDE.md` already contains project-specific instructions, move them into the
+5. When an agent starter is selected, if `AGENTS.md` or `CLAUDE.md` already contains project-specific instructions, move them into the
    `docs/` document that clearly governs each one. Escalate only ambiguous ownership or conflicting
    rules. Then copy the selected starter verbatim
    to `AGENTS.md`.
-6. Write `CLAUDE.md` containing exactly `@AGENTS.md` and nothing else. Never reduce an existing
+6. Only when an agent starter is selected, write `CLAUDE.md` containing exactly `@AGENTS.md` and nothing else. Never reduce an existing
    `CLAUDE.md` to the import until its content has been migrated under step 5; losing a project's
    own rules is worse than leaving the file inconsistent for one more round.
 7. For each selected skill, preflight both exact runtime paths before writing either. Do not follow
@@ -209,7 +217,7 @@ When the resolved setup has no outstanding Escalation/Reserved decision:
    update procedure for an already managed skill. For a new name, create absent directories
    exclusively and copy the complete release payload with modes preserved. Verify every pair
    using `diff -qr`; a partial copy is not an installation. Preserve it for reconciliation.
-8. Ensure `.gitignore` does not exclude the selected `.agents/skills/` or `.claude/skills/` files.
+8. When skills are selected, ensure `.gitignore` does not exclude the selected `.agents/skills/` or `.claude/skills/` files.
    Narrow broad runtime-directory ignores while preserving ignores for local settings and caches.
 9. Ignore `docs/plans/.runs/` for runtime skills; add local build-env and cache ignores only for
    configured dispatch builds. Preserve all existing ignore rules.
@@ -256,21 +264,46 @@ the version footers in the other documents.
 
 Verify:
 
-- `CLAUDE.md` contains `@AGENTS.md` and nothing else;
+- when an agent starter is selected, `CLAUDE.md` contains `@AGENTS.md` and nothing else;
+  otherwise neither project agent instruction file was changed;
 - every selected document exists exactly once at its standard `docs/NN-*.md` path, or at the
   project's own name with the canonical name recorded in the AI Context table;
 - `.agents/preflight.sh`, when written, exits 0 on this machine;
 - both runtime copies match the authenticated source, including nested payload and executable modes;
-- when skills are selected, use the authenticated target's `skills/framework-update/scripts/verify-managed-runtime.sh`
-  with `--target-root "$TMP/cf" --managed-skills "$FINAL_MANAGED_SKILLS" --smoke no` (derive the final list from the
-  setup block, not the current filesystem). Use it before any selected runtime execution. If the
-  authenticated release lacks this helper, perform equivalent complete checks and record the limitation;
+- when skills are selected, verify the final recorded inventory using the authenticated checkout as
+  shown below, before any selected runtime execution. If the authenticated release lacks this
+  helper, perform equivalent complete checks and record the limitation;
 - Git ignore checks cover tracked and untracked paths (use `--no-index`); errors are blockers, not proof;
 - existing Framework version markers match the fetched tag;
 - no source file or documentation outside the resolved setup changed.
 
-Report remaining placeholders and material decisions first, then created/merged artifacts and
-verification results. If dispatch execution is selected now, name the values its runtime
+For an AI-assisted setup with the shipped verifier, run this from the project root, after stamping:
+
+```bash
+BOOTSTRAP_VERIFY="$BOOTSTRAP_TMP/cf/skills/framework-update/scripts/verify-managed-runtime.sh"
+[ -f "$BOOTSTRAP_VERIFY" ] || exit 2
+BOOTSTRAP_METADATA="$BOOTSTRAP_TMP/cf/skills/framework-update/scripts/metadata.sh"
+if [ -f "$BOOTSTRAP_METADATA" ]; then
+  FINAL_MANAGED_SKILLS=$(bash "$BOOTSTRAP_METADATA" inventory docs/00-ai-context.md skills yes) || exit 2
+else
+  [ "$(grep -c '^skills:' docs/00-ai-context.md)" -eq 1 ] || exit 2
+  FINAL_MANAGED_SKILLS=$(sed -n 's/^skills:[[:blank:]]*//p' docs/00-ai-context.md \
+    | sed -E 's/[[:blank:]]*,[[:blank:]]*/,/g; s/[[:blank:]]*$//')
+fi
+bash "$BOOTSTRAP_VERIFY" --target-root "$BOOTSTRAP_TMP/cf" \
+  --managed-skills "$FINAL_MANAGED_SKILLS" --smoke no || exit 2
+```
+
+A missing or ambiguous record is not an empty inventory. Use the existing authenticated source
+variable; do not infer managed names from directories. Documentation-only setup skips this
+runtime verification and explicitly reports it as not applicable.
+
+Report the result in this order: readiness (verified setup, partial or blocked), remaining
+material decisions, created/merged artifacts, exact release/commit and verification outcomes,
+then the next user action. A successful setup hands back the first agreed product increment;
+if it has not been defined, propose the smallest acceptance criterion from the documented scope.
+Do not start implementation or orchestration as part of bootstrap. If live client discovery
+was not observed, say so separately from payload verification. If dispatch execution is selected now, name the values its runtime
 contract still needs (model pools, gate command, rollout budget) in one list, and point at the
 client permission rules in the skill's `settings.example.json`: they are a convenience the user adds
 to the client's own settings, separate from the `clarity-authority` block, and bootstrap does not

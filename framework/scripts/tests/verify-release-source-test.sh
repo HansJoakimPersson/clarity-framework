@@ -72,6 +72,17 @@ test "$(sh "$root/framework/scripts/verify-release-source.sh" "$repo" v1.0.0)" =
   printf 'FAIL: standalone verifier did not authenticate the synthetic release\n' >&2; exit 1
 }
 printf 'PASS trusted signed tag (embedded and standalone verifier)\n'
+# A downloaded repository must not select the executable that validates its signature.
+printf '#!/bin/sh\nprintf invoked > "%s"\nexit 1\n' "$lab/untrusted-gpg-invoked" > "$lab/untrusted-gpg"
+chmod +x "$lab/untrusted-gpg"
+git -C "$repo" config gpg.program "$lab/untrusted-gpg"
+git -C "$repo" config gpg.openpgp.program "$lab/untrusted-gpg"
+test "$(clarity_verified_commit "$repo" v1.0.0)" = "$commit"
+test "$(sh "$root/framework/scripts/verify-release-source.sh" "$repo" v1.0.0)" = "$commit"
+test ! -e "$lab/untrusted-gpg-invoked"
+git -C "$repo" config --unset gpg.program
+git -C "$repo" config --unset gpg.openpgp.program
+printf 'PASS source repository cannot override OpenPGP executable\n'
 reject() {
   local label=$1 target=$2
   if clarity_verified_commit "$repo" "$target" > "$lab/out" 2>&1; then
@@ -142,7 +153,8 @@ printf 'PASS cache: authenticated fill and offline reuse, failed closed on inval
 # Same-release profile migration and fresh clone restoration using signed synthetic skill objects.
 unset CLARITY_RELEASE_CACHE CLARITY_RELEASE_OFFLINE GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
 mkdir -p "$repo/skills/alpha/nested" "$repo/skills/beta" "$repo/agents" "$repo/templates"
-printf '# AGENTS.md - Generic Application v1.0\n' > "$repo/agents/generic.md"
+# Exercise the actual generated standalone starter as a synthetic signed payload.
+cp "$root/agents/generic.md" "$repo/agents/generic.md"
 printf '# Context template\n\n*Clarity Framework v1.1.0 – AI Context*\n' > "$repo/templates/00-ai-context.md"
 printf '# Requirements template\n\n*Clarity Framework v1.1.0 – Requirements*\n' > "$repo/templates/02-requirements.md"
 printf 'alpha\n' > "$repo/skills/alpha/SKILL.md"
@@ -157,13 +169,21 @@ export CLARITY_RELEASE_OBJECT
 CLARITY_RELEASE_OBJECT=$(git -C "$repo" rev-parse refs/tags/v1.1.0)
 export CLARITY_VERIFY_RELEASE="$root/framework/scripts/verify-release-source.sh"
 runtime_commit=$(git -C "$repo" rev-parse HEAD)
-project="$lab/consumer"
-mkdir -p "$project/docs"
-git -C "$project" init -q
-git -C "$project" config user.name Fixture
-git -C "$project" config user.email fixture@example.invalid
-printf '# keep this rule\n/.DS_Store\n/local-config\n' > "$project/.gitignore"
-cat > "$project/docs/00-ai-context.md" <<CTX
+cli="$root/framework/scripts/clarity.sh"
+test "$(sh "$CLARITY_VERIFY_RELEASE" "$repo" "$CLARITY_RELEASE_TAG")" = "$runtime_commit"
+mkdir "$lab/verified-setup"
+git -C "$repo" archive "$runtime_commit" -- agents skills templates | tar -x -C "$lab/verified-setup"
+# Deterministic installation/adoption fixture, not a live client executing the bootstrap skill.
+# Reuse one authenticated source and preserve all pre-existing project content.
+install_fixture() {
+  local consumer=$1 runtime
+  [ ! -e "$consumer/AGENTS.md" ] && [ ! -e "$consumer/CLAUDE.md" ] || return 2
+  for runtime in .agents/skills .claude/skills; do
+    [ ! -e "$consumer/$runtime/alpha" ] && [ ! -e "$consumer/$runtime/beta" ] || return 2
+  done
+  mkdir -p "$consumer/docs"
+  [ ! -e "$consumer/docs/00-ai-context.md" ] || return 2
+  cat > "$consumer/docs/00-ai-context.md" <<CTX
 | **Framework version** | Clarity Framework v1.1.0 |
 | **Framework source** | tag=$CLARITY_RELEASE_TAG; tag-object=$CLARITY_RELEASE_OBJECT; commit=$runtime_commit; signer=$owner |
 agents-starter: generic
@@ -171,17 +191,74 @@ skills: alpha,beta
 skill-paths: .agents/skills, .claude/skills
 local-only-skills: none
 CTX
-cp "$repo/agents/generic.md" "$project/AGENTS.md"
-printf '@AGENTS.md\n' > "$project/CLAUDE.md"
+  cp "$lab/verified-setup/agents/generic.md" "$consumer/AGENTS.md"
+  printf '@AGENTS.md\n' > "$consumer/CLAUDE.md"
+  for runtime in .agents/skills .claude/skills; do
+    mkdir -p "$consumer/$runtime"
+    cp -pR "$lab/verified-setup/skills/alpha" "$consumer/$runtime/"
+    cp -pR "$lab/verified-setup/skills/beta" "$consumer/$runtime/"
+  done
+  git -C "$consumer" add docs/00-ai-context.md AGENTS.md CLAUDE.md .agents/skills/alpha .agents/skills/beta .claude/skills/alpha .claude/skills/beta
+  git -C "$consumer" commit -qm 'fixture install'
+  (cd "$consumer" && bash "$cli" verify --source "$repo") || return 2
+  cmp "$consumer/AGENTS.md" "$lab/verified-setup/agents/generic.md"
+}
+new="$lab/new-consumer"
+mkdir "$new"
+git -C "$new" init -q
+git -C "$new" config user.name Fixture
+git -C "$new" config user.email fixture@example.invalid
+(cd "$new" && bash "$cli" next) | grep -Fx 'journey=UJ-02'
+printf '/.DS_Store\n' > "$new/.gitignore"
+git -C "$new" add .gitignore
+git -C "$new" commit -qm 'fixture baseline'
+install_fixture "$new"
+(cd "$new" && bash "$cli" next) | grep -Fx 'journey=UJ-05'
+test ! -e "$new/.agents/preflight.sh"
+test -z "$(git -C "$new" status --porcelain)"
+# A second install refuses the occupied setup without replacing bytes.
+if install_fixture "$new"; then exit 1; fi
+test -z "$(git -C "$new" status --porcelain)"
+printf 'PASS UJ-02 fixture: authenticated starter/payload, verified setup and continuation route\n'
+project="$lab/consumer"
+mkdir -p "$project/docs"
+git -C "$project" init -q
+git -C "$project" config user.name Fixture
+git -C "$project" config user.email fixture@example.invalid
+printf '# keep this rule\n/.DS_Store\n/local-config\n' > "$project/.gitignore"
+printf 'existing application content\n' > "$project/product.txt"
 printf '# Requirements\n\nProject-specific requirement.\nHistorical reference: Clarity Framework v1.1.0.\n\n*Clarity Framework v1.1.0 – Requirements*\n' > "$project/docs/02-requirements.md"
+# The footer belongs to the synthetic release fixture; before adoption the document is unmanaged.
+sed '/^\*Clarity Framework /d' "$project/docs/02-requirements.md" > "$lab/requirements-before"
+cp "$lab/requirements-before" "$project/docs/02-requirements.md"
 for runtime in .agents/skills .claude/skills; do
   mkdir -p "$project/$runtime/third-party"
-  cp -pR "$repo/skills/alpha" "$project/$runtime/"
-  cp -pR "$repo/skills/beta" "$project/$runtime/"
   printf 'project-owned\n' > "$project/$runtime/third-party/SKILL.md"
 done
 git -C "$project" add .
-git -C "$project" commit -qm embedded
+git -C "$project" commit -qm 'existing product baseline'
+adoption_base=$(git -C "$project" rev-parse HEAD)
+(cd "$project" && bash "$cli" next) | grep -Fx 'journey=UJ-03'
+install_fixture "$project"
+git -C "$project" diff --quiet "$adoption_base" HEAD -- product.txt docs/02-requirements.md .gitignore .agents/skills/third-party .claude/skills/third-party
+printf 'PASS UJ-03 fixture: authenticated adoption preserves product, requirements and third-party skills\n'
+# The existing upgrade fixture uses versioned active docs. Add the verified version footer while
+# preserving the original requirement. Then implement a bounded, observable product increment.
+printf '*Clarity Framework v1.1.0 – Requirements*\n' >> "$project/docs/02-requirements.md"
+printf 'ready\n' >> "$project/product.txt"
+grep -Fx 'ready' "$project/product.txt" >/dev/null
+git -C "$project" add docs/02-requirements.md product.txt
+git -C "$project" commit -qm 'fixture product increment'
+(cd "$project" && bash "$cli" verify --source "$repo")
+git clone -q "$project" "$lab/resume-consumer"
+(cd "$lab/resume-consumer" && bash "$cli" next) | grep -Fx 'journey=UJ-05'
+(cd "$lab/resume-consumer" && bash "$cli" resume) > "$lab/resume.out"
+grep -Fx "local_revision=$(git -C "$project" rev-parse HEAD)" "$lab/resume.out" >/dev/null
+grep -Fx 'worktree=clean' "$lab/resume.out" >/dev/null
+grep -Fx 'ownership=not-established' "$lab/resume.out" >/dev/null
+grep -Fx 'ready' "$lab/resume-consumer/product.txt" >/dev/null
+printf 'PASS UJ-04/05 fixture: bounded product change, exact-revision retrieval and advisory continuation\n'
+# Retain the existing signed placement and upgrade matrix from the installed baseline.
 placement="$root/skills/framework-update/scripts/runtime-placement.sh"
 place() { (cd "$project" && bash "$placement" --source "$repo" "$@"); }
 place --local-only-skills beta > "$lab/placement.out"
@@ -252,7 +329,7 @@ printf 'PASS placement: signed embedded/hybrid/external round trip, clone restor
 printf 'alpha v2\n' > "$repo/skills/alpha/SKILL.md"
 printf 'beta v2\n' > "$repo/skills/beta/SKILL.md"
 printf 'new payload\n' > "$repo/skills/beta/new.txt"
-printf '# AGENTS.md - Generic Application v1.1\n' > "$repo/agents/generic.md"
+sed -E '1s/v[0-9]+\.[0-9]+$/v9.9/' "$lab/verified-setup/agents/generic.md" > "$repo/agents/generic.md"
 for template in "$repo/templates/"*.md; do
   sed 's/v1\.1\.0/v1.2.0/' "$template" > "$lab/template"
   cat "$lab/template" > "$template"
@@ -277,6 +354,9 @@ for profile in none beta alpha,beta; do
   test -z "$(git -C "$project" status --porcelain)"
   test "$(cat "$project/.agents/skills/alpha/SKILL.md")" = alpha
   test "$(cat "$candidate/.agents/skills/alpha/SKILL.md")" = 'alpha v2'
+  cmp "$candidate/AGENTS.md" "$repo/agents/generic.md"
+  cmp "$candidate/product.txt" "$project/product.txt"
+  grep -Fx 'ready' "$candidate/product.txt" >/dev/null
   test "$(cat "$candidate/.claude/skills/beta/new.txt")" = 'new payload'
   grep -Fx 'Project-specific requirement.' "$candidate/docs/02-requirements.md" >/dev/null
   grep -Fx 'Historical reference: Clarity Framework v1.1.0.' "$candidate/docs/02-requirements.md" >/dev/null
@@ -294,7 +374,9 @@ for profile in none beta alpha,beta; do
     CLARITY_RELEASE_OBJECT="$CLARITY_TARGET_OBJECT" CLARITY_RELEASE_SIGNER="$CLARITY_TARGET_SIGNER" \
     bash "$placement" --source "$repo" --restore)
   test -z "$(git -C "$candidate" status --porcelain)"
+  (cd "$candidate" && bash "$cli" next) | grep -Fx 'journey=UJ-05'
 done
+printf 'PASS UJ-07 fixture: new starter, product preservation, authenticated restoration and continuation\n'
 # Wrong signer, downgrade and changed templates fail before a candidate is created.
 if CLARITY_TARGET_SIGNER="$other" prepare_upgrade "$lab/bad-upgrade" > "$lab/bad-upgrade.out" 2>&1; then
   printf 'FAIL upgrade: wrong signer accepted\n' >&2; exit 1
@@ -319,6 +401,37 @@ grep -F 'DOCS_REVIEW_REQUIRED:' "$lab/structural-upgrade.out" >/dev/null
 test ! -e "$lab/structural-upgrade"
 test -z "$(git -C "$project" status --porcelain)"
 printf 'PASS upgrade: signed two-release candidates for all profiles, original unchanged, structural and trust guards\n'
+# Documentation-only consumers intentionally have no starter and no managed runtime. A structural
+# upgrade must still stamp their active AI Context and retain the user's independent project files.
+docs_project="$lab/documentation-only"
+mkdir -p "$docs_project/docs"
+git -C "$docs_project" init -q
+git -C "$docs_project" config user.name Fixture
+git -C "$docs_project" config user.email fixture@example.invalid
+printf '/.DS_Store\n' > "$docs_project/.gitignore"
+cat > "$docs_project/docs/00-ai-context.md" <<CTX
+| **Framework version** | Clarity Framework v1.1.0 |
+| **Framework source** | tag=v1.1.0; tag-object=$CLARITY_RELEASE_OBJECT; commit=$runtime_commit; signer=$owner |
+agents-starter: none
+skills: none
+skill-paths: .agents/skills, .claude/skills
+CTX
+printf 'User-owned instructions.\n' > "$docs_project/README.md"
+git -C "$docs_project" add .gitignore docs/00-ai-context.md README.md
+git -C "$docs_project" commit -qm 'documentation-only baseline'
+docs_head=$(git -C "$docs_project" rev-parse HEAD)
+docs_candidate="$lab/documentation-only-upgrade"
+(cd "$docs_project" && bash "$upgrade" --base-source "$repo" --target-source "$repo" \
+  --destination "$docs_candidate")
+test "$(git -C "$docs_candidate" rev-parse HEAD)" = "$docs_head"
+test "$(git -C "$docs_project" rev-parse HEAD)" = "$docs_head"
+test ! -e "$docs_project/AGENTS.md" && test ! -e "$docs_project/CLAUDE.md"
+test ! -e "$docs_candidate/AGENTS.md" && test ! -e "$docs_candidate/CLAUDE.md"
+grep -F 'Clarity Framework v1.2.0' "$docs_candidate/docs/00-ai-context.md" >/dev/null
+grep -F "tag-object=$CLARITY_TARGET_OBJECT;" "$docs_candidate/docs/00-ai-context.md" >/dev/null
+grep -Fx 'User-owned instructions.' "$docs_candidate/README.md" >/dev/null
+test -z "$(git -C "$docs_candidate" remote)"
+printf 'PASS upgrade: documentation-only consumer without starter or managed skills\n'
 # Exercise the common entry point with the real signed fixture, not a stub.
 cli="$root/framework/scripts/clarity.sh"
 # A hybrid clone has authentic files but a staged removal of an embedded path is not a

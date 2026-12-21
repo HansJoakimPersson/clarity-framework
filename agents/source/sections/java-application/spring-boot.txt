@@ -1,0 +1,25 @@
+## Profile: Spring Boot
+
+- Follow the repository's Spring Boot and Spring Cloud platform versions; do not override managed
+  transitive versions casually. Prefer constructor injection. Keep controllers, services/use cases,
+  repositories, and configuration responsibilities distinct.
+- Use `@ConfigurationProperties` with validation for grouped configuration; avoid direct
+  `System.getenv()` access in business logic.
+- Keep transaction boundaries explicit; understand proxy limitations and self-invocation. Use
+  `jakarta.persistence`, avoid `@Data` on entities, and keep Hibernate `ddl-auto` out of production
+  schema management when migrations own the schema.
+- Define HTTP contracts independently of entities. Prefer `springdoc-openapi` unless another tool is
+  established; in a contract-first project, validate generated schemas against the canonical OpenAPI
+  file rather than letting annotations become a second source of truth, and restrict/disable Swagger
+  UI in production when public exploration is not intended.
+- Security rules must default deny, distinguish authentication from authorization, and cover
+  method/resource ownership in tests; keep CORS/CSRF configuration explicit.
+- Actuator exposure must be intentional — expose only what the deployment needs, keep sensitive
+  endpoints disabled/authenticated/network-restricted, and never leak secrets or dependency
+  internals through health/readiness checks.
+- For async/background and messaging work, define ownership, retries, idempotency, shutdown,
+  observability, and failure handling; validate payloads and test retry, failure, and invalid-message
+  behavior. Do not create unmanaged executors.
+- Spring tests should use the smallest useful slice: plain unit test, MVC/data slice, then full
+  context only when wiring across boundaries is the behavior under test; use `*Test`/`*IT` (or the
+  project's convention) to distinguish unit from integration tests.

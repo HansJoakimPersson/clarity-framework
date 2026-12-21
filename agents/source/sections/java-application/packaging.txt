@@ -1,0 +1,22 @@
+## Profile: Packaging and Runtime
+
+- Respect the configured Java toolchain and target runtime; do not silently compile for a newer JDK.
+- Prefer clean, conventional runnable JAR or Spring Boot executable JAR artifacts before custom
+  installers or complex packaging; keep libraries as plain JARs without application runtime behavior,
+  and keep dev-only tools, test fixtures, generated debug files, and local config out of runtime
+  artifacts.
+- Preserve the project's JAR/image/native packaging model, entrypoint, JVM flags, health behavior,
+  and configuration injection; keep startup behavior deterministic and fail fast on invalid
+  configuration.
+- For CLIs, verify main class, argument handling, exit codes, stdout/stderr behavior, and executable
+  packaging; for Spring Boot apps, verify `bootJar` (or the project's equivalent runnable artifact)
+  when runtime behavior changes.
+- Reproducible artifacts should come from CI/build scripts, not an IDE-only workflow.
+- For containers, use a non-root runtime where practical, minimal base images, pinned/managed
+  versions, explicit health checks, and no embedded secrets.
+
+### IntelliJ IDEA
+
+- Commit only project-level IDE metadata the repository intentionally owns.
+- Never depend on personal run configurations, absolute SDK paths, or local caches for correctness;
+  the project must still build cleanly from the command line.

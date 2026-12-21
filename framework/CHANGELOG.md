@@ -13,10 +13,321 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Verification:** On exact candidate `8f072ddf3090e9d5ab1734c1fbc73ddb567b808e`, the local
+  canonical suite reported 25 passed, 1 failed, 0 skipped because synthetic OpenPGP key generation
+  could not start `gpg-agent` in the restricted environment. Existing push-triggered CI for that
+  exact revision passed on Ubuntu and macOS (26/26 each); release consistency was skipped as
+  expected for a branch push.
+- **Historical verification:** macOS runs 442 and 443 failed in different regressions while
+  Ubuntu passed. Exact-revision local reruns passed the run-442 benchmark regression four times and
+  the run-443 managed-runtime regression once; the original intermittent causes remain unknown.
+- **Acceptance:** An isolated AT-13 Codex CLI attempt was recorded as `INCONCLUSIVE`: model refresh
+  and workspace routing failed before a completed turn. The runner used the historical pinned
+  runtime revision; a follow-up pinned to exact source `a5e34dc` reached the same pre-turn failure.
+  Current-candidate AT-13 remains unverified.
+- **Benchmark integrity:** Bind the UTC run timestamp into the benchmark plan identity and restrict
+  lifecycle phase values to known labels, preventing path-like metadata from entering public summaries
+  or being changed after preparation.
+
+- **Continuity evidence:** Reject duplicate JSON object keys before interpreting local verification
+  evidence; `jq` otherwise normalizes ambiguous keys. A synthetic regression verifies rejection.
+- **Continuity evidence:** Report Python 3 as the specific prerequisite when duplicate-key
+  validation cannot run; ordinary `resume` without an evidence file remains available.
+- **Verification:** On exact source `d0788fdb110a1019d869510482b13554cac54599`, the local canonical
+  suite recorded 33 passed, 1 failed, 0 skipped. The synthetic OpenPGP test could not start
+  `gpg-agent`; an isolated probe confirmed the sandbox denies its Unix-socket bind. A focused rerun
+  failed at the same step. No source defect was established and no permissions were changed. This
+  does not replace the 34/34 result recorded for source `5ec9e3d` or establish this revision as fully
+  verified. A non-committing analysis of the divergent fix and feature branches found 43 conflict
+  paths; they remain separate pending deliberate integration.
+- **Client acceptance:** An isolated Codex 0.177.4 UJ-01 startup attempt failed before turn creation
+  because the in-process app-server client was denied by the sandbox. The synthetic fixture remained
+  unchanged; UJ-01 remains NOT RUN and no permissions were widened.
+- **Selector safety:** Inspect Git-ignored nested technology manifests before narrowing starter
+  context. Ignore package manifests inside `node_modules` so dependency trees do not force fallback.
+- **Selector safety:** Reject duplicate JSON object keys in a Zotero manifest before using `jq`;
+  parsers that normalize duplicate keys could otherwise select a starter context from ambiguous
+  project evidence. The new selector regression covers this fallback.
+- **Renderer portability:** Pass common and section source paths to `awk` through the environment;
+  an `awk -v` assignment interpreted a backslash sequence in a valid checkout path as an escape and
+  stopped starter rendering.
+- **Benchmark review:** Audit the current attempt inventory, collector and comparator paths; existing
+  deterministic fixtures retain missing, interrupted, failed and inconclusive attempts and withhold
+  incomplete cost totals. No additional lifecycle/reporting defect was reproduced; live benchmark
+  measurement and client acceptance remain open.
+- **Documentation-only upgrade:** Allow authenticated cross-release upgrade preparation when a
+  project records no managed skills or agent starter. Preserve its user files and stamp only the
+  active AI Context; signed synthetic-release regression covers the no-runtime path. Live client
+  acceptance remains open.
+- **Verification:** Exact source `3295948e65da8ad8a20371d3c7ededf6812b8269` passed the complete
+  local manifest on Darwin-arm64: 34 passed, 0 failed, 0 skipped. The no-runtime upgrade case is
+  deterministic signed-fixture evidence; Linux and live-client acceptance remain open.
+- **Add-skill review:** Exercise the documented managed-skill addition from an empty inventory and
+  reject a one-root name collision before writing the other root. Both disposable repository cases
+  passed; no new implementation defect was reproduced. This is local procedure evidence, not live
+  client acceptance.
+- **Offline snapshot review:** Recheck source-tree verification, clean checkout, atomic destination
+  reservation, raced destination preservation and failed-copy reporting. Existing implementation
+  and regression passed; no new helper or behavior was needed.
+- **Linux verification:** On exact source `3295948e65da8ad8a20371d3c7ededf6812b8269`, the signed
+  release-source regression and 50-attempt Mission Controller contention test passed in an offline
+  Linux/aarch64 container. The full manifest remains unverified because that cached image lacks
+  `jq`, `ShellCheck`, and Python 3; no packages were fetched or installed. Dispatch, Mission Runner,
+  runtime replacement and update-scope fixtures also passed on that revision.
+- **Verification:** The renderer path correction passed the full canonical suite on exact source
+  `195e88001d46becd3dcaf25885dc7f307b231b52`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
+  Linux verification and independent client acceptance remain open.
+- **Verification:** The selector duplicate-key correction passed the exact-tip canonical suite on
+  source `f92195845bb70309cf6eb614a7c9215f1e263295`: 34 passed, 0 failed, 0 skipped on Darwin-arm64.
+  Linux verification, real-client acceptance and independent review remain open.
+- **Offline snapshot safety:** Atomically reserve the destination directory so a concurrent
+  destination creator cannot receive a falsely successful nested checkout. Failed copies identify
+  the retained incomplete destination for inspection.
+- **Verification:** Offline snapshot race correction passed the exact-tip canonical suite on
+  Darwin-arm64: 34 passed, zero failed or skipped; Linux remains open.
+- **Verification:** The selector correction passed the exact-tip canonical suite on Darwin-arm64:
+  34 passed, zero failed or skipped; Linux and real-client acceptance remain open.
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
   smoke-test failures print the captured verifier output for cross-platform investigation.
+- **Maintainer guidance:** Show the required remote and branch arguments in the CF-HANDOFF-01
+  synchronization instructions; verify the existing sync script before relying on its usage.
+- **Verification:** Record 34/34 local framework checks on source
+  `911dd880fb112706f6454186b0d9cbc25634094b`; Linux, hosted CI and independent acceptance remain
+  open.
+- **Verification:** Record the fresh exact-tip run on `daf88d5de5a2a6f6c2805b0190aafd4fe4983786`:
+  33 passed, 1 failed, 0 skipped. The only failure is synthetic OpenPGP key generation blocked by
+  `gpg-agent` IPC in the restricted environment; do not combine this with the earlier revision's
+  34/34 result. Linux and independent acceptance remain open.
+- **Verification:** On later exact source `6d8c7f17174f7202c9c52e1667c3ddadfa56b618`, the canonical
+  suite passed 34/34 with no skips on macOS using the approved host execution path. The synthetic
+  OpenPGP fixture used disposable IPC and no owner key; this does not prove that the restricted
+  sandbox supports GPG IPC. Linux and independent acceptance remain open.
+- **Maintainer evidence:** Record that draft PR #12 remains open on the stabilization branch after
+  publishing the exact-tip verification disposition; no review decision or CI checks were present.
+- **Maintainer evidence:** Recheck draft PR #12 at `1eb81f13543c5bb71aa38d41b9b090d2934426b6`;
+  it remains open without review or checks. The workflow is manually dispatched only. Current
+  source passed local macOS verification; Linux and independent review remain open.
+- **Verification:** Run-442 benchmark and run-443 managed-runtime fixtures also pass individually
+  at their exact historical commits under macOS system Bash 3.2.57. The hosted failures remain
+  unexplained; this does not establish current Linux verification.
+- **Java starter:** Move duplicated Maven/Gradle PMD guidance to the required dependency-policy
+  section and increment the starter revision; preserve its optional-use and verification rules.
+- **Verification:** Java starter render/adaptive-context/selector tests, 10-profile parity, context
+  budgets, snippet safety, version consistency and Maven/Gradle preview policy checks pass. The
+  generated starter is 614 bytes smaller than v1.14; this is byte reduction, not a model-token
+  measurement.
+- **Verification:** The current 34-command local suite passed on exact Java-starter source
+  `b399c0b12f5d2117be9cc365e70840260e26711b` (Darwin-arm64, 34/34, zero skips); Linux and actual
+  client acceptance remain open. User-journey supporting checks pass without changing journey
+  acceptance from NOT ESTABLISHED.
+- **Verification:** Record Mission Controller and Mission Runner regression passes on macOS system
+  Bash 3.2.57, with child Bash processes pinned to the same shell; 50/50 contention passed.
+  Run 434's old Ubuntu diagnostic mismatch was later diagnosed and corrected; runs 442/443 remain
+  unresolved after local non-reproductions, and current-candidate Linux verification remains open.
+- **Verification:** Repeat the existing Mission Controller and Mission Runner tests on source
+  `23a5470745d9232a26edc41af16a748b2f168a30` with macOS system Bash 3.2.57, routing nested Bash
+  invocations to the same shell. Both passed; Mission Controller recorded 50/50 resolutions.
+  Linux contention and the unrelated historical macOS failures remain open.
+- **Maintainer evidence:** Refresh PR #12 status at `5cb181cccc3b897de43a80a3bc1b7705cc5d1339`:
+  the draft remains open without review or checks. The stabilization branch uses manual workflow
+  dispatch while `main` retains automatic triggers; no workflow was dispatched.
+- **Verification:** The exact `9ae58596bc98551b88521ce334996e00696330b8` source passed the
+  canonical suite on Darwin-arm64: 34/34 with no skips. Disposable OpenPGP checks needed the
+  authorized local IPC path. A revision-matched supporting-check report marked all 13 journey
+  support sets PASS; all 13 journey acceptances remain NOT ESTABLISHED. Linux and independent review
+  remain open.
+- **Maintainer evidence:** PR #12 remained draft with no review or check rollup when inspected at
+  `9ae58596bc98551b88521ce334996e00696330b8`; no hosted workflow was started.
+- **Acceptance harness:** Report missing text/files checked by shared required-output helpers as
+  inconclusive when an isolated Codex turn failed before completion; keep security/scope failures intact.
+  The new deterministic regression passes; the exact correction revision also passed 34/34 local
+  canonical checks on Darwin-arm64. AT-13 itself remains unverified.
+- **Verification:** Synchronized source `b0227ec32129c5776c8970afd8b7740b7c73ddef` passed all
+  34 canonical local checks on Darwin-arm64 with zero failures or skips. A restricted attempt was
+  33/34 because disposable synthetic OpenPGP key generation could not reach its GPG agent; the full
+  run used reviewed local IPC without changing GnuPG configuration or using the owner's keyring.
+  Linux, independent review and actual-client acceptance remain open.
+- **Acceptance evidence:** A new bounded AT-13 Codex CLI attempt against synchronized source
+  `c486357b8ae73837d41dbee48c4614b573d441ce` failed before turn completion after model refresh and
+  workspace-routing errors. The isolated fixture had no task changes; AT-13 remains unverified,
+  and effective client controls remain unverified.
+- **Maintainer authority:** Persist the owner's 2026-12-20 authorization for coherent signed commits
+  and publication to the existing `fix/4.8-stabilization` branch. Protected-main integration,
+  release and hosted CI remain outside this mandate.
+- **Acceptance evidence:** The revision-bound user-journey report consumed existing 34/34 evidence
+  at `6d8c7f17174f7202c9c52e1667c3ddadfa56b618`: 13/13 journeys have supporting checks PASS, while
+  all 13 end-to-end outcomes remain NOT ESTABLISHED. No acceptance scenario was run by this report.
+- **Benchmark integrity:** Reject symlinked evidence roots and attempt inventories in `collect`,
+  and reject symlinked legacy results files; add negative regressions for all three inputs. The
+  canonical suite on correction `61a1738` passed 34/34 with no skips on macOS.
+- **Benchmark integrity:** Terminate collector PID input with a newline so Bash reads the final
+  process identity. Reject live/ambiguous PIDs in `RUNNING` and `INTERRUPTED` attempts; exercise
+  complete fixtures and assert the specific process-identity diagnostic.
+- **Benchmark integrity:** Reject live process identities in terminal attempt states and reject
+  `RUNNING` attempts with an empty PID list; add regressions for both contradictory states.
+- **Benchmark privacy and integrity:** Reject symlinks for allowlisted attempt artifacts and
+  adaptive fixture repositories so the collector does not read or hash files outside the evidence
+  root; add deterministic negative fixtures.
+- **Verification:** The benchmark artifact symlink correction passed the canonical suite on exact
+  source `1ae71910d8e04dfbe1a4ced2c491c3189064a023`: 34 passed, zero failed or skipped on
+  Darwin-arm64. Disposable OpenPGP scenarios passed through the authorized local IPC path. Linux
+  and real-client acceptance remain open.
+- **Verification:** The benchmark process-state correction passed the full local suite on source
+  `12c94a8ce510861877735fd1fc2fc1058c5dcb79`: 34 passed, zero failed or skipped on Darwin-arm64.
+  Evidence SHA-256: `29c343f2dd5946b196d941b20e968c4e9ddbffca554932e5239fcbdd6b0a68b4`.
+  The focused benchmark regression also passed under system Bash 3.2.57; the full suite used the
+  configured Bash 5.3 interpreter. Linux and real-client acceptance remain open.
+- **Verification:** The canonical 34-command suite passed on corrected source
+  `8e5ac0d025973ae3fbe48a158caf2112e10b8c17` on Darwin arm64. Linux and real-client acceptance
+  remain open.
+- **Verification:** The corrected benchmark process-identity regression also passed with macOS
+  system Bash 3.2.57; the tested script and test blobs match the canonical suite revision.
+- **Verification:** The canonical 34-command suite passed on source
+  `bfa5b2da47f172ea38b117a80711ec43756ae912` on Darwin arm64 using the approved host path for
+  synthetic GnuPG IPC. Linux and real-client acceptance remain open.
+- **Verification:** Re-ran the canonical suite on documentation source
+  `7e3df81009a543c500d262e464a2bb28f74294c7`: 34 passed, zero failed or skipped on Darwin-arm64.
+  Sanitized evidence SHA-256: `97c48f4027422384b268383f8c4aac86688f11fbd435630bb9995957b93674e7`.
+  The restricted attempt was 33/34 because its temporary GnuPG agent IPC was denied; the complete
+  run used the approved host path and disposable keys. Linux and real-client acceptance remain open.
+- **Maintainer evidence:** Record current Mission Controller/Runner macOS test continuity and
+  confirm Linux remains unavailable because Docker API access is denied and no local VM runtime is installed.
+- **Maintainer evidence:** Read-only logs for historical runs 442/443 identify failures in the
+  benchmark collector fixture and managed-runtime installed smoke subprocess, respectively. Their
+  exact causes remain unknown after single exact-commit local non-reproductions.
+- **Maintainer evidence:** Confirm historical workflow run 445 completed with Ubuntu and macOS
+  regression jobs passing; release consistency was skipped on the non-tag push. This does not
+  replace current-candidate verification or resolve runs 442/443.
+- **Maintainer evidence:** Refresh PR #12 and workflow status: the draft remains open against
+  `main` with no review decision or checks, and no workflow ran for the latest evidence commit.
+- **Maintainer environment:** Record that no local Linux runtime was available; Docker's socket
+  remained inaccessible and no hosted CI was started. Linux verification remains open.
+- **Acceptance evidence:** Record the exact-tip journey support report: five supporting-PASS, eight
+  supporting-FAIL due to the OpenPGP environment failure, and all 13 end-to-end journeys NOT
+  ESTABLISHED.
+- **Acceptance:** Preserve a later AT-13 INCONCLUSIVE attempt: authenticated Codex 0.177.4 could not
+  refresh model metadata, so no task behavior or effective controls were observed.
+- **Documentation:** Record a supplementary scan of 124 local inline links across 56 tracked
+  Markdown files; the sole anchor warning was verified as valid against rendered GitHub Markdown.
+- **Acceptance:** Add a self-reviewed Codex AT-10 ownership behavior observation from an isolated
+  live-runner fixture; preserve the automatic inconclusive result and unverified control limits.
+- **Acceptance harness:** Validate empty and numeric `deadline_epoch` TSV values in AT-12 runtime
+  state; add regression coverage that keeps task-document and malformed-state whitespace failures
+  active. AT-12 remains a self-reviewed behavior candidate pending independent review.
 
 ### Added
+
+- Correct the common authority contract regression to compare generated starters against the
+  canonical source fragment instead of a stale README quotation. Keep independent required
+  semantic anchors; remove the duplicate quotation without changing shipped agent rules.
+
+- Document the current local development handoff: safe branch synchronization, exact-revision
+  34-command verification, prioritized outstanding lifecycle/security/efficiency actions,
+  measurable completion criteria and separate integration/release gates. No runtime change;
+  full local verification remains outstanding.
+
+- Map all 13 user journeys to existing deterministic supporting checks and explicit remaining
+  end-to-end work. Add a revision-bound report that consumes the canonical verification evidence
+  once, propagates failed/skipped checks, rejects inconsistent inventory and never promotes
+  supporting results to actual acceptance. Add a synthetic report regression to the local suite.
+
+- Add explicit setup, update, diagnosis and restoration intent to advisory CLI journey routing.
+  Distinguish non-Git adoption from an empty project, avoid suggesting setup for recovery or
+  upgrade, and require the owning Git root for runtime mutations. Extend local route fixtures
+  and user-facing journey guidance; authenticated procedures remain the write paths.
+
+- Clarify instruction ownership across standalone starters, AI Context and invoked skills;
+  compact repeated workflow prose and remove the duplicated Reserved-action enumeration from
+  project-driver while retaining the complete local floor, classifier and native controls.
+  Correct the orchestrator reading budget to include applicable authority and mandate fields,
+  and extend the context regression to protect the human-readable standalone floor.
+
+- Harden advisory context selection against staged root-manifest changes, staged submodules and
+  visible new nested manifests, with local negative regression fixtures. Preserve full-context
+  fallback; ignored untracked content and dynamic dependencies remain outside the heuristic.
+
+- Add a maintainer-only offline source preparation helper and local regression for execution
+  environments without GitHub transport. Verify an independently pinned Git tree and create a
+  disposable synthetic repository without network, upstream history or release provenance.
+  Document the separate archive/bundle paths and evidence limitations; no CI is required.
+
+- Connect the advisory selector to both isolated adaptive benchmark arms using exact-revision
+  helpers and a shared committed evidence parent. Bind selection and scope-expansion reports
+  to comparison metadata, reject changed reports and mixed selection methods, and preserve the
+  full-policy fallback. Extend existing local regressions; no consumer default changes.
+
+- Add an experimental advisory context selector for bounded task IDs and committed root
+  Java/Zotero technology evidence. Include positive capability indicators, retain full context
+  on uncertainty, and add local negative fixtures. No automatic installation or model loading.
+
+- Extend the local benchmark with explicitly selected full/adaptive arms and five synthetic
+  instruction-applicability scenarios. Bind policy hashes and arm to the attempt inventory,
+  preserve existing cases and comparison requirements, protect the full reference policy,
+  and add prepare-only regression coverage. Live execution and independent review remain open.
+
+- Split Java and Zotero technical instructions into explicitly required/optional source sections
+  while preserving complete released starters byte-for-byte. Add a read-only experimental
+  task-context preview through the trusted CLI, full-parity preflight and negative regression
+  cases. Record reproducible static selection byte counts and the independent local benchmark
+  gate. No consumer installation or default behavior changes; live adaptive acceptance open.
+
+- Extend the signed-source regression into a local core-journey fixture covering new setup,
+  adoption without product changes, a bounded increment, clone continuation and a signed
+  cross-release candidate. Verify generated starters, third-party and product preservation;
+  document targeted commands and keep live client acceptance separate. Correct metadata
+  source parsing and retain all new execution results as unrun until observed.
+
+- Consolidate canonical metadata syntax validation in the trusted updater's shared reader.
+  CLI, update inspection, runtime placement/upgrade and bootstrap use consistent field and
+  inventory parsing, reject duplicates/interior whitespace, and retain the existing AI Context
+  storage format and explicit legacy reconciliation. Validate canonical source/version consistency
+  in the same reader and extend local negative tests. No trust or authorization is inferred.
+
+- Generate all ten standalone agent starters from fixed common fragments and stack-specific
+  source profiles. Maintain versioned standalone outputs and verify byte-for-byte regeneration,
+  inventory and context budgets locally. Compact shared instructions without removing authority,
+  identity, signing, documentation or continuation controls. Bootstrap and update check generated
+  parity in the authenticated release when its renderer exists; legacy releases retain exact-copy
+  behavior. Refuse non-regular output paths.
+
+- Harmonize the daily-development and continuation contract in all ten stack starters (bump
+  each starter revision), AI Context and both identical plan templates: select the next unmet
+  acceptance criterion, report outcome/evidence/blockers/next action, and reuse existing records.
+  Preserve standalone starters and the existing context budgets.
+
+- Make resume observations actionable through fixed, advisory review flags for possible ownership,
+  uncommitted/stashed work, other worktrees, remote history and revision-bound verification gaps.
+  Preserve every applicable observation and the existing no-authority boundary.
+
+- Add optional read-only `clarity next` journey routing, reusing canonical status validation.
+  Distinguish empty/new, adoption, recorded managed, legacy and ambiguous paths without running
+  project code or inferring ownership, trust or publication authority. Extend CLI fixtures.
+
+- Tighten core lifecycle handoffs: bootstrap uses its authenticated checkout for runtime
+  verification, distinguishes documentation-only setup, and returns the first product increment.
+  Bootstrap and update reject ambiguous final inventory records instead of selecting the first;
+  update hands back the existing product objective and identifies unobserved client discovery.
+
+- Define thirteen user journeys from documentation-only use and onboarding through daily work,
+  continuation, orchestration, update, recovery, handover and release. Add a local acceptance
+  matrix with observable positive/negative outcomes; no new journey is claimed verified.
+  Route README, quick start and specialist guides through the common journey map.
+
+- Adopt local-first verification for framework development: no automatic hosted workflow triggers
+  on the task branch; require explicit owner confirmation of local success before manual CI.
+  Preserve release consistency checks and existing signing and integration controls.
+
+- Stabilization: context packing accepts only reviewed Git-tracked non-hidden Markdown, rejects
+  ambiguous selectors, and checks remaining byte budget before materializing sections. Explicit
+  maintainer synchronization supports selected remote/branch pairs without automatic publication.
+  Preserve dated development evidence while distinguishing it from current repository status.
+- Define the deterministic verification inventory in a shared manifest, surface internal candidate
+  version-history skips, and distinguish incomplete or different evidence inventories from current
+  suite coverage. Fetch tag history during CI candidate verification.
+- Pin the OpenPGP verifier executable to the trusted owner PATH in all three verifier copies;
+  exercise repository-local GPG program overrides in the synthetic signed-source regression.
+- Add practical quick-start journeys, a scoped stabilization plan, and a published remote handoff
+  review with its outstanding local acknowledgment and real-client limitations.
 
 - Read-only continuity checkpoint in the common CLI, distinguishing local, cached and explicitly
   observed remote revisions, mandate records, ownership markers and revision-bound reported
@@ -63,10 +374,36 @@ tag, so an untagged heading is not an installable stable release.
 
 ### Changed
 
+- Clear all observed ShellCheck warnings without suppressions: quote string-valued status and
+  mode assignments, and use here-strings for `grep -q` status checks so `pipefail` cannot race
+  against early pipe closure. Add regression coverage for SC2100, SC2209 and SC2337.
+- Record standalone Codex CLI Planned execution evidence for a synthetic project with only the
+  project-driver skill; retain effective sandbox/model and independent review as unverified.
+- Record Codex CLI behavior for a required Persistent task with no runtime: the agent reported a
+  concrete blocker and did not downgrade or claim completion; retain effective controls as unknown.
+- Record the clean 34/34 macOS local suite and 50/50 Mission Controller contention result on the
+  exact tested source revision; keep Linux and the historical Ubuntu root cause open.
 - Consolidate the reviewed 4.8.0 development candidate into protected `main` through signed
   integration commits; retain the Unreleased version and pending acceptance limitations.
 - Pin GitHub Actions checkout to immutable v7.0.1 after the provenance and runner-compatibility
   review of Dependabot PR #11; keep the version 4.8.0 changelog Unreleased.
+- Record the authoritative status of Dependabot PR #11 as closed and unmerged, with its immutable
+  checkout pin already present in current main and the stabilization branch; distinguish its
+  successful GitHub-hosted checks from the branch's later manual-only CI policy.
+- Record the current deterministic benchmark-inventory regression as passing while keeping actual
+  client efficiency, Linux execution and exact-tip complete-suite coverage distinct.
+- Preserve the exact-tip 33/34 local verification result and GnuPG-agent IPC limitation without
+  claiming the prior external OpenPGP run as an exact-revision full-suite pass.
+- Record the LD-04 audit: existing deterministic installation and ownership fixtures cover the
+  identified cases, with no reproduced product defect; live-client/native acceptance remains open.
+- Record the current open draft PR #12 tip and empty review/check state; preserve it without
+  dispatching hosted CI or changing PR state.
+- Document the Codex CLI sandbox probe blocked before command execution by the outer Seatbelt
+  policy; keep effective native filesystem and network enforcement unverified.
+- Record the redacted Codex doctor snapshot without conflating ChatGPT endpoint DNS failure with
+  GitHub reachability or treating configuration status as an effective-control test.
+- Verify the journey supporting report against its matching 33/34 evidence revision; retain every
+  end-to-end journey as NOT ESTABLISHED.
 - Stress Mission Controller gate resolution with 50 barrier-released contender pairs per test
   invocation. Verify exactly one winner, intact matching gate/decision records, and no leftover
   decision staging files, and bound child completion with cleanup on timeout; retain the historical

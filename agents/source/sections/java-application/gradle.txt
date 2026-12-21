@@ -1,0 +1,17 @@
+## Profile: Gradle
+
+Apply when `build.gradle[.kts]` exists.
+
+- Use `./gradlew`; do not depend on a globally installed Gradle.
+
+```bash
+./gradlew test
+./gradlew check
+./gradlew build
+```
+
+- Respect version catalogs, convention plugins, toolchains, source sets, and module boundaries; keep
+  dependency versions in the existing central location.
+- Use the narrow task first, then the project's normal `check`/build gate.
+- Do not bypass dependency locking, verification metadata, or configured quality tasks, and do not
+  make the build depend on IDE-only behavior.

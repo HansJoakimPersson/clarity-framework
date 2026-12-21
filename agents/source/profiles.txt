@@ -1,0 +1,10 @@
+electron-desktop
+generic
+hugo-static-site
+ios-springboot
+java-application
+macos-swift
+r-shiny
+shell-dotfiles
+vanilla-web-spa
+zotero-plugin

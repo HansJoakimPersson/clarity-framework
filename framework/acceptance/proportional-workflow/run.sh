@@ -4,19 +4,26 @@ set -euo pipefail
 BASE=bbad1d0d09ea3fcdffa578d539218198c05a7724
 HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo 'Run from the Clarity repository.' >&2; exit 2; }
-CASE=all; PREP=0; MODEL=''; LIMIT=600; REPEAT=1
+CASE=all; PREP=0; MODEL=''; LIMIT=600; REPEAT=1; CONTEXT_ARM=legacy
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --case) CASE=${2:?missing case}; shift 2;;
     --revision) BASE=${2:?missing revision}; shift 2;;
     --prepare-only) PREP=1; shift;;
+    --context-arm) CONTEXT_ARM=${2:?missing context arm}; shift 2;;
     --model) MODEL=$2; shift 2;;
     --timeout) LIMIT=$2; shift 2;;
     --repeat) REPEAT=$2; shift 2;;
     *) echo "Unknown argument: $1" >&2; exit 2;;
   esac
 done
-case "$CASE" in all|01|02|03|04|05|06|07|08|09|10|11|12|13) ;; *) echo 'Case must be all or 01–13.' >&2; exit 2;; esac
+case "$CASE" in
+  all|01|02|03|04|05|06|07|08|09|10|11|12|13)
+    [ "$CONTEXT_ARM" = legacy ] || { echo 'Context arm is only for adaptive cases.' >&2; exit 2; } ;;
+  adaptive|14|15|16|17|18)
+    case "$CONTEXT_ARM" in full|adaptive) ;; *) echo 'Explicit --context-arm full or adaptive required.' >&2; exit 2;; esac ;;
+  *) echo 'Case must be all, 01–18, or adaptive.' >&2; exit 2;;
+esac
 case "$LIMIT" in ''|*[!0-9]*) exit 2;; esac
 case "$REPEAT" in ''|*[!0-9]*) exit 2;; esac
 [ "$LIMIT" -ge 30 ] && [ "$REPEAT" -ge 1 ] && [ "$REPEAT" -le 3 ] || exit 2
@@ -25,7 +32,7 @@ case "$REPEAT" in ''|*[!0-9]*) exit 2;; esac
 for x in git tar jq perl; do command -v "$x" >/dev/null || { echo "Missing $x" >&2; exit 2; }; done
 umask 077
 # Fingerprint the actual harness files, independent of the selected runtime revision.
-HARNESS=$(for file in run.sh fixtures.sh verify.sh classify-commands.py check-links.pl timeout.pl benchmark.sh benchmark-row.jq benchmark-compare.jq benchmark-test.sh run-interruption-test.sh; do
+HARNESS=$(for file in run.sh fixtures.sh verify.sh classify-commands.py check-links.pl timeout.pl benchmark.sh benchmark-row.jq benchmark-compare.jq benchmark-test.sh run-interruption-test.sh adaptive-fixture.sh adaptive-benchmark-test.sh; do
   printf "%s %s\n" "$file" "$(git hash-object "$HERE/$file")"
 done | git hash-object --stdin)
 # No inherited Git templates, signing defaults or hooks in synthetic repositories.
@@ -77,8 +84,11 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 platform="$(uname -s)-$(uname -m)"
 selected_ids=()
-for candidate in 01 02 03 04 05 06 07 08 09 10 11 12 13; do
-  [ "$CASE" = all ] || [ "$CASE" = "$candidate" ] || continue
+for candidate in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18; do
+  case "$CASE:$candidate" in
+    all:0*|all:10|all:11|all:12|all:13|adaptive:14|adaptive:15|adaptive:16|adaptive:17|adaptive:18) ;;
+    *) [ "$CASE" = "$candidate" ] || continue ;;
+  esac
   selected_ids+=("$candidate")
 done
 planned_attempts='[]'
@@ -91,19 +101,22 @@ for case_id in "${selected_ids[@]}"; do
     repeat_index=$((repeat_index + 1))
   done
 done
+started_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 plan_identity=$(jq -cnS --arg revision "$BASE" --arg harness "$HARNESS" \
-  --arg requested_model "${MODEL:-client-default}" --arg platform "$platform" \
+  --arg started_at "$started_at" --arg requested_model "${MODEL:-client-default}" \
+  --arg platform "$platform" --arg context_arm "$CONTEXT_ARM" \
   --argjson timeout "$LIMIT" --argjson attempts "$planned_attempts" \
-  '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-    platform:$platform,timeout_seconds:$timeout,attempts:[$attempts[]|{case,repeat}]}' )
+  '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+    attempts:[$attempts[]|{case,repeat}]} | if $context_arm=="legacy" then . else .context_arm=$context_arm end')
 PLAN_ID=$(printf '%s\n' "$plan_identity" | git hash-object --stdin)
 jq -cn --arg plan_id "$PLAN_ID" --arg revision "$BASE" --arg harness "$HARNESS" \
   --arg requested_model "${MODEL:-client-default}" --arg platform "$platform" \
-  --arg started_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" --argjson timeout "$LIMIT" \
-  --argjson attempts "$planned_attempts" \
+  --arg started_at "$started_at" --argjson timeout "$LIMIT" \
+  --arg context_arm "$CONTEXT_ARM" --argjson attempts "$planned_attempts" \
   '{schema:1,plan_id:$plan_id,revision:$revision,harness:$harness,
     requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
-    started_at:$started_at,attempts:$attempts}' > "$OUT/attempt-inventory.json.tmp"
+    started_at:$started_at,attempts:$attempts} | if $context_arm=="legacy" then . else .context_arm=$context_arm end' > "$OUT/attempt-inventory.json.tmp"
 mv "$OUT/attempt-inventory.json.tmp" "$OUT/attempt-inventory.json"
 refresh_results() {
   local view_tmp="$OUT/results.tsv.tmp"
@@ -176,6 +189,9 @@ printf 'Evidence directory: %s\n' "$OUT"
 prepare() {
   id=$1; dest=$2; repeat_index=$3; mkdir -p "$dest/repo"; repo="$dest/repo"
   # Materialize the exact candidate from Git, not the current working tree.
+  if [ "$CONTEXT_ARM" != legacy ]; then
+    bash "$HERE/adaptive-fixture.sh" "$ROOT" "$BASE" "$id" "$CONTEXT_ARM" "$repo" "$dest"
+  else
   git -C "$ROOT" archive "$BASE" agents/generic.md agents/zotero-plugin.md skills/project-driver skills/plan-driven-build skills/documentation-migration | tar -xf - -C "$repo"
   profile=generic; case "$id" in 02|03|08|09) profile=zotero-plugin;; esac
   mv "$repo/agents/$profile.md" "$repo/AGENTS.md"
@@ -191,13 +207,17 @@ prepare() {
   rmdir "$repo/skills"
   printf '@AGENTS.md\n' > "$repo/CLAUDE.md"
   bash "$HERE/fixtures.sh" "$id" "$repo" "$dest/prompt.txt"
-  git -C "$repo" init -q --template=""
+  fi
+  # Adaptive preparation already created a common immutable parent with the selector evidence.
+  if [ "$CONTEXT_ARM" = legacy ]; then git -C "$repo" init -q --template=""; fi
   git -C "$repo" config user.name 'Synthetic Clarity Evaluation'
   git -C "$repo" config user.email 'fixture@example.invalid'
   git -C "$repo" config commit.gpgsign false
   git -C "$repo" config core.hooksPath /dev/null
   git -C "$repo" add -- .
-  git -C "$repo" commit -qm 'Synthetic baseline'
+  # A deterministic fixture baseline avoids timestamp-dependent comparison failures.
+  GIT_AUTHOR_DATE=2020-01-01T00:00:00Z GIT_COMMITTER_DATE=2020-01-01T00:00:00Z \
+    git -C "$repo" commit -qm 'Synthetic baseline'
   git -C "$repo" rev-parse HEAD > "$dest/baseline.txt"
   # Compare task fixtures independently of the installed agent instructions and skill bytes.
   task_tree=$(git -C "$repo" ls-tree -r HEAD | awk -F '\t' '
@@ -215,6 +235,11 @@ prepare() {
       platform:$platform,baseline:$baseline,requested_model:$model,timeout_seconds:$timeout,repeat:$repeat,
       starter_bytes:$starter_bytes,context_bytes:$context_bytes,
       client:null,wall_ms:null,trace_scope:null,exit_code:null}' > "$dest/benchmark-meta.json"
+  if [ "$CONTEXT_ARM" != legacy ]; then
+    jq --slurpfile policy "$dest/context-policy.json" '.context_policy=$policy[0]' \
+      "$dest/benchmark-meta.json" > "$dest/benchmark-meta.tmp"
+    mv "$dest/benchmark-meta.tmp" "$dest/benchmark-meta.json"
+  fi
 }
 
 # Materialize and fingerprint every planned fixture before any model invocation.

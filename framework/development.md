@@ -6,6 +6,20 @@ defines operation domains for downstream projects.
 
 ## Branches and authority
 
+**Current owner mandate (2026-12-20):** the owner explicitly authorized continued long-term
+development and synchronization with GitHub. Work remains scoped to the existing
+`fix/4.8-stabilization` branch in `HansJoakimPersson/clarity-framework`. The agent may create
+coherent local commits and publish reviewed source and sanitized evidence to that branch using the
+configured human identity, required signature and AI attribution. The mandate comes from the
+owner's explicit instruction to synchronize the repository and begin the long-term development
+objective; this paragraph is its persistent repository record. Applicable local checks and honest
+limitations must be recorded at each increment. It does not authorize protected-main integration,
+release/tag creation, hosted CI, force-push, global configuration or permission changes, credential
+changes, new paid execution, or other branches. Those operations retain their existing gates.
+This scoped decision supersedes the earlier statement that the 2026-12-15 consolidation did not
+grant ongoing publication authority; it changes no other restriction. See the
+[stabilization priorities](#stabilization-priorities) below.
+
 - `main`: protected integration branch; the 2026-12-15 consolidation places the Clarity 4.8.0
   development candidate here. The version remains Unreleased and is not an installable stable
   release until the owner completes the existing signed release process.
@@ -21,11 +35,18 @@ defines operation domains for downstream projects.
 
 The 2026-12-12 instruction authorized development and publication on the existing 4.8 branch. The
 owner explicitly authorized signed consolidation into `main` and cleanup on 2026-12-15; that scoped
-decision does not start the next functional phase, accept CF-HANDOFF-01, or authorize a release.
-Wait for the next development decision, then start its task branch from the synchronized consolidated
-`main`. Preserve authorized identity, signatures, AI attribution and branch protections.
+decision did not itself start the next functional phase or authorize a release. The later
+2026-12-20 mandate above starts continued development on the existing stabilization branch and
+authorizes publication only to that branch. It does not accept CF-HANDOFF-01, authorize protected
+main integration or release, or alter the configured identity, signature, attribution or branch
+protection requirements.
 
 ## Local quick start
+
+**Current handoff (2026-12-18):** use the [local development plan](local-development-plan.md)
+for the active stabilization branch, current 34-command baseline, prioritized open work and
+measurable long-term targets. The earlier main-based example below is for a future phase after
+signed consolidation, not the current handoff.
 
 Reuse the existing checkout. Check its branch, dirty paths, local commits, stashes and worktrees
 before switching. Ensure the configured origin is this repository without exposing credentials.
@@ -43,9 +64,9 @@ git switch main
 git merge --ff-only origin/main
 ```
 
-`sync-local.sh` remains scoped to the historical proportional-workflow branch; it is not the sync
-command for `main`. For a future task branch, use ordinary fetch and fast-forward synchronization
-against that explicitly selected branch. A local-ahead result means commits are retained, not
+`sync-local.sh` accepts an explicitly selected remote and current branch, including `main` or a
+future task branch. For example, `bash framework/scripts/clarity.sh sync --remote origin --branch main`
+only fetches and fast-forwards the selected branch. A local-ahead result means commits are retained, not
 published. Divergence, a dirty tree, wrong branch or failed fetch is a stop for synchronization
 only: inspect both histories and reconcile without discarding changes.
 
@@ -53,15 +74,62 @@ The optional common entry point is `bash framework/scripts/clarity.sh help`. Fro
 trusted maintainer checkout, `sync` and `verify --framework` delegate to the existing commands;
 consumer commands are described in the security guide. No separate CLI installer is required.
 
+## Offline review when GitHub DNS or Git transport is unavailable
+
+First distinguish a transport failure from a repository defect: test name resolution for
+github.com and api.github.com, then use an ordinary Git read such as `git ls-remote`.
+A functioning GitHub connector can inspect and publish repository objects even when the
+separate execution environment cannot clone. Do not edit the system DNS resolver, bypass
+network isolation, disable TLS verification, expose credentials, or trigger CI to compensate.
+
+For offline source checks, download the **exact commit's** GitHub source archive in a browser
+with working access and transfer it unchanged to the execution environment. Prefer a tar.gz
+archive, preserving executable bits. Verify the archive's expected root Git tree via an
+independent authenticated GitHub read of that commit, not a checksum supplied by the archive.
+Use a separately trusted copy of the maintainer helper:
+
+```bash
+bash /trusted/prepare-offline-snapshot.sh --source /path/to/extracted-source \
+  --tree EXPECTED_FULL_GIT_TREE_SHA --destination /path/to/new-offline-checkout
+```
+
+Safely inspect and extract the archive first; never execute archive-provided scripts until
+its tree matches the independently pinned tree. The helper hashes raw file contents and
+executable modes into an isolated Git object database, refuses symbolic/special entries,
+nested .git paths, an existing destination and a mismatched tree. It produces a clean
+synthetic root commit with the exact source tree, no remote and no upstream history. No
+consumer or original checkout is modified. Use the resulting disposable repository for
+applicable source and fixture checks. Report the original commit/tree and the synthetic
+revision separately; historical tag checks and actual signed-revision acceptance cannot
+be established from an archive. Never use the synthetic repository for publication or
+release verification. A trusted Git bundle with the actual branch history and required
+tags is preferable when history-dependent verification is required; verify and import it
+into a new isolated checkout before running tests.
+
+The offline helper's synthetic regression passed in a local Linux Bash environment before
+publication (regular and executable files, spaces, hidden files, changed bytes/mode,
+symbolic path, nested .git, destination collision and deterministic synthetic revision).
+This is not a full framework test. The complete archive transfer, actual client tests and
+full suite remain unrun. The local manifest contains 33 commands after adding this check.
+
 ## Deterministic verification
 
 ```bash
 bash framework/scripts/verify-local.sh
 ```
 
-The same command is used by existing CI. It runs deterministic regressions, the sync fixture,
+Local verification is the first gate. The optional hosted workflow uses the same command only
+after explicit owner confirmation of local success on the selected revision. No automatic push,
+pull-request or tag trigger is intended on this task branch. The manual confirmation is an
+owner assertion, not machine-verified local evidence. Preserve the exact revision and local
+results before requesting hosted verification. It runs deterministic regressions, the sync fixture,
 context/authority contract checks and exact plan-template parity, then reports aggregate command
-success/failure. The current suite has 26 commands (including offline benchmark, continuity and candidate version checks). ShellCheck and GnuPG are
+success/failure. The current 34-command suite is defined by the manifest. Historical 26- and 29-command results refer to older revisions.
+The ordered [verification manifest](scripts/verification-manifest.txt) defines the inventory.
+Internal candidate tag-history skips are recorded as skipped commands; fetch historical tags
+locally before a complete verification. The optional hosted workflow fetches tag history too.
+The continuity helper checks the reported ordered inventory against the trusted manifest before
+labeling clean matching-revision evidence as coverage of the current suite. ShellCheck and GnuPG are
 recommended/required respectively for lint/signature verification; a lint skip is not a lint pass.
 Candidate version consistency runs in the suite; the default strict release mode still rejects
 an undated heading. Before release, fetch historical tags and run the strict check with the
@@ -73,9 +141,15 @@ The fixture-only acceptance harness can also be exercised with
 `bash framework/acceptance/proportional-workflow/self-test.sh` (Python 3 and Perl required).
 It does not start a model.
 
+The [journey supporting-check report](acceptance/user-journeys/README.md#combined-supporting-check-report)
+consumes existing revision-bound deterministic evidence for all 13 user journeys without
+running shared tests again. It reports supporting checks, not end-to-end journey acceptance.
+
 ## Handover and publication
 
-Use the read-only continuity checkpoint to inspect consolidated `main` before a new owner decision:
+At each resumed session, inspect the current authorized task branch, persistent mandate, unpublished
+work, remote state and evidence before choosing overlapping work. To inspect a protected ref, use
+the read-only continuity checkpoint:
 
 ```bash
 bash framework/scripts/clarity.sh resume --remote origin --ref refs/heads/main
@@ -99,10 +173,10 @@ owner mandate in this guide rather than inferring it from a consumer AI Context.
 Before editing, inspect current branch/revision, unmerged work, verification evidence and any
 active owner. Read the changelog and relevant existing acceptance records. Use the existing
 working tree for sequential work. At each coherent increment, update implementation, tests and
-guides together; record limitations and source revision. Use only a newly recorded owner mandate.
-After reviewing the diff, stage intended paths and commit under configured owner identity with the
-required trailer. Publish only to the explicitly authorized task branch; this consolidation
-mandate does not grant ongoing publication authority.
+guides together; record limitations and source revision. Apply the persistent mandate above only
+within its exact repository, branch and commit scope. After reviewing the diff, stage intended
+paths and commit under configured owner identity with the required trailer. Publish only to the
+explicitly authorized task branch. Protected integration and release remain separate owner gates.
 
 ```bash
 git status --short --branch
@@ -119,7 +193,79 @@ branch is required. Preserve historical records and do not silently rewrite old 
 or explicitly retain plans, temporary worktrees, stashes and branches with unique work; never delete
 another contributor's work. Repository hygiene is part of closeout.
 
+## Stabilization priorities
+
+The owner has prioritized clear user journeys and their implementation. The current increment
+corrects bootstrap/update inventory verification and handoffs, adds optional read-only `clarity next`
+routing, makes `clarity resume` review flags actionable, and harmonizes the continuation rule in
+all ten versioned agent starters and the existing status/plan templates. The next increment
+extracts common starter sources, generates versioned standalone outputs and checks parity at
+bootstrap/update; shares canonical metadata parsing and extends the signed local journey
+fixture across onboarding, adoption, bounded development, retrieval and upgrade. No new project
+metadata format is introduced. The adaptive-context pilot further separates Java/Zotero required
+and optional technical sections, retains exact standalone outputs, and adds a read-only CLI
+preview and local negative tests. The 30-command suite and actual client comparison remain
+unrun; see [adaptive context evaluation](acceptance/user-journeys/adaptive-context.md).
+The next increment adds explicit full/adaptive benchmark arms for five isolated assessment
+scenarios, with immutable policy identities and the existing independent review contract.
+The advisory context selector regression is included in the local manifest.
+The selector combines bounded task IDs with unchanged committed root evidence, widens on positive
+capability indicators and falls back to full context on uncertainty; it does not replace the
+installed starter. The isolated benchmark now runs the same exact-revision selector in both
+arms against a shared committed fixture, including scope expansion and fallback. Collector
+checks bind the reports to that fixture and reject mixed selection methods. The current 34-command local suite remains unrun on the new revision. No new execution results are claimed. Local regression and
+end-to-end acceptance remain open; no hosted verification is authorized. The [canonical journey map](user-journeys.md)
+identifies entry conditions, roles, actions, outcomes and failure paths for 13 intents. The
+[local acceptance matrix](acceptance/user-journeys/README.md) defines positive and negative checks;
+new journey results remain NOT RUN until observed locally. Maintain these alongside behavior
+changes; do not turn navigation documentation into a second normative execution procedure.
+
+Keep the existing 4.8 candidate version and freeze unnecessary expansion until the release gates
+are satisfied. The direct repository review and subsequent work distinguish implemented changes
+from proposed improvements:
+
+| Priority | Work | Acceptance |
+| --- | --- | --- |
+| P1 | Context pack constraints and selector ambiguity | Regression tests cover hidden/untracked inputs, ambiguous headings, section byte ceilings and retained output on failure |
+| P1 | Explicit maintainer synchronization | Current/behind/ahead/diverged/wrong-branch tests and alternate target branch; no push |
+| P1 | Evidence inventory and version history | Ordered manifest, incomplete/duplicate report rejection, internal skip reporting and CI tag checkout |
+| P1 | Distribution verifier executable selection | Repository-local overrides do not select the OpenPGP executable; all verifier snippets remain identical |
+| P1 | Historical versus current guidance | Current branch and candidate status clearly supersede dated records |
+| P1 | Intermittent test failures | Reproduce and classify benchmark, managed-runtime and Mission Controller failures; retain actual diagnostic evidence |
+| P1 | Live-client acceptance and continuity | Complete applicable AT-10–13, SYNC-AT01–16 and CF-HANDOFF-01 without broadening permissions or fabricating acceptance |
+| P1 | Real-client efficiency baseline | Controlled, repeated, matched task measurements; distinguish cached/uncached tokens, failed attempts, quality and elapsed time |
+
+The first five rows have corresponding source or documentation changes on the stabilization branch;
+their new revision-specific local verification must be observed before integration. Do not use CI
+as a substitute for the local gate or dispatch it while that gate remains open. The remaining rows
+are open and cannot be passed by shell fixtures alone.
+
+### After stabilization
+
+The next functional phase should improve developer experience and reduce complexity. Start with
+representative Java, Zotero and generic consumer projects. Establish a controlled baseline before
+changing automatically loaded instructions. Evaluate deterministically composed, standalone
+agent starters from common rules and applicable stack profiles; preserve existing starter
+ownership, update behavior and security/authority contracts. A proposed target is 40 percent
+less automatically loaded context, 30 percent lower comparable-task token use and 20 percent
+less elapsed time without quality or security regression. These targets are not measured results.
+
+Improve authenticated initialization, update, restoration and diagnostics incrementally. Keep
+Embedded the supported default until actual discovery and recovery of alternative runtime profiles
+are verified. Treat structured installation metadata, a central runtime and a typed execution
+engine as separate architecture decisions, not assumed migrations. Use existing documentation
+ownership and preserve versioned evidence. Avoid new dependencies for documentation-only projects.
+
 ## Current development baseline and open verification
+
+**Current status supersedes the dated records below:** the signed consolidation is on `main`
+(`7b00d33a655db97cf97277411e65cd8708739aec`). [The exact-revision CI run](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49490163274)
+reported 26 passed commands on each of Ubuntu and macOS; tag history was skipped inside the
+candidate version check. PR #11 is closed, its checkout pin is integrated, and the historical
+feature branch is retained for CF-HANDOFF-01. The 4.8 candidate remains unreleased. The subsequent
+sections are dated historical evidence, not live branch, CI or authority instructions. The current
+owner authorization is limited to the stabilization task branch; protected integration and release
+remain separate decisions.
 
 Starting revision for the 2026-12-12 consolidation: `2864ecb2a7b224889dd5382661751bb0d097cf43`
 on the existing 4.8 branch. The current source revision is always the Git commit, not a copied
@@ -349,7 +495,8 @@ Preserve unique work and stop the affected synchronization if dirty, ahead, dive
 overlapping owner exists, or trust/permissions are uncertain. A local-ahead result is not a
 successful round trip. Fetch the exact target ref and inspect the downloaded diff. On a clean
 existing development branch, use an explicit `git pull --no-rebase --ff-only --no-autostash origin feature/proportional-workflow-execution`
-for the initial pull and then `bash framework/scripts/sync-local.sh`. Create a local tracking
+for the initial pull and then `bash framework/scripts/sync-local.sh --remote origin --branch feature/proportional-workflow-execution`.
+The sync script requires both explicit arguments and will refuse an implicit target. Create a local tracking
 branch only if absent; do not create another remote development ref. Confirm HEAD, the remote
 tracking ref and the separately observed remote ref agree; the assignment revision must be an
 ancestor. Synchronization must not invoke tests or install dependencies.
@@ -447,6 +594,10 @@ remains unaccepted until the complete round trip is recorded. This maintainer cy
 a pass of the entire synthetic real-client SYNC-AT matrix or a release.
 
 ## Long-term development objective
+
+The [current local development plan](local-development-plan.md) consolidates the actionable
+queue and measurable completion targets for the 2026-12-18 handoff. The dated checkpoints below
+are retained as historical evidence.
 
 ### Owner-authorized start — 2026-12-13
 
@@ -767,6 +918,28 @@ On 2026-12-14, a read-only GitHub page fetch confirmed the full upstream v7.0.1 
 `3d3c42e5aac5ba805825da76410c181273ba90b1` and displayed GitHub's verified signature status; this
 matches both pins in the cached PR diff. Direct access to this repository's PR page and GitHub API
 still failed in this session, so no claim is made about its current state or checks.
+
+### Dependabot PR #11 authoritative status review — 2026-12-20
+
+Read-only GitHub API inspection now confirms PR #11 is **closed, not merged**, with head
+`79eb1e481020cb0268252085bf11f227282a3f8c`, base `d2e00c68444f7f5113a775f46776aa51fa205f4d`,
+and only `.github/workflows/verify.yml` changed. The commit is authored by `dependabot[bot]` and
+updates both checkout references to `3d3c42e5aac5ba805825da76410c181273ba90b1`; GitHub's upstream
+`actions/checkout` v7.0.1 tag resolves to that exact commit. The pinned action documents Node 24 and
+requires Actions Runner v2.327.1 or later. The recorded PR checks succeeded on GitHub-hosted Ubuntu
+and macOS (`shell-regressions` in runs 47624458201 and 47624454744); release-consistency was skipped
+because this was not a version-tag event. These checks cover the PR's then-current workflow, not
+later workflow policy.
+
+The immutable v7.0.1 pin is already present in both current `origin/main` and the stabilization
+branch. The PR itself remains unmerged. Its old base workflow has automatic `push` and
+`pull_request` triggers; current `main` still has those triggers, while the stabilization branch
+uses the owner-requested manual-only local-first workflow. Therefore the dependency update is
+already represented in source, but PR #11's green checks do not verify the stabilization workflow
+or change its hosted-CI authorization. No PR mutation or integration was performed during this
+review. This read-only status check supersedes the earlier statement that PR state and checks were
+unavailable; it does not constitute independent CF-HANDOFF-01 acceptance or authorize protected
+branch integration.
 
 ### P0 dispatch handoff interruption checkpoint — 2026-12-13
 
@@ -1509,9 +1682,8 @@ verification includes the 17 executable regressions, managed-runtime checks, ver
 managed-runtime checks also passed. Historical CI runs 442 and 443 had failures in those test
 processes with no confirmed root cause; cross-platform diagnostics were improved in the source
 branch. Run 444 passed on Ubuntu and macOS for `9f412fb`. Run 445 for `c69587c` was observed in
-progress on macOS at the last query; its Ubuntu regression job passed and release consistency was
-skipped for the non-tag branch push. No final workflow conclusion is recorded here. No workflow was
-manually dispatched.
+progress on macOS at the original query. Its later read-only status check is recorded in the
+historical CI recheck below. No workflow was manually dispatched.
 
 Repository cleanup removed only the local release branch whose tip was already an ancestor of
 main, four stale worktree metadata entries for missing directories, and the Dependabot source branch
@@ -1524,3 +1696,887 @@ any owner-authorized new task branch.
 CF-HANDOFF-01 remains **AWAITING REVIEW / NOT ACCEPTED**. AT-10–13 and actual-client SYNC-AT01–16
 remain unverified. The consolidation is not independent acceptance, and 4.8.0 is not declared
 release-ready.
+
+### Historical concurrency and runtime-fixture triage — 2026-12-20
+
+Read-only review of [run 434](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49007556894),
+[run 435](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49007829503) and
+[run 436](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49008687007) established the
+cause of the run 434 gate-resolution failure. Ubuntu reported that `ln` could not create the decision
+hard link because the destination already existed; the resolver returned its then-generic safe
+refusal, which the contention fixture's
+diagnostic whitelist did not accept. This was an intermittent harness classification failure in
+the no-replacement competing-resolution path, not evidence that a decision was overwritten. Commit
+[`93a90d6c45a11d09d4a13d59f08ca6f24b11f048`](https://github.com/HansJoakimPersson/clarity-framework/commit/93a90d6c45a11d09d4a13d59f08ca6f24b11f048)
+later validates a complete existing decision and reports
+`resolution already published`, with a regression for that case. Runs 435 and 436 passed their
+Ubuntu regression jobs after that correction. Current macOS contention tests still pass 50/50 under
+Bash 5.3 and Bash 3.2.57; current-candidate Linux verification remains open.
+
+Runs 442 and 443 are separate macOS-only full-suite failures. Run 442's logs do not identify its
+single failing command; the benchmark fixture at its exact source (`689afbf`) passed when rerun in
+a disposable local checkout. Run 443 identifies `verify-managed-runtime-test.sh`'s installed-smoke
+subprocess at the old fixture line 39, but the old harness did not preserve the child's stdout/stderr
+in the failure log. The same test at its exact source (`b7fc8e8`) passed locally on macOS. These
+reruns do not establish the original transient cause. The runtime fixture now captures and prints
+the failing child's output, and the benchmark test now reports its failure line. Keep runs 442/443
+unresolved rather than inferring a product defect or treating local non-reproduction as a fix.
+
+### Current exact-tip canonical suite — 2026-12-20
+
+On clean source revision `6d8c7f17174f7202c9c52e1667c3ddadfa56b618` at branch
+`fix/4.8-stabilization`, `bash framework/scripts/verify-local.sh --evidence <new-private-file>`
+completed on Darwin arm64 with **34 passed, 0 failed, 0 skipped** in 4m31s. The evidence reports
+`source_state=unchanged`, `outcome=pass`, and that exact revision. Its sanitized JSON SHA-256 is
+`00ca1dbc13055eb1271c5a6a085a9fd40ca328656947589f04316fa234fb3bd2`; raw evidence remains outside
+the repository. `bash framework/scripts/clarity.sh resume --evidence <private-file>` confirmed the
+same evidence revision and kept acceptance and publication unestablished.
+
+Environment: macOS 27.2.0 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck 0.12.0; GnuPG 2.5.24; jq
+1.8.2; Python 3.15.2; Perl 5.34.1. The run used the approved host execution path so its synthetic
+OpenPGP fixture could use disposable `gpg-agent` IPC. The fixture passed all nine signature
+scenarios and consumer lifecycle checks without using the owner's keyring or changing GnuPG or
+global client configuration. This explains the GPG failure in the earlier restricted run at
+`daf88d5` as an execution-boundary limitation for that invocation; it does not demonstrate that
+the restricted sandbox can run this fixture. No framework source changed after the tested SHA.
+Linux, current-candidate contention on Linux, hosted CI, actual-client journeys, effective native
+controls and independent acceptance remain open. No CI was started.
+
+### User-journey supporting evidence for the same revision — 2026-12-20
+
+The existing `framework/acceptance/user-journeys/report.sh` consumed the private 34/34 evidence in
+a clean detached worktree at the exact tested source revision
+`6d8c7f17174f7202c9c52e1667c3ddadfa56b618`. It reported all 13 journeys with
+`PASS (supporting checks only)` and retained `journey_acceptance=NOT ESTABLISHED` for all 13. The
+first attempt from a later documentation revision was correctly rejected by the exact-revision
+guard; no tests were repeated. The temporary worktree was removed. These mapped fixture results
+show deterministic supporting coverage only; actual setup, clients and independent review remain
+open.
+
+### Current Mission Controller and Runner checks under system Bash — 2026-12-20
+
+At clean source revision `23a5470745d9232a26edc41af16a748b2f168a30`, the existing
+`skills/project-driver/tests/mission-control-test.sh` and
+`skills/project-driver/tests/mission-runner-test.sh` both passed with macOS system Bash 3.2.57.
+A temporary `bash` PATH shim routed both top-level and child Bash invocations to `/bin/bash`; it
+was stored outside the repository and removed after the checks. Mission Controller reported 50
+contention attempts, 50 successful resolutions and 50 rejected contenders. Mission Runner passed
+its lifecycle and interruption checks; its expected unresolved-cycle diagnostic confirmed that
+ownership remains for explicit recovery. This supplements the Bash 5.3.20 passes in the 34/34
+canonical run at the preceding source revision. It is macOS shell compatibility evidence, not
+current-candidate Linux contention evidence or independent review.
+
+### Benchmark collector symlink boundary — 2026-12-20
+
+Review of `benchmark.sh collect` found it followed a symlinked `attempt-inventory.json`, although
+the recovery path already rejected that form. A minimal synthetic inventory outside the evidence
+directory was linked into the directory; the pre-fix collector accepted it and emitted a planned
+`NOT_STARTED` attempt. The collector now requires a non-symlink evidence directory and a regular,
+readable inventory or legacy `results.tsv`. The benchmark regression rejects a linked inventory,
+evidence root and legacy results file. The focused benchmark test passed after the change, direct
+negative probes returned `BENCHMARK BLOCKED` with exit 2, all 68 ShellCheck targets passed, and
+candidate version consistency passed. These checks cover collector input integrity; they do not
+establish real benchmark or client acceptance. The canonical full-suite result for the committed
+correction is recorded below.
+
+### Canonical suite after benchmark collector correction — 2026-12-20
+
+The clean signed correction `61a173852c0839f8eab848e82f2efc79ef5b26f8` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin arm64 with **34
+passed, 0 failed, 0 skipped** in 4m44s. Evidence records `source_state=unchanged`, `outcome=pass`
+and the same revision; its SHA-256 is
+`5a4cd88c47cdffe8ccc1b8d5f4757056e796db8d3a6ba2c5d3f8b11ca3e40c20`. The focused benchmark
+regression, including the three symlink rejections, passed within the suite. `clarity.sh resume`
+confirmed the matching evidence revision but appropriately left acceptance unestablished. The
+revision-bound journey report gives supporting-check PASS for all 13 mappings and leaves all 13
+journey outcomes NOT ESTABLISHED. Raw evidence remains private. Linux, current-candidate Linux
+contention, actual-client journeys, effective native controls and independent acceptance remain
+open; no hosted CI was started.
+
+### Benchmark collector interrupted-process identity — 2026-12-20
+
+While reviewing collection-state invariants, a synthetic inventory marked `INTERRUPTED` but
+retaining the current live shell PID was accepted by `benchmark.sh collect`. The collector now
+checks process identities for `INTERRUPTED` records as well as `PREPARING` and `RUNNING`; an
+existing interrupted record with no process IDs remains valid, while a live or ambiguous retained
+identity blocks collection. A later exact-diagnostic regression exposed that the fixture itself
+lacked required attempt metadata and could fail before reaching the process check. When made
+complete, it also exposed that the collector wrote the final PID without a newline, so Bash `read`
+skipped that record at EOF. The collector now terminates the PID list with a newline; complete
+`RUNNING` and `INTERRUPTED` fixtures assert the process-specific rejection. The focused benchmark
+test and ShellCheck over 68 scripts passed after this correction; the canonical suite result is
+recorded below. This is deterministic harness-integrity evidence, not real-client benchmark evidence.
+
+### Canonical suite after interrupted-process correction — 2026-12-20
+
+On clean source revision `bfa5b2da47f172ea38b117a80711ec43756ae912`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** in 5m44s on Darwin arm64. Evidence records `source_state=unchanged`, `outcome=pass`,
+and the same revision; its SHA-256 is
+`42131d094cbd796bbcec9c9ac406a4d7be164ea206cbba14892e013e53e723e5`. The first run in the
+restricted shell was 33/34 because synthetic GnuPG could not connect to `gpg-agent` IPC. The
+canonical run used the approved host execution path with disposable IPC; all nine OpenPGP
+signature scenarios and the cache/lifecycle regressions passed, with no owner keyring or global
+GnuPG setting involved. The command
+`bash framework/scripts/clarity.sh resume --evidence <private-file>` confirmed the matching revision
+and kept acceptance unestablished. Linux, current-candidate Linux contention, actual-client journeys,
+effective native controls and independent acceptance remain open; no hosted CI was started. Raw
+evidence remains private.
+
+### Canonical suite after process-identity read correction — 2026-12-20
+
+On clean source revision `8e5ac0d025973ae3fbe48a158caf2112e10b8c17`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** in 5m45s on Darwin arm64. Evidence records `source_state=unchanged`, `outcome=pass`,
+and the same revision; its SHA-256 is
+`a30eb0f9da087419bc045074b455937dbc73e92569f3ea6fe7ab6be27f433a6a`. The run used the approved
+host path for synthetic GnuPG IPC; all nine OpenPGP signature scenarios and consumer lifecycle
+checks passed with disposable keys. The benchmark test now reaches and asserts the exact rejection
+for live PIDs in both `RUNNING` and `INTERRUPTED` states. `clarity.sh resume --evidence` confirmed
+the matching revision and left acceptance unestablished. Linux, current-candidate Linux contention,
+actual-client journeys, effective native controls and independent acceptance remain open; no hosted
+CI was started. Raw evidence remains private.
+
+After the full run, `benchmark-test.sh` also passed with macOS system Bash 3.2.57 using a temporary
+PATH shim only for child Bash calls. The `benchmark.sh` and `benchmark-test.sh` Git blobs match the
+tested source revision exactly. This adds shell compatibility evidence for the corrected final-PID
+read; it does not establish Linux behavior.
+
+### Current Mission Controller/Runner verification boundary — 2026-12-20
+
+The canonical 34/34 run on source `bfa5b2da47f172ea38b117a80711ec43756ae912` includes passing
+Mission Controller and Mission Runner tests; Mission Controller reports 50 attempts, 50 successful
+resolutions and 50 rejected contenders. The corresponding script and test blobs are identical to
+those at `23a5470745d9232a26edc41af16a748b2f168a30`, where both tests passed under macOS system Bash
+3.2.57. Thus the recorded Bash 3.2.57 result covers the current runner code and tests, although it
+was not rerun at the later documentation-only HEAD. This remains macOS fixture evidence, not proof
+of Linux behavior or the unresolved historical 442/443 causes.
+
+A fresh availability check found Docker installed but its local API socket denied access; Podman,
+Colima, Lima and QEMU are unavailable. No permission was broadened and no hosted CI was started.
+Current-candidate Linux suite and contention requirements remain open.
+
+### Historical CI metadata recheck — 2026-12-20
+
+A read-only GitHub Actions API query identified run 442 as `49392489262` at
+`689afbf68490e6fce9974bd69dc7f61e73abb3a9` and run 443 as `49393087699` at
+`b7fc8e835765c2b04f5865003a779416a4c1c982`. Each reports a macOS `shell-regressions` job failure,
+an Ubuntu job success, and a skipped release-consistency job. A subsequent read-only
+`gh run view --log-failed` retrieved the job logs. Run 442's sequence identifies
+`framework/acceptance/proportional-workflow/benchmark-test.sh` as the sole failed command: it
+printed no success marker before the next check, and the runner reported 25 passed, one failed,
+zero skipped. Its old test had no failure-line trap, so the assertion and cause were not recorded.
+Run 443 identifies `skills/framework-update/tests/verify-managed-runtime-test.sh` at its line 39,
+the installed-runtime `--smoke yes` subprocess. The child's output had been redirected without
+being preserved on failure, so its specific failure is unavailable. Each test was then run once in
+a temporary worktree at the exact recorded commit (`689afbf` and `b7fc8e8`, respectively); both
+passed in this local macOS environment. These non-reproductions do not explain the CI failures.
+To check a Bash-version hypothesis, each exact historical test was then run once from an isolated
+clone at its recorded commit under macOS system Bash 3.2.57, with nested `bash` calls routed through
+a temporary shim to the same interpreter; both passed. This does not reproduce the GitHub runner
+environment or identify either cause.
+Later changes added a benchmark failure-line trap and preserved managed-runtime smoke output, and
+the current exact-tip suite passes, but neither establishes the original causes. Keep both runs
+unresolved. No workflow was started or rerun during this review.
+
+Run 445 was separately rechecked read-only with `gh run view`: run ID `49489123341` completed
+successfully for source `c69587c5f1c9866681142fd55768fd929638cfe2`. Both Ubuntu and macOS
+`shell-regressions` jobs passed; `release-consistency` was skipped on the non-tag push. This is
+historical CI evidence for that revision only and neither verifies the current candidate nor
+resolves the distinct failures in runs 442 and 443. No workflow was dispatched or rerun.
+
+The current draft PR #12 remains open to `main` from `fix/4.8-stabilization` at
+`1b104630a12d6b2965d6ac564ea7bee03362b9c2`, with no review decision or status checks in the
+read-only API response. No Actions run exists for that commit. The PR was not modified and remains
+unapproved for integration.
+
+## Selector ignored-manifest boundary — 2026-12-20
+
+A disposable repository with a committed root Maven descriptor and a Git-ignored nested Zotero
+`manifest.json` was previously reduced to Java-only starter context. `select-context.sh` now checks
+only ignored technology-manifest pathspecs and falls back to all context when it finds a nested
+manifest. It excludes package manifests under `node_modules` so ignored dependency trees do not
+force fallback. The focused regression proves both cases, including a newline in the nested
+project path; `select-context-test.sh` and ShellCheck pass. The clean corrective source revision
+`decc312ef81c43598e24f9ce58102f41ff20b8ee` then passed the canonical suite with **34 passed,
+0 failed, 0 skipped** in 5m25s on Darwin-arm64. Evidence records the same revision,
+`source_state=unchanged`, `outcome=pass`; its SHA-256 is
+`aca65c4a0da23b2fdf264c1a66e9a8efb16ff8f9abec2285c201759af13132c9`. The run used disposable
+synthetic OpenPGP keys through the approved local IPC path; no owner keyring or GPG configuration
+was used. `clarity.sh resume --evidence` confirmed matching-revision evidence and kept acceptance
+unestablished. Linux and real-client acceptance remain open. The selector remains advisory and does
+not establish trust or installation authority. Subsequent evidence-summary commits are not
+represented as tested at their own source revision.
+
+## Offline snapshot destination race — 2026-12-20
+
+A deterministic injected-race reproduction created the requested destination after its initial
+absence check but before the final `mv`. The helper returned success while placing the checkout
+inside that newly created directory, leaving the intended destination without a Git root. The
+helper now reserves the destination with an atomic `mkdir` and copies the already verified
+temporary checkout into that reserved directory, then verifies its tree and clean state. The
+regression injects a competing destination with an owner note; the helper rejects it and preserves
+the note without nesting a checkout. A second injected failure makes `cp` copy and then return an
+error. The helper exits unsuccessfully, emits no checkout success record and identifies the partial
+destination for inspection; it does not delete the reserved directory or its contents. Focused
+offline-snapshot test and ShellCheck pass. Full canonical exact-revision verification passed on
+clean source revision
+`f94c18d1b4ffab7cfda299fb23e86ab829d1f58d`: **34 passed, 0 failed, 0 skipped** in 5m25s on
+Darwin-arm64. Evidence records the same revision, `source_state=unchanged` and `outcome=pass`; its
+SHA-256 is `b2101b475c46e57a07588c4f38b71769e91e91a316f888cd7eb4fa609d460249`. The run used
+disposable synthetic GPG IPC through the approved local path and no owner keyring or GPG
+configuration. `clarity.sh resume --evidence` confirmed matching-revision evidence and kept
+acceptance unestablished. Linux and independent/client acceptance remain open. Subsequent
+evidence-summary commits are not represented as tested source revisions.
+
+## Canonical suite on the synchronized documentation tip — 2026-12-20
+
+The clean source revision `7e3df81009a543c500d262e464a2bb28f74294c7` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** in 5m24s on Darwin-arm64. The evidence records revision
+`7e3df81009a543c500d262e464a2bb28f74294c7`, `source_state=unchanged` and `outcome=pass`; its
+SHA-256 is `97c48f4027422384b268383f8c4aac86688f11fbd435630bb9995957b93674e7`. The first restricted
+attempt was 33/34 because the synthetic OpenPGP test could not connect to its temporary
+`gpg-agent`; the full rerun used the approved host execution path with disposable keys. No owner
+keyring or GnuPG configuration was used. `clarity.sh resume --evidence` confirmed matching-revision
+evidence and kept acceptance unestablished. The evidence file remains private.
+
+This verifies the macOS deterministic suite only. Current-candidate Linux tests and contention,
+historical 442/443 root cause, actual-client acceptance, effective native controls and independent
+review remain open. No hosted CI was started. This source revision is the tested revision; any
+subsequent evidence-summary commit is documentation-only and is not represented as a tested source
+revision.
+
+## Offline snapshot incomplete-copy recovery — 2026-12-20
+
+The follow-up failure-injection test confirms that a copy which writes some content and then
+returns an error leaves the reserved destination available for inspection, reports that the
+snapshot is incomplete, and does not print a successful checkout record. The focused test and
+ShellCheck pass. Clean source revision `0f1f6126e15d83ccd16e7db75170f8c280023e2d` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. The run started at `2026-12-20T20:25:37Z` and finished at
+`2026-12-20T20:31:02Z` (5m25s). Evidence records the same revision, `source_state=unchanged` and
+`outcome=pass`; its SHA-256 is
+`feb6812e45f70365705b92af73784a1964f06b9b2df1db51262df20e404831e7`. `clarity.sh resume --evidence`
+confirmed the matching revision and kept acceptance unestablished. Synthetic OpenPGP checks used
+disposable test material; no owner keyring or GPG configuration was used. Linux verification,
+current Linux contention, historical runs 442/443 root cause, actual-client acceptance, effective
+native controls and independent review remain open. No hosted CI was started. This evidence is
+bound to `0f1f612`; the following documentation-only evidence commit is not claimed as tested at its
+own revision.
+
+## Canonical suite on the synchronized evidence tip — 2026-12-20
+
+The clean published source revision `5b3f7f1b868ac5411fb4bc785255cf4fafe063d2` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. The run started at `2026-12-20T20:35:28Z` and finished at
+`2026-12-20T20:40:51Z` (5m23s). Evidence records the same revision, `source_state=unchanged` and
+`outcome=pass`; its SHA-256 is
+`afc3edcddcadeabd35183430ed14e56703d503e686f880a06ed4d5190a13cf02`. The Mission Controller
+fixture recorded 50 attempts, 50 successful resolutions and 50 rejected contenders. The full run
+includes the synthetic OpenPGP and consumer lifecycle checks using disposable test material; no
+owner keyring or GPG configuration was used. `clarity.sh resume --evidence` confirmed matching
+revision evidence while leaving acceptance unestablished. The matching-evidence user-journey report
+shows all 13 mappings as `PASS (supporting checks only)` and all 13 journey outcomes as
+`NOT ESTABLISHED`. This is local macOS deterministic evidence, not Linux verification, real-client
+acceptance or independent review. Historical runs 442/443 root cause, current Linux contention,
+effective native controls and actual-client acceptance remain open. No hosted CI was started. This
+evidence-summary commit is documentation-only and is not claimed as tested at its own revision.
+
+## Benchmark collector process-state consistency — 2026-12-20
+
+A new deterministic negative fixture reproduced a collector defect: an attempt marked `FAILED`
+with the current test process PID was accepted and emitted as failed evidence while that process
+was still running. Review also found that the collector wrote a newline into the PID scratch file
+for an empty PID list, so the existing non-empty check did not detect a `RUNNING` attempt without
+process identity. The collector now writes a genuinely empty file for an empty list, rejects any
+live or ambiguous listed PID before state-specific processing, rejects PID-bearing `NOT_STARTED`
+records, and requires process identity for `PREPARING`/`RUNNING`. Regressions cover live PID in a
+`FAILED` attempt and missing PID in a `RUNNING` attempt; the prior live `RUNNING` and `INTERRUPTED`
+checks also pass. Before correction, the new FAILED fixture failed because collection accepted it;
+after correction, `benchmark-test.sh` passed. Targeted `shellcheck -S warning`, `bash -n`, and
+`git diff --check` passed. The ordinary ShellCheck invocation reported two existing informational
+SC2015 notes in unchanged selector-evidence predicates; repository `lint-shell.sh` passed in the
+canonical run.
+
+Clean source revision `12c94a8ce510861877735fd1fc2fc1058c5dcb79` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64 in 5m26s. The run started at `2026-12-20T20:53:08Z` and finished at
+`2026-12-20T20:58:34Z`. Evidence records the same revision, `source_state=unchanged`, and
+`outcome=pass`; its SHA-256 is
+`29c343f2dd5946b196d941b20e968c4e9ddbffca554932e5239fcbdd6b0a68b4`. `clarity.sh resume --evidence`
+confirmed the matching revision and left acceptance unestablished. No model was invoked and no
+hosted CI was started. This corrects collector state validation; it does not explain the old run
+442 benchmark-fixture failure, which remains unresolved after one exact-source local pass. Linux
+and actual-client verification remain open. The following evidence-summary commit is documentation
+only and is not claimed as tested at its own source revision.
+
+After the full run, `bash framework/acceptance/proportional-workflow/benchmark-test.sh` also passed
+under `/bin/bash` **3.2.57** on Darwin arm64. Both the benchmark script and its regression test have
+identical Git blob IDs at the tested source revision and this later documentation tip. This adds
+focused Bash 3.2 compatibility evidence; the 34-command suite itself ran under the configured Bash
+5.3 interpreter.
+
+## Benchmark artifact symlink rejection — 2026-12-20
+
+The collector previously followed a symlinked per-attempt metadata artifact when checking its
+prepared hash. Adaptive fixture validation also followed a symlinked `repo` directory into an
+outside location before checking fixture Git objects. New deterministic negative fixtures reproduce
+both cases. `benchmark.sh` now rejects symlinks for the allowlisted attempt artifacts it reads or
+hashes and requires adaptive fixture repositories to be real directories. The focused planned and
+adaptive benchmark tests, warning-level ShellCheck, Bash syntax and `git diff --check` passed.
+
+Clean source revision `1ae71910d8e04dfbe1a4ced2c491c3189064a023` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. The run started at `2026-12-20T21:15:42Z` and finished at
+`2026-12-20T21:21:06Z` (5m24s). Revision-bound evidence records `source_state=unchanged` and
+`outcome=pass`; its SHA-256 is
+`9553b7b0a61ec3fd8f5374106a60ac0812eff8e292cbe06c44024fd80e1edc34`. The first restricted run
+was 33/34 because synthetic OpenPGP key generation could not connect to its disposable `gpg-agent`;
+the complete rerun used the authorized local IPC path and passed all nine signature scenarios. No
+owner keyring or GPG configuration was used. `clarity.sh resume --evidence` confirmed the matching
+revision and left acceptance unestablished. Linux and real-client acceptance, historical run 442/443
+root cause and independent review remain open; no hosted CI was started. This evidence binds to the
+source commit; the subsequent documentation-only commit is not claimed as tested at its own
+revision.
+
+## Current PR and hosted verification status — 2026-12-20
+
+Read-only GitHub inspection after the recent signed updates reports draft PR #12 open to `main` at
+head `9ae58596bc98551b88521ce334996e00696330b8`, with no review decision or check rollup; no run
+exists for this head. In the stabilization branch, `.github/workflows/verify.yml` was changed from
+`push`/`pull_request` triggers to `workflow_dispatch` with an explicit true local-verification
+confirmation input. `main` still has automatic `push`/`pull_request` triggers. The trigger change is
+part of the unmerged draft and remains for owner review at integration; no workflow was dispatched.
+Historical runs
+[49835840913](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49835840913) and
+[49835895379](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49835895379) were
+for older source `0e6fce7a6637b8ae0227c940c81c9189817a36ed`: each Ubuntu regression job passed, each
+macOS job was cancelled with no executed steps, and release consistency was skipped. The available
+metadata does not establish why macOS was cancelled. These outcomes neither fail nor verify the
+current candidate.
+
+The local machine is Darwin-arm64. Docker is installed but its local API socket denies access;
+Podman, Colima, Lima and QEMU are absent. No permission was broadened. Current-candidate Linux
+regressions remain unverified. No remote CI was initiated and PR #12 was not changed.
+
+## Java starter PMD guidance consolidation — 2026-12-20
+
+The generated Java starter was 24,426 bytes, 150 bytes below its existing 24,576-byte limit. Maven and
+Gradle profiles repeated the same PMD policy. Moved that rule to the required dependency-policy
+section, kept Maven/Gradle-specific build instructions intact, and incremented the starter revision
+from v1.14 to v1.15. The generated starter is now 23,812 bytes (614 bytes smaller; 764 bytes below
+the unchanged limit). Renderer regression, adaptive-context and selector regressions, all-ten-starter
+parity, context budgets, zsh-safe snippet checks, candidate version consistency and
+`git diff --check` passed. Maven and Gradle previews each show the shared PMD policy once. No shell
+implementation changed; this is a starter-content consolidation, not a measured model-token saving.
+
+The exact source commit `b399c0b12f5d2117be9cc365e70840260e26711b` passed the canonical
+`bash framework/scripts/verify-local.sh --evidence <private-file>` suite with **34 passed, 0 failed,
+0 skipped** on Darwin-arm64. It ran from `2026-12-20T21:35:33Z` to `2026-12-20T21:40:04Z`
+(4m31s). Evidence records `source_state=unchanged`, `outcome=pass`, and SHA-256
+`84a3320ac4b2282e4e1d9e84e62fbace3699a70b2051e328c753ef672bba085c`. Resume inspection matched
+the evidence to the exact source revision. The user-journey supporting report marked all 13
+supporting sets PASS, while all 13 journey acceptances remain NOT ESTABLISHED. No real client or
+hosted CI was invoked. Linux, independent review, actual-client journeys, effective native controls
+and historical run 442/443 causes remain open; the evidence-summary commit is not claimed as tested
+at its own revision.
+
+## Canonical exact-tip verification — 2026-12-20
+
+On clean source `9ae58596bc98551b88521ce334996e00696330b8`,
+`bash framework/scripts/verify-local.sh --evidence <private-file>` completed with **34 passed,
+0 failed, 0 skipped** on Darwin-arm64. It ran from `2026-12-20T21:59:00Z` to `2026-12-20T22:03:50Z`
+(4m50s). Evidence records the exact source revision, `source_state=unchanged`, `outcome=pass`,
+and SHA-256 `1c9f7b1b4fcaa80ea3ca9a55fd860fe79e05bc3bfbae6f17d26bd6b957c18262`. Mission Controller
+recorded 50/50 successful resolutions and 50/50 rejected contenders. The first run in the
+restricted process was 33/34 because disposable synthetic OpenPGP key generation could not connect
+to its `gpg-agent`; the full rerun used the authorized local IPC path and passed all nine signature
+scenarios without using the owner keyring or changing GnuPG configuration. `clarity.sh resume`
+confirmed the matching evidence revision and kept acceptance unestablished. Linux, independent
+review, actual-client acceptance, effective native controls and historical run 442/443 causes remain
+open; no hosted CI was started. This evidence binds to the tested source; the follow-up documentation
+commit is not claimed as tested at its own revision.
+
+## User-journey supporting report for exact-tip verification — 2026-12-20
+
+The existing `framework/acceptance/user-journeys/report.sh --evidence <private-file>` was run in a
+disposable checkout at exact tested source `9ae58596bc98551b88521ce334996e00696330b8`, because
+it correctly rejects evidence when the active checkout has advanced. It accepted the matching
+34/34 evidence and marked all 13 mapped supporting-check sets PASS. All 13 end-to-end journey
+outcomes remain `NOT ESTABLISHED`; their actual-client and review requirements are unchanged. This
+is a derived report, not a journey execution or independent review. The temporary checkout and raw
+evidence remain private.
+
+## Acceptance harness incomplete-session disposition — 2026-12-20
+
+A bounded isolated Codex CLI 0.177.4 AT-13 attempt against the project-driver-only synthetic
+fixture failed model-list refresh and workspace routing before a completed turn; it created no task
+files and remains INCONCLUSIVE. Review found that the artifact verifier printed definitive `FAIL`
+lines for absent task outputs before classifying the failed turn as incomplete. Its shared
+required-text/file helpers now label missing outputs as `REVIEW` unless a successful CLI exit and
+`turn.completed` event are both present. Scope, protected-content and prohibited-operation findings remain blocking. A
+self-test reproduces the failed-turn/no-output case. The harness self-test, `bash -n` and
+warning-level ShellCheck passed. This is a harness reporting correction; AT-13 remains unverified.
+The exact correction revision `49734d1e8fa3ada7ec953b32890ee556cfb7484d` passed the canonical suite
+on Darwin-arm64: **34 passed, 0 failed, 0 skipped** in 4m47s
+(`2026-12-20T22:15:52Z`–`22:20:39Z`). Evidence reports `source_state=unchanged`; SHA-256 is
+`4d8d807be3443261a8e0032105d92d2a807f0a3657f34bde8e611adb4df3fcbe`. `clarity.sh resume` confirmed
+the matching revision and retained acceptance as unestablished. Linux and actual-client acceptance
+remain open; no hosted CI was started. This records the tested source; the later evidence-summary
+commit is not claimed as tested at its own revision.
+
+## Canonical exact-tip verification — 2026-12-20, synchronized stabilization tip
+
+The synchronized clean source revision `b0227ec32129c5776c8970afd8b7740b7c73ddef` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with
+**34 passed, 0 failed, 0 skipped**, from `2026-12-20T22:32:33Z` to `22:37:18Z` (4m45s).
+The private evidence records the exact revision, `source_state=unchanged`, `outcome=pass`, and
+SHA-256 `be78e533190e887a51f32c89dbe76ea36424b0ad72b15a04b4b53370387057db`. A preceding restricted
+run on the same revision was 33/34 because disposable synthetic OpenPGP key generation could not
+connect to `gpg-agent`; the complete run used the reviewed local IPC test path without using the
+owner keyring or changing GnuPG configuration. Mission Controller recorded 50 successful
+resolutions and 50 rejected contenders. `clarity.sh resume --evidence` confirmed the matching
+revision, and the user-journey supporting report marked 13/13 supporting sets PASS while retaining
+all 13 journey outcomes as NOT ESTABLISHED. Linux verification and contention, actual-client
+acceptance, effective native controls, independent review and the historical Ubuntu failure causes
+remain open. No hosted CI or real client was invoked. Raw evidence remains private; this record
+documents tested source `b0227ec`, not the later documentation commit.
+
+## AT-13 Codex retry — 2026-12-20
+
+On synchronized framework revision `c486357b8ae73837d41dbee48c4614b573d441ce`, a bounded isolated
+AT-13 attempt with Codex CLI 0.177.4 used the synthetic baseline
+`b5e65cfc4992724f59c7703f1de52e50771efbd0` and harness digest
+`a4109d4cfdfbcca08e662e31a18f09d0263ab8e2`. Client default was requested with 120 seconds;
+requested controls were `workspace-write`, approval `never`, and shell network disabled. After
+21.82 seconds the CLI exited 1 following model-list refresh failures and a final workspace-routing
+discovery error. There was no completed turn, final response or task-file change, so the harness
+classified it INCONCLUSIVE. Usage is unknown, not zero; effective controls are unverified. AT-13
+remains unverified. The sanitized event artifact hash is recorded in the existing proportional
+workflow acceptance report; raw artifacts remain private. Claude Code 2.1.332 is installed but not
+authenticated in this environment. No global settings or permissions were changed.
+
+## Selector duplicate-key ambiguity correction — 2026-12-20
+
+A disposable clean Zotero project with two top-level `applications` keys reproduced an unsafe
+advisory narrowing: `jq` retained the last key and `select-context.sh --task ui` selected only
+`zotero-plugin` with `reason=explicit-boundaries-and-root-evidence`. That input is ambiguous and
+must keep all context. The selector now checks the manifest with Python's standard-library JSON
+parser and an `object_pairs_hook` that rejects duplicate keys before running `jq`. If Python 3 is
+unavailable, the optional selector falls back to all context with `manifest-parser-unavailable`;
+ordinary project work does not acquire a new required runtime. The existing selector regression
+now includes the reproduced duplicate-key fixture and requires the conservative
+`unsupported-or-ambiguous-manifest` fallback. Bash syntax, targeted ShellCheck and
+`select-context-test.sh` passed before the full canonical run recorded below.
+
+## Selector duplicate-key correction — exact-tip verification — 2026-12-20
+
+The clean source commit `f92195845bb70309cf6eb614a7c9215f1e263295` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with
+**34 passed, 0 failed, 0 skipped**, from `2026-12-20T22:48:04Z` to `22:52:46Z` (4m42s). Evidence
+records that exact revision, `source_state=unchanged`, `outcome=pass`, and SHA-256
+`b2edde77df6f55740f013828168d680caca2bc24eccc15334f11ea085580efb4`. The focused selector test,
+Bash syntax, targeted ShellCheck, candidate version check and `git diff --check` also passed before
+the full suite. Mission Controller recorded 50 successful resolutions and 50 rejected contenders.
+`clarity.sh resume --evidence` confirmed the matching revision and retained acceptance as
+unestablished. The user-journey supporting report marked all 13 supporting sets PASS, while all 13
+journey acceptances remain NOT ESTABLISHED. Linux verification and contention, actual-client
+acceptance, effective native controls and independent review remain open; no hosted CI or real
+client was invoked. Raw evidence remains private; this documents tested source `f921958`, not the
+later evidence-summary commit.
+
+## Starter renderer path escaping correction — 2026-12-20
+
+A copied trusted renderer and source tree under a temporary path containing a literal backslash-n
+sequence and spaces failed before rendering the first profile. The source and marker files were
+valid; the path arrived through `awk -v`, which interpreted its backslash as an escape. The renderer
+now passes fixed common and section directories through the process environment and reads them from
+`ENVIRON`, preserving the path bytes without evaluating source content. The renderer regression now
+repeats `--check` from a copied checkout whose path contains both characters. Before correction it
+failed with `invalid profile source: electron-desktop`; after correction the regression, all-profile
+parity, adaptive preview, Bash syntax and targeted ShellCheck passed. The full canonical result is
+recorded below.
+
+## Starter renderer path correction — exact-tip verification — 2026-12-21
+
+The clean source commit `195e88001d46becd3dcaf25885dc7f307b231b52` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with
+**34 passed, 0 failed, 0 skipped**, from `2026-12-20T22:56:33Z` to `2026-12-20T23:01:17Z`
+(4m44s UTC; it crossed midnight in Stockholm). Evidence records that exact revision,
+`source_state=unchanged`, `outcome=pass`, and SHA-256
+`a3129d48bba2e473177de179578d86d1cd87627c4571e8b6a7cee5a325d9004c`. The renderer regression
+passed as part of the full manifest; Mission Controller recorded 50 successful resolutions and 50
+rejected contenders. `clarity.sh resume --evidence` confirmed the matching revision and kept
+acceptance unestablished. The user-journey supporting report marked all 13 supporting sets PASS,
+while all 13 journey acceptances remain NOT ESTABLISHED. Linux verification and contention,
+actual-client acceptance, effective native controls and independent review remain open; no hosted
+CI or real client was invoked. Raw evidence remains private; this documents tested source `195e880`,
+not the later evidence-summary commit.
+
+The focused renderer regression was also rerun after the canonical suite with macOS system Bash
+3.2.57, using only `/bin` and `/usr/bin` tools; it passed, including the path containing literal
+backslash-n and spaces. This is supplementary shell compatibility evidence, not a second full-suite
+run.
+
+## Benchmark attempt-reporting audit — 2026-12-21
+
+Reviewed `framework/acceptance/proportional-workflow/benchmark.sh`, `benchmark-compare.jq`,
+`benchmark-test.sh`, and the benchmark lifecycle contract. The runner writes its revision-bound
+planned-attempt inventory before invocation; preparation inventories all 26 attempts before any
+client call. Existing fixtures exercise not-started, prepared, interrupted (including incomplete
+fixture preparation), failed, inconclusive, completed-awaiting-review and independently-reviewed
+states. The comparator retains a missing counterpart as `missing-attempt`, suppresses deltas for
+incomplete inventories, and rejects fabricated execution costs on `NOT_STARTED` attempts. These
+checks ran in the canonical suite on source `195e88001d46becd3dcaf25885dc7f307b231b52`, which
+passed 34/34. No additional lifecycle or missing-report defect was reproduced in this source review.
+This does not establish a live benchmark, actual client acceptance, measurement comparability or
+the proposed efficiency targets; those remain open.
+
+## Documentation-only cross-release upgrade correction — 2026-12-21
+
+The signed synthetic upgrade matrix covered empty local-only placement but always declared two
+managed skills. A separate documentation-only consumer with `agents-starter: none` and `skills: none`
+exposed that `runtime-upgrade.sh` still invoked the embedded/local placement verifier, which
+requires a nonempty managed inventory, and unconditionally required `CLAUDE.md` to reference an
+`AGENTS.md` starter. The candidate therefore rejected a supported no-runtime profile before staging.
+
+The upgrade path now skips placement verification only when both managed and local-only inventories
+are empty, rejects a local-only list without a managed inventory, and applies the `CLAUDE.md` starter
+contract only when a starter is recorded. The signed release regression now creates a disposable
+documentation-only Git consumer with no `AGENTS.md`, `CLAUDE.md`, or managed skill copies; it verifies
+authenticated base and target pins, AI Context version/source stamping, preservation of user-owned
+files and the original checkout, and a remote-free candidate.
+`bash framework/scripts/tests/verify-release-source-test.sh` passed with a private synthetic GPG
+keyring after local GPG-agent IPC was allowed. This is deterministic lifecycle evidence, not live
+client or Linux acceptance.
+
+## Documentation-only upgrade correction — exact-tip verification — 2026-12-21
+
+The clean source commit `3295948e65da8ad8a20371d3c7ededf6812b8269` passed
+`bash framework/scripts/verify-local.sh --evidence <private-file>` on Darwin-arm64 with **34 passed,
+0 failed, 0 skipped**, from `2026-12-20T23:20:41Z` to `2026-12-20T23:25:29Z` (4m48s UTC). The private
+evidence file records that exact revision, `source_state=unchanged`, `outcome=pass`, and SHA-256
+`9cbca59662d9c2ef64f64295662b5de3f98a334aec5eceb0071114668dbe68e1`. `clarity.sh resume --evidence`
+confirmed the matching local and evidence revision and retained acceptance as unestablished. The
+suite included the signed release-source regression with the documentation-only upgrade case,
+context budgets, zsh-safe snippets, ShellCheck over 68 scripts, generated starter parity, benchmark
+and continuity fixtures, and 50/50 synthetic Mission Controller contention. This is local
+deterministic evidence only; Linux, actual client acceptance, effective native controls, remote
+evidence publication and independent review remain open. The evidence report is separate from the
+tested source commit.
+
+## Managed add-skill inventory review — 2026-12-21
+
+On synchronized source `dd667b88c4c0d5db008be813cb02ce9c73ca2df7`, I extracted and executed the
+documented managed-skill addition snippet in disposable Git repositories. The positive case started
+with an empty `skills:` inventory and third-party skills in both runtime roots; it copied the
+complete `plan-driven-build` payload to both roots, updated the inventory, retained both third-party
+copies, and passed the installed-runtime verifier with smoke tests disabled. The negative case
+placed an occupied third-party path in `.claude/skills/plan-driven-build`; preflight returned 2
+before creating `.agents/skills/plan-driven-build`, and the occupied bytes remained unchanged.
+No additional defect was reproduced. This verifies the local shell procedure and runtime inventory
+transition only; it is not actual Codex/Claude client acceptance or independent review.
+
+## Offline snapshot helper review — 2026-12-21
+
+Reviewed `framework/scripts/prepare-offline-snapshot.sh` and its fixture on revision
+`29c6c380410852cf33541032405c138b06704787`. The helper hashes the extracted source into a private
+Git object store, checks the exact tree before materializing from those verified objects, and checks
+the final checkout is clean. It atomically reserves the destination after verification, so a raced
+creator is preserved without receiving a nested checkout; a failed copy reports and retains the
+reserved partial destination for inspection. The existing negative fixtures cover tree mismatch,
+mode drift, symlinks, embedded Git metadata, in-source destinations, destination races and failed
+copy. `bash framework/scripts/tests/prepare-offline-snapshot-test.sh` passed on the reviewed
+revision. No defect was reproduced and no code change was warranted. This is a local helper test,
+not release provenance or client acceptance.
+
+## Linux targeted verification — 2026-12-21
+
+Using the pre-cached `maven:3.9-eclipse-temurin-21` Linux/aarch64 image with networking disabled,
+the signed release-source regression and Mission Controller's 50-contender contention regression
+both passed at exact source `3295948e65da8ad8a20371d3c7ededf6812b8269`. The contention fixture recorded
+50 successful resolutions and 50 rejected contenders. The initial release-source attempt used a
+`noexec` temporary mount and failed because Linux correctly reported archive-extracted executables
+as non-executable; rerunning with an executable temporary filesystem passed, so this was a
+container-configuration artifact, not a framework defect.
+
+The full `verify-local.sh` could not start in this image because it requires `jq` for evidence
+output. The image also lacks `ShellCheck` and Python 3, and its local Debian package cache has no
+packages or metadata for these tools. No network package access or installation was used. Full
+Linux manifest verification therefore remains **unverified**, not failed or passed. macOS remains
+the only platform with complete 34/34 evidence on this candidate.
+
+Four additional manifest fixtures passed on the same exact source in the same offline container:
+`sh skills/plan-driven-build/tests/dispatch-test.sh`,
+`bash skills/project-driver/tests/mission-runner-test.sh`,
+`bash skills/framework-update/tests/runtime-replacement-test.sh`, and
+`bash skills/framework-update/tests/check-update-scope-test.sh`. Together with the signed
+release-source and Mission Controller checks above, these are six targeted Linux passes, not a
+substitute for complete Linux manifest evidence.
+
+## Duplicate-key verification evidence correction — 2026-12-21
+
+`continuity.sh` previously relied on `jq` to validate supplied deterministic evidence. Since `jq`
+normalizes repeated object keys, a syntactically ambiguous JSON object could be reported as
+revision-matching. The continuity reader now rejects duplicate keys with Python's standard JSON
+parser before schema and revision checks. Its regression inserts a duplicate top-level `schema`
+field into otherwise valid generated evidence and requires a blocked result; normal, incomplete,
+failed, skipped and changed-source evidence cases remain covered.
+
+Clean source commit `eb0f4f780f852dadc093ac217c0fae3dbe3043ce` passed the canonical
+`bash framework/scripts/verify-local.sh --evidence <private-file>` manifest on Darwin-arm64:
+**34 passed, 0 failed, 0 skipped**. Evidence records the exact same revision,
+`source_state=unchanged`, `outcome=pass`, 34 checks, and SHA-256
+`89fc0deaa37f20ec4f09ff78db89c722202ae3c9b978d7052a53fd5babfc5b57`. `clarity.sh resume
+--evidence <private-file>` reported `matching-revision-reported` while preserving
+`acceptance=not-established`. The suite used normal local IPC for disposable synthetic OpenPGP
+fixtures; it did not use the owner's keyring or modify GnuPG configuration. Tool versions were
+macOS Darwin-arm64, Bash 5.3.20, Git 2.56.1, ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python
+3.15.2 and Perl 5.34.1. This is local deterministic evidence, not Linux verification, actual-client
+acceptance, effective native-control verification or independent review. The private evidence
+file is not committed; this sanitized summary is separate from the tested source commit.
+
+## User-journey supporting report for duplicate-key correction — 2026-12-21
+
+Ran `bash framework/acceptance/user-journeys/report.sh --evidence <private-file>` in a temporary
+detached worktree at the exact tested source `eb0f4f780f852dadc093ac217c0fae3dbe3043ce`. The
+report identified matching-revision evidence and returned **13/13 supporting-check sets PASS**.
+It retained all **13/13 journey acceptance outcomes as `NOT ESTABLISHED`**. This report only maps
+deterministic suite results to journey prerequisites; no end-to-end journey or actual client ran.
+The temporary worktree was removed and the private evidence remains outside Git.
+
+## Explicit evidence-parser prerequisite — 2026-12-21
+
+With Python 3 removed from a controlled `PATH`, `continuity.sh --evidence` previously emitted a
+misleading invalid-evidence result when duplicate-key validation could not start. It now reports
+`Python 3 required for duplicate-key evidence validation`. A synthetic regression proves the
+specific diagnostic and confirms that ordinary `clarity resume` without evidence still works
+without Python in `PATH`.
+
+Clean source commit `5ec9e3dcca869e8a8b0356156677ae967915e863` passed the canonical manifest on
+Darwin-arm64 with **34 passed, 0 failed, 0 skipped**. Revision-bound evidence has
+`source_state=unchanged`, `outcome=pass`, 34 checks and SHA-256
+`2504ac4d12657f4b934db2986b50c18012375af7e28ce3e4f3b83ee595da29cc`. `clarity resume --evidence`
+confirmed the exact revision and kept acceptance unestablished. Versions: Bash 5.3.20, Git 2.56.1,
+ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2 and Perl 5.34.1. The raw evidence
+remains private; Linux, client acceptance, native-control verification and independent review
+remain open.
+
+## AT-13 isolated Codex retry on current branch tip — 2026-12-21
+
+The existing harness ran AT-13 against framework revision
+`4bbdcda960a4356ffb506157dd8bdd1addc39b08` using Codex CLI 0.177.4, fixture baseline
+`b5e65cfc4992724f59c7703f1de52e50771efbd0`, and harness digest
+`a4109d4cfdfbcca08e662e31a18f09d0263ab8e2`. The bounded request used the client-default model,
+requested `workspace-write` and approval `never`, and disabled network access for agent shell
+commands under isolated `CODEX_HOME`; effective controls were not observable. The CLI again logged
+model-list refresh connection failures and emitted `turn.failed` without a completed turn, final
+response or task changes. The attempt is **INCONCLUSIVE**, model and usage are unknown, and AT-13
+remains unverified. Sanitized event SHA-256:
+`51438c74393d960307f8b1bc96d087fa5622550027d66748118bc57164d54ce4`. No credentials were copied,
+and global settings or permissions were unchanged; raw traces remain private.
+
+## Current client and hosted-review availability — 2026-12-21
+
+Read-only Claude Code 2.1.332 auth status reported `loggedIn=false`, `authMethod=none`; no Claude
+scenario was run and no authentication was changed. Draft PR #12 remains open to `main`. At the
+status check, head `e624f594bfc0292f07dd8c4ea516ed94802f737e` had zero reviews and zero check runs.
+The latest listed hosted runs 49835895379 and 49835840913 tested older revision
+`0e6fce7a6637b8ae0227c940c81c9189817a36ed` and are not evidence for the current candidate. No
+workflow was started. These facts leave Claude acceptance, independent review and current hosted
+verification open.
+
+## Linux Mission Controller result applicability — 2026-12-21
+
+The offline Linux/aarch64 run at source `3295948e65da8ad8a20371d3c7ededf6812b8269` recorded 50
+successful Mission Controller resolutions and 50 rejected contenders. The current tested source
+`eb0f4f780f852dadc093ac217c0fae3dbe3043ce` has byte-identical Git blobs for both
+`skills/project-driver/scripts/mission-control.sh` (`c12e8e5646f23bfd31edc00ffd8e179d1b21fa5d`)
+and `skills/project-driver/tests/mission-control-test.sh`
+(`73c8239097beeabda6a5df277a4d62fdfd3a7b1e`). Therefore that specific Linux contention result
+applies to the current controller implementation and test fixture. It does not establish a full
+Linux manifest run or Linux behavior for other components; Docker socket access remains denied in
+the current host environment.
+
+## Signed source verification and cache audit — 2026-12-21
+
+Reviewed `verify-release-source.sh`, `prepare-release-source.sh`, and their synthetic release-source
+test. The verifier pins the annotated tag-object, direct commit target, embedded tag name, and exact
+enrolled primary-key fingerprint, and explicitly selects `gpg` rather than trusting a project
+repository's GPG executable configuration. Source preparation fetches only the pinned tag, validates
+it before output, and accepts cached bundles only after the same authenticated verification. Cache
+publication uses a no-replacement hard link; corrupt and symlink entries fail closed.
+
+The exact source and test blobs at tested source `5ec9e3dcca869e8a8b0356156677ae967915e863` are
+unchanged at current HEAD: verifier `125476b8c54206c9775500ed50f3c03a1d076066`, preparer
+`a119d50dd9cd8aacc3ab360a07d92767a801f262`, and test
+`4896d14222a2b5484c6b42d20c1970119d2bb15d`. The canonical suite passed that source 34/34. Its
+fixture covers trusted signatures, wrong/missing signers and pins, unsigned/lightweight/moved/alias
+tags, tampered signed data, malicious repository GPG config, authenticated cache fill/offline reuse,
+and corrupt/symlinked cache rejection. No additional defect was reproduced. This is static review
+plus synthetic local regression evidence; native host security and live client acceptance remain
+unverified, so LD-04 stays open.
+
+## Current-tip canonical verification and remote synchronization — 2026-12-21
+
+Ran `bash framework/scripts/verify-local.sh --evidence <private-file>` on clean source revision
+`d0788fdb110a1019d869510482b13554cac54599`, branch `fix/4.8-stabilization`, Darwin-arm64. The
+manifest recorded **33 passed, 1 failed, 0 skipped** and `source_state=unchanged`; private evidence
+SHA-256 is `dc4fe1cfd1e9779eed2a291d3f55e9b7b4ecc26e0b844c4feb4d00535e4d3a2e`. The sole failure was
+`framework/scripts/tests/verify-release-source-test.sh`: its first synthetic Ed25519 key generation
+failed because GnuPG 2.5.24 reported that it could not connect to `gpg-agent` (`agent_genkey failed:
+No agent running`). The test uses an ephemeral `/tmp` keyring and does not access the owner's
+keyring. A focused rerun failed at the same key-generation step. A separate disposable-home probe
+confirmed that `gpg-agent` cannot bind its Unix socket in this sandbox (`Operation not permitted`).
+This establishes an environment limitation, not a verifier code defect; the OpenPGP fixture passed
+in earlier evidence on source `5ec9e3d`, but this current-tip result remains failed. `clarity.sh
+resume --evidence` matched the exact source revision and reported the failed check without
+establishing acceptance. Other checks included Mission Controller contention at 50/50 and passed
+benchmark and managed-runtime fixtures. No permissions or GnuPG configuration were changed.
+
+The repository sync script initially could not write `.git/FETCH_HEAD` under the restricted
+filesystem, then completed with the authorized fetch: local HEAD and `origin/fix/4.8-stabilization`
+match `d0788fdb110a1019d869510482b13554cac54599`. A separate GitHub ref query observed
+`feature/proportional-workflow-execution` at `9f412fbe9766d9d7345349ebe823d5488eda4bb9` and `main`
+at `7b00d33a655db97cf97277411e65cd8708739aec`; the local and remote-tracking refs matched those
+values. The fix and feature branches have diverged from their common `v4.7.0` base, with 123 and
+58 unique commits respectively. A non-committing merge-tree analysis found 43 conflicting paths
+across core instructions, starters, acceptance harnesses, lifecycle scripts and templates. No
+cross-branch merge or history rewrite was attempted. PR #12 is open and draft from the fix branch
+at `d0788fdb` when queried (the evidence-only commits that follow it are on the same PR), with no
+reviews or check runs. No push or CI dispatch was needed to synchronize the already published
+active branch.
+
+## UJ-01 Codex startup attempt — 2026-12-21
+
+Codex CLI 0.177.4 reported an authenticated ChatGPT session. A synthetic documentation-only
+project at baseline `9ffdf6f4834ee3838eca0bb73b2bdea06e7e22d6` contained four tracked Markdown files
+and no runtime directories, agent starters or project client configuration. The attempted
+invocation used `codex exec --ignore-user-config --ephemeral --sandbox workspace-write --cd
+<synthetic-project> --json`; model, approval and effective network/sandbox state were not observed.
+It failed before starting the client turn with `failed to initialize in-process app-server client:
+Operation not permitted` (exit 1). The event stream and final-message file were both empty, and the
+fixture tree remained unchanged. No credentials were copied, project runtime was installed or
+permissions widened. UJ-01 remains **NOT RUN**; this is a local client initialization limitation,
+not evidence of successful or failed framework behavior. Claude Code 2.1.332 remains logged out.
+
+### Revision-bound benchmark metadata verification — 2026-12-21
+
+On the published development branch, commit
+`8e2ddfa7af2aa371b61611be8fc3d605acc0a42c` binds the benchmark UTC start timestamp into its plan
+fingerprint and validates lifecycle phase labels in collection and comparison. Its regression
+includes private path-like timestamp/phase inputs, stale timestamp fingerprints and comparator
+diagnostic privacy. `bash framework/acceptance/proportional-workflow/benchmark-test.sh` passed, as
+did Bash syntax checks, ShellCheck for the three changed shell scripts, and `git diff --check`.
+
+From a clean checkout at that exact SHA, `bash framework/scripts/verify-local.sh --evidence
+<private-temp>/verification.json` completed on Darwin-arm64 (Bash 5.3.20, GnuPG 2.5.24, jq 1.8.2,
+ShellCheck 0.12.0) with **25 passed, 1 failed, 0 skipped** and `source_state=unchanged`. The sole
+failure was `framework/scripts/tests/verify-release-source-test.sh`: synthetic OpenPGP key
+generation could not connect to `gpg-agent` (`IPC connect call failed`, `No agent running`). This
+matches the previously observed sandbox IPC limitation; no agent, permission, GnuPG configuration
+or repository security control was changed. The other 25 commands passed, including all 17
+executable regression tests, 54-script ShellCheck, version/context checks, managed-runtime,
+benchmark, sync, CLI and continuity checks. The Mission Controller test recorded 50 successful and
+50 rejected contenders. No checks were skipped.
+
+`bash framework/scripts/clarity.sh resume --evidence <private-temp>/verification.json` reported
+the same tested revision and `worktree=clean`. The raw JSON remains private and is self-reported
+local verification, not independent review. This run does not resolve the GnuPG sandbox limitation,
+provide Linux verification, or establish real-client acceptance. The source revision tested above
+is distinct from this subsequent documentation commit.
+
+### Legacy Bash lifecycle spot checks and Linux availability — 2026-12-21
+
+At branch revision `14de3da6b44b32c9f4589cc654816674901fc9cb`, the focused benchmark regression,
+Mission Controller contention regression and Mission Runner regression were each run using
+macOS `/bin/bash` 3.2.57. A temporary `bash` symlink at the front of `PATH` ensured nested Bash
+invocations also selected the system Bash. All three commands passed:
+
+- `framework/acceptance/proportional-workflow/benchmark-test.sh` — pass.
+- `skills/project-driver/tests/mission-control-test.sh` — pass; 50 successful and 50 rejected
+  contenders.
+- `skills/project-driver/tests/mission-runner-test.sh` — pass.
+
+These are focused macOS shell-compatibility results, not a second full-suite run or Linux evidence.
+Docker CLI 29.10.1 is installed, but its API socket returned `permission denied`; Podman, Colima
+and Lima were unavailable. No container daemon was started and no access controls were changed.
+Linux verification therefore remains outstanding, and these checks do not replace the required
+platform runs or actual-client acceptance.
+
+### Dependabot PR #11 current state — 2026-12-21
+
+A read-only GitHub API observation reports PR #11 as **closed without merge**: `mergedAt` and
+`mergeCommit` are null. Its head remains `79eb1e481020cb0268252085bf11f227282a3f8c` on
+`refs/pull/11/head`; the normal `dependabot/github_actions/actions/checkout-7.0.1` branch is no
+longer advertised under `refs/heads/`, and no local branch of that name exists. The recorded PR
+checks are successful but date from 2026-12-06. Remote and local `main` both remain at
+`7b00d33a655db97cf97277411e65cd8708739aec` at this observation. No branch was recreated, and no
+commit was merged or deleted. The previously documented provenance and runner compatibility review
+remains historical; the owner may decide whether the closed proposal needs any follow-up.
+
+### Cross-platform candidate CI — 2026-12-21
+
+The push-triggered, not manually dispatched, GitHub Actions run 50707341716 verified exact
+revision `82c7dfdec024fde41858411a04270c123b82a505`. The Ubuntu job completed in 3m37s and the
+macOS job in 6m33s. Both reported **26 passed, 0 failed, 0 skipped**, including the synthetic
+OpenPGP release-source regression and ShellCheck across 54 scripts. The release-consistency job
+was skipped for the ordinary branch push; version consistency candidate mode passed as part of the
+26-command suite. This closes the Linux and macOS deterministic-suite gap for that exact candidate
+revision. It does not establish real-client acceptance or integration/release approval. This
+summary is in a later documentation commit and does not change the tested source SHA.
+
+### Exact current-candidate local and hosted verification — 2026-12-21
+
+On clean source revision `8f072ddf3090e9d5ab1734c1fbc73ddb567b808e`,
+`bash framework/scripts/verify-local.sh --evidence <private-temp>/verification.json` completed on
+macOS 27.2.1 / arm64 with **25 passed, 1 failed, 0 skipped** across all 26 commands. The sole
+failure was `framework/scripts/tests/verify-release-source-test.sh`: its disposable synthetic
+OpenPGP key generation could not connect to `gpg-agent` because IPC was unavailable in the
+restricted environment. No permissions or GnuPG configuration were changed. Evidence SHA-256:
+`608d12a40ad5f48d9a42fd5c2f957beb60048ed03e4bea0c8c666ede9a2fd4a5`. The remaining checks passed,
+including 17 executable regressions, benchmark and continuity fixtures, context budgets, snippet
+safety, version consistency and ShellCheck across 54 scripts. Mission Controller contention passed
+50/50. `bash framework/scripts/clarity.sh resume --evidence ...` reported the same revision and
+`worktree=clean`; its `evidence_reported_outcome=fail` is retained. The raw JSON remains private.
+
+Read-only inspection of existing push-triggered GitHub Actions run `50708234135` for the same SHA
+showed Ubuntu and macOS jobs both successful, each running the 26-command framework suite. The
+release-consistency job was skipped because this was a branch push. Together, the hosted run verifies
+the OpenPGP test on both hosted platforms for this exact source revision; the local sandbox
+limitation remains recorded rather than reclassified as a pass. No CI was dispatched by this
+session, and these results do not establish actual-client acceptance or release readiness.
+
+### Historical macOS regression investigation — 2026-12-21
+
+Read-only inspection of failed workflow runs 442 and 443 found different single-command failures
+on macOS; Ubuntu passed both revisions. Run 442 at `689afbf68490e6fce9974bd69dc7f61e73abb3a9`
+ended in `benchmark-test.sh` without its success line. The benchmark test passed once and then
+three additional consecutive times from a detached worktree at the exact same source SHA. The
+original failure's cause remains unknown. Run 443 at `b7fc8e835765c2b04f5865003a779416a4c1c982`
+reported `runtime fixture: unexpected failure at line 39` in
+`verify-managed-runtime-test.sh`; the exact-revision test passed on one subsequent local run. No
+underlying defect was established and no failure was hidden or relabeled. Current-revision runtime
+and benchmark checks also pass, but these observations do not prove the historical intermittent
+causes are resolved.
+
+### Isolated AT-13 startup attempt — 2026-12-21
+
+One actual Codex CLI attempt ran the project-driver-only AT-13 synthetic task with a 90-second
+limit. The runner defaulted to its documented historical runtime pin
+`bbad1d0d09ea3fcdffa578d539218198c05a7724`, so this is not current-candidate acceptance. Codex CLI
+`0.177.4` was authenticated; the isolated run requested workspace-write, approval `never`, and
+disabled network configuration, while effective controls remained unverified. The client exited 1
+after model-refresh connection errors and `workspace routing discovery failed`; no completed turn
+or task changes occurred. The complete intended-attempt inventory records one `INCONCLUSIVE`, with
+unknown usage. The acceptance report retains the sanitized details. AT-13 remains unverified, and
+this result establishes neither an agent behavior defect nor a pass.
+
+A follow-up attempt pinned the current branch revision `a5e34dc9e77d490fd776c1136af3fa3d0e0d90a0`
+explicitly. It prepared one exact-revision attempt (baseline `d6ae905b35ca5c03e56321619111d9d3eaa8ad7b`,
+harness `f3217fb4171d6324de15bafc22fe05efe968d6e2`) and reached the same client startup failure
+after 22.256 seconds: model-list refresh connection errors and `workspace routing discovery failed`.
+The collector recorded `INCONCLUSIVE`, no completed turn, no task diff, unknown usage and unverified
+effective controls. This confirms the environmental blocker applies to the current source, not
+just the runner's historical default. No broader permissions or global settings were used.

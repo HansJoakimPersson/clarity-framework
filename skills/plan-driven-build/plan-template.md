@@ -89,7 +89,9 @@
 > framework's canonical names to them. Cite `path` for a small whole file or `path#heading text`
 > for one section — the heading as written, without backticks even when the heading has them; an
 > ID in the heading (`#FR-017`, `#ADR-012`) is enough. Whole files over 24 KiB, directories, and
-> anything under `docs/archive/` are rejected automatically.
+> anything under `docs/archive/` are rejected automatically. Use Git-tracked Markdown documents;
+> hidden paths, untracked files and ambiguous heading selectors are rejected. Stage new documents
+> before packing, after reviewing them for sensitive information.
 
 | Reference | Why |
 | --- | --- |
@@ -201,7 +203,8 @@ Answer before deleting the plan. “Nothing” is valid; no answer is not.
 - [ ] Are the stories in **Delivers** set to their new status, with the traceability table in the
       requirements document (§5) updated to the test cases that prove them? Use `Done` only for a
       story run on real input with a recorded result; otherwise it is `Built`.
-- [ ] Does `Current status` in `docs/00-ai-context.md` still describe the project? Change it, or
+- [ ] Does `Current status` in `docs/00-ai-context.md` still identify the next unmet acceptance
+      criterion, concrete action and any material blocker? Change it, or
       state that it was checked and is unchanged.
 - [ ] Which build decisions belong in the architecture document (`docs/03-sad.md`)?
 - [ ] What belongs in change management (`docs/08-change-management.md`)?

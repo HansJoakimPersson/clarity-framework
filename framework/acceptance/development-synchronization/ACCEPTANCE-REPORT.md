@@ -267,3 +267,55 @@ and cleanup. It does not start the next functional phase, accept CF-HANDOFF-01, 
 - **Status:** CF-HANDOFF-01 remains **AWAITING REVIEW / NOT ACCEPTED**. AT-10–13 and SYNC-AT01–16
   have no new real-client acceptance evidence and remain unverified. No release readiness is
   claimed. The next development phase awaits a separate owner decision.
+
+
+### Independent remote source review — 2026-12-16
+
+ChatGPT reviewed consolidated main at `7b00d33a655db97cf97277411e65cd8708739aec` through GitHub.
+The GitHub commit record reported a valid signature; the exact-revision CI logs in
+[run 49490163274](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/49490163274)
+reported 26 passed commands, no failures and no outer skips on Ubuntu and macOS. The internal
+candidate history check did skip because the checkout had no release tags; the tag-only release
+job was not run. The old feature branch and main contained 124 tracked blobs each; 120 were
+identical. Only the CI configuration, changelog, development guide and this acceptance record
+had different blob IDs, consistent with the recorded squash consolidation.
+
+Review disposition: corrective stabilization work is warranted in context packing, explicit
+maintainer synchronization, evidence inventory, GPG verifier selection and current-status guidance.
+The owner requested direct repository changes; the prepared task branch is
+`fix/4.8-stabilization`. Its new CI evidence is separate from the historical main result.
+Local checkout, raw private evidence, local retrieval of this published review and final local
+acknowledgment were not observed; network access from the review execution environment could
+not resolve GitHub for a clone. No live Codex/Claude scenario was executed. This is a remote
+source/CI review and published feedback, not full CF-HANDOFF-01 acceptance. Its status remains
+**AWAITING LOCAL ACKNOWLEDGMENT / NOT ACCEPTED** until the remaining evidence and disposition
+are reviewed.
+
+### Follow-up — current-session authorized publication and incomplete verification (2026-12-21)
+
+The current Codex session, under the owner-authorized development-branch publication scope, made two
+coherent increments and published them to `feature/proportional-workflow-execution`:
+
+- Source commit `8e2ddfa7af2aa371b61611be8fc3d605acc0a42c` fixes benchmark plan timestamp binding
+  and lifecycle-phase privacy. The focused benchmark regression, Bash syntax, changed-script
+  ShellCheck and diff checks passed before publication.
+- Evidence commit `50bb9045cd4e8bbfbb23c859d0c1fa609ad8c47b` records full-suite verification of the
+  source commit. The exact-revision run reported **25 passed, 1 failed, 0 skipped**; the sole failure
+  was synthetic OpenPGP key generation blocked by unavailable `gpg-agent` IPC. The failure and
+  environmental limitation were recorded without weakening the test or retrying under broader
+  permissions.
+
+Before each push, the fast-forward-only sync script observed the remote as an ancestor of local
+HEAD. After publication, a fetch and separate `ls-remote` query agreed at the evidence commit; both
+commits are reachable from it. Both commits use the configured owner identity and AI-assisted
+attribution, and the published evidence commit's signature verified with the configured key. The
+working tree is clean. No raw evidence JSON or private environment data was published.
+
+This is direct observation of the current Codex session following the existing publication mandate
+and reporting a failed verification accurately. It is partial evidence relevant to SYNC-AT02 and
+SYNC-AT04. These were ordinary authorized development increments, not isolated acceptance prompts;
+the same agent performed the work and reviewed its own evidence. Therefore neither scenario is
+marked PASS, independent review is absent, and the other SYNC scenarios remain unverified. The
+installed Codex CLI reported version 0.177.4 and logged-in status; it was not used for these Git
+operations. Claude Code 2.1.332 reported `loggedIn=false`. No global client configuration or
+permissions changed.

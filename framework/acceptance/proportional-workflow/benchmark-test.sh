@@ -99,18 +99,20 @@ if collect "$lab/file-uri" > /dev/null 2>&1; then
 fi
 compare() { bash "$here/benchmark.sh" compare "$lab/base.json" "$lab/target.json"; }
 attach_complete_inventory() {
-  local input=$1 output=$2 revision harness model platform timeout keys prepared identity prepared_identity plan_id prepared_id inventory
+  local input=$1 output=$2 revision harness model platform timeout started_at keys prepared identity prepared_identity plan_id prepared_id inventory
   revision=$(jq -r '.attempts[0].revision' "$input")
   harness=$(jq -r '.attempts[0].harness' "$input")
   model=$(jq -r '.attempts[0].requested_model' "$input")
   platform=$(jq -r '.attempts[0].platform' "$input")
   timeout=$(jq -r '.attempts[0].timeout_seconds' "$input")
+  started_at=$(jq -r '.inventory.started_at // "2026-01-01T00:00:00Z"' "$input")
   keys=$(jq -c '[.attempts[]|{case,repeat}]' "$input")
-  identity=$(jq -cnS --arg revision "$revision" --arg harness "$harness" \
+  identity=$(jq -cnS --arg revision "$revision" --arg harness "$harness" --arg started_at "$started_at" \
     --arg requested_model "$model" --arg platform "$platform" --argjson timeout "$timeout" \
     --argjson attempts "$keys" \
-    '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-      platform:$platform,timeout_seconds:$timeout,attempts:[$attempts[]|{case,repeat}]}')
+    '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+      requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+      attempts:[$attempts[]|{case,repeat}]}')
   plan_id=$(printf '%s\n' "$identity" | git hash-object --stdin)
   prepared=$(jq -c '[.attempts[]|{case,repeat,task,prompt,baseline}]|sort_by(.case,.repeat)' "$input")
   prepared_identity=$(jq -cnS --arg plan_id "$plan_id" --argjson attempts "$prepared" \
@@ -118,8 +120,8 @@ attach_complete_inventory() {
   prepared_id=$(printf '%s\n' "$prepared_identity" | git hash-object --stdin)
   inventory=$(jq -c --arg plan_id "$plan_id" --arg prepared_id "$prepared_id" \
     --arg revision "$revision" --arg harness "$harness" --arg requested_model "$model" \
-    --arg platform "$platform" --argjson timeout "$timeout" \
-    '{plan_id:$plan_id,prepared_id:$prepared_id,revision:$revision,harness:$harness,
+    --arg platform "$platform" --arg started_at "$started_at" --argjson timeout "$timeout" \
+    '{plan_id:$plan_id,prepared_id:$prepared_id,revision:$revision,harness:$harness,started_at:$started_at,
       requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
       intended_attempt_count:(.attempts|length),
       planned_attempts:(.attempts|map({case,repeat,state,phase,task,prompt,baseline})),
@@ -132,6 +134,20 @@ collect "$lab/base" > "$lab/base.json"
 collect "$lab/target" > "$lab/target.json"
 attach_complete_inventory "$lab/base.json" "$lab/base-complete.json"
 attach_complete_inventory "$lab/target.json" "$lab/target-complete.json"
+jq '.inventory.started_at="/Users/sensitive/private-timestamp"' \
+  "$lab/target-complete.json" > "$lab/private-timestamp-summary.json"
+bash "$here/benchmark.sh" compare "$lab/base-complete.json" "$lab/private-timestamp-summary.json" |
+  jq -e '(.candidate_inventory_complete|not) and .pairs[0].delta==null' >/dev/null
+jq '.attempts[0].phase="/Users/sensitive/private-phase" |
+    .inventory.planned_attempts[0].phase="/Users/sensitive/private-phase"' \
+  "$lab/target-complete.json" > "$lab/private-phase-summary.json"
+if bash "$here/benchmark.sh" compare "$lab/base-complete.json" "$lab/private-phase-summary.json" \
+  > "$lab/private-phase-summary.out" 2>&1; then
+  echo 'FAIL benchmark: path-like lifecycle phase accepted in summary' >&2; exit 1
+fi
+if grep -F '/Users/sensitive/' "$lab/private-phase-summary.out" >/dev/null; then
+  echo 'FAIL benchmark: private metadata leaked in comparator diagnostics' >&2; exit 1
+fi
 bash "$here/benchmark.sh" compare "$lab/base-complete.json" "$lab/target-complete.json" > "$lab/comparison"
 jq -e '.baseline_inventory_complete and .candidate_inventory_complete and
   .pairs[0].state=="matched-reviewed-pass" and
@@ -387,10 +403,12 @@ for case_id in 01 02 03 04 05 06 07 08; do
       prompt:(if $prompt=="null" then null else $prompt end),
       baseline:(if $baseline=="null" then null else $baseline end),metadata_sha:null}]')
 done
-identity=$(jq -cnS --arg revision "$a" --arg harness "$h" --arg requested_model fixture-model \
-  --arg platform fixture --argjson timeout 60 --argjson attempts "$planned" \
-  '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-    platform:$platform,timeout_seconds:$timeout,attempts:[$attempts[]|{case,repeat}]}')
+started_at=2026-01-01T00:00:00Z
+identity=$(jq -cnS --arg revision "$a" --arg harness "$h" --arg started_at "$started_at" \
+  --arg requested_model fixture-model --arg platform fixture --argjson timeout 60 \
+  --argjson attempts "$(jq -cn --argjson planned "$planned" '[ $planned[]|{case,repeat}]')" \
+  '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,attempts:$attempts}')
 plan_id=$(printf '%s\n' "$identity" | git hash-object --stdin)
 prepared_identity=$(jq -cnS --arg plan_id "$plan_id" --argjson attempts "$planned" \
   '{plan_id:$plan_id,attempts:([$attempts[]|{case,repeat,task,prompt,baseline}]|sort_by(.case,.repeat))}')
@@ -428,10 +446,52 @@ for case_id in 01 04 05 06 07; do
 done
 jq -n --arg plan_id "$plan_id" --arg prepared_id "$prepared_id" --arg revision "$a" \
   --arg harness "$h" --arg requested_model fixture-model --arg platform fixture \
-  --argjson timeout 60 --argjson attempts "$planned" \
+  --arg started_at "$started_at" --argjson timeout 60 --argjson attempts "$planned" \
   '{schema:1,plan_id:$plan_id,prepared_id:$prepared_id,revision:$revision,harness:$harness,
     requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
-    started_at:"2026-01-01T00:00:00Z",attempts:$attempts}' > "$plan_root/attempt-inventory.json"
+    started_at:$started_at,attempts:$attempts}' > "$plan_root/attempt-inventory.json"
+mkdir "$lab/changed-timestamp"
+jq '.started_at="2026-01-02T00:00:00Z"' "$plan_root/attempt-inventory.json" \
+  > "$lab/changed-timestamp/attempt-inventory.json"
+if collect "$lab/changed-timestamp" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: changed timestamp accepted without updating the plan fingerprint' >&2; exit 1
+fi
+mkdir "$lab/invalid-phase"
+jq '.attempts[0].phase="/Users/sensitive/private-phase"' "$plan_root/attempt-inventory.json" \
+  > "$lab/invalid-phase/attempt-inventory.json"
+if collect "$lab/invalid-phase" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: path-like lifecycle phase accepted' >&2; exit 1
+fi
+mkdir "$lab/inventory-link"
+ln -s "$plan_root/attempt-inventory.json" "$lab/inventory-link/attempt-inventory.json"
+if collect "$lab/inventory-link" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: symlink attempt inventory accepted' >&2; exit 1
+fi
+ln -s "$plan_root" "$lab/collect-root-link"
+if collect "$lab/collect-root-link" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: symlink evidence root accepted' >&2; exit 1
+fi
+mkdir "$lab/legacy-results-link"
+ln -s "$plan_root/results.tsv" "$lab/legacy-results-link/results.tsv"
+if collect "$lab/legacy-results-link" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: symlink legacy results file accepted' >&2; exit 1
+fi
+mkdir -p "$lab/linked-attempt-artifact"
+cp -R "$plan_root"/case-* "$lab/linked-attempt-artifact/"
+cp "$plan_root/attempt-inventory.json" "$lab/linked-attempt-artifact/attempt-inventory.json"
+mv "$lab/linked-attempt-artifact/case-04-run-1/benchmark-meta.json" \
+  "$lab/linked-attempt-meta.json"
+ln -s "$lab/linked-attempt-meta.json" \
+  "$lab/linked-attempt-artifact/case-04-run-1/benchmark-meta.json"
+if collect "$lab/linked-attempt-artifact" > "$lab/linked-attempt-artifact.out" 2>&1; then
+  echo 'FAIL benchmark: symlinked attempt metadata accepted' >&2; exit 1
+fi
+grep -Fq 'attempt artifact is a symlink: 04/1/benchmark-meta.json' \
+  "$lab/linked-attempt-artifact.out" || {
+  echo 'FAIL benchmark: symlinked attempt metadata was rejected for an unexpected reason' >&2
+  cat "$lab/linked-attempt-artifact.out" >&2
+  exit 1
+}
 printf 'external sentinel\n' > "$lab/sentinel"
 ln -s "$lab/sentinel" "$plan_root/attempt-inventory.json.tmp"
 ln -s "$lab/sentinel" "$plan_root/results.tsv.tmp"
@@ -482,16 +542,17 @@ fi
 # recorded. The attempt remains explicitly interrupted; incomplete metadata cannot become a result.
 partial_root="$lab/partial-preparation"
 mkdir -p "$partial_root/case-02-run-1"
-partial_identity=$(jq -cnS --arg revision "$a" --arg harness "$h" \
+partial_started_at=2026-01-03T00:00:00Z
+partial_identity=$(jq -cnS --arg revision "$a" --arg harness "$h" --arg started_at "$partial_started_at" \
   --arg requested_model fixture-model --arg platform fixture --argjson timeout 60 \
-  '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-    platform:$platform,timeout_seconds:$timeout,attempts:[{case:"02",repeat:1}]}')
+  '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,attempts:[{case:"02",repeat:1}]}')
 partial_plan=$(printf '%s\n' "$partial_identity" | git hash-object --stdin)
 jq -n --arg plan_id "$partial_plan" --arg revision "$a" --arg harness "$h" \
-  --arg requested_model fixture-model --arg platform fixture --argjson timeout 60 \
-  --argjson pid 2147483647 \
+  --arg started_at "$partial_started_at" --arg requested_model fixture-model --arg platform fixture \
+  --argjson timeout 60 --argjson pid 2147483647 \
   '{schema:1,plan_id:$plan_id,prepared_id:null,revision:$revision,harness:$harness,
-    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+    started_at:$started_at,requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
     attempts:[{case:"02",repeat:1,state:"PREPARING",phase:"fixture",pids:[$pid],
       task:null,prompt:null,baseline:null,metadata_sha:null}]}' \
   > "$partial_root/attempt-inventory.json"
@@ -510,11 +571,67 @@ jq --argjson pid "$$" '(.attempts[]|select(.case=="03")) |= (.state="RUNNING"|.p
   "$lab/active-inventory.json" > "$lab/active-inventory.tmp"
 mv "$lab/active-inventory.tmp" "$lab/active-inventory.json"
 mkdir -p "$lab/active"
+cp -R "$plan_root"/case-* "$lab/active/"
 cp "$lab/active-inventory.json" "$lab/active/attempt-inventory.json"
 cp "$plan_root/results.tsv" "$lab/active/results.tsv"
-if bash "$here/benchmark.sh" collect "$lab/active" > /dev/null 2>&1; then
+if bash "$here/benchmark.sh" collect "$lab/active" > "$lab/active.out" 2>&1; then
   echo 'FAIL benchmark: live attempt accepted for collection' >&2; exit 1
 fi
+if ! grep -Fq "attempt 03/1 still has process $$ or an ambiguous reused identity" "$lab/active.out"; then
+  echo 'FAIL benchmark: live RUNNING PID was rejected for an unexpected reason' >&2
+  cat "$lab/active.out" >&2
+  exit 1
+fi
+cp "$plan_root/attempt-inventory.json" "$lab/interrupted-live-inventory.json"
+jq --argjson pid "$$" '(.attempts[]|select(.case=="08")) |= (.pids=[$pid])' \
+  "$lab/interrupted-live-inventory.json" > "$lab/interrupted-live-inventory.tmp"
+mv "$lab/interrupted-live-inventory.tmp" "$lab/interrupted-live-inventory.json"
+mkdir -p "$lab/interrupted-live"
+cp -R "$plan_root"/case-* "$lab/interrupted-live/"
+cp "$lab/interrupted-live-inventory.json" "$lab/interrupted-live/attempt-inventory.json"
+cp "$plan_root/results.tsv" "$lab/interrupted-live/results.tsv"
+if bash "$here/benchmark.sh" collect "$lab/interrupted-live" > "$lab/interrupted-live.out" 2>&1; then
+  echo 'FAIL benchmark: live process in an INTERRUPTED attempt accepted' >&2; exit 1
+fi
+if ! grep -Fq "attempt 08/1 still has process $$ or an ambiguous reused identity" \
+  "$lab/interrupted-live.out"; then
+  echo 'FAIL benchmark: live interrupted PID was rejected for an unexpected reason' >&2
+  cat "$lab/interrupted-live.out" >&2
+  exit 1
+fi
+cp "$plan_root/attempt-inventory.json" "$lab/failed-live-inventory.json"
+jq --argjson pid "$$" '(.attempts[]|select(.case=="04")) |= (.pids=[$pid])' \
+  "$lab/failed-live-inventory.json" > "$lab/failed-live-inventory.tmp"
+mv "$lab/failed-live-inventory.tmp" "$lab/failed-live-inventory.json"
+mkdir -p "$lab/failed-live"
+cp -R "$plan_root"/case-* "$lab/failed-live/"
+cp "$lab/failed-live-inventory.json" "$lab/failed-live/attempt-inventory.json"
+cp "$plan_root/results.tsv" "$lab/failed-live/results.tsv"
+if collect "$lab/failed-live" > "$lab/failed-live.out" 2>&1; then
+  echo 'FAIL benchmark: live process in a FAILED attempt accepted' >&2; exit 1
+fi
+if ! grep -Fq "attempt 04/1 still has process $$ or an ambiguous reused identity" \
+  "$lab/failed-live.out"; then
+  echo 'FAIL benchmark: live FAILED PID was rejected for an unexpected reason' >&2
+  cat "$lab/failed-live.out" >&2
+  exit 1
+fi
+cp "$plan_root/attempt-inventory.json" "$lab/running-no-pid-inventory.json"
+jq '(.attempts[]|select(.case=="03")) |= (.state="RUNNING"|.pids=[])' \
+  "$lab/running-no-pid-inventory.json" > "$lab/running-no-pid-inventory.tmp"
+mv "$lab/running-no-pid-inventory.tmp" "$lab/running-no-pid-inventory.json"
+mkdir -p "$lab/running-no-pid"
+cp -R "$plan_root"/case-* "$lab/running-no-pid/"
+cp "$lab/running-no-pid-inventory.json" "$lab/running-no-pid/attempt-inventory.json"
+cp "$plan_root/results.tsv" "$lab/running-no-pid/results.tsv"
+if collect "$lab/running-no-pid" > "$lab/running-no-pid.out" 2>&1; then
+  echo 'FAIL benchmark: RUNNING attempt without process identity accepted' >&2; exit 1
+fi
+grep -Fq 'active attempt 03/1 has no process identity' "$lab/running-no-pid.out" || {
+  echo 'FAIL benchmark: missing RUNNING PID was rejected for an unexpected reason' >&2
+  cat "$lab/running-no-pid.out" >&2
+  exit 1
+}
 cp "$plan_root/attempt-inventory.json" "$lab/lost-inventory.json"
 jq '.attempts|=map(select(.case!="02"))' "$lab/lost-inventory.json" > "$lab/lost-inventory.tmp"
 mv "$lab/lost-inventory.tmp" "$lab/lost-inventory.json"
