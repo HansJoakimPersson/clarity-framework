@@ -24,6 +24,9 @@ tag, so an untagged heading is not an installable stable release.
   does not replace the 34/34 result recorded for source `5ec9e3d` or establish this revision as fully
   verified. A non-committing analysis of the divergent fix and feature branches found 43 conflict
   paths; they remain separate pending deliberate integration.
+- **Client acceptance:** An isolated Codex 0.177.4 UJ-01 startup attempt failed before turn creation
+  because the in-process app-server client was denied by the sandbox. The synthetic fixture remained
+  unchanged; UJ-01 remains NOT RUN and no permissions were widened.
 - **Selector safety:** Inspect Git-ignored nested technology manifests before narrowing starter
   context. Ignore package manifests inside `node_modules` so dependency trees do not force fallback.
 - **Selector safety:** Reject duplicate JSON object keys in a Zotero manifest before using `jq`;

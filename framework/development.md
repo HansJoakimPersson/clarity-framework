@@ -2447,3 +2447,16 @@ cross-branch merge or history rewrite was attempted. PR #12 is open and draft fr
 at `d0788fdb` when queried (the evidence-only commits that follow it are on the same PR), with no
 reviews or check runs. No push or CI dispatch was needed to synchronize the already published
 active branch.
+
+## UJ-01 Codex startup attempt — 2026-12-21
+
+Codex CLI 0.177.4 reported an authenticated ChatGPT session. A synthetic documentation-only
+project at baseline `9ffdf6f4834ee3838eca0bb73b2bdea06e7e22d6` contained four tracked Markdown files
+and no runtime directories, agent starters or project client configuration. The attempted
+invocation used `codex exec --ignore-user-config --ephemeral --sandbox workspace-write --cd
+<synthetic-project> --json`; model, approval and effective network/sandbox state were not observed.
+It failed before starting the client turn with `failed to initialize in-process app-server client:
+Operation not permitted` (exit 1). The event stream and final-message file were both empty, and the
+fixture tree remained unchanged. No credentials were copied, project runtime was installed or
+permissions widened. UJ-01 remains **NOT RUN**; this is a local client initialization limitation,
+not evidence of successful or failed framework behavior. Claude Code 2.1.332 remains logged out.
