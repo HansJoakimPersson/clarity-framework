@@ -13,6 +13,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Verification:** On clean source `d99527fc059a0800345a9d389686b6637d4acf56`, the Darwin-arm64
+  canonical suite recorded 33 passed, 1 failed, 0 skipped. The only failure was the synthetic
+  OpenPGP key-generation regression: `gpg-agent` IPC was unavailable in the restricted environment.
+  The exact command, counts and limitation are recorded in `framework/development.md`; this does
+  not establish a full local pass or release readiness.
 - **Verification:** On exact candidate `8f072ddf3090e9d5ab1734c1fbc73ddb567b808e`, the local
   canonical suite reported 25 passed, 1 failed, 0 skipped because synthetic OpenPGP key generation
   could not start `gpg-agent` in the restricted environment. Existing push-triggered CI for that

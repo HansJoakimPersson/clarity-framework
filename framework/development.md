@@ -6,19 +6,16 @@ defines operation domains for downstream projects.
 
 ## Branches and authority
 
-**Current owner mandate (2026-12-20):** the owner explicitly authorized continued long-term
-development and synchronization with GitHub. Work remains scoped to the existing
-`fix/4.8-stabilization` branch in `HansJoakimPersson/clarity-framework`. The agent may create
-coherent local commits and publish reviewed source and sanitized evidence to that branch using the
-configured human identity, required signature and AI attribution. The mandate comes from the
-owner's explicit instruction to synchronize the repository and begin the long-term development
-objective; this paragraph is its persistent repository record. Applicable local checks and honest
-limitations must be recorded at each increment. It does not authorize protected-main integration,
-release/tag creation, hosted CI, force-push, global configuration or permission changes, credential
-changes, new paid execution, or other branches. Those operations retain their existing gates.
-This scoped decision supersedes the earlier statement that the 2026-12-15 consolidation did not
-grant ongoing publication authority; it changes no other restriction. See the
-[stabilization priorities](#stabilization-priorities) below.
+**Current owner mandate (2026-12-21):** after the owner-authorized consolidation into `main`, the
+owner directed that the next development phase use a new branch from consolidated `main` and
+requested synchronization with GitHub. Continued long-term development and reviewed source/evidence
+publication are scoped to `feature/clarity-4.8-development` in
+`HansJoakimPersson/clarity-framework`. Use the configured human identity, required signature and AI
+attribution. Record applicable checks and honest limitations at each increment. This supersedes the
+2026-12-20 `fix/4.8-stabilization` branch scope only for this new development phase. It does not
+authorize protected-main integration, release/tag creation, hosted CI, force-push, global
+configuration or permission changes, credential changes, new paid execution, or publication to
+other branches. Those operations retain their existing gates.
 
 - `main`: protected integration branch; the 2026-12-15 consolidation places the Clarity 4.8.0
   development candidate here. The version remains Unreleased and is not an installable stable
@@ -34,25 +31,23 @@ grant ongoing publication authority; it changes no other restriction. See the
   without explicit owner approval.
 
 The 2026-12-12 instruction authorized development and publication on the existing 4.8 branch. The
-owner explicitly authorized signed consolidation into `main` and cleanup on 2026-12-15; that scoped
-decision did not itself start the next functional phase or authorize a release. The later
-2026-12-20 mandate above starts continued development on the existing stabilization branch and
-authorizes publication only to that branch. It does not accept CF-HANDOFF-01, authorize protected
-main integration or release, or alter the configured identity, signature, attribution or branch
-protection requirements.
+owner explicitly authorized signed consolidation into `main` on 2026-12-15. The 2026-12-20 mandate
+authorized publication only to `fix/4.8-stabilization`. The owner's 2026-12-21 instruction superseded
+that branch scope for the next development phase by establishing
+`feature/clarity-4.8-development` from consolidated `main`. Neither mandate accepts CF-HANDOFF-01,
+authorizes protected-main integration or release, or alters configured identity, signature,
+attribution or branch-protection requirements.
 
 ## Local quick start
 
-**Current handoff (2026-12-18):** use the [local development plan](local-development-plan.md)
-for the active stabilization branch, current 34-command baseline, prioritized open work and
-measurable long-term targets. The earlier main-based example below is for a future phase after
-signed consolidation, not the current handoff.
+**Current handoff (2026-12-21):** use the [local development plan](local-development-plan.md)
+for the active development branch, current verification baseline, prioritized open work and
+measurable long-term targets.
 
 Reuse the existing checkout. Check its branch, dirty paths, local commits, stashes and worktrees
 before switching. Ensure the configured origin is this repository without exposing credentials.
-For the next owner-authorized phase, start from synchronized `main` and create a new task branch;
-this consolidation does not create that branch or authorize its work. Proceed only with a clean
-worktree. Stop if fetch or fast-forward fails, especially on divergent history.
+The active development branch was created from synchronized consolidated `main`. Proceed only with
+a clean worktree. Stop if fetch or fast-forward fails, especially on divergent history.
 
 ```bash
 git status --short --branch
@@ -2623,3 +2618,24 @@ readiness, or start the next functional phase.
 After the signed source and evidence commits reached `main`, draft PR #12 from
 `fix/4.8-stabilization` was closed because its contents were already integrated. Its source branch
 and commits remain preserved as historical refs; no branch history was rewritten or deleted.
+
+### Canonical local verification on the new development branch — 2026-12-21
+
+The clean source revision `d99527fc059a0800345a9d389686b6637d4acf56` on
+`feature/clarity-4.8-development` was verified on macOS 27.2.1 / arm64 with the full 34-command
+manifest. It recorded **33 passed, 1 failed, 0 skipped** between `2026-12-21T02:56:48Z` and
+`2026-12-21T03:01:11Z`. The only failure was
+`bash framework/scripts/tests/verify-release-source-test.sh`: its disposable synthetic OpenPGP
+key-generation step could not connect to `gpg-agent` (`IPC connect call failed`, `No agent
+running`). No owner keyring, GnuPG configuration or sandbox permissions were changed. The other
+checks passed, including all 17 executable regressions, candidate version consistency, context
+budgets, snippet checks, ShellCheck over 68 scripts, benchmark and continuity fixtures, starter
+parity, and the 50/50 Mission Controller contention assertion.
+
+Revision-bound evidence is private at the maintainer's temporary path; its SHA-256 is
+`6d16c82663547b24a29333a405fda05ad8b03fe0b621da339c76bf598a32e5fb`. The evidence records
+`source_state=unchanged` and `outcome=fail`. `clarity.sh resume --evidence` independently reported
+the same source revision, clean worktree and failed outcome. This local run does not establish a
+full-suite pass, Linux verification, real-client acceptance or release readiness. The report and
+changelog update are documentation-only follow-up changes and were not part of the tested source
+revision.
