@@ -2644,6 +2644,27 @@ full-suite pass, Linux verification, real-client acceptance or release readiness
 changelog update are documentation-only follow-up changes and were not part of the tested source
 revision.
 
+### Canonical verification on the published documentation tip — 2026-12-21
+
+The clean published source revision `100b3090da631bce335546fbdaa3b4ecddbccaf3` on
+`feature/clarity-4.8-development` was verified on macOS 27.2.1 / arm64 with the full 34-command
+manifest from `2026-12-21T03:33:41Z` to `2026-12-21T03:38:18Z`. It recorded **33 passed, 1 failed,
+0 skipped**. The sole failure was
+`bash framework/scripts/tests/verify-release-source-test.sh`: synthetic OpenPGP key generation
+could not connect to `gpg-agent` (`IPC connect call failed`, `No agent running`). The other 33
+commands passed, including all 17 executable regressions, candidate version check, context budgets,
+snippet compatibility, ShellCheck over 68 scripts, benchmark and continuity fixtures, template
+parity and Mission Controller 50/50 contention. No owner keyring, GnuPG configuration or sandbox
+permissions were changed.
+
+The private evidence file records `source_state=unchanged`, the exact tested revision and
+`outcome=fail`; its SHA-256 is
+`c23fee9eca3569bbaccb2f9db80dfa3722cecbbe1739affeff37c38d869b8a0b`. The evidence-file
+`clarity.sh resume --evidence` check reported the same revision and failed verification outcome.
+This is not a full-suite pass. Linux verification, actual-client acceptance and release readiness
+remain unestablished. This record and its changelog entry are follow-up documentation and were not
+part of the tested source revision.
+
 ### Current-source AT-13 client startup attempt — 2026-12-21
 
 Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13

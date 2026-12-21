@@ -29,6 +29,11 @@ tag, so an untagged heading is not an installable stable release.
   `1778e89`; their five relevant implementation/test blobs match the Linux run at `3295948`. The
   targeted two-OS containment criteria are met; the unresolved run 442/443 causes and full Linux
   manifest remain open.
+- **Verification:** On clean source `100b3090da631bce335546fbdaa3b4ecddbccaf3`, the current
+  macOS canonical 34-command manifest recorded 33 passed, 1 failed, 0 skipped. The only failure
+  was disposable synthetic OpenPGP key generation blocked by unavailable `gpg-agent` IPC. The
+  private revision-bound evidence and exact command outcomes are recorded in `framework/development.md`;
+  Linux and full-suite pass status remain open.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.
