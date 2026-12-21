@@ -17,13 +17,14 @@ tag, so an untagged heading is not an installable stable release.
   output components before publishing the pack. Regression coverage includes directory and leaf
   symlinks and parent traversal; the prior reproduced case wrote through a symlink outside the
   synthetic repository.
-- **Verification:** On exact current source `466376ad28e11ae674ca8ee421578e3988bc74ca`,
-  the macOS canonical manifest recorded 33 passed, 1 failed, 0 skipped in 271 seconds. The
-  sole failure was synthetic OpenPGP key generation: the restricted execution could not connect
-  to the temporary `gpg-agent` IPC socket. The source remained unchanged; Mission Controller
-  recorded 50/50 successful resolutions. `clarity.sh resume --evidence` confirmed the evidence
-  revision and left acceptance unestablished. A separate direct Codex CLI probe could not complete
-  a model turn; effective client controls remain unverified. Details and evidence digest are
+- **Verification:** On exact source `aba21ea62338c3f0b07d2d364f045677a9de60ba`, the macOS canonical
+  manifest recorded 33 passed, 1 failed, 0 skipped in 277 seconds. The context-pack output escape
+  regression passed. The sole failure was synthetic OpenPGP key generation: the restricted
+  execution could not connect to the temporary `gpg-agent` IPC socket. The source remained
+  unchanged; Mission Controller recorded 50/50 successful resolutions. `clarity.sh resume --evidence`
+  confirmed the evidence revision and left acceptance unestablished. A separate direct Codex CLI
+  probe could not complete a model turn; effective client controls remain unverified. Details and
+  evidence digest are
   in `framework/development.md`.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
   confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,

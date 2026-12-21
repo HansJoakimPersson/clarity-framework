@@ -3202,3 +3202,24 @@ fixture executed. This review therefore establishes source parity and the explic
 not an exact-tip execution of the malicious override regression. No implementation defect was
 found; no verifier was changed. Effective `PATH` trust and native security behavior remain governed
 by the owner environment and are not established by this source review.
+
+## Context-pack output-path escape correction — 2026-12-21
+
+At source revision `3c60d0f7da3a4dc824ea492f2a070ef37caa5df0`, a disposable Git fixture with an
+output directory symlink to a sibling temporary directory reproduced an out-of-repository write
+from `context-pack.sh`. The script protected input references from symlinks but did not apply that
+boundary to `--out`. The correction in `context-pack.sh` rejects absolute/traversal paths and
+symlinked output components or leaves, while preserving creation of missing ordinary parent
+directories and replacement of a regular prior output. `context-pack-test.sh` now checks directory
+and leaf symlinks, parent traversal and preservation of the symlink target. The focused test,
+POSIX-shell syntax check, ShellCheck and candidate version check passed before commit.
+
+On clean source commit `aba21ea62338c3f0b07d2d364f045677a9de60ba`, the full macOS manifest ran on
+Darwin arm64 in 277 seconds with **33 passed, 1 failed, 0 skipped**. Its sole failed command was
+`bash framework/scripts/tests/verify-release-source-test.sh`, where disposable synthetic-key
+generation could not connect to `gpg-agent` IPC (`No agent running`). The context-pack regression
+passed within the suite. Evidence records `source_state=unchanged` and SHA-256
+`4437aecdb6d251d90e054d3fe43c375fc000ab67eb522c06f03d7c78032fc532`; `clarity.sh resume --evidence`
+confirmed the exact revision and kept acceptance unestablished. Raw evidence remains outside the
+repository. Linux, real-client acceptance, effective native controls and independent review remain
+open. The post-test report commit is not claimed as tested at its own revision.
