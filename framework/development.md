@@ -2345,3 +2345,15 @@ report identified matching-revision evidence and returned **13/13 supporting-che
 It retained all **13/13 journey acceptance outcomes as `NOT ESTABLISHED`**. This report only maps
 deterministic suite results to journey prerequisites; no end-to-end journey or actual client ran.
 The temporary worktree was removed and the private evidence remains outside Git.
+
+## Linux Mission Controller result applicability — 2026-12-21
+
+The offline Linux/aarch64 run at source `3295948e65da8ad8a20371d3c7ededf6812b8269` recorded 50
+successful Mission Controller resolutions and 50 rejected contenders. The current tested source
+`eb0f4f780f852dadc093ac217c0fae3dbe3043ce` has byte-identical Git blobs for both
+`skills/project-driver/scripts/mission-control.sh` (`c12e8e5646f23bfd31edc00ffd8e179d1b21fa5d`)
+and `skills/project-driver/tests/mission-control-test.sh`
+(`73c8239097beeabda6a5df277a4d62fdfd3a7b1e`). Therefore that specific Linux contention result
+applies to the current controller implementation and test fixture. It does not establish a full
+Linux manifest run or Linux behavior for other components; Docker socket access remains denied in
+the current host environment.

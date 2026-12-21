@@ -820,6 +820,13 @@ evidence-parser hypothesis on macOS; Linux, client acceptance, native controls, 
 review remain open. The evidence file remains private, and this section is a separate summary,
 not part of the tested source revision.
 
+The Linux Mission Controller run at `3295948e65da8ad8a20371d3c7ededf6812b8269` also applies to the
+current tested source at the file level: controller blob
+`c12e8e5646f23bfd31edc00ffd8e179d1b21fa5d` and test blob
+`73c8239097beeabda6a5df277a4d62fdfd3a7b1e` are identical at both revisions. The recorded result
+remains 50 successful resolutions and 50 rejected contenders. This is targeted Linux evidence,
+not a full Linux suite result or verification of unrelated components.
+
 The existing user-journey supporting report also ran in a temporary detached worktree at exact
 source `eb0f4f780f852dadc093ac217c0fae3dbe3043ce`: matching-revision evidence, **13/13 supporting
 sets PASS**, and **13/13 journey acceptances NOT ESTABLISHED**. This derived report did not execute
