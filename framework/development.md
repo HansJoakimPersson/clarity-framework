@@ -3350,9 +3350,13 @@ drawn from the inconsistent fixture.
 `fixtures.sh` now renders `skills: project-driver` for cases 11 and 13. `benchmark-test.sh` prepares
 both cases from the selected immutable source and asserts the exact context declaration, presence of
 the project-driver skill in both managed locations, and absence of the two unrelated skills. The
-focused benchmark regression and deterministic self-test passed against the working-tree correction;
-the benchmark test includes synthetic lifecycle/interruption checks, and the self-test reports no
-Codex acceptance. Bash syntax and targeted ShellCheck also passed. The full canonical manifest has
-not yet been rerun against a clean committed source revision. AT-13 behavior has not been rerun and
-remains unverified; AT-10–12 also remain unverified. No model was invoked to discover or correct this
-fixture issue.
+focused benchmark regression and deterministic self-test passed against the correction; the
+benchmark test includes synthetic lifecycle/interruption checks, and the self-test reports no Codex
+acceptance. Bash syntax and targeted ShellCheck also passed. On clean source commit
+`a155dd0f4d40215d75558691223b5da0d9412d55`, the complete local manifest passed **34/34**, 0 failed,
+0 skipped on Darwin-arm64 from 2026-12-21 07:30:35Z to 07:35:24Z. Evidence SHA-256:
+`7e11196aba056590ced0ee63f474f35843ef1b36fc056a426ff276912df48f32`. The first ordinary-sandbox
+manifest attempt recorded 33/34 because synthetic OpenPGP key generation could not connect to
+`gpg-agent`; the isolated OpenPGP test and complete manifest passed with authorized host IPC access.
+AT-13 behavior has not been rerun and remains unverified; AT-10–12 also remain unverified. No model
+was invoked to discover or correct this fixture issue.

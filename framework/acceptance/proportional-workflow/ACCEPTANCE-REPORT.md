@@ -785,6 +785,13 @@ not rerun either client scenario. AT-10 through AT-13 remain explicitly **unveri
 acceptance scenarios. `bash framework/acceptance/proportional-workflow/benchmark-test.sh` passed,
 including the new AT-11/AT-13 preparation assertions and synthetic interruption checks;
 `bash framework/acceptance/proportional-workflow/self-test.sh`, Bash syntax validation and targeted
-ShellCheck also passed. These were working-tree deterministic checks, not revision-bound full-suite
-or real-client acceptance. The canonical full manifest is still pending on a clean committed source
-revision.
+ShellCheck also passed. The clean committed source revision
+`a155dd0f4d40215d75558691223b5da0d9412d55` then passed the complete local manifest on Darwin-arm64:
+**34 passed, 0 failed, 0 skipped**, 2026-12-21 07:30:35Z–07:35:24Z. The private evidence JSON SHA-256
+is `7e11196aba056590ced0ee63f474f35843ef1b36fc056a426ff276912df48f32`; it reports the exact tested
+revision and unchanged source state. An earlier ordinary-sandbox full run had 33 passed and one
+OpenPGP failure because GnuPG could not connect to its agent IPC socket. The isolated test and full
+manifest passed with authorized host IPC access; no user key material or global configuration was
+used. This manifest verifies deterministic framework checks only and does not establish actual
+client behavior. AT-10 through AT-13 remain explicitly **unverified** as complete acceptance
+scenarios.
