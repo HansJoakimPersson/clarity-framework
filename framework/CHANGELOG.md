@@ -55,6 +55,10 @@ tag, so an untagged heading is not an installable stable release.
   revision and status, and `clarity resume` observed equal local, cached and remote SHAs. The
   persisted mandate remained review-required and did not establish publication authority or live
   ownership; no agent/session change or independent review is claimed.
+- **Acceptance:** UJ-04 is partial after this Codex session completed a multi-step local CLI task
+  using Planned execution, then a small help-text correction using Direct execution. Eight fixture
+  tests passed on the exact clean implementation commit; no dispatch, supervisor or extra runtime
+  was used. Effective client controls and independent review remain unverified.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.

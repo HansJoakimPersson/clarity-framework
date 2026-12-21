@@ -2771,6 +2771,25 @@ context retrieval and exact revision observation in a second clone using the cur
 It does not demonstrate a different agent/session, establish that no remote owner exists, satisfy
 independent review, or validate real-client effective permissions.
 
+### UJ-04 synthetic Direct and Planned task — 2026-12-21
+
+At framework source `7601a43bdb58d4738761e3259419c06a35b131ce`, this Codex session followed a
+three-step plan in a disposable Python CLI project. The planned implementation commit was
+`f25564fdb4bcb89cbdac937c1cc46e9e2453c4f8`; a small Direct follow-up added status-filter help and
+its regression in tested implementation revision
+`4381b0ecd8a385e911883056468dad6aa58f46d1`. The clean-source command
+`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v` passed **8 tests, 0 failures**.
+Coverage includes input validation, exact case-insensitive tag/status matching, token boundaries,
+no-match JSON, duplicate IDs, malformed headers/rows, no partial output on errors, source-file
+preservation and CLI help. The only runtime was the installed Python standard library; no package
+installation, application build, dispatch, supervisor or persistent process was used.
+
+The fixture's plan and README closeout followed as documentation-only commits; they did not change
+the tested implementation or test files. The temporary fixture ended clean. The test did not use a
+production product or validate native client permissions. The exact Codex model/effective controls
+were not observed and no independent reviewer participated. **Disposition: PARTIAL for this
+self-reviewed synthetic Direct/Planned UJ-04 task.**
+
 ### Current-source AT-13 client startup attempt — 2026-12-21
 
 Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13
