@@ -3478,3 +3478,19 @@ the single intended attempt **INCONCLUSIVE / UNREVIEWED**, with zero turns and u
 Sanitized event-stream SHA-256:
 `ced9f941bafd791b0acc9bcaba68d415979c15ad730b9d4691dc0b546945d164`. Raw evidence remains private.
 This does not establish AT-13 behavior; AT-13 remains unverified, and AT-10–12 were not repeated.
+
+## Explicit-model AT-13 startup check — 2026-12-21
+
+To test whether implicit model selection caused the preceding startup failure, one AT-13
+acceptance attempt specified `gpt-6.2-sol` through the CLI's supported model flag. The source
+revision was `67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b`; the fixture baseline remained
+`828e499d157992eeb171a0175331c7aec12c7d9e`. Codex CLI 0.177.4 exited 1 after 18.805 seconds,
+after three available-model refresh request failures. It produced no completed turn, final response
+or task output. The collector reports one intended attempt **INCONCLUSIVE / UNREVIEWED**, zero turns
+and unknown usage; fixture task-path inventories remained empty. Sanitized event-stream SHA-256:
+`e451ff229e595a16bc578fca88bbbf7ca9df5531225c663c34700d2d117545ec`.
+
+The explicit model flag did not avoid startup failure. The available evidence does not establish
+whether the cause is network routing, authentication service access or another client-side issue,
+so no DNS root cause is inferred. No settings, credentials or permissions changed. AT-13 remains
+unverified; AT-10–12 were not repeated.

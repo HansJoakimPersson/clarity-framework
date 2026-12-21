@@ -118,6 +118,10 @@ tag, so an untagged heading is not an installable stable release.
   request failures. It changed zero fixture paths and remains **INCONCLUSIVE**; AT-13 stays
   explicitly unverified. AT-10–12 were not repeated. The sanitized event digest and requested
   settings are in the proportional-workflow acceptance report.
+- **Acceptance evidence:** Pinning `gpt-6.2-sol` for one further AT-13 run against
+  `67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b` did not avoid three model-refresh request failures.
+  The Codex CLI exited before a completed turn, with no fixture changes; AT-13 remains
+  **INCONCLUSIVE / unverified**. No DNS cause, effective permission or agent behavior is inferred.
 - **Maintainer guidance:** Refresh the development-plan handoff to identify the published evidence
   commit and distinguish it from the exact source revision covered by the 34/34 macOS run. Linux
   verification and independent/client acceptance remain open.

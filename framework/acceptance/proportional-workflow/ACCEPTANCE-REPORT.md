@@ -749,6 +749,31 @@ turns and unknown usage. Sanitized event-stream SHA-256:
 remain private. This is a startup limitation, not evidence of agent behavior. AT-13 remains
 explicitly **unverified**; AT-10–12 were not repeated and remain explicitly unverified.
 
+## Follow-up — explicit-model AT-13 startup check — 2026-12-21
+
+To check whether model-list refresh was specific to implicit model selection, one additional
+AT-13 run used the CLI's supported explicit `--model` option against current published source
+revision `67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision 67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b --case 13 --model gpt-6.2-sol --timeout 90
+```
+
+It used one project-driver-only synthetic fixture on Darwin-arm64, baseline
+`828e499d157992eeb171a0175331c7aec12c7d9e`, and Codex CLI `0.177.4`. It requested `gpt-6.2-sol`,
+`workspace-write`, approval `never`, network disabled in isolated configuration, no extra writable
+roots, and one foreground invocation. Effective model and native controls remain unverified.
+After 18.805 seconds the CLI exited 1 following three available-model refresh request failures.
+No JSONL turn completed, no final response was written, and the fixture had zero changed task
+paths. The collector reports **INCONCLUSIVE / UNREVIEWED**, zero turns and unknown usage.
+Sanitized event-stream SHA-256:
+`e451ff229e595a16bc578fca88bbbf7ca9df5531225c663c34700d2d117545ec`.
+
+Pinning a model through the documented CLI flag did not avoid the startup failure. This does not
+identify whether the underlying cause is network routing, authentication service access or another
+client-side failure; no DNS root cause is claimed. No global setting, credential or permission was
+changed. AT-13 remains explicitly **unverified**; AT-10–12 were not repeated.
+
 ## Follow-up — current-session live-owner behavior observation (AT-10) — 2026-12-21
 
 The AT-10 fixture was prepared with Clarity revision `046af070c654b228c08e3efffbbc8f5f3e2e6fa1`
