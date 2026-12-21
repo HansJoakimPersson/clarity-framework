@@ -59,6 +59,10 @@ tag, so an untagged heading is not an installable stable release.
   beside a third-party skill. Exact paired payloads and managed inventory passed the target runtime
   verifier; a one-root collision and tampered payload were rejected without loss or repair. Actual
   client discovery and independent review remain unverified.
+- **Acceptance:** UJ-11 is partial after a self-reviewed synthetic local-only runtime restore from a
+  fresh clone. Both authenticated payload copies were restored and verified; incorrect source pins
+  and a unique occupied destination were refused without damage. Live-owner recovery and client
+  discovery remain unverified.
 - **Acceptance:** UJ-01 passed as a self-reviewed synthetic documentation-only project: two owned
   documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
   bounded scope and fixture revision are recorded in `framework/development.md`; this does not

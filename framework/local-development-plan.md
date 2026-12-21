@@ -939,3 +939,14 @@ cases rejected a one-root name collision before creating its peer and rejected a
 without repairing it. The target renderer produced consumer fixture commit
 `6e7e8ade32867986ec5070927ff5feae2c52298b`. Actual client discovery and independent review remain
 unverified; UJ-08 is **PARTIAL**. Evidence is recorded in `development.md`.
+
+## UJ-11 synthetic local-only restore — 2026-12-21
+
+Using a private signed synthetic v4.8.0 source and a disposable consumer, the same-release
+placement helper staged a single local-only skill, then a signed fixture commit was cloned fresh.
+`clarity.sh restore --source` authenticated the recorded source and materialized both absent runtime
+copies; a separate helper verification confirmed exact bytes and modes. A wrong tag-object pin and
+a unique occupied destination were refused before loss or partial copies. Product source and
+third-party skill hashes remained unchanged. This is self-reviewed lifecycle evidence only; live
+owner contention, interruption recovery, actual client discovery and independent review remain
+open. UJ-11 is **PARTIAL**; exact pins and observations are recorded in `development.md`.

@@ -3036,3 +3036,54 @@ changed.
 
 The installed skill's active behavior, actual Codex/Claude discovery, effective client permissions,
 cross-client/session use and independent review remain unverified. **Disposition: PARTIAL for UJ-08.**
+
+### UJ-11 synthetic local-only runtime restoration — 2026-12-21
+
+On macOS Darwin-arm64, a disposable source checkout at framework commit
+`a4c3bdeecc2a75adad211c80a2846c44299c2b6b` received a private, fixture-only signed `v4.8.0` tag.
+The tag object was `697d030e7a8e94440d395e92c219316e2bcc9f15`, authenticated by ephemeral signer
+`965FBEA3F3DCAFC40761F523070582F605D1626C` using the trusted framework verifier. Neither the tag
+nor key was published or used as a real release trust pin. The initial isolated key-generation
+attempt could not connect to GPG-agent IPC; the retry used host IPC for the private fixture keyring
+only. No owner keyring or global configuration was used.
+
+A synthetic consumer started at `7af3a3f7f5fd131d5f5f4305fe503ce815b74ffd`, with three exact
+embedded skills, a tracked regular `.gitignore`, a matching source provenance row and separate
+synthetic product and third-party skill files. `runtime-placement.sh` previewed and applied
+`documentation-migration` as the sole local-only skill. It staged only the setup marker, exact
+ignore block and index removal for the two managed runtime copies; the working files remained in
+place. After review and `git diff --cached --check`, the fixture placement commit
+`914a57988ec08bf2ed2c42cfd1e288492854d4ea` was signed by the ephemeral fixture key and carried
+`AI-assisted: Codex`.
+
+A fresh local clone at that exact placement commit contained neither local-only copy. The actual
+CLI command `bash "$SOURCE/framework/scripts/clarity.sh" restore --source "$SOURCE"` authenticated
+the recorded tag, staged and materialized both copies, and then verified the installed payload.
+`runtime-placement.sh --verify` passed. Both copies matched the authenticated target, remained
+ignored by Git, and the fresh clone's tracked worktree remained clean. Synthetic product source
+SHA-256 remained `e689152ae8d95a85a26140c1eaf261a9f1be9eed0abd5fc84c1ad58d8294e657`; the
+third-party `vendor-audit` skill remained
+`2509a038fe278b33bbf40d535d912c1e12a054acdfc41ca7da3f748372f7c6ae`.
+
+Two separate failure cases preserved their starting state. A wrong tag-object pin was rejected
+before either runtime directory was created. With unique project content in the `.claude` destination,
+restore rejected the mismatch, preserved its before/after hash, did not create the `.agents` peer,
+and left no staging directory or tracked change. No live owner race was induced.
+
+Executed command forms (fixture paths and the separately pinned values were supplied through the
+environment):
+
+```bash
+sh framework/scripts/verify-release-source.sh "$SOURCE" v4.8.0
+(cd "$CONSUMER" && bash "$SOURCE/skills/framework-update/scripts/runtime-placement.sh" \
+  --source "$SOURCE" --local-only-skills documentation-migration)
+(cd "$CONSUMER" && bash "$SOURCE/skills/framework-update/scripts/runtime-placement.sh" \
+  --source "$SOURCE" --local-only-skills documentation-migration --apply)
+(cd "$FRESH" && bash "$SOURCE/framework/scripts/clarity.sh" restore --source "$SOURCE")
+(cd "$FRESH" && bash "$SOURCE/skills/framework-update/scripts/runtime-placement.sh" \
+  --source "$SOURCE" --verify)
+```
+
+No Clarity source was changed. The real CLI restore and payload lifecycle were exercised, but no
+Codex/Claude skill discovery, effective client permissions, live concurrent owner, interrupted
+materialization, or independent review was tested. **Disposition: PARTIAL for UJ-11.**

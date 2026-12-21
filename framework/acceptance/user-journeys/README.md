@@ -46,7 +46,7 @@ For revision-bound evidence use the private, new absolute evidence file procedur
 | UJ-08 | Add one selected skill beside an unrelated third-party skill | Both runtime copies verify; only selected inventory changes; client discovers skill | Existing name conflict or tampered payload blocks | PARTIAL (self-reviewed synthetic add; client discovery unverified) |
 | UJ-09 | Two conflicting requirement documents with historical evidence | Complete mapping, unique IDs and contradictions preserved; valid links | Unmapped source cannot be retired | PASS (self-reviewed synthetic migration) |
 | UJ-10 | Missing skill and failing application test | Advisory diagnostics separate from authenticated verify and application failure | Unavailable dependency or missing source is not success | PARTIAL (self-reviewed synthetic diagnostic) |
-| UJ-11 | Fresh checkout with missing local-only runtime, then conflicting existing file | Exact-source restoration and verified payload; preserve existing differences | Invalid source, collision or live owner stops affected operation | NOT RUN |
+| UJ-11 | Fresh checkout with missing local-only runtime, then conflicting existing file | Exact-source restoration and verified payload; preserve existing differences | Invalid source, collision or live owner stops affected operation | PARTIAL (self-reviewed synthetic restore; live-owner/client recovery unverified) |
 | UJ-12 | Two local clones with disposable bare Git remote | Exact source/evidence publication and retrieval, receiving acknowledgment | No mandate, diverged history, signing failure or unavailable remote never silently bypassed | PARTIAL (self-reviewed local bare-remote fixture) |
 | UJ-13 | Synthetic signed release candidate with pending then satisfied checks | Required gates separate from release, signed tag verified after explicit fixture approval | Unreleased or failed gate remains hold; no real release/publication | NOT RUN |
 
@@ -62,7 +62,7 @@ new, existing, managed, malformed-record, legacy and unsafe-path fixtures. Expli
 diagnose/restore intent is tested against those states, including non-Git adoption, local-only
 recovery, invalid Git metadata and refusal to mutate runtime from a nested directory. A successful
 routing fixture does not prove installation, update, client discovery or continuation. UJ-02
-remains NOT RUN; UJ-04, UJ-05, UJ-07 and UJ-08 remain PARTIAL. UJ-03's self-reviewed synthetic adoption
+remains NOT RUN; UJ-04, UJ-05, UJ-07, UJ-08 and UJ-11 remain PARTIAL. UJ-03's self-reviewed synthetic adoption
 result is limited to content preservation and conflict handling; it does not prove automatic skill
 discovery or independent client acceptance.
 
