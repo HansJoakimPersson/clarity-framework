@@ -929,3 +929,13 @@ signed consumer-commit behavior and independent review remain unverified. Full e
 source pins are recorded in `development.md`.
 UJ-07 is **PARTIAL**, not accepted; resume with the remaining real-client journey work (UJ-02 and
 the applicable LD-06 scenarios) when those clients are available.
+
+## UJ-08 synthetic skill addition — 2026-12-21
+
+From the clean UJ-07 synthetic consumer, the optional `documentation-migration` skill was added to
+both runtime roots and the exact managed inventory. Target runtime verification passed with smoke
+enabled; Java source and the unrelated `vendor-audit` skill remained unchanged. Separate disposable
+cases rejected a one-root name collision before creating its peer and rejected a tampered payload
+without repairing it. The target renderer produced consumer fixture commit
+`6e7e8ade32867986ec5070927ff5feae2c52298b`. Actual client discovery and independent review remain
+unverified; UJ-08 is **PARTIAL**. Evidence is recorded in `development.md`.

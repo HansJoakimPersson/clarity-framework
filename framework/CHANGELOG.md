@@ -55,6 +55,10 @@ tag, so an untagged heading is not an installable stable release.
   and downgrade/drift/dirty-surface refusals were checked. Client discovery, effective permissions,
   signed consumer-commit behavior and independent acceptance remain unverified; fixture tags were
   not published.
+- **Acceptance:** UJ-08 is partial after a self-reviewed synthetic addition of `documentation-migration`
+  beside a third-party skill. Exact paired payloads and managed inventory passed the target runtime
+  verifier; a one-root collision and tampered payload were rejected without loss or repair. Actual
+  client discovery and independent review remain unverified.
 - **Acceptance:** UJ-01 passed as a self-reviewed synthetic documentation-only project: two owned
   documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
   bounded scope and fixture revision are recorded in `framework/development.md`; this does not

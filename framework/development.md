@@ -3003,3 +3003,36 @@ test command was available in the synthetic project. No Codex or Claude skill-di
 effective client-permission test, separate client session, or independent review occurred. The
 positive and negative results are self-reviewed synthetic evidence only.
 **Disposition: PARTIAL for UJ-07; client discovery and independent acceptance remain unverified.**
+
+### UJ-08 synthetic managed-skill addition — 2026-12-21
+
+From the clean synthetic consumer update commit `e4122192db42b719a20ffe2621f614f1e9abd878`,
+this Codex session added the target release's optional `documentation-migration` skill. It was not
+in the existing `framework-update,project-driver` inventory and neither exact runtime destination
+was occupied. The complete one-file target directory was copied to both `.agents/skills` and
+`.claude/skills`, and the AI Context inventory was extended with only that name. Both copies matched
+the authenticated source and were not Git-ignored. The managed inventory became
+`framework-update,project-driver,documentation-migration`. Target
+`verify-managed-runtime.sh --smoke yes` passed; `git diff --check` passed. The project Java-source
+and third-party `vendor-audit` hashes remained unchanged.
+
+The target commit renderer produced consumer commit `6e7e8ade32867986ec5070927ff5feae2c52298b`
+for the two exact skill directories and `docs/00-ai-context.md`; it carries the synthetic fixture
+identity and `AI-assisted: Codex`, and its worktree is clean. Its signature was not established.
+The positive fixture was self-reviewed in this Codex session; no live client was asked to discover
+or invoke the skill.
+
+Two separate negative fixtures passed. With a project-owned `documentation-migration` directory in
+only `.claude/skills`, the documented preflight exited 2 before creating the `.agents` peer; the
+original collision file's before/after hash matched. In a clone of the positive result, a modified
+`.claude` skill copy caused the target verifier to fail and identify the mismatch; the tampered
+file's before/after hash matched, and no repair was attempted. The positive fixture was unaffected.
+
+An initial ad-hoc fixture command was run in zsh and assigned the special `path` variable, which
+removed system directories from that one process's command search path. It stopped before creating
+either managed skill. The empty fixture remained clean; the same setup was then executed under Bash.
+This was a test-command issue, not a Clarity defect, and no global environment or project data was
+changed.
+
+The installed skill's active behavior, actual Codex/Claude discovery, effective client permissions,
+cross-client/session use and independent review remain unverified. **Disposition: PARTIAL for UJ-08.**
