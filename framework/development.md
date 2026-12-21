@@ -3718,3 +3718,17 @@ This verifies the narrow synthetic outcome that the project can be documented wi
 an AI runtime. It is not independent review or actual project-owner acceptance. The client/model
 version and effective environment controls were not independently observed. UJ-01 remains
 self-reviewed synthetic acceptance only; no broader release or client claim follows.
+
+## Linux evidence applicability review — 2026-12-21
+
+A read-only complete tree comparison between the recorded Linux 34/34 source
+`5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` and current development revision
+`c59b47b955c7df2f9653ba43e495c1d9d3af8565` found exactly five changed paths, all Markdown:
+`framework/CHANGELOG.md`, `framework/acceptance/proportional-workflow/ACCEPTANCE-REPORT.md`,
+`framework/acceptance/user-journeys/README.md`, `framework/development.md` and
+`framework/local-development-plan.md`. No implementation script, regression test, verification
+manifest, template or agent starter changed in that interval. This supports file-level parity for
+the implementation and test suite but does not establish the exact current revision on Linux:
+Markdown-dependent checks, including shell-snippet inspection, can consume changed documents.
+Exact-tip Linux remains unverified because Docker API access is denied and no hosted workflow was
+started.
