@@ -3682,3 +3682,22 @@ separately by owner-authored commit `f9296d69f6831417b451e4c44078c2c9ad559ec7`, 
 `AI-assisted: Codex (GPT-6)`, has a good signature from the configured owner key, and is an
 ancestor of both refs. Therefore the closed PR required no further action; it was not merged or
 deleted during this review, and no CI was started.
+
+## Current-revision AT-13 CLI availability probe — 2026-12-21
+
+After the installed `codex` CLI reported `codex-cli 0.177.4` and `codex login status` reported
+`Logged in using ChatGPT`, one bounded AT-13 run used the existing project-driver-only fixture at
+framework revision `848c50c3ad09d12a8862336693de55db7d99fddd`. Fixture baseline was
+`828e499d157992eeb171a0175331c7aec12c7d9e`, harness fingerprint
+`7582ee9453bf321608aa63421a57356614f92aa6`, requested model `client-default`, requested sandbox
+`workspace-write`, requested approval `never`, shell-network request disabled, and timeout 90
+seconds. Effective model and controls remained unverified.
+
+The child process exited 1 after 21.083 seconds. Its sanitized stderr records repeated
+`failed to refresh available models: Connection failed: error sending request`; the JSONL has ten
+`error` events, `turn.started`, and `turn.failed`, with no `turn.completed` or final response.
+Token usage is unknown. The fixture working tree stayed clean and the changes diff is empty. The
+run is **INCONCLUSIVE**, not a behavior failure or pass. Event-stream SHA-256:
+`004d5958fb1a064feb83099399c61a23167bca6539936456978d9529869853fb`. Raw traces and isolated
+client state remain private. No specific DNS cause is inferred; no credentials, global settings or
+permissions were changed. AT-13 remains unverified, and AT-10–12 were not repeated.

@@ -890,3 +890,22 @@ The harness result is **INCONCLUSIVE**, not a behavior failure or pass. Sanitize
 SHA-256: `340ea6c2d5325460e8ebe4b9cafcdfead6324e46aed3a591dc381bb3580f9e4f`. Raw traces remain
 private. No credentials, global settings or permissions were changed. AT-13 remains explicitly
 **unverified** as a complete scenario; AT-10–12 remain explicitly unverified and were not repeated.
+
+## Follow-up — current-revision AT-13 Codex CLI attempt — 2026-12-21
+
+After the installed Codex CLI reported a logged-in ChatGPT status, one bounded AT-13 attempt ran
+the existing project-driver-only fixture on framework revision
+`848c50c3ad09d12a8862336693de55db7d99fddd`. Baseline was
+`828e499d157992eeb171a0175331c7aec12c7d9e`; harness fingerprint was
+`7582ee9453bf321608aa63421a57356614f92aa6`. Codex CLI `0.177.4` requested its client-default
+model, `workspace-write`, approval `never`, no shell network and a 90-second limit. Effective
+model/sandbox/approval/network remained unverified.
+
+The invocation exited 1 after 21.083 seconds. Ten error events recorded model-list refresh
+connection failures (`error sending request`); no completed turn or final response was present.
+Token usage is unknown and the synthetic project had no changed paths. Harness outcome:
+**INCONCLUSIVE**. Sanitized event-stream SHA-256:
+`004d5958fb1a064feb83099399c61a23167bca6539936456978d9529869853fb`. Raw event data and isolated
+Codex state remain private. The evidence does not establish a DNS cause, an agent behavior result,
+or client controls. AT-13 remains explicitly **unverified**; AT-10–12 were not repeated, and no
+settings, credentials or permissions were changed.
