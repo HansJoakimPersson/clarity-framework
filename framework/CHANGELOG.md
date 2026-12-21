@@ -34,6 +34,10 @@ tag, so an untagged heading is not an installable stable release.
   was disposable synthetic OpenPGP key generation blocked by unavailable `gpg-agent` IPC. The
   private revision-bound evidence and exact command outcomes are recorded in `framework/development.md`;
   Linux and full-suite pass status remain open.
+- **Acceptance:** UJ-01 passed as a self-reviewed synthetic documentation-only project: two owned
+  documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
+  bounded scope and fixture revision are recorded in `framework/development.md`; this does not
+  establish bootstrap or actual-client acceptance.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.

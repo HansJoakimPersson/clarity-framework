@@ -2665,6 +2665,21 @@ This is not a full-suite pass. Linux verification, actual-client acceptance and 
 remain unestablished. This record and its changelog entry are follow-up documentation and were not
 part of the tested source revision.
 
+### UJ-01 documentation-only local fixture — 2026-12-21
+
+At framework source `c877153b2a6ebabecace4fd4ac6e8cf1f11daf93`, I followed the documentation-only
+journey in a disposable local Git project. Its fixture commit is `37a615bfc87d643ed4cf10d2cecc45937b21344a`.
+The two committed files were a concise project README and a Vision & Scope document; both identify
+the synthetic fixture owner, and the README's relative link resolves. A placeholder scan found no
+unfilled template markers, `git show --check` passed, and the repository was clean after its local
+fixture commit. No application source, AI Context, agent starter, skill, dispatcher, or Clarity CLI
+was present or required. This used the documentation guide directly and did not bootstrap or
+install the unreleased framework into a consumer.
+
+**Disposition: PASS for this bounded local UJ-01 outcome; self-reviewed by Codex.** The fixture is
+synthetic and contains no personal project data. This does not claim independent review, a live
+client session, bootstrap acceptance, or owner approval. UJ-02–UJ-13 remain unestablished.
+
 ### Current-source AT-13 client startup attempt — 2026-12-21
 
 Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13
