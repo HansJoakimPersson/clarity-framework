@@ -2440,7 +2440,10 @@ filesystem, then completed with the authorized fetch: local HEAD and `origin/fix
 match `d0788fdb110a1019d869510482b13554cac54599`. A separate GitHub ref query observed
 `feature/proportional-workflow-execution` at `9f412fbe9766d9d7345349ebe823d5488eda4bb9` and `main`
 at `7b00d33a655db97cf97277411e65cd8708739aec`; the local and remote-tracking refs matched those
-values. The fix and feature branches have diverged from their common `v4.7.0` base, with 121 and
-58 unique commits respectively, so no cross-branch merge or history rewrite was attempted. PR #12
-is open and draft from the fix branch at `d0788fdb`, with no reviews or check runs. No push or CI
-dispatch was needed to synchronize the already published active branch.
+values. The fix and feature branches have diverged from their common `v4.7.0` base, with 123 and
+58 unique commits respectively. A non-committing merge-tree analysis found 43 conflicting paths
+across core instructions, starters, acceptance harnesses, lifecycle scripts and templates. No
+cross-branch merge or history rewrite was attempted. PR #12 is open and draft from the fix branch
+at `d0788fdb` when queried (the evidence-only commits that follow it are on the same PR), with no
+reviews or check runs. No push or CI dispatch was needed to synchronize the already published
+active branch.
