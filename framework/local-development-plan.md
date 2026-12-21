@@ -2,13 +2,14 @@
 
 **Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
 based on consolidated `main`; current synchronized HEAD before this evidence-only increment was
-`eb9eb3eb9d1e6413fa61bcb34b87b67376ace14e`. UJ-03 now has a self-reviewed synthetic adoption
+`466376ad28e11ae674ca8ee421578e3988bc74ca`. UJ-03 now has a self-reviewed synthetic adoption
 result recorded in `development.md`; it does not close LD-05. On exact source
 `2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
 the 34-command local macOS suite completed 34 passed, 0 failed, 0 skipped after an earlier same-SHA
-attempt was blocked by unavailable GnuPG agent IPC. A later exact-current run on `d802e268` recorded
-33 passed, 1 failed, 0 skipped because the restricted environment could not bind the synthetic
-GnuPG agent socket; the latest run is not a full pass. A separate authenticated Codex CLI probe
+attempt was blocked by unavailable GnuPG agent IPC. The latest exact-tip run at
+`466376ad28e11ae674ca8ee421578e3988bc74ca` recorded 33 passed, 1 failed, 0 skipped because the
+restricted environment could not bind the synthetic GnuPG agent socket; the latest run is not a
+full pass. A separate authenticated Codex CLI probe
 failed before its model turn and did not verify effective controls. Exact details and sanitized
 evidence digest are recorded in `development.md`. Linux full-suite verification, independent client
 acceptance and release readiness remain open. The

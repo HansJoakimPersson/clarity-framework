@@ -13,11 +13,12 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
-- **Verification:** On exact current source `d802e268ebce1248e65d1292950249020c47f527`,
-  the macOS canonical manifest recorded 33 passed, 1 failed, 0 skipped in 279 seconds. The
-  sole failure was synthetic OpenPGP key generation: the restricted execution could not bind
-  the temporary `gpg-agent` IPC socket. The source remained unchanged; Mission Controller
-  recorded 50/50 successful resolutions. A separate direct Codex CLI probe could not complete
+- **Verification:** On exact current source `466376ad28e11ae674ca8ee421578e3988bc74ca`,
+  the macOS canonical manifest recorded 33 passed, 1 failed, 0 skipped in 271 seconds. The
+  sole failure was synthetic OpenPGP key generation: the restricted execution could not connect
+  to the temporary `gpg-agent` IPC socket. The source remained unchanged; Mission Controller
+  recorded 50/50 successful resolutions. `clarity.sh resume --evidence` confirmed the evidence
+  revision and left acceptance unestablished. A separate direct Codex CLI probe could not complete
   a model turn; effective client controls remain unverified. Details and evidence digest are
   in `framework/development.md`.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`

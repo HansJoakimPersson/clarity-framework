@@ -3167,3 +3167,24 @@ this session; measured token/time comparisons, real independent review and effec
 environment remain unavailable. A Linux runtime was also not available without broadening access:
 Docker CLI `29.10.1` was installed, but connection to its local daemon socket was denied. No
 container was started and no permission was changed. Linux full-suite verification remains open.
+
+## Exact current-tip framework verification — 2026-12-21
+
+On clean source revision `466376ad28e11ae674ca8ee421578e3988bc74ca` in
+`feature/clarity-4.8-development`, `bash framework/scripts/verify-local.sh --evidence
+<new-private-file>` completed on Darwin arm64 in 271 seconds with **33 passed, 1 failed, 0
+skipped**. The private evidence records `source_state=unchanged`, the exact revision and outcome
+`fail`; its SHA-256 is
+`8d0e06598afe0ecd0eee080460356cf13e2c88edc273ae2e951d3756628b6586`. The only failed command was
+`bash framework/scripts/tests/verify-release-source-test.sh`: its disposable synthetic-key
+generation could not connect to `gpg-agent` IPC (`No agent running`). No owner's keyring or
+signing key was used, and no GnuPG or sandbox configuration was changed.
+
+All other manifest commands passed, including 50/50 Mission Controller resolutions, both
+benchmark inventory suites, managed-runtime replacement, starter parity, continuity, CLI,
+ShellCheck (68 scripts), context budgets and shell snippets. `bash framework/scripts/clarity.sh
+resume --evidence <private-file>` recognized the matching source revision and reported the failed
+check; acceptance remained unestablished. Raw evidence remains outside the repository. This
+confirms current-tip macOS results only; the full Linux manifest, actual-client acceptance,
+effective native controls and independent review remain open. The earlier 34/34 result belongs to
+its recorded older source revision and is not substituted for this exact-tip result.
