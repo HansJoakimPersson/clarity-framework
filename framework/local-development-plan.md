@@ -2,7 +2,7 @@
 
 **Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
 based on consolidated `main`; current synchronized HEAD before this evidence-only increment was
-`c86824d17cbbd75784c14d7adb8327668e5aa718`. UJ-03 now has a self-reviewed synthetic adoption
+`eb9eb3eb9d1e6413fa61bcb34b87b67376ace14e`. UJ-03 now has a self-reviewed synthetic adoption
 result recorded in `development.md`; it does not close LD-05. On exact source
 `2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
 the 34-command local macOS suite completed 34 passed, 0 failed, 0 skipped after an earlier same-SHA

@@ -25,6 +25,10 @@ tag, so an untagged heading is not an installable stable release.
   lifecycle validation and interruption collection are implemented and covered by deterministic
   fixtures. No real-client efficiency comparison
   or Linux suite was performed; both remain open.
+- **Synchronization evidence:** Record an observed Codex-session closeout that published scoped
+  documentation while a separate local regression remained blocked. The failed check stayed
+  explicit and scenario acceptance was not promoted; details are in the development synchronization
+  [acceptance record](acceptance/development-synchronization/ACCEPTANCE-REPORT.md).
 - **Maintainer guidance:** Refresh the development-plan handoff and branch synchronization example
   for the owner-authorized post-consolidation development branch; mark the original CF-HANDOFF-01
   branch instructions as historical while preserving its unaccepted status and evidence.
