@@ -29,11 +29,19 @@ esac
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die 'context-pack.sh: run from a Git repository'
 cd "$ROOT"
-[ -r "$PLAN" ] || die "context-pack.sh: plan not readable: $PLAN"
+[ -f "$PLAN" ] && [ -r "$PLAN" ] && [ ! -L "$PLAN" ] ||
+  die "context-pack.sh: plan missing, unreadable or symbolic link: $PLAN"
+ROOT=$(pwd -P)
+PLAN_PARENT=$(CDPATH='' cd -P -- "$(dirname -- "$PLAN")" 2>/dev/null && pwd -P) ||
+  die "context-pack.sh: plan parent is not a directory: $PLAN"
+PLAN_PATH="$PLAN_PARENT/$(basename -- "$PLAN")"
+case "$PLAN_PATH" in "$ROOT"/*) ;; *) die 'context-pack.sh: plan is outside the repository' ;; esac
 case "$OUT" in
   ''|/*|.|..|./*|../*|*/./*|*/.|*/../*|*/..|*//*|*/)
     die "context-pack.sh: unsafe output path: $OUT" ;;
 esac
+OUT_PATH="$ROOT/$OUT"
+[ "$OUT_PATH" != "$PLAN_PATH" ] || die "context-pack.sh: output path collides with plan: $OUT"
 OUT_PARENT=${OUT%/*}
 [ "$OUT_PARENT" != "$OUT" ] || OUT_PARENT=.
 validate_output_path() {
@@ -44,6 +52,12 @@ validate_output_path() {
   done
   [ ! -L "$OUT" ] || die "context-pack.sh: symbolic link output is forbidden: $OUT"
   [ ! -e "$OUT" ] || [ -f "$OUT" ] || die "context-pack.sh: output is not a regular file: $OUT"
+  if GIT_LITERAL_PATHSPECS=1 git ls-files --error-unmatch -- "$OUT" >/dev/null 2>&1; then
+    die "context-pack.sh: output path is tracked: $OUT"
+  fi
+  if [ -e "$OUT" ] && [ "$(sed -n '1p' "$OUT")" != '# Context Pack' ]; then
+    die "context-pack.sh: existing output is not a context pack: $OUT"
+  fi
 }
 validate_output_path
 mkdir -p "$OUT_PARENT" || die "context-pack.sh: cannot create output directory: $OUT_PARENT"
