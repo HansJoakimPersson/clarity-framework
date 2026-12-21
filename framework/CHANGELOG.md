@@ -19,9 +19,10 @@ tag, so an untagged heading is not an installable stable release.
   validation cannot run; ordinary `resume` without an evidence file remains available.
 - **Verification:** On exact source `d0788fdb110a1019d869510482b13554cac54599`, the local canonical
   suite recorded 33 passed, 1 failed, 0 skipped. The synthetic OpenPGP test could not start
-  `gpg-agent` in the restricted environment; no source defect was established and no permissions
-  were changed. This does not replace the 34/34 result recorded for source `5ec9e3d` or establish
-  this revision as fully verified.
+  `gpg-agent`; an isolated probe confirmed the sandbox denies its Unix-socket bind. A focused rerun
+  failed at the same step. No source defect was established and no permissions were changed. This
+  does not replace the 34/34 result recorded for source `5ec9e3d` or establish this revision as fully
+  verified.
 - **Selector safety:** Inspect Git-ignored nested technology manifests before narrowing starter
   context. Ignore package manifests inside `node_modules` so dependency trees do not force fallback.
 - **Selector safety:** Reject duplicate JSON object keys in a Zotero manifest before using `jq`;

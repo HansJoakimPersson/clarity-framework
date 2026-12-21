@@ -2427,12 +2427,13 @@ SHA-256 is `dc4fe1cfd1e9779eed2a291d3f55e9b7b4ecc26e0b844c4feb4d00535e4d3a2e`. T
 `framework/scripts/tests/verify-release-source-test.sh`: its first synthetic Ed25519 key generation
 failed because GnuPG 2.5.24 reported that it could not connect to `gpg-agent` (`agent_genkey failed:
 No agent running`). The test uses an ephemeral `/tmp` keyring and does not access the owner's
-keyring. This run establishes an environment-limited failure, not a verifier code defect; the
-OpenPGP fixture passed in earlier evidence on source `5ec9e3d`, but this current-tip result remains
-failed. `clarity.sh resume --evidence` matched the exact source revision and reported the failed
-check without establishing acceptance. Other checks included Mission Controller contention at
-50/50 and passed benchmark and managed-runtime fixtures. No permissions or GnuPG configuration
-were changed.
+keyring. A focused rerun failed at the same key-generation step. A separate disposable-home probe
+confirmed that `gpg-agent` cannot bind its Unix socket in this sandbox (`Operation not permitted`).
+This establishes an environment limitation, not a verifier code defect; the OpenPGP fixture passed
+in earlier evidence on source `5ec9e3d`, but this current-tip result remains failed. `clarity.sh
+resume --evidence` matched the exact source revision and reported the failed check without
+establishing acceptance. Other checks included Mission Controller contention at 50/50 and passed
+benchmark and managed-runtime fixtures. No permissions or GnuPG configuration were changed.
 
 The repository sync script initially could not write `.git/FETCH_HEAD` under the restricted
 filesystem, then completed with the authorized fetch: local HEAD and `origin/fix/4.8-stabilization`
