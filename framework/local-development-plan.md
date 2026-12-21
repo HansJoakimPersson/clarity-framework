@@ -1,22 +1,24 @@
 # Local development plan and completion criteria
 
 **Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
-based on consolidated `main`; current synchronized HEAD before this evidence-only increment was
-`ff378b827faea366dee88b8dc70b92cfa55a9ee5`. UJ-03 now has a self-reviewed synthetic adoption
-result recorded in `development.md`; it does not close LD-05. On exact source
-`2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
-the 34-command local macOS suite completed 34 passed, 0 failed, 0 skipped after an earlier same-SHA
-attempt was blocked by unavailable GnuPG agent IPC. The latest exact-tip run at
-`ff378b827faea366dee88b8dc70b92cfa55a9ee5` recorded 33 passed, 1 failed, 0 skipped because the
-restricted environment could not bind the synthetic GnuPG agent socket; the latest run is not a
-full pass. A separate authenticated Codex CLI probe
-failed before its model turn and did not verify effective controls. GitHub now reports PR #12
-closed without merge and no open PR; its branch contents were already incorporated by the signed
-consolidation. Exact details and sanitized
-evidence digest are recorded in `development.md`. Linux full-suite verification, independent client
-acceptance and release readiness remain open. The
-4.8.0 candidate is unreleased; this is a prioritized work queue, not evidence of acceptance or
-authorization to integrate/release.
+based on consolidated `main`; synchronized HEAD at the start of this handoff refresh was
+`e62cf098d878dd465cbcbe0ad1812cc70e39d602`.
+The latest full manifest was run on exact source `046af070c654b228c08e3efffbbc8f5f3e2e6fa1` on
+Darwin arm64 and passed **34/34, 0 failed, 0 skipped** in 290 seconds after the restricted-path
+attempt could not connect to its synthetic GnuPG agent. Revision-bound evidence SHA-256 is
+`48451a751c375bb128cc26aabdec9cacedcf9d6559d5d8024d13341d30726042`; later commits through
+`e62cf09` are documentation-only. The exact-source journey report records 13/13 supporting-check
+sets PASS but keeps all 13 journey acceptances NOT ESTABLISHED. AT-10 has a current-session live-owner
+behavior pass-candidate; UJ-13 is partial for synthetic gate/signature mechanics. Full details and
+sanitized digests are in `development.md` and the existing acceptance reports.
+
+No open PR or workflow run was observed on the current development branch after the latest push.
+Linux full-suite verification remains unverified because the available Docker client could not
+access its local daemon socket; do not broaden permissions or install dependencies to force it.
+Authenticated isolated Codex CLI attempts failed before completed model turns, Claude Code is
+logged out, and effective native controls and independent review remain unverified. The 4.8.0
+candidate remains Unreleased; this is a prioritized work queue, not evidence of complete acceptance
+or authorization to integrate/release.
 
 The benchmark accounting audit found that intended attempts and prepared identities are recorded
 before execution, with deterministic coverage for interruption, missing attempts, changed metadata,

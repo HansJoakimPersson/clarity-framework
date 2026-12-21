@@ -46,6 +46,9 @@ tag, so an untagged heading is not an installable stable release.
   `Unreleased` candidate, candidate mode creates no tag, and a fixture-approved local synthetic
   annotated tag verifies after strict checks pass. No real tag or release was published. UJ-13 is
   partial because full candidate release gates remain open; evidence is in `framework/development.md`.
+- **Maintainer handoff:** Refresh the development-plan summary to the current synchronized branch
+  head and record exact macOS 34/34 evidence, supporting-check and journey dispositions, and remaining
+  Linux/client/native-control limitations.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
   confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,
   lifecycle validation and interruption collection are implemented and covered by deterministic
