@@ -2417,3 +2417,29 @@ tags, tampered signed data, malicious repository GPG config, authenticated cache
 and corrupt/symlinked cache rejection. No additional defect was reproduced. This is static review
 plus synthetic local regression evidence; native host security and live client acceptance remain
 unverified, so LD-04 stays open.
+
+## Current-tip canonical verification and remote synchronization — 2026-12-21
+
+Ran `bash framework/scripts/verify-local.sh --evidence <private-file>` on clean source revision
+`d0788fdb110a1019d869510482b13554cac54599`, branch `fix/4.8-stabilization`, Darwin-arm64. The
+manifest recorded **33 passed, 1 failed, 0 skipped** and `source_state=unchanged`; private evidence
+SHA-256 is `dc4fe1cfd1e9779eed2a291d3f55e9b7b4ecc26e0b844c4feb4d00535e4d3a2e`. The sole failure was
+`framework/scripts/tests/verify-release-source-test.sh`: its first synthetic Ed25519 key generation
+failed because GnuPG 2.5.24 reported that it could not connect to `gpg-agent` (`agent_genkey failed:
+No agent running`). The test uses an ephemeral `/tmp` keyring and does not access the owner's
+keyring. This run establishes an environment-limited failure, not a verifier code defect; the
+OpenPGP fixture passed in earlier evidence on source `5ec9e3d`, but this current-tip result remains
+failed. `clarity.sh resume --evidence` matched the exact source revision and reported the failed
+check without establishing acceptance. Other checks included Mission Controller contention at
+50/50 and passed benchmark and managed-runtime fixtures. No permissions or GnuPG configuration
+were changed.
+
+The repository sync script initially could not write `.git/FETCH_HEAD` under the restricted
+filesystem, then completed with the authorized fetch: local HEAD and `origin/fix/4.8-stabilization`
+match `d0788fdb110a1019d869510482b13554cac54599`. A separate GitHub ref query observed
+`feature/proportional-workflow-execution` at `9f412fbe9766d9d7345349ebe823d5488eda4bb9` and `main`
+at `7b00d33a655db97cf97277411e65cd8708739aec`; the local and remote-tracking refs matched those
+values. The fix and feature branches have diverged from their common `v4.7.0` base, with 121 and
+58 unique commits respectively, so no cross-branch merge or history rewrite was attempted. PR #12
+is open and draft from the fix branch at `d0788fdb`, with no reviews or check runs. No push or CI
+dispatch was needed to synchronize the already published active branch.
