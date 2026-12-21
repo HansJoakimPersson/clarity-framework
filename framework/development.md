@@ -3551,3 +3551,17 @@ publication unestablished. This is local self-executed macOS deterministic evide
 34/34 remains recorded on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`;
 exact-tip Linux verification, actual-client acceptance, effective native controls and independent
 review remain open. No hosted workflow was started.
+
+## Local Markdown link review — 2026-12-21
+
+On clean source commit `6229e8476a9ee995d374921601e5008a5e9bd05b`, a read-only local sweep inspected
+inline Markdown links and reference definitions outside fenced code blocks in all 56 tracked
+Markdown files. It resolved **156 relative local targets**. A GitHub-style heading-slug and explicit
+`id`/`name` candidate check found no missing local fragments. Directory targets and existing
+generated local destinations were accepted when present. No repository files were created or
+modified by the sweep.
+
+This was a bounded source review, not a complete Markdown parser or browser-rendered validation. It
+does not check external URLs, raw HTML links, link behavior in every Markdown extension, or rendered
+client navigation. No broken local target was identified. LD-09 remains open pending the broader
+normative-document consistency review and applicable rendered/client acceptance.
