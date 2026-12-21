@@ -2861,3 +2861,25 @@ same controller blob `c12e8e5646f23bfd31edc00ffd8e179d1b21fa5d` and test blob
 target therefore applies to the current controller/test pair. This is not a full Linux suite or
 verification of Mission Runner/dispatch on Linux; the historical 442/443 transient causes also
 remain unknown.
+
+### Exact-current-revision canonical verification — 2026-12-21
+
+On clean source commit `2369dc1c52e8637af62312810f3ae4e8b777f7e2` on macOS Darwin-arm64, the
+canonical command `bash framework/scripts/verify-local.sh --evidence <private-file>` completed
+**34 passed, 0 failed, 0 skipped** in 286 seconds. Evidence recorded schema 1,
+`source_state=unchanged`, `outcome=pass`, and the same exact source revision. The ordered manifest
+included the OpenPGP source-verification regression, all framework script and lifecycle tests,
+template parity, shell lint, snippet compatibility and context-budget checks. The Mission Controller
+fixture recorded 50 attempts, 50 successful resolutions and 50 rejected contenders. The synthetic
+OpenPGP scenarios used an isolated temporary keyring with working agent IPC; the owner's keyring
+and GnuPG configuration were not used or changed.
+
+The immediately preceding attempt on the same revision, run without host IPC access, recorded
+33 passed and one failed because synthetic GnuPG key generation could not connect to `gpg-agent`.
+The complete rerun used the existing test command in the authorized host execution context and
+passed without changing source or security configuration. Private evidence SHA-256:
+`cab8d3170a5c7e0572669f72adc11e5ed9d9e4e95c7f6a748bee5b2341c0dc35`. `clarity.sh resume --evidence`
+confirmed the matching revision and reported acceptance as not established. This is local
+self-executed macOS deterministic evidence, not independent review, real-client acceptance or full
+Linux verification. Linux manifest checks, effective native controls and actual client journeys
+remain open.
