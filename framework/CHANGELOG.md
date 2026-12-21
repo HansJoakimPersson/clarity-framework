@@ -42,6 +42,11 @@ tag, so an untagged heading is not an installable stable release.
   statuses, contradictory criteria and historical failed-test evidence were preserved; the
   unresolved owner decision remains open. The fixture and exact verification scope are recorded
   in `framework/development.md`.
+- **Acceptance:** UJ-10 is partial: a synthetic project with a missing managed skill produced the
+  expected advisory doctor diagnosis, while a separate synthetic application test failed as
+  expected. Authenticated payload verification was not attempted because the fixture has no trusted
+  release source; the remaining safe action is recorded without treating either result as a
+  product defect.
 - **Verification:** The current OpenPGP test and helper blobs match a prior macOS 34/34 run at
   `5ec9e3d`; paired with 33 passes on current source `d99527f`, this provides compatible per-command
   macOS pass evidence. The exact current run remains recorded as 33/34 due to local GnuPG IPC.

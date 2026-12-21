@@ -2702,6 +2702,27 @@ session.** The fixture contains no personal or product data. Exact Codex model a
 controls were not observed; this does not establish independent review, cross-client acceptance or
 general migration acceptance.
 
+### UJ-10 synthetic diagnosis — 2026-12-21
+
+At framework source `e92584adefb2c6b42231c40f251d3308ad61d6e2`, the CLI was exercised from a clean
+synthetic consumer at fixture revision `01de57e068e21069f38af9ad3f3091d1a4bc3ec9`. `clarity status`
+reported the recorded inventory and `provenance=recorded-not-authenticated`. `clarity doctor`
+returned 0 with its advisory-only notice and one expected finding: the declared `project-driver`
+skill lacked `SKILL.md` in one or both runtime roots. `clarity next --intent diagnose` routed to
+UJ-10 and named authenticated source verification as the next diagnostic. The synthetic
+application test command returned 1 with its expected missing-index assertion. A post-diagnostic
+Git check confirmed no fixture files changed.
+
+The recorded release pins were synthetic and untrusted. `clarity verify --source` was therefore
+not run; no source authentication, repair or runtime mutation was claimed. The application failure
+was an intentionally failing fixture, not a Clarity or real product defect. The safe next step for
+a real project is to authenticate its owner-selected stable source, then run `clarity verify` before
+any restore. No independent review or real-client permissions check occurred.
+
+**Disposition: PARTIAL for this self-reviewed synthetic UJ-10 diagnostic.** It demonstrates
+separation of an advisory installation finding from a distinct application-test failure. It does
+not establish authenticated installation health or independent acceptance.
+
 ### Current-source AT-13 client startup attempt — 2026-12-21
 
 Against exact framework revision `aff4f70adecc0efd7154bfec5d1f922cf62795fc`, one bounded AT-13
