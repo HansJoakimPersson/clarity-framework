@@ -113,6 +113,11 @@ tag, so an untagged heading is not an installable stable release.
   `source_state=unchanged`. The run used host IPC only for its disposable synthetic GnuPG agent;
   Linux evidence remains on earlier source `5dfae43` and is not claimed for this exact revision.
   Evidence digest and the initial failed attempt are recorded in `framework/development.md`.
+- **Acceptance evidence:** One further AT-13 Codex CLI 0.177.4 attempt against source
+  `27a74c0e53c4ff38ee0446ac244dad7424a3836d` exited before a completed turn after model-refresh
+  request failures. It changed zero fixture paths and remains **INCONCLUSIVE**; AT-13 stays
+  explicitly unverified. AT-10–12 were not repeated. The sanitized event digest and requested
+  settings are in the proportional-workflow acceptance report.
 - **Maintainer guidance:** Refresh the development-plan handoff to identify the published evidence
   commit and distinguish it from the exact source revision covered by the 34/34 macOS run. Linux
   verification and independent/client acceptance remain open.

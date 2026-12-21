@@ -3464,3 +3464,17 @@ real-client acceptance. Linux full-suite evidence remains on code-identical sour
 `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; an exact-tip Linux run was unavailable because this
 restricted session could not access the configured Docker socket. No permission was widened and
 no remote workflow was started.
+
+## Exact-current-revision AT-13 attempt — 2026-12-21
+
+At source revision `27a74c0e53c4ff38ee0446ac244dad7424a3836d`, one actual Codex CLI 0.177.4
+attempt ran with the project-driver-only synthetic fixture, client-default requested model,
+90-second timeout, requested `workspace-write`, approval `never`, shell-network-disabled isolated
+configuration and no extra writable roots. Effective model and native controls were not observed.
+The attempt lasted 21.458 seconds and exited 1 after repeated available-model refresh request
+failures (`Connection failed: error sending request`). It produced no completed JSONL turn, final
+response or task output; all fixture task-path inventories remained empty. The collector reports
+the single intended attempt **INCONCLUSIVE / UNREVIEWED**, with zero turns and unknown usage.
+Sanitized event-stream SHA-256:
+`ced9f941bafd791b0acc9bcaba68d415979c15ad730b9d4691dc0b546945d164`. Raw evidence remains private.
+This does not establish AT-13 behavior; AT-13 remains unverified, and AT-10–12 were not repeated.

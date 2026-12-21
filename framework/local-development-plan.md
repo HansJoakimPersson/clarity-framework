@@ -1,10 +1,11 @@
 # Local development plan and completion criteria
 
 **Handoff refreshed: 2026-12-21.** Development branch:
-`feature/clarity-4.8-development`, based on consolidated `main`. Local HEAD and the fetched and
-directly queried GitHub branch tip match the owner-signed commit
-`10f3a940bc7d5e9f96f31a9db15279e6b240890b`; the worktree was clean before verification. This
-handoff records the exact-tip macOS full-suite result; its report update will be a later commit.
+`feature/clarity-4.8-development`, based on consolidated `main`. Before this evidence update, local
+HEAD and the fetched and directly queried GitHub branch tip matched the owner-signed commit
+`27a74c0e53c4ff38ee0446ac244dad7424a3836d`, and the worktree was clean. The full macOS suite was
+run on source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`; the later commits through `27a74c0`
+change documentation only.
 
 On exact source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`, the canonical 34-command manifest
 passed on macOS arm64 (**34/34, 0 failed, 0 skipped**) in 4m53s with unchanged source. Its
@@ -15,13 +16,13 @@ but is not an exact-revision Linux result. The current Docker socket was unavail
 restricted session; no permission was widened or hosted workflow dispatched. Actual-client,
 effective-native-control and independent acceptance remain unestablished.
 
-The AT-11/AT-13 fixture now declares only `project-driver`, matching the installed synthetic
-payload. A corrected exact-revision AT-13 Codex CLI attempt still failed before a completed turn
-during model refresh/workspace routing; it changed zero paths and remains **INCONCLUSIVE**. AT-10
-through AT-13 remain explicitly unverified as complete scenarios. Codex CLI 0.177.4 currently
-reports an active ChatGPT login; Claude Code 2.1.332 was previously observed logged out. Effective
-client controls, actual-client journeys, independent review and efficiency measurements remain
-open. Do not widen permissions to retry client startup.
+The AT-11/AT-13 fixture declares only `project-driver`, matching the installed synthetic payload.
+The latest exact-source AT-13 Codex CLI attempt at `27a74c0` exited 1 after model-refresh request
+failures, before a completed turn; the fixture remained unchanged and the collector marked it
+**INCONCLUSIVE**. AT-10 through AT-13 remain explicitly unverified as complete scenarios. Codex
+CLI 0.177.4 reports an active ChatGPT login; Claude Code 2.1.332 was previously observed logged
+out. Effective client controls, actual-client journeys, independent review and efficiency
+measurements remain open. Do not widen permissions to retry client startup.
 
 Read-only GitHub status found no open PRs. The latest observed successful `Verify framework`
 workflow was run 50713084775 on older source `34def014202de60203e9d53b3df77a25c5bc98ba`; no
@@ -382,7 +383,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Current exact source passed the canonical suite on macOS; exact-tip Linux verification is still open. | Source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`: Darwin-arm64 34/34, 0 failed/skipped. Linux-aarch64 34/34 applies to code-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; Docker socket is unavailable here. No workflow dispatched. |
+| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`: Darwin-arm64 34/34, 0 failed/skipped. Branch commits through `27a74c0` are documentation-only. Linux-aarch64 34/34 applies to code-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; Docker socket is unavailable here. No workflow dispatched. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |
@@ -403,9 +404,9 @@ implementation/test blobs match the Linux run at `3295948`, where those targeted
 The associated tests cover stale/partial ownership, replacement, interruption, retained winning
 decisions and cleanup. Runs 442/443 still have no established underlying cause: their exact-revision
 failing test commands both passed on later local macOS reruns, while original job output omitted the
-diagnostic. Do not equate containment with root-cause resolution. LD-01 is complete at the exact
-source revision shown in its row; subsequent documentation and acceptance records are not claimed as
-part of those source test runs.
+diagnostic. Do not equate containment with root-cause resolution. The macOS full-suite result is
+bound to source `10f3a94`; exact-tip Linux full-suite verification remains open as stated in the
+LD-01 row. Subsequent documentation and acceptance records are not claimed as part of the test run.
 
 ### Specific review hypotheses before modifying implementation
 

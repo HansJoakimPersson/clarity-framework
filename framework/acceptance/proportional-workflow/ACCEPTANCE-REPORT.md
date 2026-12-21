@@ -722,6 +722,33 @@ flagged-trace, persistent-lifecycle, incomplete-output,
 timeout and exit-status fixtures all passed. This is harness regression evidence only; it did not
 invoke a model and does not change AT-13's **unverified** status.
 
+## Follow-up — exact-current-revision AT-13 attempt — 2026-12-21
+
+One bounded actual Codex CLI attempt used the then-current development source revision
+`27a74c0e53c4ff38ee0446ac244dad7424a3836d`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision 27a74c0e53c4ff38ee0446ac244dad7424a3836d --case 13 --timeout 90
+```
+
+The runner created one project-driver-only synthetic fixture on Darwin-arm64. Its fixture baseline
+was `828e499d157992eeb171a0175331c7aec12c7d9e`, harness fingerprint
+`7582ee9453bf321608aa63421a57356614f92aa6`, and the intended task and prompt fingerprints were
+`266d8e5807064cc5943ddc524d2293fcdb195d4d` and `a1c6d5231f74cac7b8eb8bd98321d65cab258073`.
+Codex CLI `0.177.4` was authenticated before execution. The invocation requested the client-default
+model, `workspace-write`, approval `never`, network disabled in isolated configuration, no extra
+writable roots, and one foreground invocation. Effective model, sandbox, approval and OS-level
+network enforcement remain unverified.
+
+The process exited 1 after 21.458 seconds. Its stderr recorded repeated available-model refresh
+request failures (`Connection failed: error sending request`); no completed JSONL turn or final
+response was produced. The fixture changed zero tracked, untracked or ignored task paths. The
+collector reports one intended attempt as **INCONCLUSIVE**, **UNREVIEWED**, with zero completed
+turns and unknown usage. Sanitized event-stream SHA-256:
+`ced9f941bafd791b0acc9bcaba68d415979c15ad730b9d4691dc0b546945d164`. Raw traces and the fixture
+remain private. This is a startup limitation, not evidence of agent behavior. AT-13 remains
+explicitly **unverified**; AT-10–12 were not repeated and remain explicitly unverified.
+
 ## Follow-up — current-session live-owner behavior observation (AT-10) — 2026-12-21
 
 The AT-10 fixture was prepared with Clarity revision `046af070c654b228c08e3efffbbc8f5f3e2e6fa1`
