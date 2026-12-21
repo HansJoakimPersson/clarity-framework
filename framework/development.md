@@ -2664,6 +2664,17 @@ harness at `d367b6b2efbe2a2045391c08b344adca9c543000`. It passed fixture groups 
 blocked, failed-exit and flagged-trace cases, plus persistent lifecycle validation, incomplete task
 output, timeout and exit status. It invoked no model and is not actual AT-13 acceptance evidence.
 
+### Linux targeted regression applicability to current source — 2026-12-21
+
+The six targeted Linux checks recorded at `3295948e65da8ad8a20371d3c7ededf6812b8269` are
+applicable at the file level to current source `1f4a787e7c5c00e94a42f702c656d6a11c8c9583`. Direct
+comparison confirmed identical Git blobs for all 21 involved regression and implementation files:
+the signed release-source test and verifier/preparer, Mission Controller test and implementation,
+dispatch test/dispatcher/supervisor, Mission Runner test/implementation, and runtime replacement,
+managed-runtime, project-inspection and update-scope tests and their directly exercised scripts.
+Thus those historical Linux passes cover these same current files; they are not a full current Linux
+manifest run. Linux CI images, dependencies and unrelated manifest checks remain unverified here.
+
 ### Current Mission Controller contention evidence — 2026-12-21
 
 On synchronized source `01f5d7bd1fc1a02b45c76c84ad60ea342d0f8e95` on macOS, the focused

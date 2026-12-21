@@ -22,6 +22,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** The current Mission Controller contention fixture passed 50/50 on macOS at
   `01f5d7b`; the Linux/aarch64 50/50 result applies to the identical controller and test blobs at
   `3295948`. The full Linux manifest and other Linux lifecycle checks remain unverified.
+- **Verification:** Six targeted Linux regressions from `3295948` cover source/test files identical
+  to the current branch: signed-source, Mission Controller, dispatch, Mission Runner, runtime
+  replacement and update-scope. This is component-level evidence, not a current full-suite pass.
 - **Verification:** On clean source `d99527fc059a0800345a9d389686b6637d4acf56`, the Darwin-arm64
   canonical suite recorded 33 passed, 1 failed, 0 skipped. The only failure was the synthetic
   OpenPGP key-generation regression: `gpg-agent` IPC was unavailable in the restricted environment.
