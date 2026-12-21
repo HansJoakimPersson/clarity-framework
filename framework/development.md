@@ -219,9 +219,12 @@ GitHub Actions run 441 (ID `49390541941`) verified source revision
 `0b1dc193a7d91dba30ab0cfab308f98fc720b8f0`: all 26 commands passed with zero skips on Ubuntu and
 macOS. This included the executable suite, the 50-pair Mission Controller contention regression,
 ShellCheck and release-source synthetic GPG cases. The later commit `689afbf68490e6fce9974bd69dc7f61e73abb3a9`
-only records verification and PR-review evidence; its exact-revision run 442 (ID `49392489262`) was
-in progress at the last observation. Do not report 0b1dc19's result as an exact-SHA result for
-689afbf until run 442 completes.
+only records verification and PR-review evidence. Its exact-revision run 442 (ID
+`49392489262`) completed with Ubuntu passing and macOS failing in
+`framework/acceptance/proportional-workflow/benchmark-test.sh`. The test passed four times in
+subsequent local execution at exact source `689afbf68490e6fce9974bd69dc7f61e73abb3a9`; the CI
+failure's underlying cause was not established. Do not treat 0b1dc19's result as an exact-SHA
+result for 689afbf.
 
 The complementary live-client matrix remains incomplete: AT-10–13 and the real SYNC scenarios are
 unverified; the prior Codex CLI attempt ended before a completed model turn, and Claude Code was
@@ -1575,3 +1578,16 @@ release-consistency job was skipped because this was a branch push. Together, th
 the OpenPGP test on both hosted platforms for this exact source revision; the local sandbox
 limitation remains recorded rather than reclassified as a pass. No CI was dispatched by this
 session, and these results do not establish actual-client acceptance or release readiness.
+
+### Historical macOS regression investigation — 2026-12-21
+
+Read-only inspection of failed workflow runs 442 and 443 found different single-command failures
+on macOS; Ubuntu passed both revisions. Run 442 at `689afbf68490e6fce9974bd69dc7f61e73abb3a9`
+ended in `benchmark-test.sh` without its success line. The benchmark test passed once and then
+three additional consecutive times from a detached worktree at the exact same source SHA. The
+original failure's cause remains unknown. Run 443 at `b7fc8e835765c2b04f5865003a779416a4c1c982`
+reported `runtime fixture: unexpected failure at line 39` in
+`verify-managed-runtime-test.sh`; the exact-revision test passed on one subsequent local run. No
+underlying defect was established and no failure was hidden or relabeled. Current-revision runtime
+and benchmark checks also pass, but these observations do not prove the historical intermittent
+causes are resolved.

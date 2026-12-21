@@ -18,6 +18,9 @@ tag, so an untagged heading is not an installable stable release.
   could not start `gpg-agent` in the restricted environment. Existing push-triggered CI for that
   exact revision passed on Ubuntu and macOS (26/26 each); release consistency was skipped as
   expected for a branch push.
+- **Historical verification:** macOS runs 442 and 443 failed in different regressions while
+  Ubuntu passed. Exact-revision local reruns passed the run-442 benchmark regression four times and
+  the run-443 managed-runtime regression once; the original intermittent causes remain unknown.
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
   smoke-test failures print the captured verifier output for cross-platform investigation.
 
