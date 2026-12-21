@@ -74,6 +74,9 @@ def valid_attempt:
     ($row.task!=null or $row.state=="NOT_STARTED" or $row.state=="INTERRUPTED") and
     ($row.plan_id==null or ($row.plan_id|sha)) and ($row.prepared_id==null or ($row.prepared_id|sha)) and
     ($row.platform|safe_label) and ($row.requested_model|safe_label) and
+    ($row.phase|IN("not-started","fixture","prepared","owner-setup","execution",
+      "owner-and-execution","persistent-execution","verification","complete",
+      "recovered-after-process-exit","legacy")) and
     ($row.client==null or ($row.client|safe_label)) and
     ($row.effective_model==null or ($row.effective_model|safe_label)) and
     ($row.environment_id==null or ($row.environment_id|sha)) and
@@ -113,6 +116,8 @@ def inventory_complete:
     else $summary.inventory as $inventory
     | ($inventory.plan_id|type)=="string" and ($inventory.plan_id|sha) and
       ($inventory.prepared_id|type)=="string" and ($inventory.prepared_id|sha) and
+      ($inventory.started_at|type)=="string" and
+      ($inventory.started_at|test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
       $inventory.revision==$summary.attempts[0].revision and
       $inventory.harness==$summary.attempts[0].harness and
       $inventory.requested_model==$summary.attempts[0].requested_model and

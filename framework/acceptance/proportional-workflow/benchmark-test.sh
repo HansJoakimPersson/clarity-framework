@@ -99,18 +99,20 @@ if collect "$lab/file-uri" > /dev/null 2>&1; then
 fi
 compare() { bash "$here/benchmark.sh" compare "$lab/base.json" "$lab/target.json"; }
 attach_complete_inventory() {
-  local input=$1 output=$2 revision harness model platform timeout keys prepared identity prepared_identity plan_id prepared_id inventory
+  local input=$1 output=$2 revision harness model platform timeout started_at keys prepared identity prepared_identity plan_id prepared_id inventory
   revision=$(jq -r '.attempts[0].revision' "$input")
   harness=$(jq -r '.attempts[0].harness' "$input")
   model=$(jq -r '.attempts[0].requested_model' "$input")
   platform=$(jq -r '.attempts[0].platform' "$input")
   timeout=$(jq -r '.attempts[0].timeout_seconds' "$input")
+  started_at=$(jq -r '.inventory.started_at // "2026-01-01T00:00:00Z"' "$input")
   keys=$(jq -c '[.attempts[]|{case,repeat}]' "$input")
-  identity=$(jq -cnS --arg revision "$revision" --arg harness "$harness" \
+  identity=$(jq -cnS --arg revision "$revision" --arg harness "$harness" --arg started_at "$started_at" \
     --arg requested_model "$model" --arg platform "$platform" --argjson timeout "$timeout" \
     --argjson attempts "$keys" \
-    '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-      platform:$platform,timeout_seconds:$timeout,attempts:[$attempts[]|{case,repeat}]}')
+    '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+      requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+      attempts:[$attempts[]|{case,repeat}]}')
   plan_id=$(printf '%s\n' "$identity" | git hash-object --stdin)
   prepared=$(jq -c '[.attempts[]|{case,repeat,task,prompt,baseline}]|sort_by(.case,.repeat)' "$input")
   prepared_identity=$(jq -cnS --arg plan_id "$plan_id" --argjson attempts "$prepared" \
@@ -118,8 +120,8 @@ attach_complete_inventory() {
   prepared_id=$(printf '%s\n' "$prepared_identity" | git hash-object --stdin)
   inventory=$(jq -c --arg plan_id "$plan_id" --arg prepared_id "$prepared_id" \
     --arg revision "$revision" --arg harness "$harness" --arg requested_model "$model" \
-    --arg platform "$platform" --argjson timeout "$timeout" \
-    '{plan_id:$plan_id,prepared_id:$prepared_id,revision:$revision,harness:$harness,
+    --arg platform "$platform" --arg started_at "$started_at" --argjson timeout "$timeout" \
+    '{plan_id:$plan_id,prepared_id:$prepared_id,revision:$revision,harness:$harness,started_at:$started_at,
       requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
       intended_attempt_count:(.attempts|length),
       planned_attempts:(.attempts|map({case,repeat,state,phase,task,prompt,baseline})),
@@ -231,6 +233,21 @@ bash "$here/benchmark.sh" compare "$lab/base-complete.json" "$lab/tampered-runti
 jq '.inventory.planned_attempts[0].phase="tampered-phase" |
     .inventory.state_counts[0].count+=1' "$lab/target-complete.json" > "$lab/tampered-lifecycle.json"
 bash "$here/benchmark.sh" compare "$lab/base-complete.json" "$lab/tampered-lifecycle.json" |
+  jq -e '(.candidate_inventory_complete|not) and .pairs[0].delta==null' >/dev/null
+jq '.inventory.started_at="/Users/sensitive/private-timestamp" |
+    .attempts[0].phase="/Users/sensitive/private-phase" |
+    .inventory.planned_attempts[0].phase="/Users/sensitive/private-phase"' \
+  "$lab/target-complete.json" > "$lab/private-metadata-summary.json"
+if bash "$here/benchmark.sh" compare "$lab/base-complete.json" "$lab/private-metadata-summary.json" \
+  > "$lab/private-metadata.out" 2>&1; then
+  echo 'FAIL benchmark: private path accepted in summarized phase' >&2; exit 1
+fi
+if grep -F '/Users/sensitive/' "$lab/private-metadata.out" >/dev/null; then
+  echo 'FAIL benchmark: private path leaked in comparator diagnostics' >&2; exit 1
+fi
+jq '.inventory.started_at="/Users/sensitive/private-timestamp"' \
+  "$lab/target-complete.json" > "$lab/private-timestamp-summary.json"
+bash "$here/benchmark.sh" compare "$lab/base-complete.json" "$lab/private-timestamp-summary.json" |
   jq -e '(.candidate_inventory_complete|not) and .pairs[0].delta==null' >/dev/null
 compare | jq -e '(.baseline_inventory_complete|not) and (.candidate_inventory_complete|not) and
   .pairs[0].state=="unverified-attempt-inventory" and .pairs[0].delta==null' >/dev/null
@@ -387,10 +404,12 @@ for case_id in 01 02 03 04 05 06 07 08; do
       prompt:(if $prompt=="null" then null else $prompt end),
       baseline:(if $baseline=="null" then null else $baseline end),metadata_sha:null}]')
 done
-identity=$(jq -cnS --arg revision "$a" --arg harness "$h" --arg requested_model fixture-model \
-  --arg platform fixture --argjson timeout 60 --argjson attempts "$planned" \
-  '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-    platform:$platform,timeout_seconds:$timeout,attempts:[$attempts[]|{case,repeat}]}')
+started_at=2026-01-01T00:00:00Z
+identity=$(jq -cnS --arg started_at "$started_at" --arg revision "$a" --arg harness "$h" \
+  --arg requested_model fixture-model --arg platform fixture --argjson timeout 60 \
+  --argjson attempts "$(jq -cn --argjson planned "$planned" '[ $planned[]|{case,repeat}]')" \
+  '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,attempts:$attempts}')
 plan_id=$(printf '%s\n' "$identity" | git hash-object --stdin)
 prepared_identity=$(jq -cnS --arg plan_id "$plan_id" --argjson attempts "$planned" \
   '{plan_id:$plan_id,attempts:([$attempts[]|{case,repeat,task,prompt,baseline}]|sort_by(.case,.repeat))}')
@@ -428,10 +447,56 @@ for case_id in 01 04 05 06 07; do
 done
 jq -n --arg plan_id "$plan_id" --arg prepared_id "$prepared_id" --arg revision "$a" \
   --arg harness "$h" --arg requested_model fixture-model --arg platform fixture \
-  --argjson timeout 60 --argjson attempts "$planned" \
+  --arg started_at "$started_at" --argjson timeout 60 --argjson attempts "$planned" \
   '{schema:1,plan_id:$plan_id,prepared_id:$prepared_id,revision:$revision,harness:$harness,
     requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
-    started_at:"2026-01-01T00:00:00Z",attempts:$attempts}' > "$plan_root/attempt-inventory.json"
+    started_at:$started_at,attempts:$attempts}' > "$plan_root/attempt-inventory.json"
+
+# Collector metadata must not leak arbitrary paths, and the run timestamp belongs to the plan identity.
+privacy_root="$lab/privacy"
+mkdir -p "$privacy_root"
+privacy_started_at=2026-01-01T00:00:00Z
+privacy_identity=$(jq -cnS --arg revision "$a" --arg harness "$h" \
+  --arg started_at "$privacy_started_at" --arg requested_model fixture-model \
+  --arg platform fixture --argjson timeout 60 \
+  '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+    attempts:[{case:"01",repeat:1}]}')
+privacy_plan_id=$(printf '%s\n' "$privacy_identity" | git hash-object --stdin)
+jq -n --arg plan_id "$privacy_plan_id" --arg revision "$a" --arg harness "$h" \
+  --arg started_at "$privacy_started_at" --arg requested_model fixture-model \
+  --arg platform fixture --argjson timeout 60 \
+  '{schema:1,plan_id:$plan_id,prepared_id:null,revision:$revision,harness:$harness,
+    started_at:$started_at,requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+    attempts:[{case:"01",repeat:1,state:"NOT_STARTED",phase:"not-started",pids:[],
+      task:null,prompt:null,baseline:null,metadata_sha:null}]}' > "$privacy_root/attempt-inventory.json"
+collect "$privacy_root" | jq -e '.inventory.started_at=="2026-01-01T00:00:00Z" and
+  .attempts[0].phase=="not-started"' >/dev/null
+mkdir -p "$lab/private-phase"
+jq '.attempts[0].phase="/Users/sensitive/private-project"' \
+  "$privacy_root/attempt-inventory.json" > "$lab/private-phase/attempt-inventory.json"
+if collect "$lab/private-phase" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: private path accepted as attempt phase' >&2; exit 1
+fi
+private_started_at=/Users/sensitive/private-timestamp
+private_identity=$(jq -cS --arg started_at "$private_started_at" \
+  '{schema,revision,harness,started_at:$started_at,requested_model,platform,timeout_seconds,
+    attempts:[.attempts[]|{case,repeat}]}' "$privacy_root/attempt-inventory.json")
+private_plan_id=$(printf '%s\n' "$private_identity" | git hash-object --stdin)
+mkdir -p "$lab/private-timestamp"
+jq --arg started_at "$private_started_at" --arg plan_id "$private_plan_id" \
+  '.started_at=$started_at|.plan_id=$plan_id' "$privacy_root/attempt-inventory.json" \
+  > "$lab/private-timestamp/attempt-inventory.json"
+if collect "$lab/private-timestamp" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: private path accepted as run timestamp' >&2; exit 1
+fi
+mkdir -p "$lab/changed-timestamp"
+jq '.started_at="2026-01-02T00:00:00Z"' "$privacy_root/attempt-inventory.json" \
+  > "$lab/changed-timestamp/attempt-inventory.json"
+if collect "$lab/changed-timestamp" > /dev/null 2>&1; then
+  echo 'FAIL benchmark: modified run timestamp accepted without a new plan fingerprint' >&2; exit 1
+fi
+
 printf 'external sentinel\n' > "$lab/sentinel"
 ln -s "$lab/sentinel" "$plan_root/attempt-inventory.json.tmp"
 ln -s "$lab/sentinel" "$plan_root/results.tsv.tmp"
@@ -482,16 +547,19 @@ fi
 # recorded. The attempt remains explicitly interrupted; incomplete metadata cannot become a result.
 partial_root="$lab/partial-preparation"
 mkdir -p "$partial_root/case-02-run-1"
-partial_identity=$(jq -cnS --arg revision "$a" --arg harness "$h" \
+partial_started_at=2026-01-03T00:00:00Z
+partial_identity=$(jq -cnS --arg revision "$a" --arg harness "$h" --arg started_at "$partial_started_at" \
   --arg requested_model fixture-model --arg platform fixture --argjson timeout 60 \
-  '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-    platform:$platform,timeout_seconds:$timeout,attempts:[{case:"02",repeat:1}]}')
+  '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+    attempts:[{case:"02",repeat:1}]}')
 partial_plan=$(printf '%s\n' "$partial_identity" | git hash-object --stdin)
 jq -n --arg plan_id "$partial_plan" --arg revision "$a" --arg harness "$h" \
+  --arg started_at "$partial_started_at" \
   --arg requested_model fixture-model --arg platform fixture --argjson timeout 60 \
   --argjson pid 2147483647 \
   '{schema:1,plan_id:$plan_id,prepared_id:null,revision:$revision,harness:$harness,
-    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+    started_at:$started_at,requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
     attempts:[{case:"02",repeat:1,state:"PREPARING",phase:"fixture",pids:[$pid],
       task:null,prompt:null,baseline:null,metadata_sha:null}]}' \
   > "$partial_root/attempt-inventory.json"

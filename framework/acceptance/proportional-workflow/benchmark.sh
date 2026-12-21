@@ -93,6 +93,8 @@ case "$mode" in
         def sha: type=="string" and test("^[0-9a-f]{40}$");
         .schema==1 and (.plan_id|sha) and (.revision|sha) and (.harness|sha) and
         (.prepared_id==null or (.prepared_id|sha)) and
+        (.started_at|type)=="string" and
+        (.started_at|test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
         (.requested_model|type)=="string" and (.platform|type)=="string" and
         (.timeout_seconds|type)=="number" and (.attempts|type)=="array" and
         (.attempts|length)>0 and
@@ -100,13 +102,16 @@ case "$mode" in
           (.repeat|type)=="number" and .repeat>=1 and .repeat<=3 and (.repeat|floor)==.repeat and
           (.state|IN("NOT_STARTED","PREPARING","PREPARED","RUNNING","INTERRUPTED",
             "COMPLETED_AWAITING_REVIEW","FAILED","INCONCLUSIVE")) and
+          (.phase|IN("not-started","fixture","prepared","owner-setup","execution",
+            "owner-and-execution","persistent-execution","verification","complete",
+            "recovered-after-process-exit")) and
           (.pids|type)=="array" and all(.pids[];.>=1 and floor==.) and
           (.task==null or (.task|sha)) and (.prompt==null or (.prompt|sha)) and
           (.baseline==null or (.baseline|sha)) and
           (.metadata_sha==null or (.metadata_sha|sha))) and
         ([.attempts[]|[.case,.repeat]]|group_by(.)|all(length==1))
       ' "$inventory" >/dev/null || die 'invalid attempt inventory'
-      identity=$(jq -cS '{schema,revision,harness,requested_model,platform,timeout_seconds,
+      identity=$(jq -cS '{schema,revision,harness,started_at,requested_model,platform,timeout_seconds,
         attempts:[.attempts[]|{case,repeat}]}' "$inventory") || die 'cannot read plan identity'
       actual_plan_id=$(printf '%s\n' "$identity" | git hash-object --stdin) || die 'cannot fingerprint plan'
       expected_plan_id=$(jq -r '.plan_id' "$inventory")

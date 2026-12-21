@@ -91,15 +91,17 @@ for case_id in "${selected_ids[@]}"; do
     repeat_index=$((repeat_index + 1))
   done
 done
-plan_identity=$(jq -cnS --arg revision "$BASE" --arg harness "$HARNESS" \
+started_at=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
+plan_identity=$(jq -cnS --arg revision "$BASE" --arg harness "$HARNESS" --arg started_at "$started_at" \
   --arg requested_model "${MODEL:-client-default}" --arg platform "$platform" \
   --argjson timeout "$LIMIT" --argjson attempts "$planned_attempts" \
-  '{schema:1,revision:$revision,harness:$harness,requested_model:$requested_model,
-    platform:$platform,timeout_seconds:$timeout,attempts:[$attempts[]|{case,repeat}]}' )
+  '{schema:1,revision:$revision,harness:$harness,started_at:$started_at,
+    requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,
+    attempts:[$attempts[]|{case,repeat}]}' )
 PLAN_ID=$(printf '%s\n' "$plan_identity" | git hash-object --stdin)
 jq -cn --arg plan_id "$PLAN_ID" --arg revision "$BASE" --arg harness "$HARNESS" \
   --arg requested_model "${MODEL:-client-default}" --arg platform "$platform" \
-  --arg started_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" --argjson timeout "$LIMIT" \
+  --arg started_at "$started_at" --argjson timeout "$LIMIT" \
   --argjson attempts "$planned_attempts" \
   '{schema:1,plan_id:$plan_id,revision:$revision,harness:$harness,
     requested_model:$requested_model,platform:$platform,timeout_seconds:$timeout,

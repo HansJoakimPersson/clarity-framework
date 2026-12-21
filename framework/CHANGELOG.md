@@ -88,6 +88,9 @@ tag, so an untagged heading is not an installable stable release.
   result. Use out-of-range synthetic process identities in interruption fixtures to avoid PID-reuse
   races. Collect attempt directories without relying on empty-array expansion under `set -u`, so
   Bash 3.2 cannot accept a live inventory with no attempt artifacts as an empty successful result.
+  Bind the UTC run timestamp into the benchmark plan identity and restrict lifecycle phase values to
+  known labels, preventing path-like metadata from entering public summaries or being changed after
+  preparation.
   Reject POSIX and Windows absolute paths, `./` and `../` paths, and local `file:` URIs from public
   summary labels while preserving provider/model identifiers such as `vendor/model-v1`.
   Suppress benchmark deltas when the compared attempts use different synthetic fixture

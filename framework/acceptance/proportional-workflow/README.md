@@ -33,7 +33,9 @@ accounting yet. Do not compare unlike cases as competing execution forms.
 
 Before any task invocation, the runner writes the complete selected case/repetition plan to
 `attempt-inventory.json`, materializes every fixture, and binds the plan to the runtime revision,
-harness digest, task and prompt identities, fixture baseline, requested model, platform and timeout.
+harness digest, task and prompt identities, fixture baseline, requested model, platform, timeout and
+UTC start timestamp. The collector accepts only known lifecycle phases and the timestamp format, so
+private path-like metadata cannot enter the exported summary.
 The inventory is the authoritative attempt list; `results.tsv` is a readable projection. Each
 attempt moves through `NOT_STARTED`, `PREPARING`, `PREPARED`, `RUNNING`, and a terminal outcome.
 Collection reports unstarted, interrupted, failed, inconclusive, completed-awaiting-review and
