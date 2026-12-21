@@ -3644,3 +3644,20 @@ reported acceptance and review unestablished. This is self-executed local determ
 not independent review, live client behavior or release acceptance. Exact-tip Linux, actual Codex
 and Claude journey acceptance, effective native controls and independent review remain open. No
 hosted workflow was started.
+
+## Dependabot PR #11 review — 2026-12-21
+
+Read-only GitHub review found Dependabot PR #11 (`79eb1e481020cb0268252085bf11f227282a3f8c`),
+proposing to replace the immutable `actions/checkout` v4.4.0 pin with v7.0.1 in the two jobs of
+`.github/workflows/verify.yml`. The PR was closed without merge on 2026-12-15 and had no review
+records. Its status checks included two workflow runs; both Ubuntu and macOS shell-regression
+jobs passed in each run, while tag-only release-consistency jobs were skipped. Those results
+support compatibility with the then-current GitHub-hosted runner matrix; they do not prove other
+runner environments.
+
+The exact v7.0.1 immutable pin is present on both current `main`
+(`d99527fc059a0800345a9d389686b6637d4acf56`) and this development branch. It was integrated
+separately by owner-authored commit `f9296d69f6831417b451e4c44078c2c9ad559ec7`, which carries
+`AI-assisted: Codex (GPT-6)`, has a good signature from the configured owner key, and is an
+ancestor of both refs. Therefore the closed PR required no further action; it was not merged or
+deleted during this review, and no CI was started.
