@@ -3518,3 +3518,31 @@ created. Sanitized event-stream SHA-256:
 private. No credentials, global settings or permissions were changed, and no permission expansion
 was attempted. This is an environment/authentication limitation, not Claude behavior evidence;
 AT-13 remains unverified.
+
+## Exact-tip deterministic verification — 2026-12-21, current synchronized branch
+
+Before testing, the clean local branch `feature/clarity-4.8-development`, its fetched upstream and
+a separate read-only `git ls-remote` result all matched source
+`2d0eca3b55660a46d0828f7f9adef6f3191c3d9a`. The canonical command was run twice, each time with a
+new private evidence file outside the repository. The first default restricted run completed with
+33 passed, 1 failed, 0 skipped. The only failure was
+`framework/scripts/tests/verify-release-source-test.sh`: its temporary synthetic GnuPG agent could
+not connect over IPC. The recorded error was `can't connect to the gpg-agent: IPC connect call
+failed`; the owner's keyring and configuration were not accessed. The failure evidence is retained
+privately.
+
+The complete rerun used the existing host IPC path solely for that test's disposable synthetic
+keyring. It ran from `2026-12-21T08:56:39Z` to `09:01:19Z` and recorded **34 passed, 0 failed,
+0 skipped** with `source_state=unchanged` and the same exact source revision. Mission Controller
+recorded 50 attempts, 50 successful resolutions and 50 rejected contenders. All 34 ordered
+manifest commands passed, including the nine synthetic OpenPGP signature scenarios. Evidence JSON
+SHA-256: `13fe399878a75aa71c144e0fee1cf4745d26acfa37f9e5399d1f97daba0e54d4`. The private evidence
+and raw log remain outside the repository.
+
+Environment: macOS 27.2.1 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck 0.12.0; GnuPG 2.5.24; jq
+1.8.2; Python 3.15.2; Perl 5.34.1; Codex CLI 0.177.4; Claude Code 2.1.332. `clarity.sh resume
+--evidence` confirmed the matching revision and correctly left acceptance, review and evidence
+publication unestablished. This is local self-executed macOS deterministic evidence only. Linux
+34/34 remains recorded on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`;
+exact-tip Linux verification, actual-client acceptance, effective native controls and independent
+review remain open. No hosted workflow was started.

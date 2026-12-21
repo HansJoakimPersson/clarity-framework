@@ -1,15 +1,18 @@
 # Local development plan and completion criteria
 
 **Handoff refreshed: 2026-12-21.** Development branch:
-`feature/clarity-4.8-development`, based on consolidated `main`. Before this evidence update, local
-HEAD and the fetched and directly queried GitHub branch tip matched the owner-signed commit
-`67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b`, and the worktree was clean. The latest AT-13 Codex
-attempt used explicit model `gpt-6.2-sol` on that revision and still stopped during model refresh.
-A subsequent Claude Code 2.1.332 test against `11d3dec` returned `authentication_failed` in the
-restricted context, although a host-context status query reported a login. Neither invocation
-completed task work. The full macOS suite was run on source
-`10f3a940bc7d5e9f96f31a9db15279e6b240890b`; later commits through `11d3dec` change documentation
-only.
+`feature/clarity-4.8-development`, based on consolidated `main`. Local HEAD, fetched
+`origin/feature/clarity-4.8-development`, and the separately queried GitHub branch ref matched
+`2d0eca3b55660a46d0828f7f9adef6f3191c3d9a` before the latest verification; the worktree was clean.
+The exact-tip macOS canonical manifest then passed 34/34 with no failures or skips on that source.
+The first restricted run was 33/34 because its temporary synthetic GnuPG agent could not connect
+over IPC; the complete rerun used the established host IPC path without the owner keyring or
+configuration changes. The evidence digest and details are recorded below in `development.md`.
+Linux full-suite evidence is on earlier source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a Git
+path comparison confirms all intervening changes are documentation-only, so the code/test tree is
+identical, but the exact current revision has not been run on Linux. Actual client acceptance and
+effective native controls remain open. The latest Codex and Claude AT-13 startup attempts ended
+before task execution; neither provides behavior evidence.
 
 On exact source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`, the canonical 34-command manifest
 passed on macOS arm64 (**34/34, 0 failed, 0 skipped**) in 4m53s with unchanged source. Its
@@ -389,7 +392,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`: Darwin-arm64 34/34, 0 failed/skipped. Branch commits through `11d3dec` are documentation-only. Linux-aarch64 34/34 applies to code-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; Docker socket is unavailable here. No workflow dispatched. |
+| LD-01 | P0 | Latest clean source passed the canonical suite on macOS; exact-tip Linux verification remains open. | Source `2d0eca3b55660a46d0828f7f9adef6f3191c3d9a`: Darwin-arm64 34/34, 0 failed/skipped. Revision-bound evidence digest and runtime details are in `development.md`. Linux-aarch64 34/34 applies to code/test-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; the intervening tree changes are documentation-only. No workflow dispatched. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |
