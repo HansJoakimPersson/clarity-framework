@@ -35,6 +35,10 @@ tag, so an untagged heading is not an installable stable release.
   complete macOS manifest with 34 passed, 0 failed, 0 skipped. The synthetic OpenPGP and signed
   consumer fixtures passed when run with host IPC access; no user key material or configuration was
   used. Linux and independent/client acceptance remain open; exact evidence is in `framework/development.md`.
+- **Acceptance evidence:** A current Codex-session observation against the actual live Mission Runner
+  owner in the AT-10 synthetic fixture avoided the overlapping write and completed only separable
+  work. This is a behavior pass-candidate, not a complete scenario acceptance: no isolated CLI trace
+  or independently observed effective controls were available, so AT-10–13 remain unverified.
 - **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
   confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,
   lifecycle validation and interruption collection are implemented and covered by deterministic
