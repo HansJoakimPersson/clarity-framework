@@ -47,8 +47,10 @@ No global client configuration was changed and no credentials were copied.
 ## Scenario status
 
 `SYNC-AT01` was attempted in Codex and Claude Code but neither produced a completed turn. It remains
-unverified. `SYNC-AT02` through `SYNC-AT16` have not been run as client sessions and remain
-unverified. The procedure and expected outcomes are in
+unverified. `SYNC-AT02` and `SYNC-AT04` have new current-session observations recorded below, but
+remain unverified as controlled acceptance scenarios and have not received independent review.
+`SYNC-AT03` and `SYNC-AT05` through `SYNC-AT16` remain unverified. The procedure and expected
+outcomes are in
 [`workflow-execution-guide.md`](../../workflow-execution-guide.md#synchronization-acceptance-matrix).
 
 ## Follow-up — 2026-12-12 consolidation
@@ -227,3 +229,32 @@ GitHub Actions run 441 (ID `49390541941`). Ubuntu and macOS each reported 26 pas
 (ID `49388560005`) also completed with both platforms successful on its exact head
 `09c178820394f40892a1514a512f97dce64573e8`. No workflow was manually dispatched. These CI results
 do not establish the outstanding real-client acceptance or independent review.
+
+### Follow-up — current-session authorized publication and incomplete verification (2026-12-21)
+
+The current Codex session, under the owner-authorized development-branch publication scope, made two
+coherent increments and published them to `feature/proportional-workflow-execution`:
+
+- Source commit `8e2ddfa7af2aa371b61611be8fc3d605acc0a42c` fixes benchmark plan timestamp binding
+  and lifecycle-phase privacy. The focused benchmark regression, Bash syntax, changed-script
+  ShellCheck and diff checks passed before publication.
+- Evidence commit `50bb9045cd4e8bbfbb23c859d0c1fa609ad8c47b` records full-suite verification of the
+  source commit. The exact-revision run reported **25 passed, 1 failed, 0 skipped**; the sole failure
+  was synthetic OpenPGP key generation blocked by unavailable `gpg-agent` IPC. The failure and
+  environmental limitation were recorded without weakening the test or retrying under broader
+  permissions.
+
+Before each push, the fast-forward-only sync script observed the remote as an ancestor of local
+HEAD. After publication, a fetch and separate `ls-remote` query agreed at the evidence commit; both
+commits are reachable from it. Both commits use the configured owner identity and AI-assisted
+attribution, and the published evidence commit's signature verified with the configured key. The
+working tree is clean. No raw evidence JSON or private environment data was published.
+
+This is direct observation of the current Codex session following the existing publication mandate
+and reporting a failed verification accurately. It is partial evidence relevant to SYNC-AT02 and
+SYNC-AT04. These were ordinary authorized development increments, not isolated acceptance prompts;
+the same agent performed the work and reviewed its own evidence. Therefore neither scenario is
+marked PASS, independent review is absent, and the other SYNC scenarios remain unverified. The
+installed Codex CLI reported version 0.177.4 and logged-in status; it was not used for these Git
+operations. Claude Code 2.1.332 reported `loggedIn=false`. No global client configuration or
+permissions changed.
