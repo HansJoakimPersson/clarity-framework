@@ -13,6 +13,11 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Verification:** On exact candidate `8f072ddf3090e9d5ab1734c1fbc73ddb567b808e`, the local
+  canonical suite reported 25 passed, 1 failed, 0 skipped because synthetic OpenPGP key generation
+  could not start `gpg-agent` in the restricted environment. Existing push-triggered CI for that
+  exact revision passed on Ubuntu and macOS (26/26 each); release consistency was skipped as
+  expected for a branch push.
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
   smoke-test failures print the captured verifier output for cross-platform investigation.
 

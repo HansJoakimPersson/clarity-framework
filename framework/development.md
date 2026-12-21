@@ -1554,3 +1554,24 @@ was skipped for the ordinary branch push; version consistency candidate mode pas
 26-command suite. This closes the Linux and macOS deterministic-suite gap for that exact candidate
 revision. It does not establish real-client acceptance or integration/release approval. This
 summary is in a later documentation commit and does not change the tested source SHA.
+
+### Exact current-candidate local and hosted verification — 2026-12-21
+
+On clean source revision `8f072ddf3090e9d5ab1734c1fbc73ddb567b808e`,
+`bash framework/scripts/verify-local.sh --evidence <private-temp>/verification.json` completed on
+macOS 27.2.1 / arm64 with **25 passed, 1 failed, 0 skipped** across all 26 commands. The sole
+failure was `framework/scripts/tests/verify-release-source-test.sh`: its disposable synthetic
+OpenPGP key generation could not connect to `gpg-agent` because IPC was unavailable in the
+restricted environment. No permissions or GnuPG configuration were changed. Evidence SHA-256:
+`608d12a40ad5f48d9a42fd5c2f957beb60048ed03e4bea0c8c666ede9a2fd4a5`. The remaining checks passed,
+including 17 executable regressions, benchmark and continuity fixtures, context budgets, snippet
+safety, version consistency and ShellCheck across 54 scripts. Mission Controller contention passed
+50/50. `bash framework/scripts/clarity.sh resume --evidence ...` reported the same revision and
+`worktree=clean`; its `evidence_reported_outcome=fail` is retained. The raw JSON remains private.
+
+Read-only inspection of existing push-triggered GitHub Actions run `50708234135` for the same SHA
+showed Ubuntu and macOS jobs both successful, each running the 26-command framework suite. The
+release-consistency job was skipped because this was a branch push. Together, the hosted run verifies
+the OpenPGP test on both hosted platforms for this exact source revision; the local sandbox
+limitation remains recorded rather than reclassified as a pass. No CI was dispatched by this
+session, and these results do not establish actual-client acceptance or release readiness.
