@@ -1,11 +1,13 @@
 # Local development plan and completion criteria
 
 **Handoff refreshed: 2026-12-21.** Development branch:
-`feature/clarity-4.8-development`, based on consolidated `main`. Local HEAD, fetched
-`origin/feature/clarity-4.8-development`, and the separately queried GitHub branch ref matched
-`a062480708ceec92ad5e83693ce039993d5a4ded` before the latest verification; the worktree was clean.
-The exact-tip macOS canonical manifest then passed 34/34 with no failures or skips on that source;
-its evidence digest and details are recorded below in `development.md`. The prior `2d0eca3` run initially
+`feature/clarity-4.8-development`, based on consolidated `main`. The current published and fetched
+branch tip is `cbf5418365f9a14002b4347522df7ab8f5e14401`; local HEAD and a separate read-only
+GitHub ref query matched it, with a clean worktree. The exact-tip macOS canonical manifest passed
+34/34 with no failures or skips on source `a062480708ceec92ad5e83693ce039993d5a4ded`. Its evidence
+summary was published afterward in documentation-only commit `cbf5418`; that report commit was not
+rerun and is not represented as the tested source. The evidence digest and details are recorded
+below in `development.md`. The prior `2d0eca3` run initially
 recorded 33/34 because its temporary synthetic GnuPG agent could not connect over IPC; the complete
 rerun used the established host IPC path without the owner keyring or configuration changes.
 Linux full-suite evidence is on earlier source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; a Git
