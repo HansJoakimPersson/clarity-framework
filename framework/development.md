@@ -3402,3 +3402,26 @@ Fixture changed-path count was zero, and usage was unknown. The harness recorded
 remain private. No authentication material or configuration was changed and no permission was
 widened. This is a client/environment startup limitation, not evidence of agent behavior. AT-13
 remains unverified; AT-10–12 remain unverified and were not repeated.
+
+## Historical macOS workflow failures 442/443 — 2026-12-21
+
+Read-only GitHub API queries mapped workflow run numbers to exact records:
+
+- Run 442: ID `49392489262`, source `689afbf68490e6fce9974bd69dc7f61e73abb3a9`, failure in the
+  macOS `Run framework regression tests` step; the Ubuntu regression job passed. The manifest
+  reported 25 passed, 1 failed, 0 skipped. The failed command was
+  `framework/acceptance/proportional-workflow/benchmark-test.sh`, but that revision's log did not
+  include the failing assertion or stderr.
+- Run 443: ID `49393087699`, source `b7fc8e835765c2b04f5865003a779416a4c1c982`, failure in the
+  macOS regression step; the Ubuntu regression job passed. The manifest reported 25 passed, 1
+  failed, 0 skipped. `skills/framework-update/tests/verify-managed-runtime-test.sh` failed during
+  its smoke-verification command (line 39 in that revision); the command's output was redirected
+  into a temporary file that the failure trap did not print, so the underlying verifier diagnostic
+  is absent from the job log.
+
+Both exact historical test commands passed when reproduced on Darwin-arm64 from separate detached
+clones of their corresponding full source revisions. This demonstrates that the failures did not
+recur in those bounded reruns; it does not identify their original causes. Current full-manifest
+evidence is 34/34 on Darwin-arm64 and Linux-aarch64 at source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`.
+**Disposition:** containment and current cross-platform suite health are verified; root causes of
+runs 442 and 443 remain unresolved. No hosted workflow was started during this investigation.
