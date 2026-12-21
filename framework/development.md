@@ -3087,3 +3087,45 @@ sh framework/scripts/verify-release-source.sh "$SOURCE" v4.8.0
 No Clarity source was changed. The real CLI restore and payload lifecycle were exercised, but no
 Codex/Claude skill discovery, effective client permissions, live concurrent owner, interrupted
 materialization, or independent review was tested. **Disposition: PARTIAL for UJ-11.**
+
+## Current macOS verification rerun — 2026-12-21
+
+After synchronization, `bash framework/scripts/sync-local.sh --remote origin --branch
+feature/clarity-4.8-development` reported current at `d802e268ebce1248e65d1292950249020c47f527`.
+The canonical command `bash framework/scripts/verify-local.sh --evidence <private-file>` then
+completed on Darwin-arm64 in 279 seconds with **33 passed, 1 failed, 0 skipped** and
+`source_state=unchanged`. The sole failure was
+`framework/scripts/tests/verify-release-source-test.sh`: its isolated synthetic GnuPG key
+generation could not connect to `gpg-agent`. A separate minimal reproduction in a private temp
+home showed `gpg-agent` itself could not bind its Unix socket (`Operation not permitted`), then
+key generation failed with `No agent running`. The disposable agent and fixture directories were
+cleaned. No owner keyring or GnuPG configuration was used.
+
+All other manifest commands passed, including shell lint (68 scripts), generated starter parity
+(10 profiles), context budgets, snippets (55 Markdown files), runtime replacement and continuity.
+Mission Controller recorded **50 attempts, 50 successful resolutions and 50 rejected contenders**.
+The suite's private evidence digest is
+`878bec23984b726602b64a85c47b4b99f07a1024eb33326301af980f86a57c2d`; raw evidence remains outside
+the repository. The earlier exact 34/34 evidence at `2369dc1c52e8637af62312810f3ae4e8b777f7e2`
+remains recorded, but the latest exact-revision run is not a full pass. Linux full-suite results,
+the historical Ubuntu contention cause, native controls and independent acceptance remain open.
+
+## Isolated Codex Direct startup probe — 2026-12-21
+
+Codex CLI `0.177.4` was authenticated before one bounded Direct-task probe against an empty
+synthetic repository. The temporary `CODEX_HOME` was initialized with a symlink to the existing
+authorized `auth.json` and a temporary config requesting default model, low reasoning,
+`workspace-write`, `on-request`, and disabling hooks and multi-agent. The isolated MCP inventory
+was empty. No skills, project runtime settings or hooks were present in that temporary home or
+fixture. The fixture required changing one line and verifying the two-line file; it remained
+unchanged.
+
+The CLI exited before a model turn completed with `workspace routing discovery failed` after
+available-model refresh request failures. It also logged an unavailable injected `codex_apps`
+server despite the empty configured MCP inventory, so effective MCP isolation was not established.
+No effective model, sandbox, approval or network setting was independently observed. The first
+invocation stopped at the expected untrusted-fixture gate before contacting the model; the
+follow-up trusted only the disposable fixture in the isolated temporary home. No project config,
+normal/global Codex configuration, authentication material, permissions or source files were
+changed. This is startup/environment evidence, not a Direct behavior result; it does not change
+any acceptance scenario disposition. Raw events, auth link and fixture were cleaned.

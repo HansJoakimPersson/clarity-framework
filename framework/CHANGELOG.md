@@ -13,6 +13,13 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
+- **Verification:** On exact current source `d802e268ebce1248e65d1292950249020c47f527`,
+  the macOS canonical manifest recorded 33 passed, 1 failed, 0 skipped in 279 seconds. The
+  sole failure was synthetic OpenPGP key generation: the restricted execution could not bind
+  the temporary `gpg-agent` IPC socket. The source remained unchanged; Mission Controller
+  recorded 50/50 successful resolutions. A separate direct Codex CLI probe could not complete
+  a model turn; effective client controls remain unverified. Details and evidence digest are
+  in `framework/development.md`.
 - **Maintainer guidance:** Refresh the development-plan handoff and branch synchronization example
   for the owner-authorized post-consolidation development branch; mark the original CF-HANDOFF-01
   branch instructions as historical while preserving its unaccepted status and evidence.
