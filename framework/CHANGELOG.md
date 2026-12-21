@@ -20,6 +20,11 @@ tag, so an untagged heading is not an installable stable release.
   recorded 50/50 successful resolutions. A separate direct Codex CLI probe could not complete
   a model turn; effective client controls remain unverified. Details and evidence digest are
   in `framework/development.md`.
+- **Benchmark integrity:** A review of harness source `d802e268ebce1248e65d1292950249020c47f527`
+  confirmed that pre-execution attempt inventory, prepared task/prompt/baseline fingerprints,
+  lifecycle validation and interruption collection are implemented and covered by deterministic
+  fixtures. No real-client efficiency comparison
+  or Linux suite was performed; both remain open.
 - **Maintainer guidance:** Refresh the development-plan handoff and branch synchronization example
   for the owner-authorized post-consolidation development branch; mark the original CF-HANDOFF-01
   branch instructions as historical while preserving its unaccepted status and evidence.

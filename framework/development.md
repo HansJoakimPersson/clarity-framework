@@ -3129,3 +3129,21 @@ follow-up trusted only the disposable fixture in the isolated temporary home. No
 normal/global Codex configuration, authentication material, permissions or source files were
 changed. This is startup/environment evidence, not a Direct behavior result; it does not change
 any acceptance scenario disposition. Raw events, auth link and fixture were cleaned.
+
+## Benchmark inventory integrity review — 2026-12-21
+
+The current benchmark harness was reviewed against the attempt-accounting requirements. `run.sh`
+creates the full intended case/repetition inventory before any model invocation, then records
+fixture preparation and execution lifecycle state. It fingerprints the plan, harness, prepared
+task, prompt and baseline; the collector checks inventory counts and identities, duplicate and
+unplanned attempts, process termination, metadata hashes, review fingerprints, counters and
+contradictory lifecycle/results. Collection maps an abandoned active attempt to `INTERRUPTED`
+only after its recorded process identities are no longer live. `benchmark-test.sh`,
+`run-interruption-test.sh` and `adaptive-benchmark-test.sh` all passed in the exact-source local
+manifest rerun recorded above.
+
+This verifies the deterministic accounting contract only. No actual benchmark client turn ran in
+this session; measured token/time comparisons, real independent review and effective client
+environment remain unavailable. A Linux runtime was also not available without broadening access:
+Docker CLI `29.10.1` was installed, but connection to its local daemon socket was denied. No
+container was started and no permission was changed. Linux full-suite verification remains open.

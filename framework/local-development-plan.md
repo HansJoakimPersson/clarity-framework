@@ -2,7 +2,7 @@
 
 **Handoff: 2026-12-21.** Current development branch: `feature/clarity-4.8-development`,
 based on consolidated `main`; current synchronized HEAD before this evidence-only increment was
-`d802e268ebce1248e65d1292950249020c47f527`. UJ-03 now has a self-reviewed synthetic adoption
+`181decd32939c5795acc890e11e72c7e80b94f2`. UJ-03 now has a self-reviewed synthetic adoption
 result recorded in `development.md`; it does not close LD-05. On exact source
 `2369dc1c52e8637af62312810f3ae4e8b777f7e2`,
 the 34-command local macOS suite completed 34 passed, 0 failed, 0 skipped after an earlier same-SHA
@@ -14,6 +14,13 @@ evidence digest are recorded in `development.md`. Linux full-suite verification,
 acceptance and release readiness remain open. The
 4.8.0 candidate is unreleased; this is a prioritized work queue, not evidence of acceptance or
 authorization to integrate/release.
+
+The benchmark accounting audit found that intended attempts and prepared identities are recorded
+before execution, with deterministic coverage for interruption, missing attempts, changed metadata,
+unknown counters and review lifecycle. No real-client efficiency measurements exist. Linux full-suite
+verification remains unverified; the available Docker CLI cannot access its local daemon socket.
+Do not broaden permissions to run it. Continue with independent work and preserve the pending client
+and cross-platform limitations.
 
 ## Objective
 
