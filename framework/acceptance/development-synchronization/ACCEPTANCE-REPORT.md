@@ -319,3 +319,21 @@ marked PASS, independent review is absent, and the other SYNC scenarios remain u
 installed Codex CLI reported version 0.177.4 and logged-in status; it was not used for these Git
 operations. Claude Code 2.1.332 reported `loggedIn=false`. No global client configuration or
 permissions changed.
+
+### Owner-authorized main consolidation and verification — 2026-12-21
+
+The signed consolidation commit `b0f1aaf529219b113fdff4d5ad74397f90d562e8` was pushed as a
+fast-forward to the authorized `main` branch after fetching and checking that it followed the
+observed remote revision `7b00d33a655db97cf97277411e65cd8708739aec`. A separate GitHub ref query
+confirmed `refs/heads/main` at the new commit. The commit was signed with configured key
+`9573B6EA183C5107E1D797E84524D35382AAEFEB`; `git verify-commit` reported a good signature. No
+force push or workflow dispatch occurred. Both source development branches remain preserved.
+
+The exact clean source revision passed 33 of 34 local manifest commands on Darwin 27.2 arm64 with
+Bash 3.2.57. The single failure was disposable synthetic OpenPGP key generation blocked by
+restricted `gpg-agent` IPC. The full sanitized evidence remains local; SHA-256:
+`c7553fad106c680dd65b2956832ec55b7648fc56eff71b33bbbaf5d1a77537a8`. It identifies the same
+source SHA, `source_state=unchanged`, 33 pass, 1 fail and 0 skip. The other 17 executable regressions
+and all supplementary checks passed. This does not constitute a clean full-suite pass, independent
+review, Linux result or real-client acceptance. CF-HANDOFF-01 remains **AWAITING REVIEW / NOT
+ACCEPTED**; synchronization scenario outcomes are not promoted to PASS by this consolidation.

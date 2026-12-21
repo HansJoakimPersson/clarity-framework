@@ -2580,3 +2580,40 @@ after 22.256 seconds: model-list refresh connection errors and `workspace routin
 The collector recorded `INCONCLUSIVE`, no completed turn, no task diff, unknown usage and unverified
 effective controls. This confirms the environmental blocker applies to the current source, not
 just the runner's historical default. No broader permissions or global settings were used.
+
+### Owner-authorized 4.8 repository consolidation — 2026-12-21
+
+The owner authorized consolidation of existing Clarity development work into `main`. The local
+signed squash commit `b0f1aaf529219b113fdff4d5ad74397f90d562e8` combines the stabilization changes
+from `fix/4.8-stabilization` with the later proportional-workflow branch increments after the
+previous `main` baseline. It changes 107 paths (9,224 insertions, 454 deletions), including the
+source-based starter renderer, context selector, lifecycle and continuity hardening, adaptive
+benchmark inventory, regression tests, documentation and sanitized acceptance evidence. The commit
+uses the configured owner identity and `AI-assisted: Codex` trailer. `git verify-commit` reported a
+good signature from the configured key; local GnuPG labels its trust as unknown.
+
+The commit was published as a fast-forward from the observed `main` revision
+`7b00d33a655db97cf97277411e65cd8708739aec`. A separate `git ls-remote` query observed GitHub
+`refs/heads/main` at `b0f1aaf529219b113fdff4d5ad74397f90d562e8`. No force push, release tag or hosted
+workflow dispatch was used. The workflow on this candidate is manually dispatched. 4.8.0 remains
+Unreleased.
+
+On the clean source commit `b0f1aaf529219b113fdff4d5ad74397f90d562e8`, the canonical manifest ran
+on Darwin 27.2 arm64 with system Bash 3.2.57. The revision-bound evidence records
+`source_state=unchanged`, **33 passed, 1 failed, 0 skipped**, from 2026-12-21 02:35:01–02:39:35 UTC.
+Evidence SHA-256: `c7553fad106c680dd65b2956832ec55b7648fc56eff71b33bbbaf5d1a77537a8`. The only failure
+was `framework/scripts/tests/verify-release-source-test.sh`: its disposable synthetic key could
+not be generated because `gpg-agent` IPC was unavailable in the restricted environment. The test
+uses a temporary keyring, not the owner's keyring. No GPG configuration or sandbox permissions were
+changed. The other 33 manifest commands passed, including all 17 executable framework regressions,
+50/50 Mission Controller contention, adaptive benchmark accounting, starter parity, managed runtime,
+ShellCheck, context budgets, snippets and candidate version checks. `clarity.sh resume --evidence`
+reported the same commit and the failed outcome. This is local verification, not independent review.
+Existing hosted results for older revisions do not establish this combined commit on Linux; no
+current-candidate hosted run was initiated.
+
+The local and remote `feature/proportional-workflow-execution` and `fix/4.8-stabilization` refs
+were equal before integration and remain preserved for their historical provenance and open review
+references. Their relevant source and evidence are present in the signed `main` snapshot. No branch
+or stash was deleted. AT-10 through AT-13 remain unverified; this consolidation does not accept
+CF-HANDOFF-01, declare release readiness, or start the next functional phase.

@@ -679,3 +679,13 @@ The model-list refresh failed and the final event was `turn.failed` with
 observed usage. Collection confirms one intended attempt in `INCONCLUSIVE`, `UNREVIEWED`, with
 effective controls unverified. This exact-revision attempt does not establish AT-13 behavior.
 AT-13 remains unverified, as do AT-10–12.
+
+## Owner-authorized repository consolidation — 2026-12-21
+
+The stabilization and post-consolidation proportional-workflow increments were combined in signed
+commit `b0f1aaf529219b113fdff4d5ad74397f90d562e8` and published to `main` by fast-forward. The source
+change spans 107 paths. Version remains 4.8.0 – Unreleased. The exact-source local canonical result
+was **33/34 PASS, 1 FAIL, 0 SKIP**; the sole failure is synthetic OpenPGP key generation blocked by
+sandbox IPC. Evidence SHA-256 is recorded in `framework/development.md`. No release or CI dispatch
+was started. AT-10 through AT-13 remain explicitly **unverified**, and this integration does not
+establish CF-HANDOFF-01 acceptance or release readiness.
