@@ -2363,6 +2363,20 @@ ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python 3.15.2 and Perl 5.34.1. The ra
 remains private; Linux, client acceptance, native-control verification and independent review
 remain open.
 
+## AT-13 isolated Codex retry on current branch tip — 2026-12-21
+
+The existing harness ran AT-13 against framework revision
+`4bbdcda960a4356ffb506157dd8bdd1addc39b08` using Codex CLI 0.177.4, fixture baseline
+`b5e65cfc4992724f59c7703f1de52e50771efbd0`, and harness digest
+`a4109d4cfdfbcca08e662e31a18f09d0263ab8e2`. The bounded request used the client-default model,
+requested `workspace-write` and approval `never`, and disabled network access for agent shell
+commands under isolated `CODEX_HOME`; effective controls were not observable. The CLI again logged
+model-list refresh connection failures and emitted `turn.failed` without a completed turn, final
+response or task changes. The attempt is **INCONCLUSIVE**, model and usage are unknown, and AT-13
+remains unverified. Sanitized event SHA-256:
+`51438c74393d960307f8b1bc96d087fa5622550027d66748118bc57164d54ce4`. No credentials were copied,
+and global settings or permissions were unchanged; raw traces remain private.
+
 ## Linux Mission Controller result applicability — 2026-12-21
 
 The offline Linux/aarch64 run at source `3295948e65da8ad8a20371d3c7ededf6812b8269` recorded 50

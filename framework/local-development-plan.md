@@ -844,3 +844,15 @@ records `source_state=unchanged`, `outcome=pass`, 34 checks, and SHA-256
 revision and kept acceptance unestablished. The missing-Python behavior is fail-closed for evidence
 only and does not add a requirement for ordinary resume. Linux and actual-client acceptance remain
 open; evidence remains private.
+
+## AT-13 isolated Codex retry — 2026-12-21
+
+Ran the existing AT-13 harness on branch tip `4bbdcda960a4356ffb506157dd8bdd1addc39b08` with
+Codex CLI 0.177.4, a 180-second bound, synthetic baseline
+`b5e65cfc4992724f59c7703f1de52e50771efbd0`, and harness digest
+`a4109d4cfdfbcca08e662e31a18f09d0263ab8e2`. Isolated invocation requested the client-default
+model, `workspace-write`, approval `never`, and shell network disabled. Repeated model-list refresh
+failures led to `turn.failed`, exit 1, no final response or completed turn, no fixture changes, and
+unknown usage. Result is **INCONCLUSIVE**; effective controls and AT-13 behavior remain unverified.
+Event SHA-256 `51438c74393d960307f8b1bc96d087fa5622550027d66748118bc57164d54ce4`. No credentials were
+copied or permissions widened; raw traces remain private.

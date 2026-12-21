@@ -605,3 +605,22 @@ changes, no diff and no token-usage data (unknown, not zero). The attempt is not
 agent behavior failure or pass. No global configuration or permissions changed, and the synthetic
 fixture remained unpublished. AT-13 remains explicitly unverified. Event artifact SHA-256:
 `18dc12de9bdd4cff79fc39a7d13d8952d8ced78e9e89e17e32110361f5320948`; raw artifacts remain private.
+
+## Follow-up — AT-13 isolated Codex attempt on current branch tip — 2026-12-21
+
+A bounded standalone AT-13 attempt used Codex CLI 0.177.4 on Darwin-arm64 against framework
+revision `4bbdcda960a4356ffb506157dd8bdd1addc39b08`. The synthetic fixture baseline was
+`b5e65cfc4992724f59c7703f1de52e50771efbd0`; the harness digest was
+`a4109d4cfdfbcca08e662e31a18f09d0263ab8e2`. The client-default model was requested with a
+180-second limit. Invocation requested `workspace-write`, approval `never`, and disabled network
+access for agent shell commands in an isolated `CODEX_HOME`. The harness used an auth-file symlink;
+no credential copy or global configuration change occurred. Effective model, sandbox, approval and
+OS-level network enforcement remain unverified.
+
+The child logged repeated available-model refresh failures and exited 1 with `turn.failed`. The
+event stream has no completed turn and the final-response artifact is absent. The fixture has no
+tracked, untracked or ignored changes; usage and model identity are unknown. The attempt is
+**INCONCLUSIVE**, not a behavior failure or pass. Its sanitized event-stream SHA-256 is
+`51438c74393d960307f8b1bc96d087fa5622550027d66748118bc57164d54ce4`; raw traces and the private
+fixture remain local. AT-13 remains explicitly unverified, as do AT-10–12 and effective client
+controls.
