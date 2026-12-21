@@ -804,3 +804,18 @@ suite on Darwin-arm64 with **34 passed, 0 failed, 0 skipped** in 4m47s
 `4d8d807be3443261a8e0032105d92d2a807f0a3657f34bde8e611adb4df3fcbe`; resume confirmed the exact
 revision and left acceptance unestablished. Linux and actual-client acceptance remain open. No
 hosted CI was started. AT-13 remains explicitly unverified.
+
+## Duplicate-key evidence parser correction — 2026-12-21
+
+Review of `continuity.sh` reproduced that `jq` accepts objects with duplicate keys after
+normalizing them. Added a pre-parse duplicate-key rejection using Python's standard-library JSON
+parser and a synthetic regression that requires ambiguous evidence to be blocked. Existing
+continuity evidence classifications remain intact. Signed source commit
+`eb0f4f780f852dadc093ac217c0fae3dbe3043ce` passed the clean canonical manifest on Darwin-arm64:
+**34 passed, 0 failed, 0 skipped**. Evidence has `source_state=unchanged`, `outcome=pass`, 34
+checks, and SHA-256 `89fc0deaa37f20ec4f09ff78db89c722202ae3c9b978d7052a53fd5babfc5b57`; resume
+confirmed the exact revision and kept acceptance unestablished. Disposable OpenPGP fixtures passed
+with normal local IPC, without the owner keyring or configuration changes. This closes only the
+evidence-parser hypothesis on macOS; Linux, client acceptance, native controls, and independent
+review remain open. The evidence file remains private, and this section is a separate summary,
+not part of the tested source revision.

@@ -2314,3 +2314,25 @@ Four additional manifest fixtures passed on the same exact source in the same of
 `bash skills/framework-update/tests/check-update-scope-test.sh`. Together with the signed
 release-source and Mission Controller checks above, these are six targeted Linux passes, not a
 substitute for complete Linux manifest evidence.
+
+## Duplicate-key verification evidence correction — 2026-12-21
+
+`continuity.sh` previously relied on `jq` to validate supplied deterministic evidence. Since `jq`
+normalizes repeated object keys, a syntactically ambiguous JSON object could be reported as
+revision-matching. The continuity reader now rejects duplicate keys with Python's standard JSON
+parser before schema and revision checks. Its regression inserts a duplicate top-level `schema`
+field into otherwise valid generated evidence and requires a blocked result; normal, incomplete,
+failed, skipped and changed-source evidence cases remain covered.
+
+Clean source commit `eb0f4f780f852dadc093ac217c0fae3dbe3043ce` passed the canonical
+`bash framework/scripts/verify-local.sh --evidence <private-file>` manifest on Darwin-arm64:
+**34 passed, 0 failed, 0 skipped**. Evidence records the exact same revision,
+`source_state=unchanged`, `outcome=pass`, 34 checks, and SHA-256
+`89fc0deaa37f20ec4f09ff78db89c722202ae3c9b978d7052a53fd5babfc5b57`. `clarity.sh resume
+--evidence <private-file>` reported `matching-revision-reported` while preserving
+`acceptance=not-established`. The suite used normal local IPC for disposable synthetic OpenPGP
+fixtures; it did not use the owner's keyring or modify GnuPG configuration. Tool versions were
+macOS Darwin-arm64, Bash 5.3.20, Git 2.56.1, ShellCheck 0.12.0, GnuPG 2.5.24, jq 1.8.2, Python
+3.15.2 and Perl 5.34.1. This is local deterministic evidence, not Linux verification, actual-client
+acceptance, effective native-control verification or independent review. The private evidence
+file is not committed; this sanitized summary is separate from the tested source commit.
