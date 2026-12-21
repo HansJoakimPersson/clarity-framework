@@ -21,6 +21,9 @@ tag, so an untagged heading is not an installable stable release.
 - **Historical verification:** macOS runs 442 and 443 failed in different regressions while
   Ubuntu passed. Exact-revision local reruns passed the run-442 benchmark regression four times and
   the run-443 managed-runtime regression once; the original intermittent causes remain unknown.
+- **Acceptance:** An isolated AT-13 Codex CLI attempt was recorded as `INCONCLUSIVE`: model refresh
+  and workspace routing failed before a completed turn. The runner used the historical pinned
+  runtime revision, so current-candidate AT-13 remains unverified.
 - **Diagnostics:** Failed benchmark assertions now report their source line, and managed-runtime
   smoke-test failures print the captured verifier output for cross-platform investigation.
 

@@ -292,3 +292,28 @@ files were produced. The fixture remained unchanged and no Mission Runner state 
 harness recorded `INCONCLUSIVE`; no agent behavior defect or acceptance PASS is inferred. The
 temporary authentication link was cleaned up; no credentials or raw trace were published. AT-13
 remains unverified, and AT-10–12 remain unverified. No global settings or permissions were changed.
+
+## Follow-up — 2026-12-21 isolated AT-13 Codex CLI attempt
+
+The standalone acceptance runner was executed with one synthetic project-driver-only task:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --case 13 --timeout 90
+```
+
+The runner's default historical runtime pin was `bbad1d0d09ea3fcdffa578d539218198c05a7724`, not
+the current development branch revision. The isolated fixture baseline was
+`1376d558ab324bceb9841907e243277a366717d1`; the harness fingerprint was
+`f3217fb4171d6324de15bafc22fe05efe968d6e2`. Codex CLI `0.177.4` was authenticated before the run.
+The run requested the client-default model, `workspace-write`, approval `never`, network disabled
+in its isolated configuration, no extra writable roots, and one foreground invocation. The
+isolated MCP inventory contained only disabled `codex_apps` and `exedra` entries. Effective model,
+sandbox, approval and OS network enforcement remain unverified.
+
+The attempt lasted 22.130 seconds and exited 1. Codex logged model-list refresh connection errors
+and ended with `workspace routing discovery failed`; its JSONL had no completed turn and the final
+response was empty. No task changes were produced. The inventory and collector both classify the
+single intended attempt as `INCONCLUSIVE`; usage is unknown and the result is unreviewed. This is
+environmental/client-startup evidence, not an AT-13 behavior failure. Because the runner selected
+the historical pin, it is not acceptance evidence for the current candidate. AT-13 remains
+unverified; AT-10–12 remain unverified. Raw traces and local evidence paths were not published.

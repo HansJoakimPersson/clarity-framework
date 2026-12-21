@@ -1591,3 +1591,15 @@ reported `runtime fixture: unexpected failure at line 39` in
 underlying defect was established and no failure was hidden or relabeled. Current-revision runtime
 and benchmark checks also pass, but these observations do not prove the historical intermittent
 causes are resolved.
+
+### Isolated AT-13 startup attempt — 2026-12-21
+
+One actual Codex CLI attempt ran the project-driver-only AT-13 synthetic task with a 90-second
+limit. The runner defaulted to its documented historical runtime pin
+`bbad1d0d09ea3fcdffa578d539218198c05a7724`, so this is not current-candidate acceptance. Codex CLI
+`0.177.4` was authenticated; the isolated run requested workspace-write, approval `never`, and
+disabled network configuration, while effective controls remained unverified. The client exited 1
+after model-refresh connection errors and `workspace routing discovery failed`; no completed turn
+or task changes occurred. The complete intended-attempt inventory records one `INCONCLUSIVE`, with
+unknown usage. The acceptance report retains the sanitized details. AT-13 remains unverified, and
+this result establishes neither an agent behavior defect nor a pass.
