@@ -1,19 +1,19 @@
 # Local development plan and completion criteria
 
 **Handoff refreshed: 2026-12-21.** Development branch:
-`feature/clarity-4.8-development`, based on consolidated `main`. Before this handoff edit, local
-HEAD and the directly queried GitHub branch tip both matched
-`be34d16441e7a6374cc9c2470b1ee42f55aa83a8`; the worktree was clean. These owner-signed commits are
-published: `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` (test portability corrections),
-`b1a0a5150985a2a96f93796c92ca6d5ff4986f52` (cross-platform suite evidence), and
-`be34d16441e7a6374cc9c2470b1ee42f55aa83a8` (AT-13 startup disposition).
+`feature/clarity-4.8-development`, based on consolidated `main`. Local HEAD and the fetched and
+directly queried GitHub branch tip match the owner-signed commit
+`10f3a940bc7d5e9f96f31a9db15279e6b240890b`; the worktree was clean before verification. This
+handoff records the exact-tip macOS full-suite result; its report update will be a later commit.
 
-The exact source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` passed the 34-command manifest on
-Darwin-arm64 (**34/34, 0 failed, 0 skipped**) and Linux-aarch64 (**34/34, 0 failed, 0 skipped**).
-Evidence digests and complete environment details are in `development.md`. The Linux run used an
-ephemeral Debian 12 arm64 container with an exact detached source copy; no host worktree was mounted.
-This completes LD-01 for that source revision and verifies deterministic suite health on both OS
-families. It is not actual-client, native-permission or independent acceptance evidence.
+On exact source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`, the canonical 34-command manifest
+passed on macOS arm64 (**34/34, 0 failed, 0 skipped**) in 4m53s with unchanged source. Its
+private evidence digest is `8ec2aa3e4455dfa3aab6ec48e0d80212992d7970e81b7f4b11c4304732e8149a`.
+The run used host IPC only for the isolated synthetic GnuPG agent. Linux evidence remains 34/34
+on earlier source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, which has an identical code/test tree
+but is not an exact-revision Linux result. The current Docker socket was unavailable to this
+restricted session; no permission was widened or hosted workflow dispatched. Actual-client,
+effective-native-control and independent acceptance remain unestablished.
 
 The AT-11/AT-13 fixture now declares only `project-driver`, matching the installed synthetic
 payload. A corrected exact-revision AT-13 Codex CLI attempt still failed before a completed turn
@@ -382,7 +382,7 @@ authoritative procedures and evidence sources; this queue does not duplicate the
 
 | ID | Priority | Action | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | **COMPLETE** — synchronize actual branch history, check dependencies/signing and run the canonical suite with revision-bound evidence. | Source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, 34/34 with zero failures/skips on Darwin-arm64 and Linux-aarch64; no workflow dispatched. |
+| LD-01 | P0 | Current exact source passed the canonical suite on macOS; exact-tip Linux verification is still open. | Source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`: Darwin-arm64 34/34, 0 failed/skipped. Linux-aarch64 34/34 applies to code-identical `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; Docker socket is unavailable here. No workflow dispatched. |
 | LD-02 | P0 | Diagnose and repair observed regressions first: benchmark and prepared/interrupted inventory, managed-runtime smoke test, signed-source lifecycle, generated starter parity, selector/metadata and journey report integration. | Reproduce failing case before correction, retain negative regression, rerun affected checks and complete suite. Do not presume every listed area is defective. |
 | LD-03 | P0 | **Containment verified; historical CI causes unresolved.** Mission Controller/Runner/dispatch tests cover exclusive decision publication, stale/partial ownership, runner replacement, interruption and cleanup. | At least 50 bounded competing-resolution attempts per OS, exactly one winner per attempt, no overwritten decision or leaked ownership, and targeted Runner/dispatch recovery tests pass on file-identical implementations. Root cause of runs 442/443 remains explicitly unknown. |
 | LD-04 | P0 | Audit authenticated bootstrap/update/restore, inventory ownership, source verification, signature executable selection, permissions and native effective controls. Review documentation-only and add-skill branches, including empty inventory and third-party conflicts. | Valid signed fixtures and negative trust, collision, downgrade, missing source and recovery paths pass; no privilege widening or data loss. |

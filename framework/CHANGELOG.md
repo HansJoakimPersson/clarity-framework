@@ -108,6 +108,11 @@ tag, so an untagged heading is not an installable stable release.
   host IPC needed by its isolated synthetic GnuPG agent. Evidence is revision-matched and its
   digest and limitations are recorded in `framework/development.md`; Linux and independent/client
   acceptance remain open.
+- **Verification:** On exact clean source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`, the
+  canonical macOS manifest completed **34 passed, 0 failed, 0 skipped** in 4m53s with
+  `source_state=unchanged`. The run used host IPC only for its disposable synthetic GnuPG agent;
+  Linux evidence remains on earlier source `5dfae43` and is not claimed for this exact revision.
+  Evidence digest and the initial failed attempt are recorded in `framework/development.md`.
 - **Maintainer guidance:** Refresh the development-plan handoff to identify the published evidence
   commit and distinguish it from the exact source revision covered by the 34/34 macOS run. Linux
   verification and independent/client acceptance remain open.

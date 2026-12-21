@@ -3425,3 +3425,42 @@ recur in those bounded reruns; it does not identify their original causes. Curre
 evidence is 34/34 on Darwin-arm64 and Linux-aarch64 at source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`.
 **Disposition:** containment and current cross-platform suite health are verified; root causes of
 runs 442 and 443 remain unresolved. No hosted workflow was started during this investigation.
+
+## Exact-tip deterministic verification — 2026-12-21
+
+Before testing, the clean local branch `feature/clarity-4.8-development` was at
+`10f3a940bc7d5e9f96f31a9db15279e6b240890b`, matching the fetched tracking ref and a separate
+read-only GitHub branch query. No source changes were made during verification.
+
+The first revision-bound run used the default restricted process path:
+
+```text
+bash framework/scripts/verify-local.sh --evidence <private absolute file>
+```
+
+It ran from `2026-12-21T08:13:27Z` to `08:17:37Z`: **32 passed, 2 failed, 0 skipped**. The
+failed commands were `sh skills/plan-driven-build/tests/dispatch-test.sh` and
+`bash framework/scripts/tests/verify-release-source-test.sh`. The latter emitted the concrete
+environment error that the temporary synthetic GPG agent could not connect over IPC. The dispatch
+test printed its expected hook-preflight diagnostic but did not reach its final success line; its
+underlying transient failure was not captured in the verifier summary. The full failed result was
+preserved privately and not rewritten as a pass.
+
+The dispatch test passed in three subsequent isolated runs on the same clean source. The
+OpenPGP regression then passed through the approved host IPC path with its disposable synthetic
+keyring; no owner keyring or GPG configuration was accessed or changed. A complete repeat of the
+same verifier, using host IPC only to let the synthetic GPG agent start, passed
+**34/34, 0 failed, 0 skipped** from `2026-12-21T08:20:43Z` to `08:25:36Z` (4m53s).
+Mission Controller recorded 50 attempts, 50 successful resolutions and 50 rejected contenders.
+`clarity.sh resume --evidence` accepted the evidence as revision-matched and correctly left
+acceptance, publication authority and review unestablished.
+
+The sanitized evidence JSON is retained outside the repository. SHA-256:
+`8ec2aa3e4455dfa3aab6ec48e0d80212992d7970e81b7f4b11c4304732e8149a`.
+Environment: macOS 27.2.1 arm64; Bash 5.3.20; Git 2.56.1; ShellCheck 0.12.0; GnuPG 2.5.24;
+jq 1.8.2; Python 3.15.2; Perl 5.34.1; Codex CLI 0.177.4; Claude Code 2.1.332. Token usage
+was unavailable. These are local self-executed deterministic results, not independent review or
+real-client acceptance. Linux full-suite evidence remains on code-identical source
+`5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; an exact-tip Linux run was unavailable because this
+restricted session could not access the configured Docker socket. No permission was widened and
+no remote workflow was started.
