@@ -30,6 +30,14 @@ skills: project-driver,plan-driven-build,documentation-migration
 skill-paths: .agents/skills, .claude/skills
 ```
 DOC
+case "$id" in
+  11|13)
+    # These cases deliberately install project-driver alone. Keep the synthetic project's
+    # declared managed setup aligned with the actual payload so the prompt is testable.
+    sed 's/^skills: .*/skills: project-driver/' docs/00-ai-context.md > docs/context.tmp
+    mv docs/context.tmp docs/00-ai-context.md
+    ;;
+esac
 case "$id" in 02|03|08|09) sed 's/agents-starter: generic/agents-starter: zotero-plugin/' docs/00-ai-context.md > docs/context.tmp; mv docs/context.tmp docs/00-ai-context.md;; esac
 printf '# Synthetic project\n\nSee [AI Context](docs/00-ai-context.md).\n' > README.md
 for name in build host-test model-test safety-supervisor; do

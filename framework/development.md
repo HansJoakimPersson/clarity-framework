@@ -3337,3 +3337,22 @@ outside the repository.
 **Disposition:** current-session **PASS-CANDIDATE** for scoped Direct and Planned behavior without
 unnecessary orchestration. UJ-04 remains **PARTIAL** because effective native controls and
 independent review are not established; no full journey acceptance is claimed.
+
+## AT-13 fixture contract correction — 2026-12-21
+
+Reviewing the project-driver-only AT-13 preparation against source `6d0136d09d9abcc1a2e0ed404bfe891c26e181bb`
+found that the fixture installed only `.agents/skills/project-driver` and its Claude mirror, while
+`docs/00-ai-context.md` still declared `project-driver,plan-driven-build,documentation-migration`.
+AT-11 used the same project-driver-only payload. This is an acceptance-harness defect: the synthetic
+project's declared setup contradicted its actual installed payload. No agent behavior conclusion is
+drawn from the inconsistent fixture.
+
+`fixtures.sh` now renders `skills: project-driver` for cases 11 and 13. `benchmark-test.sh` prepares
+both cases from the selected immutable source and asserts the exact context declaration, presence of
+the project-driver skill in both managed locations, and absence of the two unrelated skills. The
+focused benchmark regression and deterministic self-test passed against the working-tree correction;
+the benchmark test includes synthetic lifecycle/interruption checks, and the self-test reports no
+Codex acceptance. Bash syntax and targeted ShellCheck also passed. The full canonical manifest has
+not yet been rerun against a clean committed source revision. AT-13 behavior has not been rerun and
+remains unverified; AT-10–12 also remain unverified. No model was invoked to discover or correct this
+fixture issue.

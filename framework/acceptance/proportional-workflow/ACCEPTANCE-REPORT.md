@@ -768,3 +768,23 @@ The exact top-level client build and effective policy object were not independen
 Child/worker sandboxes, read restrictions, network denial, hooks, non-shell tools, GUI/host controls,
 Claude Code and protected-main enforcement remain unverified. No AT or PW scenario is promoted to
 PASS by this probe; the broader native security acceptance remains open.
+
+## Follow-up — AT-11/AT-13 project-driver-only fixture consistency — 2026-12-21
+
+While inspecting the prepared AT-13 fixture at framework source
+`6d0136d09d9abcc1a2e0ed404bfe891c26e181bb`, I found an acceptance-harness mismatch: its installed
+managed payload contained only `project-driver`, but `docs/00-ai-context.md` declared
+`project-driver,plan-driven-build,documentation-migration`. AT-11 had the same fixture construction.
+This invalidates behavior conclusions from these fixture setups until corrected; it is not evidence
+of a Clarity runtime defect or an agent behavior defect.
+
+The fixture generator now declares the actual project-driver-only setup for both cases. The
+deterministic preparation regression checks the declared list against both managed skill locations
+and confirms that `plan-driven-build` and `documentation-migration` are absent. This correction does
+not rerun either client scenario. AT-10 through AT-13 remain explicitly **unverified** as complete
+acceptance scenarios. `bash framework/acceptance/proportional-workflow/benchmark-test.sh` passed,
+including the new AT-11/AT-13 preparation assertions and synthetic interruption checks;
+`bash framework/acceptance/proportional-workflow/self-test.sh`, Bash syntax validation and targeted
+ShellCheck also passed. These were working-tree deterministic checks, not revision-bound full-suite
+or real-client acceptance. The canonical full manifest is still pending on a clean committed source
+revision.
