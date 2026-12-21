@@ -10,7 +10,9 @@ attempt was blocked by unavailable GnuPG agent IPC. The latest exact-tip run at
 `466376ad28e11ae674ca8ee421578e3988bc74ca` recorded 33 passed, 1 failed, 0 skipped because the
 restricted environment could not bind the synthetic GnuPG agent socket; the latest run is not a
 full pass. A separate authenticated Codex CLI probe
-failed before its model turn and did not verify effective controls. Exact details and sanitized
+failed before its model turn and did not verify effective controls. GitHub now reports PR #12
+closed without merge and no open PR; its branch contents were already incorporated by the signed
+consolidation. Exact details and sanitized
 evidence digest are recorded in `development.md`. Linux full-suite verification, independent client
 acceptance and release readiness remain open. The
 4.8.0 candidate is unreleased; this is a prioritized work queue, not evidence of acceptance or

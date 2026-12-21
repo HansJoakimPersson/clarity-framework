@@ -501,8 +501,9 @@ tag, so an untagged heading is not an installable stable release.
   claiming the prior external OpenPGP run as an exact-revision full-suite pass.
 - Record the LD-04 audit: existing deterministic installation and ownership fixtures cover the
   identified cases, with no reproduced product defect; live-client/native acceptance remains open.
-- Record the current open draft PR #12 tip and empty review/check state; preserve it without
-  dispatching hosted CI or changing PR state.
+- **Maintainer evidence:** Confirm PR #12 is closed without merge after the stabilization contents
+  were incorporated in signed consolidation; no open PR is currently listed. Its close state is not
+  independent review, current hosted verification, or release acceptance.
 - Document the Codex CLI sandbox probe blocked before command execution by the outer Seatbelt
   policy; keep effective native filesystem and network enforcement unverified.
 - Record the redacted Codex doctor snapshot without conflating ChatGPT endpoint DNS failure with
