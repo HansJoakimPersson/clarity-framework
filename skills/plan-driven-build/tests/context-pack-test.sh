@@ -216,6 +216,49 @@ for ref in docs/private.md .env.md .git/config; do
   fi
   grep -E 'not tracked|hidden path forbidden' unsafe.err >/dev/null
 done
+ln -s "$OUTSIDE" docs/plans/external-output
+if sh "$PACKER" --plan docs/plans/test.md --out docs/plans/external-output/context.md 2> output.err; then
+  printf 'context-pack-test: output through a symlinked directory should fail\n' >&2
+  exit 1
+fi
+grep -F 'symbolic link in output path' output.err >/dev/null
+test ! -e "$OUTSIDE/context.md"
+printf '# Existing marker\n' > "$OUTSIDE/marker.md"
+ln -s "$OUTSIDE/marker.md" docs/plans/linked-output.md
+if sh "$PACKER" --plan docs/plans/test.md --out docs/plans/linked-output.md 2> output.err; then
+  printf 'context-pack-test: symlink output should fail\n' >&2
+  exit 1
+fi
+grep -F 'symbolic link output is forbidden' output.err >/dev/null
+test "$(cat "$OUTSIDE/marker.md")" = '# Existing marker'
+if sh "$PACKER" --plan docs/plans/test.md --out ../escaped-context.md 2> output.err; then
+  printf 'context-pack-test: parent traversal output should fail\n' >&2
+  exit 1
+fi
+grep -F 'unsafe output path' output.err >/dev/null
+test ! -e "$OUTSIDE/../escaped-context.md"
+cp docs/plans/test.md "$OUTSIDE/plan.before"
+if sh "$PACKER" --plan docs/plans/test.md --out docs/plans/test.md 2> output.err; then
+  printf 'context-pack-test: replacing the plan should fail\n' >&2
+  exit 1
+fi
+grep -F 'output path collides with plan' output.err >/dev/null
+cmp "$OUTSIDE/plan.before" docs/plans/test.md
+cp docs/00-ai-context.md "$OUTSIDE/context.before"
+if sh "$PACKER" --plan docs/plans/test.md --out docs/00-ai-context.md 2> output.err; then
+  printf 'context-pack-test: replacing a context reference should fail\n' >&2
+  exit 1
+fi
+grep -F 'output path is tracked' output.err >/dev/null
+cmp "$OUTSIDE/context.before" docs/00-ai-context.md
+printf '# User-owned note\nKeep this file.\n' > docs/plans/user-note.md
+cp docs/plans/user-note.md "$OUTSIDE/user-note.before"
+if sh "$PACKER" --plan docs/plans/test.md --out docs/plans/user-note.md 2> output.err; then
+  printf 'context-pack-test: replacing an existing non-pack output should fail\n' >&2
+  exit 1
+fi
+grep -F 'existing output is not a context pack' output.err >/dev/null
+cmp "$OUTSIDE/user-note.before" docs/plans/user-note.md
 printf '# Duplicate\n\n## Same\nfirst\n\n## Same\nsecond\n' > docs/duplicate.md
 git add docs/duplicate.md
 if pack_one 'docs/duplicate.md#Same' 2> ambiguous.err; then

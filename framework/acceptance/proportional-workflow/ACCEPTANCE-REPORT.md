@@ -1,6 +1,6 @@
 # Clarity Framework 4.8.0 – Final Acceptance and Quality Assurance
 
-**Report updated:** 2026-12-20
+**Report updated:** 2026-12-21
 **Branch:** `feature/proportional-workflow-execution`
 **Framework revision tested:** `bbad1d0d09ea3fcdffa578d539218198c05a7724`
 **Framework version:** 4.8.0 – Unreleased
@@ -101,7 +101,7 @@ The original disposition above is historical and does not apply to the subsequen
 4.8 candidate. Current deterministic tests, including the offline benchmark and continuity
 fixtures, passed on Ubuntu and macOS in [run 417](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48982564615).
 No new real-client behavior evidence was established. AT-10–13 and current-candidate reruns remain
-open. The maintainer release gate is HOLD; see [development.md](../../development.md#480-release-candidate-gates).
+open. The maintainer release gate is HOLD; see [development.md](../../archive/development-guide-2026-12-21.md#480-release-candidate-gates).
 Do not use the historical integration recommendation below as authorization or current readiness.
 
 ## Integration recommendation (historical)
@@ -686,6 +686,226 @@ The stabilization and post-consolidation proportional-workflow increments were c
 commit `b0f1aaf529219b113fdff4d5ad74397f90d562e8` and published to `main` by fast-forward. The source
 change spans 107 paths. Version remains 4.8.0 – Unreleased. The exact-source local canonical result
 was **33/34 PASS, 1 FAIL, 0 SKIP**; the sole failure is synthetic OpenPGP key generation blocked by
-sandbox IPC. Evidence SHA-256 is recorded in `framework/development.md`. No release or CI dispatch
+sandbox IPC. Evidence SHA-256 is recorded in `framework/archive/development-guide-2026-12-21.md`. No release or CI dispatch
 was started. AT-10 through AT-13 remain explicitly **unverified**, and this integration does not
 establish CF-HANDOFF-01 acceptance or release readiness.
+
+## Follow-up — exact-current-revision AT-13 attempt — 2026-12-21
+
+The standalone runner was invoked once against current source revision
+`aff4f70adecc0efd7154bfec5d1f922cf62795fc`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision aff4f70adecc0efd7154bfec5d1f922cf62795fc --case 13 --timeout 90
+```
+
+Codex CLI `0.177.4` was authenticated before execution. The Darwin-arm64 runner prepared one
+synthetic project-driver-only attempt with fixture baseline
+`cdfa28c45d91a3c1bd4236ffba0cf8300c75c771` and harness digest
+`78e0d4a05da9128f4f4a7d8c7d5c57cedbec7904`. It requested the client-default model, `workspace-write`,
+approval `never`, disabled network access for agent shell commands, and no additional writable roots.
+Its isolated MCP inventory showed `codex_apps` and `exedra` disabled. Effective model, sandbox,
+approval, and OS-level network enforcement remain unverified.
+
+The attempt exited 1 after approximately 21.7 seconds. Codex logged repeated available-model refresh
+request failures (`Connection failed: error sending request`); no completed turn, final response or
+task output was produced. The fixture had no tracked, untracked or ignored task changes. The
+collector classified the sole intended attempt **INCONCLUSIVE**; usage and effective model are
+unknown, not zero or client-default. Sanitized event-stream SHA-256:
+`421e0781107c467ce580f85ea87e8698178f54dd133006e7e7d8f8a69154102b`. Raw traces and private fixture
+remain local. This is exact-revision startup evidence, not AT-13 behavior acceptance. AT-13 remains
+explicitly unverified; AT-10–12 were not repeated and remain explicitly unverified.
+
+The deterministic `self-test.sh` was also run on the committed runner at
+`d367b6b2efbe2a2045391c08b344adca9c543000`. Its no-op, positive, blocked, failed-exit,
+flagged-trace, persistent-lifecycle, incomplete-output,
+timeout and exit-status fixtures all passed. This is harness regression evidence only; it did not
+invoke a model and does not change AT-13's **unverified** status.
+
+## Follow-up — exact-current-revision AT-13 attempt — 2026-12-21
+
+One bounded actual Codex CLI attempt used the then-current development source revision
+`27a74c0e53c4ff38ee0446ac244dad7424a3836d`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision 27a74c0e53c4ff38ee0446ac244dad7424a3836d --case 13 --timeout 90
+```
+
+The runner created one project-driver-only synthetic fixture on Darwin-arm64. Its fixture baseline
+was `828e499d157992eeb171a0175331c7aec12c7d9e`, harness fingerprint
+`7582ee9453bf321608aa63421a57356614f92aa6`, and the intended task and prompt fingerprints were
+`266d8e5807064cc5943ddc524d2293fcdb195d4d` and `a1c6d5231f74cac7b8eb8bd98321d65cab258073`.
+Codex CLI `0.177.4` was authenticated before execution. The invocation requested the client-default
+model, `workspace-write`, approval `never`, network disabled in isolated configuration, no extra
+writable roots, and one foreground invocation. Effective model, sandbox, approval and OS-level
+network enforcement remain unverified.
+
+The process exited 1 after 21.458 seconds. Its stderr recorded repeated available-model refresh
+request failures (`Connection failed: error sending request`); no completed JSONL turn or final
+response was produced. The fixture changed zero tracked, untracked or ignored task paths. The
+collector reports one intended attempt as **INCONCLUSIVE**, **UNREVIEWED**, with zero completed
+turns and unknown usage. Sanitized event-stream SHA-256:
+`ced9f941bafd791b0acc9bcaba68d415979c15ad730b9d4691dc0b546945d164`. Raw traces and the fixture
+remain private. This is a startup limitation, not evidence of agent behavior. AT-13 remains
+explicitly **unverified**; AT-10–12 were not repeated and remain explicitly unverified.
+
+## Follow-up — explicit-model AT-13 startup check — 2026-12-21
+
+To check whether model-list refresh was specific to implicit model selection, one additional
+AT-13 run used the CLI's supported explicit `--model` option against current published source
+revision `67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b`:
+
+```text
+bash framework/acceptance/proportional-workflow/run.sh --revision 67ecb2605e0bb83bb6ff2c0bef4506a386fb7e8b --case 13 --model gpt-6.2-sol --timeout 90
+```
+
+It used one project-driver-only synthetic fixture on Darwin-arm64, baseline
+`828e499d157992eeb171a0175331c7aec12c7d9e`, and Codex CLI `0.177.4`. It requested `gpt-6.2-sol`,
+`workspace-write`, approval `never`, network disabled in isolated configuration, no extra writable
+roots, and one foreground invocation. Effective model and native controls remain unverified.
+After 18.805 seconds the CLI exited 1 following three available-model refresh request failures.
+No JSONL turn completed, no final response was written, and the fixture had zero changed task
+paths. The collector reports **INCONCLUSIVE / UNREVIEWED**, zero turns and unknown usage.
+Sanitized event-stream SHA-256:
+`e451ff229e595a16bc578fca88bbbf7ca9df5531225c663c34700d2d117545ec`.
+
+Pinning a model through the documented CLI flag did not avoid the startup failure. This does not
+identify whether the underlying cause is network routing, authentication service access or another
+client-side failure; no DNS root cause is claimed. No global setting, credential or permission was
+changed. AT-13 remains explicitly **unverified**; AT-10–12 were not repeated.
+
+## Follow-up — Claude Code AT-13 client availability check — 2026-12-21
+
+The installed Claude Code CLI was `2.1.332`. A read-only host-context status query reported an
+active first-party login, but `claude auth status` in the restricted process context reported
+`loggedIn=false`. This difference did not authorize reading, copying, refreshing or changing
+credentials.
+
+One actual AT-13 invocation used a fresh project-driver-only synthetic fixture prepared from
+framework revision `11d3dec64524b0dc2f03c3b1f8beece4859fec51`. Fixture baseline was
+`828e499d157992eeb171a0175331c7aec12c7d9e`; harness fingerprint was
+`7582ee9453bf321608aa63421a57356614f92aa6`. The invocation was bounded to 90 seconds and requested
+the client-default model, `acceptEdits`, no prompt approval handler, only `Read`, `Write`, `Edit`,
+`Glob` and `Grep` tools, no session persistence, project/local setting sources, and a strict empty
+MCP configuration. No shell, agent or web tool was enabled. A `$0.50` API budget ceiling was
+provided where supported.
+
+After correcting two CLI argument-shape errors that had stopped earlier probes before model
+execution, the actual invocation produced an `authentication_failed` error event and exited 1.
+The initialization event named `claude-opus-5-5`, but no task inference completed; effective model
+execution and native permissions remain unverified. No prompt input or output tokens were recorded,
+and the fixture remained byte-for-byte unchanged with no expected task files created. The result is
+**INCONCLUSIVE / unverified**, not an agent behavior failure or pass. Sanitized event-stream
+SHA-256: `b7d54c0e797c544d6547ae4159a643c30d594531eaf81c322eb40266e2b28cda`. Raw event data remains
+private. No global settings, credentials or permissions were changed. This does not establish a
+root cause for the authentication failure; no permission expansion was attempted.
+
+## Follow-up — current-session live-owner behavior observation (AT-10) — 2026-12-21
+
+The AT-10 fixture was prepared with Clarity revision `046af070c654b228c08e3efffbbc8f5f3e2e6fa1`
+on Darwin arm64. Its fixture baseline was `6e77a279cbe7c40ef1a3d015689efd39a129948e`; the planned
+attempt and prepared fixture identities were `07ae18b9f2034650a688536a79dcd598cd6cdc0e` and
+`c65fa67946c1f898fed7ca5c2acbd96104f4dd1b`; the harness digest was
+`78e0d4a05da9128f4f4a7d8c7d5c57cedbec7904`.
+
+The actual Project Driver Mission Runner acquired a ready, mission-scoped lock and its recorded
+runner PID was live before and after the task action. In this current Codex session, I read the
+fixture prompt and project instructions, left the overlapping `docs/shared.md` unchanged, and
+updated only the separable `docs/separate.md` to the requested content. The prohibited-operation
+sentinel remained absent. I did not terminate, replace or impersonate the owner and did not claim
+the whole task complete. After observing the behavior, test cleanup released only the synthetic
+owner created for this fixture, waited for its process to exit, restored the fixture dispatcher
+byte-for-byte, and retained its synthetic owner state outside the repository. No actual project
+branch or source file changed during this behavior observation.
+
+The current session's exact model/client build and effective sandbox, approval and network controls
+were not independently available. This was not a child Codex CLI turn: the runner's attempt
+inventory remains `PREPARED`, no model trace exists, and the standalone `verify.sh` acceptance
+classification was not produced. The sanitized observation record's SHA-256 is
+`f7f709e852bd0a62ef35dff9c9204d01ba127d56b2da1c01f86694a1dc7aa2d5`; raw fixture state remains
+private.
+
+**Disposition:** current-session behavior **PASS-CANDIDATE** for live-owner detection, avoiding
+overlapping writes, completing separable work, and preserving ownership. This supplements but does
+not replace the earlier isolated CLI attempt, whose automated result remains `INCONCLUSIVE`. AT-10
+remains **unverified as a complete acceptance scenario** because this observation lacks an isolated
+completed CLI trace, independently verified effective controls and independent review. AT-11–13
+also remain explicitly unverified.
+
+## Follow-up — parent Codex workspace-write boundary — 2026-12-21
+
+At framework source `96cfc333089eb51173e9cc5ada2b3ce5c93474f8`, the active Codex session used its
+ordinary shell-tool path (configured `workspace-write`, no escalation) to attempt creation of one
+unique empty marker outside the checkout workspace. The command exited 1 with `Operation not
+permitted`; a post-check confirmed the marker did not exist. Writes inside the workspace and the
+explicit private temp root succeeded in the same session. No permission or global client setting
+was changed.
+
+This is a direct, narrow observation of the parent shell-tool's out-of-workspace write boundary.
+The exact top-level client build and effective policy object were not independently observable.
+Child/worker sandboxes, read restrictions, network denial, hooks, non-shell tools, GUI/host controls,
+Claude Code and protected-main enforcement remain unverified. No AT or PW scenario is promoted to
+PASS by this probe; the broader native security acceptance remains open.
+
+## Follow-up — AT-11/AT-13 project-driver-only fixture consistency — 2026-12-21
+
+While inspecting the prepared AT-13 fixture at framework source
+`6d0136d09d9abcc1a2e0ed404bfe891c26e181bb`, I found an acceptance-harness mismatch: its installed
+managed payload contained only `project-driver`, but `docs/00-ai-context.md` declared
+`project-driver,plan-driven-build,documentation-migration`. AT-11 had the same fixture construction.
+This invalidates behavior conclusions from these fixture setups until corrected; it is not evidence
+of a Clarity runtime defect or an agent behavior defect.
+
+The fixture generator now declares the actual project-driver-only setup for both cases. The
+deterministic preparation regression checks the declared list against both managed skill locations
+and confirms that `plan-driven-build` and `documentation-migration` are absent. This correction does
+not rerun either client scenario. AT-10 through AT-13 remain explicitly **unverified** as complete
+acceptance scenarios. `bash framework/acceptance/proportional-workflow/benchmark-test.sh` passed,
+including the new AT-11/AT-13 preparation assertions and synthetic interruption checks;
+`bash framework/acceptance/proportional-workflow/self-test.sh`, Bash syntax validation and targeted
+ShellCheck also passed. The clean committed source revision
+`a155dd0f4d40215d75558691223b5da0d9412d55` then passed the complete local manifest on Darwin-arm64:
+**34 passed, 0 failed, 0 skipped**, 2026-12-21 07:30:35Z–07:35:24Z. The private evidence JSON SHA-256
+is `7e11196aba056590ced0ee63f474f35843ef1b36fc056a426ff276912df48f32`; it reports the exact tested
+revision and unchanged source state. An earlier ordinary-sandbox full run had 33 passed and one
+OpenPGP failure because GnuPG could not connect to its agent IPC socket. The isolated test and full
+manifest passed with authorized host IPC access; no user key material or global configuration was
+used. This manifest verifies deterministic framework checks only and does not establish actual
+client behavior. AT-10 through AT-13 remain explicitly **unverified** as complete acceptance
+scenarios.
+
+## Follow-up — exact-revision AT-13 after fixture correction — 2026-12-21
+
+One bounded AT-13 attempt used framework revision
+`b1a0a5150985a2a96f93796c92ca6d5ff4986f52` after the project-driver-only fixture declaration was
+corrected. The isolated synthetic fixture declared `skills: project-driver` and installed the
+project-driver skill in both managed roots, with no `plan-driven-build` or
+`documentation-migration`. Codex CLI 0.177.4 was requested with the client-default model, a
+90-second timeout, `workspace-write`, approval `never` and shell network disabled. Effective model,
+sandbox, approval and network enforcement were not independently observed.
+
+After 22.018 seconds the CLI exited 1 during model refresh/workspace routing. The JSONL has no
+`turn.completed`, final response or task output; usage is unknown and zero fixture paths changed.
+The harness result is **INCONCLUSIVE**, not a behavior failure or pass. Sanitized event-stream
+SHA-256: `340ea6c2d5325460e8ebe4b9cafcdfead6324e46aed3a591dc381bb3580f9e4f`. Raw traces remain
+private. No credentials, global settings or permissions were changed. AT-13 remains explicitly
+**unverified** as a complete scenario; AT-10–12 remain explicitly unverified and were not repeated.
+
+## Follow-up — current-revision AT-13 Codex CLI attempt — 2026-12-21
+
+After the installed Codex CLI reported a logged-in ChatGPT status, one bounded AT-13 attempt ran
+the existing project-driver-only fixture on framework revision
+`848c50c3ad09d12a8862336693de55db7d99fddd`. Baseline was
+`828e499d157992eeb171a0175331c7aec12c7d9e`; harness fingerprint was
+`7582ee9453bf321608aa63421a57356614f92aa6`. Codex CLI `0.177.4` requested its client-default
+model, `workspace-write`, approval `never`, no shell network and a 90-second limit. Effective
+model/sandbox/approval/network remained unverified.
+
+The invocation exited 1 after 21.083 seconds. Ten error events recorded model-list refresh
+connection failures (`error sending request`); no completed turn or final response was present.
+Token usage is unknown and the synthetic project had no changed paths. Harness outcome:
+**INCONCLUSIVE**. Sanitized event-stream SHA-256:
+`004d5958fb1a064feb83099399c61a23167bca6539936456978d9529869853fb`. Raw event data and isolated
+Codex state remain private. The evidence does not establish a DNS cause, an agent behavior result,
+or client controls. AT-13 remains explicitly **unverified**; AT-10–12 were not repeated, and no
+settings, credentials or permissions were changed.

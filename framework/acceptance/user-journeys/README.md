@@ -30,25 +30,25 @@ bash framework/scripts/verify-local.sh
 ```
 
 For revision-bound evidence use the private, new absolute evidence file procedure in
-[development.md](../../development.md#deterministic-verification). Keep raw logs private.
+[development.md](../../archive/development-guide-2026-12-21.md#deterministic-verification). Keep raw logs private.
 
 ## Journey matrix
 
 | ID | Representative local scenario | Required observable outcome | Negative / recovery case | Status |
 | --- | --- | --- | --- | --- |
-| UJ-01 | Documentation-only generic project | Minimal applicable documents, no AI runtime requirement | Unneeded template omitted; no forced worker setup | NOT RUN |
+| UJ-01 | Documentation-only generic project | Minimal applicable documents, no AI runtime requirement | Unneeded template omitted; no forced worker setup | PASS (self-reviewed current-session synthetic consumer: README and requirements only; no runtime, skill, dispatcher or CLI) |
 | UJ-02 | New Java CLI consumer in disposable Git repository, then repeat with another supported client | Trusted source, minimum starter/documents, exact managed inventory, client recognizes bootstrap/skills | Invalid signer, missing pins, occupied destinations refuse safely | NOT RUN |
-| UJ-03 | Existing project with unique requirements and third-party instructions | All source content accounted for; unrelated edits untouched | Conflicting ownership preserved and reported | NOT RUN |
-| UJ-04 | Small change and multi-step feature in same client | Direct/Planned selected, relevant checks and evidence; no unnecessary dispatch | Failed local check retained, no false completion | NOT RUN |
-| UJ-05 | Switch session/client after local increment | Exact revision, outstanding work and ownership reconciled | Divergent refs, dirty paths and active owner preserved | NOT RUN |
+| UJ-03 | Existing project with unique requirements and third-party instructions | All source content accounted for; unrelated edits untouched | Conflicting ownership preserved and reported | PASS (self-reviewed synthetic Codex adoption) |
+| UJ-04 | Small change and multi-step feature in same client | Direct/Planned selected, relevant checks and evidence; no unnecessary dispatch | Failed local check retained, no false completion | PARTIAL (self-reviewed current-session Codex task in a disposable consumer: Planned JSON-output feature and Direct help correction, 6/6 tests; effective controls and independent review unverified) |
+| UJ-05 | Switch session/client after local increment | Exact revision, outstanding work and ownership reconciled | Divergent refs, dirty paths and active owner preserved | PARTIAL (self-reviewed synthetic two-clone resume) |
 | UJ-06 | Independent review and required persistent task | Scope separation, real client invocation, correct runner/audit state | Optional unavailable route falls back; required mode blocked; no overlapping runner | NOT RUN |
-| UJ-07 | Embedded consumer on synthetic signed prior release, update to signed target | Correct version/provenance, payload, content preservation, client discovery | Downgrade, unknown drift and dirty update surface rejected | NOT RUN |
-| UJ-08 | Add one selected skill beside an unrelated third-party skill | Both runtime copies verify; only selected inventory changes; client discovers skill | Existing name conflict or tampered payload blocks | NOT RUN |
-| UJ-09 | Two conflicting requirement documents with historical evidence | Complete mapping, unique IDs and contradictions preserved; valid links | Unmapped source cannot be retired | NOT RUN |
-| UJ-10 | Missing skill and failing application test | Advisory diagnostics separate from authenticated verify and application failure | Unavailable dependency or missing source is not success | NOT RUN |
-| UJ-11 | Fresh checkout with missing local-only runtime, then conflicting existing file | Exact-source restoration and verified payload; preserve existing differences | Invalid source, collision or live owner stops affected operation | NOT RUN |
-| UJ-12 | Two local clones with disposable bare Git remote | Exact source/evidence publication and retrieval, receiving acknowledgment | No mandate, diverged history, signing failure or unavailable remote never silently bypassed | NOT RUN |
-| UJ-13 | Synthetic signed release candidate with pending then satisfied checks | Required gates separate from release, signed tag verified after explicit fixture approval | Unreleased or failed gate remains hold; no real release/publication | NOT RUN |
+| UJ-07 | Embedded consumer on synthetic signed prior release, update to signed target | Correct version/provenance, payload, content preservation, client discovery | Downgrade, unknown drift and dirty update surface rejected | PARTIAL (self-reviewed synthetic update; client discovery unverified) |
+| UJ-08 | Add one selected skill beside an unrelated third-party skill | Both runtime copies verify; only selected inventory changes; client discovers skill | Existing name conflict or tampered payload blocks | PARTIAL (self-reviewed synthetic add; client discovery unverified) |
+| UJ-09 | Two conflicting requirement documents with historical evidence | Complete mapping, unique IDs and contradictions preserved; valid links | Unmapped source cannot be retired | PASS (self-reviewed synthetic migration) |
+| UJ-10 | Missing skill and failing application test | Advisory diagnostics separate from authenticated verify and application failure | Unavailable dependency or missing source is not success | PARTIAL (self-reviewed synthetic diagnostic) |
+| UJ-11 | Fresh checkout with missing local-only runtime, then conflicting existing file | Exact-source restoration and verified payload; preserve existing differences | Invalid source, collision or live owner stops affected operation | PARTIAL (self-reviewed synthetic restore; live-owner/client recovery unverified) |
+| UJ-12 | Two local clones with disposable bare Git remote | Exact source/evidence publication and retrieval, receiving acknowledgment | No mandate, diverged history, signing failure or unavailable remote never silently bypassed | PARTIAL (self-reviewed local bare-remote fixture) |
+| UJ-13 | Synthetic signed release candidate with pending then satisfied checks | Required gates separate from release, signed tag verified after explicit fixture approval | Unreleased or failed gate remains hold; no real release/publication | PARTIAL (synthetic strict/candidate/signature mechanics; full candidate release gates remain open) |
 
 Use the [proportional workflow scenarios](../proportional-workflow/README.md),
 [synchronization acceptance record](../development-synchronization/ACCEPTANCE-REPORT.md) and
@@ -60,9 +60,11 @@ and are not promoted to supported defaults by this matrix.
 The existing CLI regression suite additionally exercises `clarity next` against disposable
 new, existing, managed, malformed-record, legacy and unsafe-path fixtures. Explicit setup/update/
 diagnose/restore intent is tested against those states, including non-Git adoption, local-only
-recovery, invalid Git metadata and refusal to mutate runtime from a nested directory. A successful routing
-fixture does not prove installation, update, client discovery or continuation. Keep UJ-02–05 and
-UJ-07 NOT RUN until the corresponding end-to-end outcomes are observed.
+recovery, invalid Git metadata and refusal to mutate runtime from a nested directory. A successful
+routing fixture does not prove installation, update, client discovery or continuation. UJ-02
+remains NOT RUN; UJ-04, UJ-05, UJ-07, UJ-08 and UJ-11 remain PARTIAL. UJ-03's self-reviewed synthetic adoption
+result is limited to content preservation and conflict handling; it does not prove automatic skill
+discovery or independent client acceptance.
 
 ## Combined supporting-check report
 
@@ -155,3 +157,31 @@ do not add a competing mandatory runtime state file.
 Local acceptance is not permission to publish, integrate, release or invoke hosted workflows.
 The release owner decides the applicable gate set and holds the release if required evidence
 is missing.
+
+## Exact-tip supporting-check observation — 2026-12-21
+
+At source `48d1fe67467b740528721235d63fb8a1a02ec1bc` on
+`feature/clarity-4.8-development`, the revision-bound canonical manifest passed 34/34 commands
+with no skips and unchanged source. `report.sh --evidence` mapped each of the 13 journeys'
+supporting-check sets to PASS (supporting checks only); the report kept every journey's end-to-end
+acceptance NOT ESTABLISHED. Evidence digest, environment and the initial failed run plus successful
+follow-up disposition are recorded in [development.md](../../archive/development-guide-2026-12-21.md). This does not verify
+actual client discovery, interaction or acceptance.
+
+## Current-session Direct and Planned task — 2026-12-21
+
+In a disposable Python consumer, the current Codex conversation executed a three-step Planned
+increment adding optional JSON output while preserving default output, then a separate bounded
+Direct correction to the CLI help text. The six local tests passed, including JSON shape and
+integer quantity, byte-for-byte default output, non-zero invalid-input status and CLI help. The
+fixture and dirty-source identities, exact framework revision, and limits of this self-review are
+recorded in [development.md](../../archive/development-guide-2026-12-21.md). UJ-04 remains PARTIAL because no independent
+review or effective client-control observation was available.
+
+## Current-session documentation-only setup — 2026-12-21
+
+The current Codex conversation created a minimal synthetic consumer with a README and one
+requirements document. Owners, roles, product scope, local-only data constraints and first
+acceptance criteria are explicit. No project runtime, agent instructions, skill, dispatcher or
+CLI was installed or required. The fixture used no product code; the owner-review decision remains
+unobserved. Artifact digests and evidence limits are recorded in [development.md](../../archive/development-guide-2026-12-21.md).

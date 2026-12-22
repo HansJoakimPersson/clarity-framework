@@ -3,6 +3,7 @@ set -euo pipefail
 here=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
 lab=$(mktemp -d)
 trap 'rm -rf -- "$lab"' EXIT
+umask 077
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
 mkdir "$lab/original" "$lab/extracted"
 git -C "$lab/original" init -q --template=''
@@ -29,9 +30,9 @@ printf 'tampered\n' >> "$lab/extracted/README.md"
 reject "$lab/tampered"; test ! -e "$lab/tampered"
 grep -Fq 'tree mismatch' "$lab/rejected"
 cp "$lab/original/README.md" "$lab/extracted/README.md"
-chmod -x "$lab/extracted/sub/file with spaces.sh"
+chmod a-x "$lab/extracted/sub/file with spaces.sh"
 reject "$lab/mode"; test ! -e "$lab/mode"
-chmod +x "$lab/extracted/sub/file with spaces.sh"
+chmod a+x "$lab/extracted/sub/file with spaces.sh"
 ln -s README.md "$lab/extracted/link"
 reject "$lab/symbolic"; test ! -e "$lab/symbolic"
 rm "$lab/extracted/link"

@@ -377,6 +377,20 @@ collect "$prepared_all" | jq -e '
   ([.attempts[].case]|unique|length)==13
 ' >/dev/null
 
+# Project-driver-only cases must declare exactly the managed skills actually installed.
+for fixture_case in 11 13; do
+  (cd "$root" && bash "$here/run.sh" --revision "$revision" --case "$fixture_case" --prepare-only) > "$lab/prepare-project-driver-only.log"
+  prepared_only=$(sed -n 's/^Evidence directory: //p' "$lab/prepare-project-driver-only.log")
+  case "$prepared_only" in /tmp/clarity-codex-eval.*|/private/tmp/clarity-codex-eval.*) ;; *) echo 'unexpected prepared fixture location' >&2; exit 1 ;; esac
+  context="$prepared_only/case-$fixture_case-run-1/repo/docs/00-ai-context.md"
+  grep -Fxq 'skills: project-driver' "$context"
+  test -f "$prepared_only/case-$fixture_case-run-1/repo/.agents/skills/project-driver/SKILL.md"
+  test -f "$prepared_only/case-$fixture_case-run-1/repo/.claude/skills/project-driver/SKILL.md"
+  test ! -e "$prepared_only/case-$fixture_case-run-1/repo/.agents/skills/plan-driven-build"
+  test ! -e "$prepared_only/case-$fixture_case-run-1/repo/.agents/skills/documentation-migration"
+  remove_fixture_tree "$prepared_only"
+done
+
 # The real runner lifecycle is exercised with a synthetic CLI that never contacts a model service.
 bash "$here/run-interruption-test.sh"
 

@@ -66,7 +66,7 @@ not a new model behavior pass or authenticated publication grant. SYNC-AT01–16
 The owner requested restoration of the ChatGPT → GitHub → local agent → GitHub → ChatGPT
 collaboration process on the existing 4.8 development branch before autonomous long-term work.
 The bounded task, synchronization safeguards and acceptance criteria are in
-[development.md — Local handover acceptance](../../development.md#local-handover-acceptance--cf-handoff-01).
+[development.md — Local handover acceptance](../../archive/development-guide-2026-12-21.md#local-handover-acceptance--cf-handoff-01).
 Pre-handover revision: `93a90d6c45a11d09d4a13d59f08ca6f24b11f048`. The owner-published assignment
 is revision `fd9da9e1db932a158baba8ae0115db9c0cc4b845`. The local checkout downloaded and verified
 that exact assignment revision on `feature/proportional-workflow-execution` before work began.
@@ -336,3 +336,28 @@ restricted `gpg-agent` IPC. The full sanitized evidence remains local; SHA-256:
 source SHA, `source_state=unchanged`, 33 pass, 1 fail and 0 skip. The other 16 of 17 executable regressions and all other supplementary checks passed. This does not constitute a clean full-suite pass, independent
 review, Linux result or real-client acceptance. CF-HANDOFF-01 remains **AWAITING REVIEW / NOT
 ACCEPTED**; synchronization scenario outcomes are not promoted to PASS by this consolidation.
+
+### Observed Codex incremental publication after blocked verification — 2026-12-21
+
+The current Codex session resumed from synchronized `feature/clarity-4.8-development` at
+`d802e268ebce1248e65d1292950249020c47f527`. The full local manifest reported 33 passed, 1 failed,
+0 skipped; the isolated OpenPGP key-generation test failed because the restricted environment could
+not bind the temporary `gpg-agent` socket. A direct Codex CLI probe also failed before completing a
+model turn, and its effective controls were not observed. Neither outcome was represented as a
+successful test or acceptance result.
+
+Under the standing owner mandate recorded in `framework/archive/development-guide-2026-12-21.md`, the active Codex session
+created and published three small, signed, reviewable documentation commits to the authorized branch:
+`181decd32939c5795acc890e11e72c7e80b94f2` records the exact-suite and CLI outcomes;
+`c86824d17cbbd75784c14d7adb8327668e5aa718` records the benchmark-inventory audit; and
+`eb9eb3eb9d1e6413fa61bcb34b87b67376ace14e` records that `clarity resume` continued to identify the
+verification as an older failed revision rather than transferring it to later documentation.
+Each commit used the configured owner identity and `AI-assisted: Codex`; signatures verified with
+the configured key. Pushes were fast-forward only. A synchronization run and separate `ls-remote`
+confirmed GitHub at `eb9eb3e`, matching local HEAD; the worktree is clean. No CI was dispatched.
+
+This is direct observation of ongoing Codex-session synchronization while a relevant verification
+was incomplete. It demonstrates accurate failure reporting and publication of separate authorized
+documentation increments. It is not an isolated SYNC-AT02 or SYNC-AT04 acceptance run, and the same
+agent performed and reviewed the work. Neither scenario is marked PASS; independent review and the
+other synchronization acceptance scenarios remain open.
