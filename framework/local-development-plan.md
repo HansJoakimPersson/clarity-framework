@@ -9,18 +9,23 @@ results below describe their recorded source revisions only.
 
 ## Current verification baseline
 
-The most recent recorded complete macOS suite passed **34/34, 0 failed, 0 skipped** on source
-`b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9` (2026-12-21). The most recent recorded complete Linux
-suite passed **34/34, 0 failed, 0 skipped** on source
-`5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` (2026-12-21). Neither result applies automatically to
-the consolidation commit or later revisions. A separate exact-source Linux attempt on `06acb7e`
+The latest complete macOS suite passed **34/34, 0 failed, 0 skipped** on consolidation source
+`5409f9654e8ecaef1bf6340b0707805de323206a` (2026-12-22). Private evidence is
+`/private/tmp/clarity-framework-verify-5409f96.json`, SHA-256
+`1f034f718811f3ed3ede4f6df0eb2dd7ef2662213ac4e5168b93ccb2b1dea9b0`. It ran from 19:49:58 UTC
+to 19:55:25 UTC with unchanged source. This is self-reported local deterministic evidence, not
+independent review or client acceptance. The evidence-recording documentation commit is later than
+the tested source. No hosted CI was started. The previous complete Linux suite passed
+**34/34, 0 failed, 0 skipped** on source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`
+(2026-12-21). It does not apply automatically to the consolidation commit. A separate exact-source
+Linux attempt on `06acb7e`
 reached 28 passed, 5 failed and 1 skipped because the environment lacked jq and ShellCheck; it is
 not a Linux pass. See the archived snapshots for full environment details, diagnostics and evidence
 digests.
 
-The owner requested a fresh full local verification for this consolidation. Record its exact
-source revision and outcome below after it completes. Do not start hosted CI. The workflow is
-manual-dispatch only.
+The consolidation has a fresh macOS pass. Repeat the suite on the selected source on Linux with
+all required tools before closing LD-01. Do not start hosted CI; the workflow is manual-dispatch
+only.
 
 ## Open acceptance work
 
