@@ -9,13 +9,14 @@ results below describe their recorded source revisions only.
 
 ## Current verification baseline
 
-The latest complete macOS suite passed **34/34, 0 failed, 0 skipped** on consolidation source
-`5409f9654e8ecaef1bf6340b0707805de323206a` (2026-12-22). Private evidence is
-`/private/tmp/clarity-framework-verify-5409f96.json`, SHA-256
-`1f034f718811f3ed3ede4f6df0eb2dd7ef2662213ac4e5168b93ccb2b1dea9b0`. It ran from 19:49:58 UTC
-to 19:55:25 UTC with unchanged source. This is self-reported local deterministic evidence, not
-independent review or client acceptance. The evidence-recording documentation commit is later than
-the tested source. No hosted CI was started. The previous complete Linux suite passed
+The signed integration commit `e45f5b2becb145e6b8b96a07652fe11f814ba20c` passed the canonical
+manifest: **34 passed, 0 failed, 0 skipped** on Darwin-arm64 from 2026-12-22 19:58:27 UTC to
+20:03:49 UTC, with unchanged source. Private evidence is
+`/private/tmp/clarity-framework-main-verify-e45f5b2.json`, SHA-256
+`02b8095915c3c9661aed8a08a61332deb4c87e2bc95c53968868ce0e2c9396ac6`. This is self-reported
+local deterministic evidence, not independent review or client acceptance. The evidence-recording
+documentation commit is later than the tested source. No hosted CI was started. The previous
+complete Linux suite passed
 **34/34, 0 failed, 0 skipped** on source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`
 (2026-12-21). It does not apply automatically to the consolidation commit. A separate exact-source
 Linux attempt on `06acb7e`
@@ -23,15 +24,15 @@ reached 28 passed, 5 failed and 1 skipped because the environment lacked jq and 
 not a Linux pass. See the archived snapshots for full environment details, diagnostics and evidence
 digests.
 
-The consolidation has a fresh macOS pass. Repeat the suite on the selected source on Linux with
-all required tools before closing LD-01. Do not start hosted CI; the workflow is manual-dispatch
-only.
+The consolidated `main` has a fresh macOS pass. Repeat the suite on the selected source on Linux
+with all required tools before closing LD-01. Do not start hosted CI; the workflow is
+manual-dispatch only.
 
 ## Open acceptance work
 
 | ID | Priority | Work | Completion evidence |
 | --- | --- | --- | --- |
-| LD-01 | P0 | Run the canonical suite on the selected consolidation source on macOS and Linux. | Revision-bound evidence for both supported OS families, with all required tools present and no skips. |
+| LD-01 | P0 | Repeat the canonical suite on the selected consolidation source on Linux. | Revision-bound evidence for both supported OS families, with all required tools present and no skips. Exact `main` macOS evidence is recorded above. |
 | LD-02 | P0 | Recheck lifecycle, benchmark, selector, metadata, evidence-parser and generated-starter boundaries after consolidation. | Targeted positive and negative regressions plus the canonical suite; no defect assumed without reproduction. |
 | LD-03 | P0 | Retain cross-platform containment checks and clarify historical CI failures. | Current source checks pass; causes of historical runs 442/443 stay marked unknown unless independently established. |
 | LD-04 | P0 | Review authenticated bootstrap, update and restore, inventory ownership, source verification, signature selection and effective controls. | Valid signed fixtures and negative trust, collision, downgrade, missing-source and recovery cases pass. |
