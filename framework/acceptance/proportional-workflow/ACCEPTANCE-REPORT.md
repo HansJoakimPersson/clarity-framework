@@ -101,7 +101,7 @@ The original disposition above is historical and does not apply to the subsequen
 4.8 candidate. Current deterministic tests, including the offline benchmark and continuity
 fixtures, passed on Ubuntu and macOS in [run 417](https://github.com/HansJoakimPersson/clarity-framework/actions/runs/48982564615).
 No new real-client behavior evidence was established. AT-10–13 and current-candidate reruns remain
-open. The maintainer release gate is HOLD; see [development.md](../../development.md#480-release-candidate-gates).
+open. The maintainer release gate is HOLD; see [development.md](../../archive/development-guide-2026-12-21.md#480-release-candidate-gates).
 Do not use the historical integration recommendation below as authorization or current readiness.
 
 ## Integration recommendation (historical)
@@ -686,7 +686,7 @@ The stabilization and post-consolidation proportional-workflow increments were c
 commit `b0f1aaf529219b113fdff4d5ad74397f90d562e8` and published to `main` by fast-forward. The source
 change spans 107 paths. Version remains 4.8.0 – Unreleased. The exact-source local canonical result
 was **33/34 PASS, 1 FAIL, 0 SKIP**; the sole failure is synthetic OpenPGP key generation blocked by
-sandbox IPC. Evidence SHA-256 is recorded in `framework/development.md`. No release or CI dispatch
+sandbox IPC. Evidence SHA-256 is recorded in `framework/archive/development-guide-2026-12-21.md`. No release or CI dispatch
 was started. AT-10 through AT-13 remain explicitly **unverified**, and this integration does not
 establish CF-HANDOFF-01 acceptance or release readiness.
 

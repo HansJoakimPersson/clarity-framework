@@ -30,7 +30,7 @@ bash framework/scripts/verify-local.sh
 ```
 
 For revision-bound evidence use the private, new absolute evidence file procedure in
-[development.md](../../development.md#deterministic-verification). Keep raw logs private.
+[development.md](../../archive/development-guide-2026-12-21.md#deterministic-verification). Keep raw logs private.
 
 ## Journey matrix
 
@@ -165,7 +165,7 @@ At source `48d1fe67467b740528721235d63fb8a1a02ec1bc` on
 with no skips and unchanged source. `report.sh --evidence` mapped each of the 13 journeys'
 supporting-check sets to PASS (supporting checks only); the report kept every journey's end-to-end
 acceptance NOT ESTABLISHED. Evidence digest, environment and the initial failed run plus successful
-follow-up disposition are recorded in [development.md](../../development.md). This does not verify
+follow-up disposition are recorded in [development.md](../../archive/development-guide-2026-12-21.md). This does not verify
 actual client discovery, interaction or acceptance.
 
 ## Current-session Direct and Planned task — 2026-12-21
@@ -175,7 +175,7 @@ increment adding optional JSON output while preserving default output, then a se
 Direct correction to the CLI help text. The six local tests passed, including JSON shape and
 integer quantity, byte-for-byte default output, non-zero invalid-input status and CLI help. The
 fixture and dirty-source identities, exact framework revision, and limits of this self-review are
-recorded in [development.md](../../development.md). UJ-04 remains PARTIAL because no independent
+recorded in [development.md](../../archive/development-guide-2026-12-21.md). UJ-04 remains PARTIAL because no independent
 review or effective client-control observation was available.
 
 ## Current-session documentation-only setup — 2026-12-21
@@ -184,4 +184,4 @@ The current Codex conversation created a minimal synthetic consumer with a READM
 requirements document. Owners, roles, product scope, local-only data constraints and first
 acceptance criteria are explicit. No project runtime, agent instructions, skill, dispatcher or
 CLI was installed or required. The fixture used no product code; the owner-review decision remains
-unobserved. Artifact digests and evidence limits are recorded in [development.md](../../development.md).
+unobserved. Artifact digests and evidence limits are recorded in [development.md](../../archive/development-guide-2026-12-21.md).

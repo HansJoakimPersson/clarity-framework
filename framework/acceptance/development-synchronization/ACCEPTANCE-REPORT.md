@@ -66,7 +66,7 @@ not a new model behavior pass or authenticated publication grant. SYNC-AT01–16
 The owner requested restoration of the ChatGPT → GitHub → local agent → GitHub → ChatGPT
 collaboration process on the existing 4.8 development branch before autonomous long-term work.
 The bounded task, synchronization safeguards and acceptance criteria are in
-[development.md — Local handover acceptance](../../development.md#local-handover-acceptance--cf-handoff-01).
+[development.md — Local handover acceptance](../../archive/development-guide-2026-12-21.md#local-handover-acceptance--cf-handoff-01).
 Pre-handover revision: `93a90d6c45a11d09d4a13d59f08ca6f24b11f048`. The owner-published assignment
 is revision `fd9da9e1db932a158baba8ae0115db9c0cc4b845`. The local checkout downloaded and verified
 that exact assignment revision on `feature/proportional-workflow-execution` before work began.
@@ -346,7 +346,7 @@ not bind the temporary `gpg-agent` socket. A direct Codex CLI probe also failed 
 model turn, and its effective controls were not observed. Neither outcome was represented as a
 successful test or acceptance result.
 
-Under the standing owner mandate recorded in `framework/development.md`, the active Codex session
+Under the standing owner mandate recorded in `framework/archive/development-guide-2026-12-21.md`, the active Codex session
 created and published three small, signed, reviewable documentation commits to the authorized branch:
 `181decd32939c5795acc890e11e72c7e80b94f2` records the exact-suite and CLI outcomes;
 `c86824d17cbbd75784c14d7adb8327668e5aa718` records the benchmark-inventory audit; and

@@ -13,20 +13,24 @@ tag, so an untagged heading is not an installable stable release.
 
 ## [4.8.0] – Unreleased
 
-- **Linux verification:** An exact-source attempt on `06acb7e00e3b9b9742984f94b971c046f9032e59` in the cached Ubuntu 24.04.4 arm64 image reached **28 passed, 5 failed, 1 skipped**. Targeted checks attributed all five failures to missing jq; ShellCheck was unavailable and lint skipped. The init-reaped dispatch and synthetic OpenPGP regressions passed. This is not a Linux suite pass; revision-bound JSON evidence could not be generated without jq. Image and command details are in `framework/development.md`.
-- **Verification:** On exact source `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`, the macOS canonical manifest passed **34/34, 0 failed, 0 skipped** in 291 seconds with unchanged source. Its private evidence digest and runtime details are recorded in `framework/development.md`. The disposable synthetic OpenPGP test used the approved local IPC path; no owner key or GnuPG configuration was used. Exact-tip Linux and actual-client acceptance remain open. No hosted workflow was started.
-- **Verification applicability:** A tree comparison from the recorded Linux 34/34 source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` to current source `c59b47b955c7df2f9653ba43e495c1d9d3af8565` found only five changed Markdown records; no scripts, tests, manifest, templates or agent starters changed. This establishes implementation/test-file parity only, not an exact-tip Linux run; documentation-dependent checks may still consume changed Markdown. Details are in `framework/development.md`.
-- **Acceptance evidence:** A current-session Codex UJ-01 documentation-only synthetic consumer produced a README and requirements document with owners, scope, data constraints and observable criteria. No project AI runtime, skill, dispatcher or CLI was installed or needed. This is self-reviewed fixture evidence; client version and independent owner review are unverified. Details and artifact digests are recorded in `framework/development.md`.
+- **Development handover:** Consolidate current branch authority, verification limits and long-term
+  priorities in `framework/archive/development-guide-2026-12-21.md` and `framework/local-development-plan.md`. Preserve the
+  dated prior handoff documents under `framework/archive/`; detailed branch and commit history is
+  also retained through refs under `refs/archive/2026-12-22/`. Version 4.8.0 remains Unreleased.
+- **Linux verification:** An exact-source attempt on `06acb7e00e3b9b9742984f94b971c046f9032e59` in the cached Ubuntu 24.04.4 arm64 image reached **28 passed, 5 failed, 1 skipped**. Targeted checks attributed all five failures to missing jq; ShellCheck was unavailable and lint skipped. The init-reaped dispatch and synthetic OpenPGP regressions passed. This is not a Linux suite pass; revision-bound JSON evidence could not be generated without jq. Image and command details are in `framework/archive/development-guide-2026-12-21.md`.
+- **Verification:** On exact source `b6e0b860e9c1010f20003d4f52b0e3b59ccf5ab9`, the macOS canonical manifest passed **34/34, 0 failed, 0 skipped** in 291 seconds with unchanged source. Its private evidence digest and runtime details are recorded in `framework/archive/development-guide-2026-12-21.md`. The disposable synthetic OpenPGP test used the approved local IPC path; no owner key or GnuPG configuration was used. Exact-tip Linux and actual-client acceptance remain open. No hosted workflow was started.
+- **Verification applicability:** A tree comparison from the recorded Linux 34/34 source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81` to current source `c59b47b955c7df2f9653ba43e495c1d9d3af8565` found only five changed Markdown records; no scripts, tests, manifest, templates or agent starters changed. This establishes implementation/test-file parity only, not an exact-tip Linux run; documentation-dependent checks may still consume changed Markdown. Details are in `framework/archive/development-guide-2026-12-21.md`.
+- **Acceptance evidence:** A current-session Codex UJ-01 documentation-only synthetic consumer produced a README and requirements document with owners, scope, data constraints and observable criteria. No project AI runtime, skill, dispatcher or CLI was installed or needed. This is self-reviewed fixture evidence; client version and independent owner review are unverified. Details and artifact digests are recorded in `framework/archive/development-guide-2026-12-21.md`.
 - **Acceptance evidence:** One current-revision AT-13 project-driver-only Codex CLI attempt ended INCONCLUSIVE before a completed turn after model-list refresh connection errors. No fixture files changed, token usage is unknown, and AT-13 remains unverified. The bounded invocation and sanitized evidence digest are in `framework/acceptance/proportional-workflow/ACCEPTANCE-REPORT.md`.
-- **Acceptance evidence:** The current Codex session completed a Planned multi-step JSON-output task and a separate Direct help-text correction in a disposable Python consumer at fixture baseline `803eeebb41edc8fc19b5b60c388dc45121aab847`; all six tests passed. This is self-reviewed current-session behavior, not independent review or effective-control verification. UJ-04 remains partial; exact fixture and dirty-source identities are recorded in `framework/development.md`.
-- **CI maintenance review:** Dependabot PR #11, which proposed the immutable `actions/checkout` v7.0.1 pin, is closed without merge. Its change was already integrated separately in signed commit `f9296d69f6831417b451e4c44078c2c9ad559ec7`, reachable from both `main` and the development branch. The PR's Ubuntu and macOS shell-regression checks passed; tag-only release checks were skipped. Details are in `framework/development.md`.
-- **Verification:** On exact source `48d1fe67467b740528721235d63fb8a1a02ec1bc`, the canonical Darwin-arm64 manifest passed **34/34, 0 failed, 0 skipped** in 287 seconds with unchanged source. Revision-bound evidence and its digest are recorded in `framework/development.md`; `clarity.sh resume` confirmed the tested revision and left acceptance unestablished. Exact-tip Linux and actual-client acceptance remain open. No hosted workflow was started.
-- **Verification:** On exact source `13f7a9406be5c496cf2aefd797279952b910fcc4`, the current canonical macOS manifest passed **34/34, 0 failed, 0 skipped** in 285 seconds with unchanged source. Revision-bound evidence and digest are recorded in `framework/development.md`; `clarity.sh resume` confirmed the tested revision and left acceptance unestablished. The evidence summary is a subsequent documentation-only change, not part of the tested revision. Exact-tip Linux and actual-client acceptance remain open. No hosted workflow was started.
-- **Verification:** On exact source `a062480708ceec92ad5e83693ce039993d5a4ded`, the complete macOS manifest passed **34/34, 0 failed, 0 skipped** in 292 seconds with unchanged source. Exact evidence digest and environment are recorded in `framework/development.md`; `clarity.sh resume` confirmed the revision and left acceptance unestablished. The sanitized summary is in follow-up documentation-only commit `cbf5418365f9a14002b4347522df7ab8f5e14401`, which is not represented as the tested source. Linux remains evidenced on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, not this exact revision. No hosted workflow was started.
+- **Acceptance evidence:** The current Codex session completed a Planned multi-step JSON-output task and a separate Direct help-text correction in a disposable Python consumer at fixture baseline `803eeebb41edc8fc19b5b60c388dc45121aab847`; all six tests passed. This is self-reviewed current-session behavior, not independent review or effective-control verification. UJ-04 remains partial; exact fixture and dirty-source identities are recorded in `framework/archive/development-guide-2026-12-21.md`.
+- **CI maintenance review:** Dependabot PR #11, which proposed the immutable `actions/checkout` v7.0.1 pin, is closed without merge. Its change was already integrated separately in signed commit `f9296d69f6831417b451e4c44078c2c9ad559ec7`, reachable from both `main` and the development branch. The PR's Ubuntu and macOS shell-regression checks passed; tag-only release checks were skipped. Details are in `framework/archive/development-guide-2026-12-21.md`.
+- **Verification:** On exact source `48d1fe67467b740528721235d63fb8a1a02ec1bc`, the canonical Darwin-arm64 manifest passed **34/34, 0 failed, 0 skipped** in 287 seconds with unchanged source. Revision-bound evidence and its digest are recorded in `framework/archive/development-guide-2026-12-21.md`; `clarity.sh resume` confirmed the tested revision and left acceptance unestablished. Exact-tip Linux and actual-client acceptance remain open. No hosted workflow was started.
+- **Verification:** On exact source `13f7a9406be5c496cf2aefd797279952b910fcc4`, the current canonical macOS manifest passed **34/34, 0 failed, 0 skipped** in 285 seconds with unchanged source. Revision-bound evidence and digest are recorded in `framework/archive/development-guide-2026-12-21.md`; `clarity.sh resume` confirmed the tested revision and left acceptance unestablished. The evidence summary is a subsequent documentation-only change, not part of the tested revision. Exact-tip Linux and actual-client acceptance remain open. No hosted workflow was started.
+- **Verification:** On exact source `a062480708ceec92ad5e83693ce039993d5a4ded`, the complete macOS manifest passed **34/34, 0 failed, 0 skipped** in 292 seconds with unchanged source. Exact evidence digest and environment are recorded in `framework/archive/development-guide-2026-12-21.md`; `clarity.sh resume` confirmed the revision and left acceptance unestablished. The sanitized summary is in follow-up documentation-only commit `cbf5418365f9a14002b4347522df7ab8f5e14401`, which is not represented as the tested source. Linux remains evidenced on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`, not this exact revision. No hosted workflow was started.
 - **Documentation verification:** A local-only sweep resolved 156 relative Markdown links across 56 tracked Markdown files, including fragment candidates against target headings and explicit IDs. No missing targets were found; external URLs, raw HTML links and full Markdown parser conformance were outside this check, so LD-09 remains open.
 - **Documentation:** Correct the handoff plan's stale statement that its historical verification update was awaiting publication; distinguish that earlier snapshot from the current published branch state.
 - **Verification evidence:** Refine the historical macOS run 442/443 record from the retrieved job logs: run 442 stopped in the benchmark test without a diagnostic; run 443 failed in the positive managed-runtime smoke invocation, whose output was suppressed. The original causes remain unestablished.
-- **Verification:** On exact source `2d0eca3b55660a46d0828f7f9adef6f3191c3d9a`, the macOS canonical manifest passed **34/34, 0 failed, 0 skipped** in 280 seconds. The first restricted run was 33/34 because its disposable synthetic GnuPG agent could not connect over IPC; the complete rerun used the existing host IPC path, with no owner keyring or GnuPG configuration access. Mission Controller recorded 50 successful resolutions and 50 rejected contenders. Exact revision-bound evidence and its digest are recorded in `framework/development.md`. Linux full-suite evidence remains on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; actual-client acceptance and effective native controls remain open.
+- **Verification:** On exact source `2d0eca3b55660a46d0828f7f9adef6f3191c3d9a`, the macOS canonical manifest passed **34/34, 0 failed, 0 skipped** in 280 seconds. The first restricted run was 33/34 because its disposable synthetic GnuPG agent could not connect over IPC; the complete rerun used the existing host IPC path, with no owner keyring or GnuPG configuration access. Mission Controller recorded 50 successful resolutions and 50 rejected contenders. Exact revision-bound evidence and its digest are recorded in `framework/archive/development-guide-2026-12-21.md`. Linux full-suite evidence remains on code/test-identical source `5dfae4303bccd33fa6cbaaced7d633e2ddb6ac81`; actual-client acceptance and effective native controls remain open.
 - **Safety:** Constrain `context-pack.sh` output to internal relative paths; reject symlinked paths,
   tracked destinations, plan collisions and overwriting an existing non-pack file. Regression
   coverage includes directory and leaf symlinks, parent traversal and input preservation; the
@@ -40,26 +44,26 @@ tag, so an untagged heading is not an installable stable release.
   confirmed the evidence revision and left acceptance unestablished. A separate direct Codex CLI
   probe could not complete a model turn; effective client controls remain unverified. Details and
   evidence digest are
-  in `framework/development.md`.
+  in `framework/archive/development-guide-2026-12-21.md`.
 - **Verification:** On clean current source `f7dbffadd30bd6abb37221884b8ff64c274c1825`, the macOS
   canonical manifest recorded 33 passed, 1 failed, 0 skipped. The context-pack safety regressions
   passed; the sole failure was synthetic OpenPGP key generation blocked by unavailable temporary
-  `gpg-agent` IPC. Revision-bound evidence and its digest are recorded in `framework/development.md`.
+  `gpg-agent` IPC. Revision-bound evidence and its digest are recorded in `framework/archive/development-guide-2026-12-21.md`.
 - **Verification:** The exact current source `046af070c654b228c08e3efffbbc8f5f3e2e6fa1` passed the
   complete macOS manifest with 34 passed, 0 failed, 0 skipped. The synthetic OpenPGP and signed
   consumer fixtures passed when run with host IPC access; no user key material or configuration was
-  used. Linux and independent/client acceptance remain open; exact evidence is in `framework/development.md`.
+  used. Linux and independent/client acceptance remain open; exact evidence is in `framework/archive/development-guide-2026-12-21.md`.
 - **Acceptance evidence:** A current Codex-session observation against the actual live Mission Runner
   owner in the AT-10 synthetic fixture avoided the overlapping write and completed only separable
   work. This is a behavior pass-candidate, not a complete scenario acceptance: no isolated CLI trace
   or independently observed effective controls were available, so AT-10–13 remain unverified.
 - **Acceptance evidence:** The revision-bound user-journey report consumed the exact 34/34 manifest
   evidence and marked all 13 mapped supporting-check sets PASS, while leaving every end-to-end
-  journey NOT ESTABLISHED. The report and its private-output digest are recorded in `framework/development.md`.
+  journey NOT ESTABLISHED. The report and its private-output digest are recorded in `framework/archive/development-guide-2026-12-21.md`.
 - **Acceptance evidence:** UJ-13's synthetic fixture confirmed that strict release checks reject an
   `Unreleased` candidate, candidate mode creates no tag, and a fixture-approved local synthetic
   annotated tag verifies after strict checks pass. No real tag or release was published. UJ-13 is
-  partial because full candidate release gates remain open; evidence is in `framework/development.md`.
+  partial because full candidate release gates remain open; evidence is in `framework/archive/development-guide-2026-12-21.md`.
 - **Maintainer handoff:** Refresh the development-plan summary to the current synchronized branch
   head and record exact macOS 34/34 evidence, supporting-check and journey dispositions, and remaining
   Linux/client/native-control limitations.
@@ -75,14 +79,14 @@ tag, so an untagged heading is not an installable stable release.
   OpenPGP verifier blocks are byte-identical and pass POSIX-shell syntax checks. Their explicit Git
   configuration pins the OpenPGP executable name despite repository-local Git settings. The
   exact-tip malicious-executable regression remains unexecuted because synthetic key generation
-  failed before that fixture; details are in `framework/development.md`.
+  failed before that fixture; details are in `framework/archive/development-guide-2026-12-21.md`.
 - **Synchronization evidence:** Record an observed Codex-session closeout that published scoped
   documentation while a separate local regression remained blocked. The failed check stayed
   explicit and scenario acceptance was not promoted; details are in the development synchronization
   [acceptance record](acceptance/development-synchronization/ACCEPTANCE-REPORT.md).
 - **Native boundary evidence:** A no-escalation parent Codex workspace-write probe denied one
   synthetic file creation outside the checkout. This verifies that specific path restriction only;
-  broader native permissions remain unverified in `framework/development.md`.
+  broader native permissions remain unverified in `framework/archive/development-guide-2026-12-21.md`.
 - **Maintainer guidance:** Refresh the development-plan handoff and branch synchronization example
   for the owner-authorized post-consolidation development branch; mark the original CF-HANDOFF-01
   branch instructions as historical while preserving its unaccepted status and evidence.
@@ -115,18 +119,18 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** On clean source `100b3090da631bce335546fbdaa3b4ecddbccaf3`, the current
   macOS canonical 34-command manifest recorded 33 passed, 1 failed, 0 skipped. The only failure
   was disposable synthetic OpenPGP key generation blocked by unavailable `gpg-agent` IPC. The
-  private revision-bound evidence and exact command outcomes are recorded in `framework/development.md`;
+  private revision-bound evidence and exact command outcomes are recorded in `framework/archive/development-guide-2026-12-21.md`;
   Linux and full-suite pass status remain open.
 - **Verification:** On exact current source `2369dc1c52e8637af62312810f3ae4e8b777f7e2`, the
   canonical macOS manifest completed 34/34 with no failures or skips after using the authorized
   host IPC needed by its isolated synthetic GnuPG agent. Evidence is revision-matched and its
-  digest and limitations are recorded in `framework/development.md`; Linux and independent/client
+  digest and limitations are recorded in `framework/archive/development-guide-2026-12-21.md`; Linux and independent/client
   acceptance remain open.
 - **Verification:** On exact clean source `10f3a940bc7d5e9f96f31a9db15279e6b240890b`, the
   canonical macOS manifest completed **34 passed, 0 failed, 0 skipped** in 4m53s with
   `source_state=unchanged`. The run used host IPC only for its disposable synthetic GnuPG agent;
   Linux evidence remains on earlier source `5dfae43` and is not claimed for this exact revision.
-  Evidence digest and the initial failed attempt are recorded in `framework/development.md`.
+  Evidence digest and the initial failed attempt are recorded in `framework/archive/development-guide-2026-12-21.md`.
 - **Acceptance evidence:** One further AT-13 Codex CLI 0.177.4 attempt against source
   `27a74c0e53c4ff38ee0446ac244dad7424a3836d` exited before a completed turn after model-refresh
   request failures. It changed zero fixture paths and remains **INCONCLUSIVE**; AT-13 stays
@@ -166,12 +170,12 @@ tag, so an untagged heading is not an installable stable release.
   discovery remain unverified.
 - **Acceptance:** UJ-01 passed as a self-reviewed synthetic documentation-only project: two owned
   documents, a valid internal link, no template placeholders, and no AI/runtime artifacts. The
-  bounded scope and fixture revision are recorded in `framework/development.md`; this does not
+  bounded scope and fixture revision are recorded in `framework/archive/development-guide-2026-12-21.md`; this does not
   establish bootstrap or actual-client acceptance.
 - **Acceptance:** UJ-09 passed in a self-reviewed synthetic documentation migration. All IDs,
   statuses, contradictory criteria and historical failed-test evidence were preserved; the
   unresolved owner decision remains open. The fixture and exact verification scope are recorded
-  in `framework/development.md`.
+  in `framework/archive/development-guide-2026-12-21.md`.
 - **Acceptance:** UJ-10 is partial: a synthetic project with a missing managed skill produced the
   expected advisory doctor diagnosis, while a separate synthetic application test failed as
   expected. Authenticated payload verification was not attempted because the fixture has no trusted
@@ -197,7 +201,7 @@ tag, so an untagged heading is not an installable stable release.
 - **Verification:** On clean source `d99527fc059a0800345a9d389686b6637d4acf56`, the Darwin-arm64
   canonical suite recorded 33 passed, 1 failed, 0 skipped. The only failure was the synthetic
   OpenPGP key-generation regression: `gpg-agent` IPC was unavailable in the restricted environment.
-  The exact command, counts and limitation are recorded in `framework/development.md`; this does
+  The exact command, counts and limitation are recorded in `framework/archive/development-guide-2026-12-21.md`; this does
   not establish a full local pass or release readiness.
 - **Verification:** On exact candidate `8f072ddf3090e9d5ab1734c1fbc73ddb567b808e`, the local
   canonical suite reported 25 passed, 1 failed, 0 skipped because synthetic OpenPGP key generation
